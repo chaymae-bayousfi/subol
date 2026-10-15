@@ -3,6 +3,7 @@ import Navbar from "../../components/Navbar";
 import HeroSection from "./components/HeroSection";
 import WhyChooseSubol from "./components/WhyChooseSubol";
 import HowItWorks from "./components/HowItWorks";
+import AdventureCompanion from "./components/AdventureCompanion"
 // import Footer from "../../components/Footer";
 
 export default function LandingPage() {
@@ -14,6 +15,7 @@ export default function LandingPage() {
         <HeroSection />
         <WhyChooseSubol />
         <HowItWorks />
+        <AdventureCompanion />
       </main>
 
       {/* <Footer /> */}

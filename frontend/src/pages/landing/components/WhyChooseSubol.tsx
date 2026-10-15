@@ -1,38 +1,38 @@
 
-import { Mountain, Map, MessagesCircle, TentTree} from "lucide-react";
+import { Mountain, MapPinned, Users, Images} from "lucide-react";
 
 const benefits = [
   {
     number: "01",
-    label: "find new places",
+    label: "FIND YOUR NEXT DESTINATION",
     title: "Discover",
     description:
-      "Find great places to camp, walk, and enjoy nature in Morocco.",
-    icon: Mountain,
+      "Explore camping and bivouac destinations across Morocco. Search by region, difficulty, and activity to find places that match your interests and the kind of adventure you want.",
+    icon: MapPinned,
   },
   {
     number: "02",
-    label: "plan your trip",
-    title: "Plan",
+    label: "CHOOSE YOUR ACTIVITY",
+    title: "Outdoor Activities",
     description:
-      "Plan your trip, prepare your things, and learn about the weather",
-    icon: Map,
+      "Find activities for your next trip, such as hiking and other outdoor experiences. Explore the activities available at each destination and choose what you would like to do.",
+    icon: Mountain,
   },
   {
     number: "03",
-    label: "meet people",
-    title: "Connect",
+    label: "PLAN WITH FRIENDS",
+    title: "Plan Together",
     description:
-      "Meet other travelers and plan trips together.",
-    icon: MessagesCircle,
+      " Create your trip, choose dates, add activities, and prepare your plan in one place. Invite your friends and work together to organize your next camping or bivouac adventure.",
+    icon: Users,
   },
   {
     number: "04",
-    label: "enjoy nature",
-    title: "Experience",
+    label: "SHARE YOUR EXPERIENCE",
+    title: "Share Memories",
     description:
-      "Explore mountains, forests, and deserts. Enjoy the fresh air and beautiful views.",
-    icon: TentTree,
+      "Description: Share posts and photos from your outdoor trips with the Subol community. Talk about your experiences and read reviews to help you discover places for your next adventure.",
+    icon: Images,
   },
 ];
 
@@ -47,12 +47,13 @@ export default function WhyChooseSubol() {
           </p>
 
           <h2 className="mt-4 font-serif text-4xl leading-tight sm:text-5xl">
-            Everything You Need for Your Next Adventure
+            Your Next Adventure, All in One Place
           </h2>
 
           <p className="mt-5 text-base leading-7 text-stone-400 sm:text-lg">
-                Find new places, plan your trips,
-                and meet people who love the outdoors
+                Discover new places in Morocco, choose outdoor activities, 
+                plan trips with friends, and share your best moments. 
+                Subol brings everything together to make your next outdoor adventure easier and more enjoyable.
           </p>
         </div>
 

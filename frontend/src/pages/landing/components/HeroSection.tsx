@@ -29,9 +29,7 @@ function HeroSection(){
 
               {/* Description */}
               <p className="mt-6 max-w-2xl text-base leading-7 text-stone-300 sm:text-lg sm:leading-8">
-                Plan unforgettable camping and bivouac adventures, discover
-                breathtaking landscapes, and connect with people who share
-                your passion for the outdoors.
+                Discover Morocco with Subol, explore beautiful outdoor destinations, plan trips with friends, and share your adventures with a community of travelers.
               </p>
 
               {/* Action buttons */}
@@ -70,7 +68,7 @@ function HeroSection(){
                 <div>
                   <p className="text-xl font-semibold">Discover</p>
                   <p className="mt-1 text-sm text-stone-400">
-                    Campsites and hidden places
+                    Find outdoor destinations
                   </p>
                 </div>
               </div>
@@ -94,7 +92,7 @@ function HeroSection(){
                 <div>
                   <p className="text-xl font-semibold">Connect</p>
                   <p className="mt-1 text-sm text-stone-400">
-                    Meet fellow adventurers
+                    Meet other travelers
                   </p>
                 </div>
               </div>
