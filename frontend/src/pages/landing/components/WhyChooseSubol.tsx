@@ -38,9 +38,8 @@ const benefits = [
 
 export default function WhyChooseSubol() {
   return (
-    <section className="bg-[#0b100d] px-6 py-20 text-white md:px-12 lg:px-16">
+    <section id="experiences" className="bg-[#0b100d] px-6 py-20 text-white md:px-12 lg:px-16">
       <div className="mx-auto max-w-7xl">
-        {/* Section heading */}
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#a8c9b2]">
             why choose subol?
@@ -57,7 +56,6 @@ export default function WhyChooseSubol() {
           </p>
         </div>
 
-        {/* Benefit cards */}
         <div className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {benefits.map((benefit) => {
             const Icon = benefit.icon;
