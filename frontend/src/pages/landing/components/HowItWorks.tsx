@@ -32,6 +32,7 @@ export default function HowItWorks() {
       <div className="mx-auto max-w-7xl">
 
         <div className="mx-auto mb-20 max-w-3xl text-center">
+          <span className="h-2 w-2 rounded-full bg-[#e9a77f]" />
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#d99c75]">
             Three Simple Steps
           </p>

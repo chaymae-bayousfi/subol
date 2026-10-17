@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { Sun, Moon, UserRound, Menu, X,} from "lucide-react";
-import Logo from "../../../components/logo"
+import {  UserRound, Menu, X,} from "lucide-react";
+import Logo from "../../../components/logo";
+import Dark_white from "../../../components/Dark_white";
+
 const navLinks = [
   { label: "Home", href: "#home", active: true },
   { label: "Destinations", href: "#destination", active: false },
@@ -9,7 +11,6 @@ const navLinks = [
 ];
 
 function Navbar(){
-    const [isDarkMode, setIsDarkMode] = useState(true);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     return (
@@ -33,28 +34,7 @@ function Navbar(){
 
                 <div className="flex shrink-0 items-center gap-3 lg:gap-5">
 
-                  <button type="button" onClick={()=>setIsDarkMode(!isDarkMode)}
-                          aria-label="Toggle theme"
-                          className="hidden items-center gap-1 rounded-full border border-[#343b36] bg-[#242a26] p-1 sm:flex">
-                    <span className={`flex h-8 w-8 items-center justify-center rounded-full ${
-                        !isDarkMode
-                          ? "bg-[#254b34] text-[#b2d1b8]"
-                          : "text-[#aab3ac]"
-                        }`}
-                    >
-                      <Sun size={17}/>
-                    </span>
-
-                    <span className={`flex h-8 w-8 items-center justify-center rounded-full ${
-                          isDarkMode
-                            ? "bg-[#254b34] text-[#b2d1b8]"
-                            : "text-[#aab3ac]"
-                        }`}
-                    >
-                      <Moon size={17} />
-                    </span>
-                  </button>
-
+                  <Dark_white />
                   <a href="/login" className="hidden whitespace-nowrap text-sm font-medium uppercase tracking-[1px] text-[#cbd0cb] transition hover:text-white sm:block">
                     Login
                   </a>

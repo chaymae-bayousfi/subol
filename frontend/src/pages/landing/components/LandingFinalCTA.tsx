@@ -2,7 +2,7 @@ import { ArrowRight, CheckCircle2, CreditCard, Zap } from "lucide-react";
 
 export default function LandingFinalCTA() {
   return (
-    <section className="relative overflow-hidden bg-[#0b0f0d] px-4 py-20 sm:px-6 lg:py-28">
+    <section className="relative overflow-hidden bg-[#0b0f0d] px-4 py-20 sm:px-6 lg:py-28 border border-[#2e3934]">
       {/* Subtle topographic lines */}
       <svg
         aria-hidden="true"

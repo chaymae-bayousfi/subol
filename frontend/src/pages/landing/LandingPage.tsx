@@ -6,7 +6,7 @@ import HowItWorks from "./components/HowItWorks";
 import AdventureCompanion from "./components/AdventureCompanion"
 import LandingFinalCTA from "./components/LandingFinalCTA";
 import Footer from "./components/Footer";
-
+import DestinationsSection from "./components/DestinationsSection";
 
 export default function LandingPage() {
   return (
@@ -15,6 +15,7 @@ export default function LandingPage() {
 
       <main>
         <HeroSection />
+        <DestinationsSection />
         <WhyChooseSubol />
         <HowItWorks />
         <AdventureCompanion />

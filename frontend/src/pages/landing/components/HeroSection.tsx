@@ -1,9 +1,9 @@
 import { ArrowUpRight, Compass, TentTree, BadgeCheck, Mountain,} from "lucide-react";
-import heroImage from "../../../assets/hero-camping.jpg";
+import heroImage from "../../../images/hero-camping.jpg";
 
 function HeroSection(){
     return (
-        <section id="home" className="relative isolate flex min-h-[calc(100vh-80px)] items-center overflow-hidden bg-[#101512] bg-cover bg-center px-6 py-16 text-white md:px-12 lg:px-16"
+        <section id="home" className="relative isolate flex min-h-[calc(60vh-80px)] items-center overflow-hidden bg-[#101512] bg-cover bg-center px-6 py-16 text-white md:px-12 lg:px-16"
                 style={{ backgroundImage: `url(${heroImage})` }}>
 
           <div className="absolute inset-0 -z-10 bg-black/65" />

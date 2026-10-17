@@ -1,4 +1,4 @@
-import adventureImage from "../../../assets/morocco-adventure.jpg";
+import adventureImage from "../../../images/morocco-adventure.jpg";
 import { MapPin, ListChecks, MessageCircle, ArrowRight, Check } from "lucide-react";
 // import { useNavigate } from "react-router-dom";
 
@@ -29,7 +29,7 @@ export default function AdventureCompanion() {
   return (
     <section className="bg-[#0d100e] px-6 py-20 text-white md:px-12 lg:px-16">
       <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
-        <div className="relative min-h-[420px] overflow-hidden rounded-3xl bg-[#202521] md:min-h-[900px]">
+        <div className="relative min-h-[420px] overflow-hidden rounded-3xl bg-[#202521] md:min-h-[750px]">
           <img
             src={adventureImage}
             alt="A peaceful outdoor landscape in Morocco"
