@@ -6,7 +6,7 @@ const footerGroups = [
         title: "NAVIGATION",
         links: [
             {label: "Home", href: "#home"},
-            {label: "Destionation", href: "#destination"},
+            {label: "Destionation", href: "#destinations"},
             {label: "About", href: "#about"},
 
         ],
@@ -21,8 +21,8 @@ const footerGroups = [
     {
         title: "SUPPORT",
         links: [
-            {label: "contact", href:"#"},
-            {label: "help", href:"#"},
+            {label: "contact", href:"##"},
+            {label: "help", href:"##"},
             { label: "Privacy Policy", href: "/privacy-policy" },
             { label: "Terms of Service", href: "/terms-of-service" },
         ],

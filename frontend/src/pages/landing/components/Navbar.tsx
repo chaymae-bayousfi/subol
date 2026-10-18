@@ -5,7 +5,7 @@ import Dark_white from "../../../components/Dark_white";
 
 const navLinks = [
   { label: "Home", href: "#home", active: true },
-  { label: "Destinations", href: "#destination", active: false },
+  { label: "Destinations", href: "#destinations", active: false },
   { label: "Experiences", href: "#experiences", active: false },
   { label: "About Us", href: "#about", active: false },
 ];
