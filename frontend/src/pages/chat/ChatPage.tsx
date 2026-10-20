@@ -2,6 +2,8 @@
 import Navbar from "./components/navbar";
 import ChatHeader from "./components/ChatHeader";
 import {MessageList} from "./components/MessageList";
+import {InputBasic} from "./components/MessageInput";
+
 
 function Left_side() {
   return (
@@ -32,6 +34,10 @@ function Right_side() {
         <MessageList />
         
       </div>
+      <div className="border-t border-white/10 bg-white/5 p-4">
+        <InputBasic />
+      </div>
+      
     </main>
   );
 }
