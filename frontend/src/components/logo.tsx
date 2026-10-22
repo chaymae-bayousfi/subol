@@ -3,7 +3,7 @@ import { Mountain } from "lucide-react";
 export default function Logo() {
     return (
         <section>
-            <a href="/" className="flex shrink-0 items-center gap-2.5 no-underline" aria-label="Subol Morocco home"> 
+            <a href="/" className="flex shrink-0 items-center gap-2.5 no-underline" > 
                     <span className="relative flex h-11 w-11 items-center justify-center overflow-hidden rounded border border-[#405844] bg-[#1c3025] text-[#a6c8ac]">
                         <Mountain size={27} strokeWidth={1.4} />
 

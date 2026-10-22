@@ -1,4 +1,4 @@
-import Logo from "../../../components/logo"
+import Logo from "@/components/logo"
 import { Camera, AtSign, SquarePlay } from 'lucide-react';
 
 const footerGroups = [
@@ -53,7 +53,7 @@ export default function Footer(){
 
                         <div className="mt-5 flex items-center gap-2">
                             {socialLinks.map(({label, Icon, href}) => (
-                                <a key={label} href={href} aria-label={label}
+                                <a key={label} href={href}
                                     className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#2b302c] bg-[#1b201d] text-[#c4cac5] transition-colors hover:border-[#405844] hover:bg-[#26372b] hover:text-white"
                                 >
                                     <Icon size={18} strokeWidth={1.8} />

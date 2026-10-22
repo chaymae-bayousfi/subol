@@ -1,4 +1,4 @@
-import adventureImage from "../../../images/morocco-adventure.jpg";
+import adventureImage from "@/images/morocco-adventure.jpg";
 import { MapPin, ListChecks, MessageCircle, ArrowRight, Check } from "lucide-react";
 // import { useNavigate } from "react-router-dom";
 
@@ -40,7 +40,7 @@ export default function AdventureCompanion() {
 
           <div className="absolute bottom-5 left-5 right-5 rounded-2xl border border-white/10 bg-[#171a18]/95 p-5 backdrop-blur-sm sm:bottom-7 sm:left-7 sm:right-7 sm:flex sm:items-center sm:gap-4">
             <div className="mb-3 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#70401f] text-[#ffc39d] sm:mb-0">
-              <MapPin size={23} aria-hidden="true" />
+              <MapPin size={23}/>
             </div>
             <div>
               <p className="font-medium text-[#eeeeea]">Your Next Escape</p>
@@ -81,7 +81,7 @@ export default function AdventureCompanion() {
               return (
                 <article key={feature.title} className="flex gap-4">
                   <div className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1c3b2b] text-[#b5d8c0]">
-                    <Check size={18} aria-hidden="true" />
+                    <Check size={18} />
                   </div>
 
                   <div>
@@ -89,7 +89,6 @@ export default function AdventureCompanion() {
                       <Icon
                         size={18}
                         className="text-[#d9a17b]"
-                        aria-hidden="true"
                       />
                       <h3 className="text-base font-semibold text-[#e5e5e0] md:text-lg">
                         {feature.title}
@@ -110,7 +109,7 @@ export default function AdventureCompanion() {
             className="mt-9 inline-flex items-center gap-3 rounded-xl bg-[#1c3b2b] px-6 py-4 text-sm font-semibold tracking-wide text-[#d6e6d9] transition-colors hover:bg-[#28523b] focus:outline-none focus:ring-2 focus:ring-[#b5d8c0] focus:ring-offset-2 focus:ring-offset-[#0d100e]"
           >
             PREPARE FOR YOUR NEXT ADVENTURE
-            <ArrowRight size={18} aria-hidden="true" />
+            <ArrowRight size={18} />
           </button>
         </div>
       </div>

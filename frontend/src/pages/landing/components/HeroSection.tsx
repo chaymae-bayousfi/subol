@@ -1,5 +1,5 @@
 import { ArrowUpRight, Compass, TentTree, BadgeCheck, Mountain,} from "lucide-react";
-import heroImage from "../../../images/hero-camping.jpg";
+import heroImage from "@/images/hero-camping.jpg";
 
 function HeroSection(){
     return (

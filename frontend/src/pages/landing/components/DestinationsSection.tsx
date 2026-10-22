@@ -2,10 +2,10 @@
 // import { useNavigate } from "react-router-dom";
 // import { useAuth } from "../../../context/AuthContext";
 import { ArrowRight } from "lucide-react";
-import highAtlasImage from "../../../images/hero-camping.jpg";
-import saharaImage from "../../../images/sahara.png";
-import akchourImage from "../../../images/akchour.png";
-import ifraneImage from "../../../images/ifrane.png";
+import highAtlasImage from "@/images/hero-camping.jpg";
+import saharaImage from "@/images/sahara.png";
+import akchourImage from "@/images/akchour.png";
+import ifraneImage from "@/images/ifrane.png";
 
 const destinations = [
   {
@@ -70,7 +70,6 @@ export default function DestinationsSection() {
     >
       {/* Subtle background glow */}
       <div
-        aria-hidden="true"
         className="pointer-events-none absolute -top-32 left-1/3 h-80 w-80 rounded-full bg-[#344d39]/15 blur-3xl"
       />
 
@@ -138,7 +137,7 @@ export default function DestinationsSection() {
             className="inline-flex w-full items-center justify-center gap-3 rounded-xl border border-[#526b56]/50 bg-[#26372b] px-6 py-4 text-sm font-semibold tracking-wide text-[#e0e9e1] transition-colors hover:border-[#76917a] hover:bg-[#344b38] focus:outline-none focus:ring-2 focus:ring-[#b5d8c0] focus:ring-offset-2 focus:ring-offset-[#131b15] sm:w-auto sm:min-w-[360px]"
           >
             EXPLORE ALL MOROCCAN DESTINATIONS
-            <ArrowRight size={18} aria-hidden="true" />
+            <ArrowRight size={18} />
           </button>
         </div>
       </div>

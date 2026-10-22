@@ -18,14 +18,14 @@ export default function AuthLayout({
     quote,
 }: AuthLayoutProps){
     return(
-        <div className="min-h-screen bg-[#0c100e] text-[#e5e7e3]">
+        <div className="flex min-h-screen flex-col bg-[#0c100e] text-[#e5e7e3] ">
 
             <AuthHeader />
 
-            <main className="grid min-h-[calc(100vh-66px)] grid-cols-1 lg:grid-cols-2">
+            <main className="grid flex-1 grid-cols-1 lg:grid-cols-2">
 
                 
-            <section className="relative hidden min-h-[calc(100vh-66px)] overflow-hidden border-r border-[#29342c] lg:flex lg:flex-col">
+            <section className="relative hidden  overflow-hidden border-r border-[#29342c] lg:flex lg:flex-col">
                 <img
                     src={imageSrc}
                     alt="Moroccan outdoor adventure"
@@ -35,9 +35,17 @@ export default function AuthLayout({
                 <div className="absolute inset-0 bg-gradient-to-t from-[#080c09] via-[#080c09]/60 to-[#080c09]/20" />
 
                 <div className="relative z-10 flex flex-1 flex-col px-10 py-10 xl:px-14">
+
+                    <div className="flex justify-start">
+                        <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#101413]/90 px-3 py-1.5 text-[15px] font-medium uppercase tracking-[0.16em] text-[#d4d8d4]">
+                            <span className="h-2 w-2 shrink-0 rounded-full bg-[#e7a17b]" />
+                            BIVOUAC & EXPEDITIONS   
+                        </span>
+                    </div>
+                    
                     <div className="flex flex-1 flex-col justify-center">
                         <span className="inline-flex w-fit items-center gap-2 rounded-md border border-[#405844] bg-[#17271e]/80 px-3 py-2 text-xs uppercase tracking-widest text-[#c0d5c3]">
-                            <MountainSnow size={15} />
+                            <MountainSnow size="0.95rem" />
                             {subtitle}
                         </span>
 
@@ -54,7 +62,7 @@ export default function AuthLayout({
                     <div className="mt-8 border-t border-white/10 pt-6">
                         <div className="flex items-center gap-3">
                             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#405844] bg-[#17271e]/80">
-                            <MountainSnow size={18} className="text-[#a9c9ad]" />
+                            <MountainSnow size="1.15rem" className="text-[#a9c9ad]" />
                             </div>
 
                             <div>
@@ -79,8 +87,8 @@ export default function AuthLayout({
             </section>
 
 
-                <section className="flex items-center justify-center px-5 py-10 sm:px-8 lg:px-10 xl:px-14">
-                    <div className="w-full max-w-[520px]">
+                <section className="flex min-w-0 items-center justify-center px-5 py-8 lg:px-8 lg:py-10 xl:px-12">
+                    <div className="w-full max-w-2xl xl:max-w-3xl">
                         {children}
                     </div>
                 </section>

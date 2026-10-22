@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {  UserRound, Menu, X,} from "lucide-react";
-import Logo from "../../../components/logo";
-import Dark_white from "../../../components/Dark_white";
+import Logo from "@/components/logo";
+import Dark_white from "@/components/Dark_white";
 
 const navLinks = [
   { label: "Home", href: "#home", active: true },
@@ -20,7 +20,6 @@ function Navbar(){
                 <nav className="hidden items-center gap-1 rounded-xl border border-[#252b27] bg-[#151916] p-1.5 md:flex">
                   {navLinks.map((link)=> (
                     <a key={link.label} href={link.href} 
-                        aria-current={link.active ? "page" : undefined} 
                         className={`rounded-lg px-4 py-4 text-xs font-medium uppercase tracking-[1px] transition-colors lg:px-5 lg:text-sm ${
                           link.active
                             ? "bg-[#1d3b2a] text-[#91b29a]"
@@ -43,13 +42,11 @@ function Navbar(){
                     Get Started
                   </a>
 
-                  <a href="/profile" aria-label="Your profile" className="flex h-10 w-10 items-center justify-center rounded-full bg-[#b5d4bc] text-[#20382a] transition hover:scale-105">
+                  <a href="##"  className="flex h-10 w-10 items-center justify-center rounded-full bg-[#b5d4bc] text-[#20382a] transition hover:scale-105">
                     <UserRound size={21}/>
                   </a>
 
                   <button type="button" 
-                          aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"} 
-                          aria-expanded={isMobileMenuOpen}  
                           onClick={()=>setIsMobileMenuOpen(!isMobileMenuOpen)}
                           className="flex items-center justify-center rounded-lg border border-[#343b36] p-2 text-white md:hidden"
                   >

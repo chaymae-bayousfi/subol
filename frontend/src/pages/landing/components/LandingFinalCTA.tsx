@@ -5,7 +5,6 @@ export default function LandingFinalCTA() {
     <section className="relative overflow-hidden bg-[#0b0f0d] px-4 py-20 sm:px-6 lg:py-28 border border-[#2e3934]">
       {/* Subtle topographic lines */}
       <svg
-        aria-hidden="true"
         className="pointer-events-none absolute inset-0 h-full w-full text-white/[0.08]"
         viewBox="0 0 1440 600"
         preserveAspectRatio="none"
@@ -53,12 +52,12 @@ export default function LandingFinalCTA() {
             <CheckCircle2 className="h-4 w-4 text-[#a8c5b2]" />
             Free account
           </span>
-          <span className="hidden text-white/20 sm:inline" aria-hidden="true">•</span>
+          <span className="hidden text-white/20 sm:inline" >•</span>
           <span className="inline-flex items-center gap-2">
             <CreditCard className="h-4 w-4 text-[#a8c5b2]" />
             No credit card required
           </span>
-          <span className="hidden text-white/20 sm:inline" aria-hidden="true">•</span>
+          <span className="hidden text-white/20 sm:inline" >•</span>
           <span className="inline-flex items-center gap-2">
             <Zap className="h-4 w-4 text-[#a8c5b2]" />
             Plan your next adventure

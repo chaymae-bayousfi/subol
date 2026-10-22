@@ -1,0 +1,64 @@
+services:
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: frontend
+    restart: unless-stopped
+    env_file:
+      - .env
+    networks:
+      - trip_network
+    
+  backend:
+    build:
+      context: ./backend
+    container_name: backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    networks:
+      - trip_network
+
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - trip_network
+
+  
+#nginx:
+#    build:
+#      context: ./nginx
+#    container_name: nginx
+#    restart: unless-stopped
+#    ports:
+#      - "443:443"
+#    depends_on:
+#      - frontend
+#      - backend
+#    env_file:
+#      - .env
+#    networks:
+#      - trip_network
+
+volumes:
+  postgres_data:
+
+networks:
+  trip_network:
+    driver: bridge
