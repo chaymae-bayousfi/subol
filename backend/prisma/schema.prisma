@@ -41,7 +41,7 @@ model Profile {
   userId    String @unique @db.Uuid
   firstName String
   lastName  String
-  username  String  @unique
+  userName  String  @unique
   bio       String? @db.Text
   avatarUrl String?
   location  String?

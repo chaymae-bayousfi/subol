@@ -102,7 +102,7 @@ export const ProfileScalarFieldEnum = {
   userId: 'userId',
   firstName: 'firstName',
   lastName: 'lastName',
-  username: 'username',
+  userName: 'userName',
   bio: 'bio',
   avatarUrl: 'avatarUrl',
   location: 'location',
