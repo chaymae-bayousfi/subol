@@ -1,6 +1,5 @@
 import heroImage from "../../../assets/explore-hero.jpg"
 import { Compass } from 'lucide-react';
-import DestinationFilters from "./DestinationFilters";
 
 function ExploreHero(){
     return(
