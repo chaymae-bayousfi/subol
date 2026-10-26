@@ -46,7 +46,7 @@ export class TripsService {
 						id : true,
 						profile: {
 							select: {
-								username: true,
+								userName: true,
 								firstName: true,
 								lastName: true,
 								avatarUrl: true,
@@ -67,7 +67,7 @@ export class TripsService {
 						id : true,
 						profile: {
 							select: {
-								username: true,
+								userName: true,
 								firstName: true,
 								lastName: true,
 								avatarUrl: true,

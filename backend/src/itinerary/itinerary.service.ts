@@ -1,0 +1,104 @@
+import { UpdateItineraryItemDto } from './dto/update-itinerary-item.dto';
+import { CreateItineraryItemDto } from './dto/create-itinerary-item.dto';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+
+@Injectable()
+export class ItineraryService {
+	constructor(private readonly prisma:PrismaService) {}
+
+
+	private async findTrip (tripid : string) {
+		const trip = await this.prisma.trip.findUnique({
+			where: {id : tripid},
+		});
+		if (!trip){
+			throw new NotFoundException('Trip not Found');
+		}
+		return trip;
+	}
+
+
+	// Validate Dates
+	private validateDates(tripsStart : Date, tripEnd : Date,
+		itineraryStart : Date, itineraryEnd : Date )
+	{
+
+		if (itineraryEnd <= itineraryStart)
+		{
+			throw new BadRequestException('End time should be after start time',);
+		}
+
+		if (itineraryStart < tripsStart || itineraryEnd > tripEnd)
+		{
+			throw new BadRequestException('itinerary dates must be within the trip dates',);
+		}
+	}
+
+	async create(tripid : string, createItineraryItemDto : CreateItineraryItemDto) {
+
+		// check first if the trip exist
+		const trip =  await this.findTrip(tripid);
+
+		const startAt = new Date (createItineraryItemDto.startAt);
+		const endAt = new Date (createItineraryItemDto.endAt);
+
+		this.validateDates(trip.startDate, trip.endDate, startAt, endAt);
+
+		return this.prisma.itineraryItem.create({
+			data: {
+				title : createItineraryItemDto.title,
+				destination: createItineraryItemDto.destination,
+				activity: createItineraryItemDto.activity,
+				description:createItineraryItemDto.description,
+				startAt,
+				endAt,
+				order : createItineraryItemDto.order,
+				tripId: trip.id,
+			},
+		});
+	}
+
+	async findAll(tripid : string) {
+
+		const trip = await this.findTrip(tripid);
+
+		return this.prisma.itineraryItem.findMany({
+			where : {tripId : tripid},
+			orderBy: {order : 'asc'},
+		});
+
+	}
+
+	async findOne(tripid : string, id : string) {
+		const trip = await this.findTrip(tripid);
+
+		const item = await this.prisma.itineraryItem.findFirst({
+			where :{
+				tripId: tripid,
+				id : id,
+			},
+		});
+
+		if (!item) {
+			throw new NotFoundException('Itinerary item not found for this trip',);
+		}
+		return item;
+	}
+
+	async update(tripId: string, id : string, updataData : UpdateItineraryItemDto) {
+		const trip = await this.findTrip(tripId);
+		const item = await this.prisma.itineraryItem.findFirst({
+			where :{
+				tripId: tripId,
+				id : id,
+			},
+		});
+
+		if (!item) {
+			throw new NotFoundException('Itinerary item not found for this trip',);
+		}
+
+
+	}
+}

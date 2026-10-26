@@ -403,7 +403,6 @@ export const ModelName = {
   Trip: 'Trip',
   ItineraryItem: 'ItineraryItem',
   TripParticipant: 'TripParticipant'
-  Profile: 'Profile'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -936,7 +935,7 @@ export const ProfileScalarFieldEnum = {
   userId: 'userId',
   firstName: 'firstName',
   lastName: 'lastName',
-  username: 'username',
+  userName: 'userName',
   bio: 'bio',
   avatarUrl: 'avatarUrl',
   location: 'location',
