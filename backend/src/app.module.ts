@@ -1,7 +1,10 @@
+
 import { Module } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { TripsModule } from './trips/trips.module';
+import {ConfigModule} from '@nestjs/config';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -13,7 +16,11 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       appKey: 'YOUR_APP_KEY',
       appSecret: 'YOUR_APP_SECRET',
       serviceId: 'backend',
+    }), ConfigModule .forRoot({
+      isGlobal: true,
+      envFilePath: '../.env',
     }),
+    TripsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

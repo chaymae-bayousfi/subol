@@ -12,8 +12,6 @@ datasource db {
   provider = "postgresql"
 }
 
-
-
 enum TripDifficulty {
   BEGINNER
   INTERMEDIATE
@@ -34,73 +32,99 @@ enum ParticipantStatus {
   REJECTED
 }
 
+model Role {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  description String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users User[]
+}
+
 model User {
-  id  String  @id @default(cuid())
-  email String @unique
-  displayName String?
-  passwordHash String?
-  avatarUrl     String?
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @unique
+  passwordHash String
+  roleId       String    @db.Uuid
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
 
-  createdTrips  Trip[]  @relation("TripCreator")
-  tripParticipations  TripParticipant[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  role               Role              @relation(fields: [roleId], references: [id])
+  profile            Profile?
+  createdTrips       Trip[]            @relation("TripCreator")
+  tripParticipations TripParticipant[]
+}
 
+model Profile {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @db.Uuid
+  firstName String
+  lastName  String
+  username  String   @unique
+  bio       String?  @db.Text
+  avatarUrl String?
+  location  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
 }
 
 model Trip {
-  id    String    @id   @default(cuid())
-  title String
+  id          String     @id @default(uuid()) @db.Uuid
+  title       String
   description String?
   startDate   DateTime
   endDate     DateTime
-  status      TripStatus  @default(DRAFT)
+  status      TripStatus @default(DRAFT)
 
+  creatorId      String @db.Uuid
+  creator        User              @relation("TripCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  itineraryItems ItineraryItem[]
+  participants   TripParticipant[]
 
-  creatorId   String
-  creator User  @relation("TripCreator", fields: [creatorId], references: [id], onDelete: Cascade)
-  itineraryItems  ItineraryItem[]
-  participants    TripParticipant[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-
-  maxParticipants   Int @default(15)
-  difficulty    TripDifficulty  @default(BEGINNER)
+  maxParticipants Int            @default(15)
+  difficulty      TripDifficulty @default(BEGINNER)
 
   @@index([creatorId])
 }
 
 model ItineraryItem {
-  id    String  @id   @default(cuid())
-  title   String
-  destination  String
-  activity      String
-  description   String?
-  startAt       DateTime
-  endAt         DateTime
-  order         Int
+  id          String   @id @default(uuid()) @db.Uuid
+  title       String
+  destination String
+  activity    String
+  description String?
+  startAt     DateTime
+  endAt       DateTime
+  order       Int
 
-  tripId        String
-  trip    Trip  @relation(fields: [tripId], references: [id], onDelete: Cascade)
-  
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  tripId String @db.Uuid
+  trip   Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([tripId, order])
 }
 
 model TripParticipant {
-  userId    String
-  tripId    String
+  userId String @db.Uuid
+  tripId String @db.Uuid
 
-  status  ParticipantStatus   @default(PENDING)
+  status ParticipantStatus @default(PENDING)
 
-  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  trip  Trip  @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
 
-  joinedAt  DateTime    @default(now())
+  joinedAt DateTime @default(now())
 
   @@id([userId, tripId])
   @@index([tripId])
