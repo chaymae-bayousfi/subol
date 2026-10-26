@@ -6,6 +6,8 @@ import { AppService } from './app.service';
 import { TripsModule } from './trips/trips.module';
 import {ConfigModule} from '@nestjs/config';
 
+import { PrismaModule } from './prisma/prisma.module';
+
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
@@ -21,6 +23,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       envFilePath: '../.env',
     }),
     TripsModule,
+
+    PrismaModule,
   ],
   controllers: [AppController],
   providers: [AppService],

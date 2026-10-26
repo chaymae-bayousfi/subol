@@ -403,6 +403,7 @@ export const ModelName = {
   Trip: 'Trip',
   ItineraryItem: 'ItineraryItem',
   TripParticipant: 'TripParticipant'
+  Profile: 'Profile'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
