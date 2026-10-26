@@ -11,7 +11,7 @@ services:
       - "2000:4173"
     networks:
       - trip_network
-    
+
   backend:
     build:
       context: ./backend
@@ -37,7 +37,7 @@ services:
     env_file:
       - .env
     ports:
-      - "4000:5432"
+      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -48,7 +48,7 @@ services:
     networks:
       - trip_network
 
-  
+
 #nginx:
 #    build:
 #      context: ./nginx

@@ -54,3 +54,18 @@ export type User = Prisma.UserModel
  * 
  */
 export type Profile = Prisma.ProfileModel
+/**
+ * Model Trip
+ * 
+ */
+export type Trip = Prisma.TripModel
+/**
+ * Model ItineraryItem
+ * 
+ */
+export type ItineraryItem = Prisma.ItineraryItemModel
+/**
+ * Model TripParticipant
+ * 
+ */
+export type TripParticipant = Prisma.TripParticipantModel
