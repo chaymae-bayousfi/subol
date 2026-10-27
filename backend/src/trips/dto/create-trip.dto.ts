@@ -6,7 +6,7 @@ import { TripDifficulty } from "../../generated/prisma/enums";
 export class CreateTripDto{
 	// to remove once the authetification is implemented !!!!!
 	@IsUUID()
-	creatorId:string;
+	creatorId!:string;
 
 
 
@@ -14,7 +14,7 @@ export class CreateTripDto{
 	@IsNotEmpty()
 	@MinLength(3)
 	@MaxLength(100)
-	title: string;
+	title!: string;
 
 
 	@IsOptional()
@@ -24,17 +24,17 @@ export class CreateTripDto{
 
 
 	@IsDateString()
-	startDate:string;
+	startDate!:string;
 
 
 	@IsDateString()
-	endDate: string;
+	endDate!: string;
 
 	@IsInt()
 	@Min(1)
 	@Max(100)
-	maxParticipants: number;
+	maxParticipants?: number;
 
 	@IsEnum(TripDifficulty)
-	difficulty:'BEGINNER'| 'INTERMEDIATE'|'EXPERT'
+	difficulty?:'BEGINNER'| 'INTERMEDIATE'|'EXPERT'
 }
