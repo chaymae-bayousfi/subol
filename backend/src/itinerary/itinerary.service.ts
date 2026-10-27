@@ -86,19 +86,19 @@ export class ItineraryService {
 		return item;
 	}
 
-	async update(tripId: string, id : string, updataData : UpdateItineraryItemDto) {
-		const trip = await this.findTrip(tripId);
-		const item = await this.prisma.itineraryItem.findFirst({
-			where :{
-				tripId: tripId,
-				id : id,
-			},
-		});
+	// async update(tripId: string, id : string, updataData : UpdateItineraryItemDto) {
+	// 	const trip = await this.findTrip(tripId);
+	// 	const item = await this.prisma.itineraryItem.findFirst({
+	// 		where :{
+	// 			tripId: tripId,
+	// 			id : id,
+	// 		},
+	// 	});
 
-		if (!item) {
-			throw new NotFoundException('Itinerary item not found for this trip',);
-		}
+	// 	if (!item) {
+	// 		throw new NotFoundException('Itinerary item not found for this trip',);
+	// 	}
 
 
-	}
+	// }
 }

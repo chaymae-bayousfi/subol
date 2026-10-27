@@ -27,9 +27,9 @@ export class ItineraryController {
 		return this.itineraryService.findOne(tripid, id);
 	}
 
-	@Patch(':id')
-	update(@Param('tripId') tripId : string, @Param('id') id :string, @Body() updataData : UpdateItineraryItemDto) {
-		return this.itineraryService.update(tripId, id, updataData);
-	}
+	// @Patch(':id')
+	// update(@Param('tripId') tripId : string, @Param('id') id :string, @Body() updataData : UpdateItineraryItemDto) {
+	// 	return this.itineraryService.update(tripId, id, updataData);
+	// }
 
 }
