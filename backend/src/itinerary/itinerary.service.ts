@@ -12,6 +12,7 @@ export class ItineraryService {
 		const trip = await this.prisma.trip.findUnique({
 			where: {id : tripid},
 		});
+		
 		if (!trip){
 			throw new NotFoundException('Trip not Found');
 		}
@@ -86,19 +87,53 @@ export class ItineraryService {
 		return item;
 	}
 
-	// async update(tripId: string, id : string, updataData : UpdateItineraryItemDto) {
-	// 	const trip = await this.findTrip(tripId);
-	// 	const item = await this.prisma.itineraryItem.findFirst({
-	// 		where :{
-	// 			tripId: tripId,
-	// 			id : id,
-	// 		},
-	// 	});
+	async update(tripId: string, id : string, updateaData : UpdateItineraryItemDto) {
+		const trip = await this.findTrip(tripId);
+		const item = await this.prisma.itineraryItem.findFirst({
+			where :{
+				tripId: tripId,
+				id : id,
+			},
+		});
 
-	// 	if (!item) {
-	// 		throw new NotFoundException('Itinerary item not found for this trip',);
-	// 	}
+		if (!item) {
+			throw new NotFoundException('Itinerary item not found for this trip',);
+		}
+
+			const startDate = updateaData.startAt ? new Date(updateaData.startAt) : item.startAt;
+
+		const endDate = updateaData.endAt ? new Date(updateaData.endAt) : item.endAt;
 
 
-	// }
+		this.validateDates(trip.startDate, trip.endDate, startDate, endDate);
+
+		return this.prisma.itineraryItem.update({
+			where : {id: item.id},
+			data : {
+				title : updateaData.title,
+				description : updateaData.description,
+				destination : updateaData.destination,
+				activity : updateaData.activity,
+				startAt : startDate,
+				endAt :endDate,
+				order : updateaData.order,
+			}
+		});
+	}
+
+	async remove(tripId : string, id : string) {
+		const trip = await this.findTrip(tripId);
+		const item = await this.prisma.itineraryItem.findFirst({
+			where :{
+				tripId: tripId,
+				id : id,
+			},
+		});
+
+		if (!item) {
+			throw new NotFoundException('Itinerary item not found for this trip',);
+		}
+
+		return this.prisma.itineraryItem.delete({where : {id : item.id}});
+	}
 }

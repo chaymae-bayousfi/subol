@@ -15,7 +15,7 @@ export class TripsController {
 	}
 
 	@Get()
-	agetTrips() {
+	getTrips() {
 		return this.tripsService.findAll();
 	}
 

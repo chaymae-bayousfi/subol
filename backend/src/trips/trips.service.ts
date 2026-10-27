@@ -75,11 +75,22 @@ export class TripsService {
 						},
 					},
 				},
-				ItineraryItem: {
-					orderBy: {
-						order : 'asc',
+				itineraryItems: {
+					orderBy : {
+						order :'asc',
+
 					},
 				},
+				// itineraryItems: {
+				// 	select : {
+				// 		title : true,
+				// 		destination: true,
+				// 		activity : true,
+				// 		description: true,
+				// 		startAt: true,
+				// 		endAt: true,
+				// 	},
+				// },
 			},
 		});
 
@@ -104,12 +115,15 @@ export class TripsService {
 		if (endDate <= startDate) {
 			throw new BadRequestException('End date must be after start date');
 		}
+
 		return this.prisma.trip.update({
 			where: { id },
 			data: {
-				...updatedData,
-				...(updatedData.startDate && { startDate}),
-				...(updatedData.endDate &&  {endDate}),
+				title : updatedData.title,
+				description: updatedData.description,
+				destination: updatedData.destination,
+				startDate: startDate,
+				endDate: endDate,
 			},
 		});
 	}
@@ -118,9 +132,10 @@ export class TripsService {
 		const trip = await this.prisma.trip.findUnique({
 			where : {id}
 		});
+
 		if (!trip){
 			throw new NotFoundException('Trips not found');
 		}
-		return this.prisma.trip.delete({where : {id}});
+		return this.prisma.trip.delete({where : {id : id}});
 	}
 }
