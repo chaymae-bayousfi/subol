@@ -47,6 +47,17 @@ function DestinationFilters(){
             <ChevronDown size={18} 
             className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white" />
             </div>
+            <div className="relative flex flex-1 items-center">
+            <select className="appearance-none w-full rounded-xl outline-none bg-[#191e1b] px-8 py-4 pr-12 text-white"> 
+                    <option>Season</option>
+                    <option>Spring</option>
+                    <option>Summer</option>
+                    <option>Autumn</option>
+                    <option>Winter</option>
+            </select>
+            <ChevronDown size={18} 
+            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white" />
+            </div>
             </div>
     </section>
             );
