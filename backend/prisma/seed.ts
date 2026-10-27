@@ -48,7 +48,7 @@ async function main() {
         userId: user.id,
         firstName: 'Test',
         lastName: 'User',
-        username: 'testuser',
+        userName: 'testuser',
         bio: 'Test account for the trips API',
         location: 'Morocco',
       },
@@ -58,7 +58,7 @@ async function main() {
     console.log('Role:', role.name);
     console.log('User ID:', user.id);
     console.log('Email:', user.email);
-    console.log('Profile username:', profile.username);
+    console.log('Profile userName:', profile.userName);
     console.log('\nUse this User ID as creatorId when testing POST /trips.');
   } finally {
     await prisma.$disconnect();
