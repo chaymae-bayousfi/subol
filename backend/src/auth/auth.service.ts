@@ -4,13 +4,16 @@ import { LoginDto } from "./dto/login.dto";
 
 import { PrismaService } from "../prisma/prisma.service";
 import * as bcrypt from 'bcrypt';
+import { JwtService } from "@nestjs/jwt";
 import { profile } from "console";
 import { first } from "rxjs";
 
 @Injectable()
 export class AuthService {
 
-    constructor(private readonly prisma: PrismaService){}
+    constructor(private readonly prisma: PrismaService,
+                private readonly jwtService: JwtService,
+    ){}
 
     async register(data: RegisterDto){
 
@@ -70,7 +73,7 @@ export class AuthService {
                 role: user.role.name,
                 profile:{
                     firstName: user.profile?.firstName,
-                    lastName: user.profile?.lastName,
+                    lastNmae: user.profile?.lastName,
                     userName: user.profile?.userName,
                 }
             }
@@ -95,9 +98,14 @@ export class AuthService {
             throw new UnauthorizedException('Invalide credentials');
         }
 
+        const payload = {
+            sub: user.id,
+        };
+        const accessToken = await this.jwtService.signAsync(payload);
+
         return {
             message: 'Login successful',
-            userId: user.id,
+            access_token: accessToken,
         };
     }
 }

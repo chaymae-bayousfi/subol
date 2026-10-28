@@ -1,7 +1,9 @@
-import {Body, Controller, Post} from '@nestjs/common';
+import {Body, Controller, Get, Post, Req, UseGuards} from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { AuthService } from './auth.service';
+import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import type { AuthenticatedRequest } from './authenticated-request.interface';
 
 @Controller('auth')
 export class AuthController {
@@ -16,5 +18,15 @@ export class AuthController {
     @Post('login')
     login(@Body() data:LoginDto) {
         return this.authservice.login(data);
+    }
+
+    @Get('me')
+    @UseGuards(JwtAuthGuard)
+    getMe(@Req() request: AuthenticatedRequest) {
+
+        return {
+            message: 'Authenticated user',
+            userId: request.user?.id,
+        };
     }
 }

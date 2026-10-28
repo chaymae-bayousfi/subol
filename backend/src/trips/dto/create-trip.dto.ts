@@ -22,13 +22,6 @@ export class CreateTripDto{
 	@MaxLength(2000)
 	description?: string;
 
-
-	@IsString()
-	@IsNotEmpty()
-	@MinLength(3)
-	@MaxLength(50)
-	destination : string;
-
 	@IsDateString()
 	startDate!:string;
 

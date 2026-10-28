@@ -29,7 +29,6 @@ export class TripsService {
 				...createTripDto,
 				startDate,
 				endDate,
-
 			},
 		});
 	}
@@ -121,7 +120,6 @@ export class TripsService {
 			data: {
 				title : updatedData.title,
 				description: updatedData.description,
-				destination: updatedData.destination,
 				startDate: startDate,
 				endDate: endDate,
 			},
