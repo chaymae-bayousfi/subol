@@ -1,6 +1,6 @@
 import { UpdateItineraryItemDto } from './dto/update-itinerary-item.dto';
 import { CreateItineraryItemDto } from './dto/create-itinerary-item.dto';
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -12,7 +12,7 @@ export class ItineraryService {
 		const trip = await this.prisma.trip.findUnique({
 			where: {id : tripid},
 		});
-		
+
 		if (!trip){
 			throw new NotFoundException('Trip not Found');
 		}
@@ -36,10 +36,14 @@ export class ItineraryService {
 		}
 	}
 
-	async create(tripid : string, createItineraryItemDto : CreateItineraryItemDto) {
+	async create(tripid : string, createItineraryItemDto : CreateItineraryItemDto, requesterId	:string) {
 
 		// check first if the trip exist
 		const trip =  await this.findTrip(tripid);
+		if (trip.creatorId !== requesterId)
+		{
+			throw new ForbiddenException('Your are not allowed to create an itinerary');
+		}
 
 		const startAt = new Date (createItineraryItemDto.startAt);
 		const endAt = new Date (createItineraryItemDto.endAt);
@@ -87,7 +91,7 @@ export class ItineraryService {
 		return item;
 	}
 
-	async update(tripId: string, id : string, updateaData : UpdateItineraryItemDto) {
+	async update(tripId: string, id : string, updateaData : UpdateItineraryItemDto, requesterId	:string) {
 		const trip = await this.findTrip(tripId);
 		const item = await this.prisma.itineraryItem.findFirst({
 			where :{
@@ -100,7 +104,13 @@ export class ItineraryService {
 			throw new NotFoundException('Itinerary item not found for this trip',);
 		}
 
-			const startDate = updateaData.startAt ? new Date(updateaData.startAt) : item.startAt;
+		if (trip.creatorId !== requesterId)
+		{
+			throw new ForbiddenException('Your are not allowed to modify  an itinerary');
+		}
+
+
+		const startDate = updateaData.startAt ? new Date(updateaData.startAt) : item.startAt;
 
 		const endDate = updateaData.endAt ? new Date(updateaData.endAt) : item.endAt;
 
@@ -121,7 +131,7 @@ export class ItineraryService {
 		});
 	}
 
-	async remove(tripId : string, id : string) {
+	async remove(tripId : string, id : string, requesterId	:string) {
 		const trip = await this.findTrip(tripId);
 		const item = await this.prisma.itineraryItem.findFirst({
 			where :{
@@ -132,6 +142,11 @@ export class ItineraryService {
 
 		if (!item) {
 			throw new NotFoundException('Itinerary item not found for this trip',);
+		}
+
+		if (trip.creatorId !== requesterId)
+		{
+			throw new ForbiddenException('Your are not allowed to remove  an itinerary');
 		}
 
 		return this.prisma.itineraryItem.delete({where : {id : item.id}});

@@ -1,5 +1,5 @@
 import { CreateTripDto } from './dto/create-trip.dto';
-import { Injectable, NotFoundException , BadRequestException} from '@nestjs/common';
+import { Injectable, NotFoundException , BadRequestException, ForbiddenException} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateTripDto } from './dto/update-trip.dto';
 
@@ -100,13 +100,18 @@ export class TripsService {
 	}
 
 
-	async update(id : string, updatedData: UpdateTripDto) {
+	async update(id : string, updatedData: UpdateTripDto, requesterId	: string) {
 		const trip = await this.prisma.trip.findUnique({
 			where : {id}
 		});
 		if (!trip){
 			throw new NotFoundException('Trips not found');
 		}
+		if (trip.creatorId !== requesterId)
+		{
+			throw new ForbiddenException('Your are not allowed to update this trip');
+		}
+
 		const startDate = updatedData.startDate ? new Date(updatedData.startDate) : trip.startDate;
 
 		const endDate = updatedData.endDate ? new Date(updatedData.endDate) : trip.endDate;
@@ -122,11 +127,13 @@ export class TripsService {
 				description: updatedData.description,
 				startDate: startDate,
 				endDate: endDate,
+				status: updatedData.status,
+				difficulty: updatedData.difficulty,
 			},
 		});
 	}
 
-	async remove(id : string) {
+	async remove(id : string, requesterId : string) {
 		const trip = await this.prisma.trip.findUnique({
 			where : {id}
 		});
@@ -134,6 +141,12 @@ export class TripsService {
 		if (!trip){
 			throw new NotFoundException('Trips not found');
 		}
+
+		if (trip.creatorId !== requesterId)
+		{
+			throw new ForbiddenException('Your are not allowed to remove this trip');
+		}
+
 		return this.prisma.trip.delete({where : {id : id}});
 	}
 }
