@@ -34,6 +34,7 @@ model User {
 
   role          Role    @relation(fields: [roleId], references: [id])
   profile       Profile?
+  session       Session[]
 }
 
 model Profile {
@@ -49,4 +50,16 @@ model Profile {
   updatedAt DateTime @updatedAt
 
   user      User     @relation(fields: [userId], references: [id])
+}
+
+model Session {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])////??
 }

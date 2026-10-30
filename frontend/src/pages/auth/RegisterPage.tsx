@@ -100,6 +100,7 @@ export default function RegisterPage(){
             headers: {
                "content-type": "application/json",
             },
+            credentials: "include",
             body: JSON.stringify(registerData),
          });
          console.log("status: ",response.status);

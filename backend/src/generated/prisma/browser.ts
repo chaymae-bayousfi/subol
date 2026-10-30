@@ -32,3 +32,8 @@ export type User = Prisma.UserModel
  * 
  */
 export type Profile = Prisma.ProfileModel
+/**
+ * Model Session
+ * 
+ */
+export type Session = Prisma.SessionModel

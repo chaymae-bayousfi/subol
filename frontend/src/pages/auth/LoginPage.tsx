@@ -81,6 +81,7 @@ export default function LoginPage(){
                 headers: {
                     "content-type": "application/json",
                 },
+                credentials: "include",
                 body: JSON.stringify(loginData),
             });
             console.log("status: ",response.status);

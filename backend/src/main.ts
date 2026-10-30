@@ -9,6 +9,7 @@ async function bootstrap() {
 
   app.enableCors({
     origin: 'http://localhost:2000',
+    credentials: true,
   });
 
   app.useGlobalPipes(

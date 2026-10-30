@@ -5,8 +5,7 @@ import { LoginDto } from "./dto/login.dto";
 import { PrismaService } from "../prisma/prisma.service";
 import * as bcrypt from 'bcrypt';
 import { JwtService } from "@nestjs/jwt";
-import { profile } from "console";
-import { first } from "rxjs";
+import { randomBytes, createHash } from "node:crypto";
 
 @Injectable()
 export class AuthService {
@@ -98,14 +97,28 @@ export class AuthService {
             throw new UnauthorizedException('Invalide credentials');
         }
 
+        //accessToken
         const payload = {
             sub: user.id,
         };
         const accessToken = await this.jwtService.signAsync(payload);
 
+        //refreshToken
+        const refreshToken = randomBytes(32).toString("hex");
+        const tokenHash = createHash("sha256").update(refreshToken).digest("hex");
+        const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+        await this.prisma.session.create({
+            data: {
+                userId: user.id,
+                tokenHash,
+                expiresAt,
+            },
+        });
+
         return {
             message: 'Login successful',
             access_token: accessToken,
+            refreshToken,
         };
     }
 }
