@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule, ObserveInstrument } from './app.module';
 import {ValidationPipe} from '@nestjs/common';
+import { PrismaClientExceptionFilter } from './prisma/prisma-client-exception.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -13,6 +14,10 @@ async function bootstrap() {
     transform: true,
   }),
   );
+
+  
+  app.useGlobalFilters(new PrismaClientExceptionFilter());
+
 
   app.enableCors({
     origin: 'http://localhost:5173',

@@ -14,8 +14,8 @@ export class TripsController {
 
 
 	@Post()
-	create(@Body() createTripDto : CreateTripDto) {
-		return this.tripsService.create(createTripDto);
+	create(@Body() createTripDto : CreateTripDto,  @Req() request : AuthenticatedRequest ) {
+		return this.tripsService.create(createTripDto, request.user!.id);
 	}
 
 	@Get()

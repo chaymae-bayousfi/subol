@@ -4,11 +4,6 @@ import { IsDateString, IsEnum, IsInt, IsNotEmpty,
 import { TripDifficulty, TripStatus } from "../../generated/prisma/enums";
 
 export class CreateTripDto{
-	// to remove once the authetification is implemented !!!!!
-	@IsUUID()
-	creatorId!:string;
-
-
 
 	@IsString()
 	@IsNotEmpty()

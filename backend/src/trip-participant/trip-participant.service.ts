@@ -4,7 +4,6 @@ import { ConflictException, ForbiddenException, Injectable } from '@nestjs/commo
 import { PrismaService } from '../prisma/prisma.service';
 import { NotFoundException, BadRequestException } from '@nestjs/common';
 import { ParticipantStatus, TripStatus } from '../generated/prisma/enums';
-import { CreateTripParticipantDto } from './dto/create-trip-participant.dto';
 
 
 
@@ -64,12 +63,16 @@ export class TripParticipantService {
 			throw new BadRequestException('This trip is already full');
 		}
 
-		return this.prisma.tripParticipant.create({
+		const request =  await this.prisma.tripParticipant.create({
 			data: {
 				userId,
 				tripId,
 				status : ParticipantStatus.PENDING,
 			}
+		});
+		return ({
+			message : "Join Request submitted successfully",
+			request,
 		});
 	}
 
@@ -184,14 +187,17 @@ export class TripParticipantService {
 			}
 		}
 
-
-
-		return this.prisma.tripParticipant.update({
+		const updated = await this.prisma.tripParticipant.update({
 			where :
 			{
 				userId_tripId : {userId, tripId},
 			},
 			data : {status : updateData.status},
+		});
+
+		return ({
+			message : updateData.status === ParticipantStatus.ACCEPTED ? 'Join request approved successfully' : 'Join request rejected successfully',
+			updated,
 		});
 	}
 
@@ -207,18 +213,23 @@ export class TripParticipantService {
 		const existing = await this.prisma.tripParticipant.findUnique({
 			where : {
 				userId_tripId : {userId, tripId},
+				status : ParticipantStatus.ACCEPTED,
 			},
 		});
 
 		if (!existing)
 		{
-			throw new BadRequestException('Participant record not Found');
+			throw new NotFoundException('Participant record not Found');
 		}
 
-		return this.prisma.tripParticipant.delete({
+		await this.prisma.tripParticipant.delete({
 			where : {
 				userId_tripId : {userId, tripId},
 			},
+		});
+
+		return ({
+			message : 'Participant removed successfully',
 		});
 	}
 }

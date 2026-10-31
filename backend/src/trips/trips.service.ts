@@ -8,7 +8,7 @@ export class TripsService {
 	constructor(private readonly prisma: PrismaService) {}
 
 
-	async create(createTripDto: CreateTripDto) {
+	async create(createTripDto: CreateTripDto, requesterId	: string) {
 		const startDate = new Date(createTripDto.startDate);
 		const endDate = new Date(createTripDto.endDate);
 
@@ -16,20 +16,19 @@ export class TripsService {
 			throw new BadRequestException('End date must be after start date');
 		}
 
-		const creator = await this.prisma.user.findUnique({
-			where: {id: createTripDto.creatorId},
-		});
 
-		if (!creator){
-			throw new NotFoundException('user not found');
-		}
-
-		return this.prisma.trip.create({
+		const trip = await this.prisma.trip.create({
 			data: {
 				...createTripDto,
 				startDate,
 				endDate,
+				creatorId: requesterId
 			},
+		});
+
+		return ({
+			message: "Trip created successfuly",
+			trip,
 		});
 	}
 
@@ -120,7 +119,7 @@ export class TripsService {
 			throw new BadRequestException('End date must be after start date');
 		}
 
-		return this.prisma.trip.update({
+		const updated_trip = await this.prisma.trip.update({
 			where: { id },
 			data: {
 				title : updatedData.title,
@@ -130,6 +129,11 @@ export class TripsService {
 				status: updatedData.status,
 				difficulty: updatedData.difficulty,
 			},
+		});
+
+		return ({
+			message : "Trip updated successfuly",
+			updated_trip,
 		});
 	}
 
@@ -147,6 +151,10 @@ export class TripsService {
 			throw new ForbiddenException('Your are not allowed to remove this trip');
 		}
 
-		return this.prisma.trip.delete({where : {id : id}});
+		await this.prisma.trip.delete({where : {id : id}});
+
+		return ({
+			message : "Trip deleted successfuly"
+		});
 	}
 }

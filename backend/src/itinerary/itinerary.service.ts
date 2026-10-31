@@ -50,7 +50,7 @@ export class ItineraryService {
 
 		this.validateDates(trip.startDate, trip.endDate, startAt, endAt);
 
-		return this.prisma.itineraryItem.create({
+		const itinery = await this.prisma.itineraryItem.create({
 			data: {
 				title : createItineraryItemDto.title,
 				destination: createItineraryItemDto.destination,
@@ -61,6 +61,11 @@ export class ItineraryService {
 				order : createItineraryItemDto.order,
 				tripId: trip.id,
 			},
+		});
+
+		return ({
+			message : 'Itinerary Item created successfully',
+			itinery,
 		});
 	}
 
@@ -117,7 +122,7 @@ export class ItineraryService {
 
 		this.validateDates(trip.startDate, trip.endDate, startDate, endDate);
 
-		return this.prisma.itineraryItem.update({
+		const updatedItem =  await this.prisma.itineraryItem.update({
 			where : {id: item.id},
 			data : {
 				title : updateaData.title,
@@ -128,6 +133,11 @@ export class ItineraryService {
 				endAt :endDate,
 				order : updateaData.order,
 			}
+		});
+
+		return ({
+			message : "Itinerary Item updated successfully",
+			updatedItem,
 		});
 	}
 
@@ -149,6 +159,10 @@ export class ItineraryService {
 			throw new ForbiddenException('Your are not allowed to remove  an itinerary');
 		}
 
-		return this.prisma.itineraryItem.delete({where : {id : item.id}});
+		await  this.prisma.itineraryItem.delete({where : {id : item.id}});
+
+		return ({
+			message : "Itinerary Item removed successfully"
+		});
 	}
 }

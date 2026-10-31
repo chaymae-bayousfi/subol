@@ -284,6 +284,7 @@ export type ItineraryItemOrderByWithRelationInput = {
 
 export type ItineraryItemWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  tripId_order?: Prisma.ItineraryItemTripIdOrderCompoundUniqueInput
   AND?: Prisma.ItineraryItemWhereInput | Prisma.ItineraryItemWhereInput[]
   OR?: Prisma.ItineraryItemWhereInput[]
   NOT?: Prisma.ItineraryItemWhereInput | Prisma.ItineraryItemWhereInput[]
@@ -298,7 +299,7 @@ export type ItineraryItemWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"ItineraryItem"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ItineraryItem"> | Date | string
   trip?: Prisma.XOR<Prisma.TripScalarRelationFilter, Prisma.TripWhereInput>
-}, "id">
+}, "id" | "tripId_order">
 
 export type ItineraryItemOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -441,6 +442,11 @@ export type ItineraryItemListRelationFilter = {
 
 export type ItineraryItemOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type ItineraryItemTripIdOrderCompoundUniqueInput = {
+  tripId: string
+  order: number
 }
 
 export type ItineraryItemCountOrderByAggregateInput = {

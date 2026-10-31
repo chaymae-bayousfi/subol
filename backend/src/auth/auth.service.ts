@@ -5,8 +5,8 @@ import { LoginDto } from "./dto/login.dto";
 import { PrismaService } from "../prisma/prisma.service";
 import * as bcrypt from 'bcrypt';
 import { JwtService } from "@nestjs/jwt";
-import { profile } from "console";
-import { first } from "rxjs";
+
+
 
 @Injectable()
 export class AuthService {

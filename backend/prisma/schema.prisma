@@ -111,8 +111,7 @@ model ItineraryItem {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-
-  @@index([tripId, order])
+  @@unique([tripId, order])
 }
 
 model TripParticipant {
