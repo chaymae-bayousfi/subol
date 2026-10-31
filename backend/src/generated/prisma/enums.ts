@@ -36,3 +36,11 @@ export const ParticipantStatus = {
 } as const
 
 export type ParticipantStatus = (typeof ParticipantStatus)[keyof typeof ParticipantStatus]
+
+
+export const CommunityRole = {
+  OWNER: 'OWNER',
+  MEMBER: 'MEMBER'
+} as const
+
+export type CommunityRole = (typeof CommunityRole)[keyof typeof CommunityRole]

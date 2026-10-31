@@ -10,6 +10,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { ItineraryModule } from './itinerary/itinerary.module';
 import { TripParticipantModule } from './trip-participant/trip-participant.module';
+import { CommunityModule } from './community/community.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -30,6 +31,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     PrismaModule,
     ItineraryModule,
     TripParticipantModule,
+    CommunityModule,
   ],
   controllers: [AppController],
   providers: [AppService],

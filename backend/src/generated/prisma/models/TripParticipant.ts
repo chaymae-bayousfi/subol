@@ -28,21 +28,21 @@ export type TripParticipantMinAggregateOutputType = {
   userId: string | null
   tripId: string | null
   status: $Enums.ParticipantStatus | null
-  joinedAt: Date | null
+  requesteddAt: Date | null
 }
 
 export type TripParticipantMaxAggregateOutputType = {
   userId: string | null
   tripId: string | null
   status: $Enums.ParticipantStatus | null
-  joinedAt: Date | null
+  requesteddAt: Date | null
 }
 
 export type TripParticipantCountAggregateOutputType = {
   userId: number
   tripId: number
   status: number
-  joinedAt: number
+  requesteddAt: number
   _all: number
 }
 
@@ -51,21 +51,21 @@ export type TripParticipantMinAggregateInputType = {
   userId?: true
   tripId?: true
   status?: true
-  joinedAt?: true
+  requesteddAt?: true
 }
 
 export type TripParticipantMaxAggregateInputType = {
   userId?: true
   tripId?: true
   status?: true
-  joinedAt?: true
+  requesteddAt?: true
 }
 
 export type TripParticipantCountAggregateInputType = {
   userId?: true
   tripId?: true
   status?: true
-  joinedAt?: true
+  requesteddAt?: true
   _all?: true
 }
 
@@ -145,7 +145,7 @@ export type TripParticipantGroupByOutputType = {
   userId: string
   tripId: string
   status: $Enums.ParticipantStatus
-  joinedAt: Date
+  requesteddAt: Date
   _count: TripParticipantCountAggregateOutputType | null
   _min: TripParticipantMinAggregateOutputType | null
   _max: TripParticipantMaxAggregateOutputType | null
@@ -173,7 +173,7 @@ export type TripParticipantWhereInput = {
   userId?: Prisma.UuidFilter<"TripParticipant"> | string
   tripId?: Prisma.UuidFilter<"TripParticipant"> | string
   status?: Prisma.EnumParticipantStatusFilter<"TripParticipant"> | $Enums.ParticipantStatus
-  joinedAt?: Prisma.DateTimeFilter<"TripParticipant"> | Date | string
+  requesteddAt?: Prisma.DateTimeFilter<"TripParticipant"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   trip?: Prisma.XOR<Prisma.TripScalarRelationFilter, Prisma.TripWhereInput>
 }
@@ -182,7 +182,7 @@ export type TripParticipantOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   tripId?: Prisma.SortOrder
   status?: Prisma.SortOrder
-  joinedAt?: Prisma.SortOrder
+  requesteddAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   trip?: Prisma.TripOrderByWithRelationInput
 }
@@ -195,7 +195,7 @@ export type TripParticipantWhereUniqueInput = Prisma.AtLeast<{
   userId?: Prisma.UuidFilter<"TripParticipant"> | string
   tripId?: Prisma.UuidFilter<"TripParticipant"> | string
   status?: Prisma.EnumParticipantStatusFilter<"TripParticipant"> | $Enums.ParticipantStatus
-  joinedAt?: Prisma.DateTimeFilter<"TripParticipant"> | Date | string
+  requesteddAt?: Prisma.DateTimeFilter<"TripParticipant"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   trip?: Prisma.XOR<Prisma.TripScalarRelationFilter, Prisma.TripWhereInput>
 }, "userId_tripId">
@@ -204,7 +204,7 @@ export type TripParticipantOrderByWithAggregationInput = {
   userId?: Prisma.SortOrder
   tripId?: Prisma.SortOrder
   status?: Prisma.SortOrder
-  joinedAt?: Prisma.SortOrder
+  requesteddAt?: Prisma.SortOrder
   _count?: Prisma.TripParticipantCountOrderByAggregateInput
   _max?: Prisma.TripParticipantMaxOrderByAggregateInput
   _min?: Prisma.TripParticipantMinOrderByAggregateInput
@@ -217,12 +217,12 @@ export type TripParticipantScalarWhereWithAggregatesInput = {
   userId?: Prisma.UuidWithAggregatesFilter<"TripParticipant"> | string
   tripId?: Prisma.UuidWithAggregatesFilter<"TripParticipant"> | string
   status?: Prisma.EnumParticipantStatusWithAggregatesFilter<"TripParticipant"> | $Enums.ParticipantStatus
-  joinedAt?: Prisma.DateTimeWithAggregatesFilter<"TripParticipant"> | Date | string
+  requesteddAt?: Prisma.DateTimeWithAggregatesFilter<"TripParticipant"> | Date | string
 }
 
 export type TripParticipantCreateInput = {
   status?: $Enums.ParticipantStatus
-  joinedAt?: Date | string
+  requesteddAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutTripParticipationsInput
   trip: Prisma.TripCreateNestedOneWithoutParticipantsInput
 }
@@ -231,12 +231,12 @@ export type TripParticipantUncheckedCreateInput = {
   userId: string
   tripId: string
   status?: $Enums.ParticipantStatus
-  joinedAt?: Date | string
+  requesteddAt?: Date | string
 }
 
 export type TripParticipantUpdateInput = {
   status?: Prisma.EnumParticipantStatusFieldUpdateOperationsInput | $Enums.ParticipantStatus
-  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requesteddAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutTripParticipationsNestedInput
   trip?: Prisma.TripUpdateOneRequiredWithoutParticipantsNestedInput
 }
@@ -245,26 +245,26 @@ export type TripParticipantUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   tripId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumParticipantStatusFieldUpdateOperationsInput | $Enums.ParticipantStatus
-  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requesteddAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TripParticipantCreateManyInput = {
   userId: string
   tripId: string
   status?: $Enums.ParticipantStatus
-  joinedAt?: Date | string
+  requesteddAt?: Date | string
 }
 
 export type TripParticipantUpdateManyMutationInput = {
   status?: Prisma.EnumParticipantStatusFieldUpdateOperationsInput | $Enums.ParticipantStatus
-  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requesteddAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TripParticipantUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   tripId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumParticipantStatusFieldUpdateOperationsInput | $Enums.ParticipantStatus
-  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requesteddAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TripParticipantListRelationFilter = {
@@ -286,21 +286,21 @@ export type TripParticipantCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   tripId?: Prisma.SortOrder
   status?: Prisma.SortOrder
-  joinedAt?: Prisma.SortOrder
+  requesteddAt?: Prisma.SortOrder
 }
 
 export type TripParticipantMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   tripId?: Prisma.SortOrder
   status?: Prisma.SortOrder
-  joinedAt?: Prisma.SortOrder
+  requesteddAt?: Prisma.SortOrder
 }
 
 export type TripParticipantMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   tripId?: Prisma.SortOrder
   status?: Prisma.SortOrder
-  joinedAt?: Prisma.SortOrder
+  requesteddAt?: Prisma.SortOrder
 }
 
 export type TripParticipantCreateNestedManyWithoutUserInput = {
@@ -393,14 +393,14 @@ export type EnumParticipantStatusFieldUpdateOperationsInput = {
 
 export type TripParticipantCreateWithoutUserInput = {
   status?: $Enums.ParticipantStatus
-  joinedAt?: Date | string
+  requesteddAt?: Date | string
   trip: Prisma.TripCreateNestedOneWithoutParticipantsInput
 }
 
 export type TripParticipantUncheckedCreateWithoutUserInput = {
   tripId: string
   status?: $Enums.ParticipantStatus
-  joinedAt?: Date | string
+  requesteddAt?: Date | string
 }
 
 export type TripParticipantCreateOrConnectWithoutUserInput = {
@@ -436,19 +436,19 @@ export type TripParticipantScalarWhereInput = {
   userId?: Prisma.UuidFilter<"TripParticipant"> | string
   tripId?: Prisma.UuidFilter<"TripParticipant"> | string
   status?: Prisma.EnumParticipantStatusFilter<"TripParticipant"> | $Enums.ParticipantStatus
-  joinedAt?: Prisma.DateTimeFilter<"TripParticipant"> | Date | string
+  requesteddAt?: Prisma.DateTimeFilter<"TripParticipant"> | Date | string
 }
 
 export type TripParticipantCreateWithoutTripInput = {
   status?: $Enums.ParticipantStatus
-  joinedAt?: Date | string
+  requesteddAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutTripParticipationsInput
 }
 
 export type TripParticipantUncheckedCreateWithoutTripInput = {
   userId: string
   status?: $Enums.ParticipantStatus
-  joinedAt?: Date | string
+  requesteddAt?: Date | string
 }
 
 export type TripParticipantCreateOrConnectWithoutTripInput = {
@@ -480,49 +480,49 @@ export type TripParticipantUpdateManyWithWhereWithoutTripInput = {
 export type TripParticipantCreateManyUserInput = {
   tripId: string
   status?: $Enums.ParticipantStatus
-  joinedAt?: Date | string
+  requesteddAt?: Date | string
 }
 
 export type TripParticipantUpdateWithoutUserInput = {
   status?: Prisma.EnumParticipantStatusFieldUpdateOperationsInput | $Enums.ParticipantStatus
-  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requesteddAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   trip?: Prisma.TripUpdateOneRequiredWithoutParticipantsNestedInput
 }
 
 export type TripParticipantUncheckedUpdateWithoutUserInput = {
   tripId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumParticipantStatusFieldUpdateOperationsInput | $Enums.ParticipantStatus
-  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requesteddAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TripParticipantUncheckedUpdateManyWithoutUserInput = {
   tripId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumParticipantStatusFieldUpdateOperationsInput | $Enums.ParticipantStatus
-  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requesteddAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TripParticipantCreateManyTripInput = {
   userId: string
   status?: $Enums.ParticipantStatus
-  joinedAt?: Date | string
+  requesteddAt?: Date | string
 }
 
 export type TripParticipantUpdateWithoutTripInput = {
   status?: Prisma.EnumParticipantStatusFieldUpdateOperationsInput | $Enums.ParticipantStatus
-  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requesteddAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutTripParticipationsNestedInput
 }
 
 export type TripParticipantUncheckedUpdateWithoutTripInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumParticipantStatusFieldUpdateOperationsInput | $Enums.ParticipantStatus
-  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requesteddAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TripParticipantUncheckedUpdateManyWithoutTripInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumParticipantStatusFieldUpdateOperationsInput | $Enums.ParticipantStatus
-  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requesteddAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -531,7 +531,7 @@ export type TripParticipantSelect<ExtArgs extends runtime.Types.Extensions.Inter
   userId?: boolean
   tripId?: boolean
   status?: boolean
-  joinedAt?: boolean
+  requesteddAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   trip?: boolean | Prisma.TripDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tripParticipant"]>
@@ -540,7 +540,7 @@ export type TripParticipantSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   userId?: boolean
   tripId?: boolean
   status?: boolean
-  joinedAt?: boolean
+  requesteddAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   trip?: boolean | Prisma.TripDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tripParticipant"]>
@@ -549,7 +549,7 @@ export type TripParticipantSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   userId?: boolean
   tripId?: boolean
   status?: boolean
-  joinedAt?: boolean
+  requesteddAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   trip?: boolean | Prisma.TripDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tripParticipant"]>
@@ -558,10 +558,10 @@ export type TripParticipantSelectScalar = {
   userId?: boolean
   tripId?: boolean
   status?: boolean
-  joinedAt?: boolean
+  requesteddAt?: boolean
 }
 
-export type TripParticipantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "tripId" | "status" | "joinedAt", ExtArgs["result"]["tripParticipant"]>
+export type TripParticipantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "tripId" | "status" | "requesteddAt", ExtArgs["result"]["tripParticipant"]>
 export type TripParticipantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   trip?: boolean | Prisma.TripDefaultArgs<ExtArgs>
@@ -585,7 +585,7 @@ export type $TripParticipantPayload<ExtArgs extends runtime.Types.Extensions.Int
     userId: string
     tripId: string
     status: $Enums.ParticipantStatus
-    joinedAt: Date
+    requesteddAt: Date
   }, ExtArgs["result"]["tripParticipant"]>
   composites: {}
 }
@@ -1014,7 +1014,7 @@ export interface TripParticipantFieldRefs {
   readonly userId: Prisma.FieldRef<"TripParticipant", 'String'>
   readonly tripId: Prisma.FieldRef<"TripParticipant", 'String'>
   readonly status: Prisma.FieldRef<"TripParticipant", 'ParticipantStatus'>
-  readonly joinedAt: Prisma.FieldRef<"TripParticipant", 'DateTime'>
+  readonly requesteddAt: Prisma.FieldRef<"TripParticipant", 'DateTime'>
 }
     
 

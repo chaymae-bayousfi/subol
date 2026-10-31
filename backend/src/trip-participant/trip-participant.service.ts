@@ -44,7 +44,7 @@ export class TripParticipantService {
 				}
 		});
 
-		if (existing &&  existing.status != ParticipantStatus.REJECTED)
+		if (existing)
 		{
 			throw new ConflictException('You already have a request for this trip ');
 		}
@@ -90,7 +90,7 @@ export class TripParticipantService {
 				userId : true,
 				tripId : true,
 				status : true,
-				joinedAt: true,
+				requestedAt: true,
 				user : {
 					select:{
 						id : true,
@@ -127,7 +127,7 @@ export class TripParticipantService {
 				userId : true,
 				tripId : true,
 				status : true,
-				joinedAt: true,
+				requestedAt: true,
 				user : {
 					select:{
 						id : true,

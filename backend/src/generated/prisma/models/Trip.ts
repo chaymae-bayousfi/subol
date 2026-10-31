@@ -46,6 +46,7 @@ export type TripMinAggregateOutputType = {
   updatedAt: Date | null
   maxParticipants: number | null
   difficulty: $Enums.TripDifficulty | null
+  communityId: string | null
 }
 
 export type TripMaxAggregateOutputType = {
@@ -60,6 +61,7 @@ export type TripMaxAggregateOutputType = {
   updatedAt: Date | null
   maxParticipants: number | null
   difficulty: $Enums.TripDifficulty | null
+  communityId: string | null
 }
 
 export type TripCountAggregateOutputType = {
@@ -74,6 +76,7 @@ export type TripCountAggregateOutputType = {
   updatedAt: number
   maxParticipants: number
   difficulty: number
+  communityId: number
   _all: number
 }
 
@@ -98,6 +101,7 @@ export type TripMinAggregateInputType = {
   updatedAt?: true
   maxParticipants?: true
   difficulty?: true
+  communityId?: true
 }
 
 export type TripMaxAggregateInputType = {
@@ -112,6 +116,7 @@ export type TripMaxAggregateInputType = {
   updatedAt?: true
   maxParticipants?: true
   difficulty?: true
+  communityId?: true
 }
 
 export type TripCountAggregateInputType = {
@@ -126,6 +131,7 @@ export type TripCountAggregateInputType = {
   updatedAt?: true
   maxParticipants?: true
   difficulty?: true
+  communityId?: true
   _all?: true
 }
 
@@ -227,6 +233,7 @@ export type TripGroupByOutputType = {
   updatedAt: Date
   maxParticipants: number
   difficulty: $Enums.TripDifficulty
+  communityId: string | null
   _count: TripCountAggregateOutputType | null
   _avg: TripAvgAggregateOutputType | null
   _sum: TripSumAggregateOutputType | null
@@ -264,9 +271,12 @@ export type TripWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Trip"> | Date | string
   maxParticipants?: Prisma.IntFilter<"Trip"> | number
   difficulty?: Prisma.EnumTripDifficultyFilter<"Trip"> | $Enums.TripDifficulty
+  communityId?: Prisma.UuidNullableFilter<"Trip"> | string | null
   creator?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   itineraryItems?: Prisma.ItineraryItemListRelationFilter
   participants?: Prisma.TripParticipantListRelationFilter
+  posts?: Prisma.PostListRelationFilter
+  community?: Prisma.XOR<Prisma.CommunityNullableScalarRelationFilter, Prisma.CommunityWhereInput> | null
 }
 
 export type TripOrderByWithRelationInput = {
@@ -281,9 +291,12 @@ export type TripOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   maxParticipants?: Prisma.SortOrder
   difficulty?: Prisma.SortOrder
+  communityId?: Prisma.SortOrderInput | Prisma.SortOrder
   creator?: Prisma.UserOrderByWithRelationInput
   itineraryItems?: Prisma.ItineraryItemOrderByRelationAggregateInput
   participants?: Prisma.TripParticipantOrderByRelationAggregateInput
+  posts?: Prisma.PostOrderByRelationAggregateInput
+  community?: Prisma.CommunityOrderByWithRelationInput
 }
 
 export type TripWhereUniqueInput = Prisma.AtLeast<{
@@ -301,9 +314,12 @@ export type TripWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Trip"> | Date | string
   maxParticipants?: Prisma.IntFilter<"Trip"> | number
   difficulty?: Prisma.EnumTripDifficultyFilter<"Trip"> | $Enums.TripDifficulty
+  communityId?: Prisma.UuidNullableFilter<"Trip"> | string | null
   creator?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   itineraryItems?: Prisma.ItineraryItemListRelationFilter
   participants?: Prisma.TripParticipantListRelationFilter
+  posts?: Prisma.PostListRelationFilter
+  community?: Prisma.XOR<Prisma.CommunityNullableScalarRelationFilter, Prisma.CommunityWhereInput> | null
 }, "id">
 
 export type TripOrderByWithAggregationInput = {
@@ -318,6 +334,7 @@ export type TripOrderByWithAggregationInput = {
   updatedAt?: Prisma.SortOrder
   maxParticipants?: Prisma.SortOrder
   difficulty?: Prisma.SortOrder
+  communityId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.TripCountOrderByAggregateInput
   _avg?: Prisma.TripAvgOrderByAggregateInput
   _max?: Prisma.TripMaxOrderByAggregateInput
@@ -340,6 +357,7 @@ export type TripScalarWhereWithAggregatesInput = {
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Trip"> | Date | string
   maxParticipants?: Prisma.IntWithAggregatesFilter<"Trip"> | number
   difficulty?: Prisma.EnumTripDifficultyWithAggregatesFilter<"Trip"> | $Enums.TripDifficulty
+  communityId?: Prisma.UuidNullableWithAggregatesFilter<"Trip"> | string | null
 }
 
 export type TripCreateInput = {
@@ -356,6 +374,8 @@ export type TripCreateInput = {
   creator: Prisma.UserCreateNestedOneWithoutCreatedTripsInput
   itineraryItems?: Prisma.ItineraryItemCreateNestedManyWithoutTripInput
   participants?: Prisma.TripParticipantCreateNestedManyWithoutTripInput
+  posts?: Prisma.PostCreateNestedManyWithoutTripInput
+  community?: Prisma.CommunityCreateNestedOneWithoutTripsInput
 }
 
 export type TripUncheckedCreateInput = {
@@ -370,8 +390,10 @@ export type TripUncheckedCreateInput = {
   updatedAt?: Date | string
   maxParticipants?: number
   difficulty?: $Enums.TripDifficulty
+  communityId?: string | null
   itineraryItems?: Prisma.ItineraryItemUncheckedCreateNestedManyWithoutTripInput
   participants?: Prisma.TripParticipantUncheckedCreateNestedManyWithoutTripInput
+  posts?: Prisma.PostUncheckedCreateNestedManyWithoutTripInput
 }
 
 export type TripUpdateInput = {
@@ -388,6 +410,8 @@ export type TripUpdateInput = {
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTripsNestedInput
   itineraryItems?: Prisma.ItineraryItemUpdateManyWithoutTripNestedInput
   participants?: Prisma.TripParticipantUpdateManyWithoutTripNestedInput
+  posts?: Prisma.PostUpdateManyWithoutTripNestedInput
+  community?: Prisma.CommunityUpdateOneWithoutTripsNestedInput
 }
 
 export type TripUncheckedUpdateInput = {
@@ -402,8 +426,10 @@ export type TripUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   maxParticipants?: Prisma.IntFieldUpdateOperationsInput | number
   difficulty?: Prisma.EnumTripDifficultyFieldUpdateOperationsInput | $Enums.TripDifficulty
+  communityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itineraryItems?: Prisma.ItineraryItemUncheckedUpdateManyWithoutTripNestedInput
   participants?: Prisma.TripParticipantUncheckedUpdateManyWithoutTripNestedInput
+  posts?: Prisma.PostUncheckedUpdateManyWithoutTripNestedInput
 }
 
 export type TripCreateManyInput = {
@@ -418,6 +444,7 @@ export type TripCreateManyInput = {
   updatedAt?: Date | string
   maxParticipants?: number
   difficulty?: $Enums.TripDifficulty
+  communityId?: string | null
 }
 
 export type TripUpdateManyMutationInput = {
@@ -445,6 +472,7 @@ export type TripUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   maxParticipants?: Prisma.IntFieldUpdateOperationsInput | number
   difficulty?: Prisma.EnumTripDifficultyFieldUpdateOperationsInput | $Enums.TripDifficulty
+  communityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TripListRelationFilter = {
@@ -469,6 +497,7 @@ export type TripCountOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   maxParticipants?: Prisma.SortOrder
   difficulty?: Prisma.SortOrder
+  communityId?: Prisma.SortOrder
 }
 
 export type TripAvgOrderByAggregateInput = {
@@ -487,6 +516,7 @@ export type TripMaxOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   maxParticipants?: Prisma.SortOrder
   difficulty?: Prisma.SortOrder
+  communityId?: Prisma.SortOrder
 }
 
 export type TripMinOrderByAggregateInput = {
@@ -501,6 +531,7 @@ export type TripMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   maxParticipants?: Prisma.SortOrder
   difficulty?: Prisma.SortOrder
+  communityId?: Prisma.SortOrder
 }
 
 export type TripSumOrderByAggregateInput = {
@@ -510,6 +541,11 @@ export type TripSumOrderByAggregateInput = {
 export type TripScalarRelationFilter = {
   is?: Prisma.TripWhereInput
   isNot?: Prisma.TripWhereInput
+}
+
+export type TripNullableScalarRelationFilter = {
+  is?: Prisma.TripWhereInput | null
+  isNot?: Prisma.TripWhereInput | null
 }
 
 export type TripCreateNestedManyWithoutCreatorInput = {
@@ -598,6 +634,64 @@ export type TripUpdateOneRequiredWithoutParticipantsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TripUpdateToOneWithWhereWithoutParticipantsInput, Prisma.TripUpdateWithoutParticipantsInput>, Prisma.TripUncheckedUpdateWithoutParticipantsInput>
 }
 
+export type TripCreateNestedOneWithoutPostsInput = {
+  create?: Prisma.XOR<Prisma.TripCreateWithoutPostsInput, Prisma.TripUncheckedCreateWithoutPostsInput>
+  connectOrCreate?: Prisma.TripCreateOrConnectWithoutPostsInput
+  connect?: Prisma.TripWhereUniqueInput
+}
+
+export type TripUpdateOneWithoutPostsNestedInput = {
+  create?: Prisma.XOR<Prisma.TripCreateWithoutPostsInput, Prisma.TripUncheckedCreateWithoutPostsInput>
+  connectOrCreate?: Prisma.TripCreateOrConnectWithoutPostsInput
+  upsert?: Prisma.TripUpsertWithoutPostsInput
+  disconnect?: Prisma.TripWhereInput | boolean
+  delete?: Prisma.TripWhereInput | boolean
+  connect?: Prisma.TripWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TripUpdateToOneWithWhereWithoutPostsInput, Prisma.TripUpdateWithoutPostsInput>, Prisma.TripUncheckedUpdateWithoutPostsInput>
+}
+
+export type TripCreateNestedManyWithoutCommunityInput = {
+  create?: Prisma.XOR<Prisma.TripCreateWithoutCommunityInput, Prisma.TripUncheckedCreateWithoutCommunityInput> | Prisma.TripCreateWithoutCommunityInput[] | Prisma.TripUncheckedCreateWithoutCommunityInput[]
+  connectOrCreate?: Prisma.TripCreateOrConnectWithoutCommunityInput | Prisma.TripCreateOrConnectWithoutCommunityInput[]
+  createMany?: Prisma.TripCreateManyCommunityInputEnvelope
+  connect?: Prisma.TripWhereUniqueInput | Prisma.TripWhereUniqueInput[]
+}
+
+export type TripUncheckedCreateNestedManyWithoutCommunityInput = {
+  create?: Prisma.XOR<Prisma.TripCreateWithoutCommunityInput, Prisma.TripUncheckedCreateWithoutCommunityInput> | Prisma.TripCreateWithoutCommunityInput[] | Prisma.TripUncheckedCreateWithoutCommunityInput[]
+  connectOrCreate?: Prisma.TripCreateOrConnectWithoutCommunityInput | Prisma.TripCreateOrConnectWithoutCommunityInput[]
+  createMany?: Prisma.TripCreateManyCommunityInputEnvelope
+  connect?: Prisma.TripWhereUniqueInput | Prisma.TripWhereUniqueInput[]
+}
+
+export type TripUpdateManyWithoutCommunityNestedInput = {
+  create?: Prisma.XOR<Prisma.TripCreateWithoutCommunityInput, Prisma.TripUncheckedCreateWithoutCommunityInput> | Prisma.TripCreateWithoutCommunityInput[] | Prisma.TripUncheckedCreateWithoutCommunityInput[]
+  connectOrCreate?: Prisma.TripCreateOrConnectWithoutCommunityInput | Prisma.TripCreateOrConnectWithoutCommunityInput[]
+  upsert?: Prisma.TripUpsertWithWhereUniqueWithoutCommunityInput | Prisma.TripUpsertWithWhereUniqueWithoutCommunityInput[]
+  createMany?: Prisma.TripCreateManyCommunityInputEnvelope
+  set?: Prisma.TripWhereUniqueInput | Prisma.TripWhereUniqueInput[]
+  disconnect?: Prisma.TripWhereUniqueInput | Prisma.TripWhereUniqueInput[]
+  delete?: Prisma.TripWhereUniqueInput | Prisma.TripWhereUniqueInput[]
+  connect?: Prisma.TripWhereUniqueInput | Prisma.TripWhereUniqueInput[]
+  update?: Prisma.TripUpdateWithWhereUniqueWithoutCommunityInput | Prisma.TripUpdateWithWhereUniqueWithoutCommunityInput[]
+  updateMany?: Prisma.TripUpdateManyWithWhereWithoutCommunityInput | Prisma.TripUpdateManyWithWhereWithoutCommunityInput[]
+  deleteMany?: Prisma.TripScalarWhereInput | Prisma.TripScalarWhereInput[]
+}
+
+export type TripUncheckedUpdateManyWithoutCommunityNestedInput = {
+  create?: Prisma.XOR<Prisma.TripCreateWithoutCommunityInput, Prisma.TripUncheckedCreateWithoutCommunityInput> | Prisma.TripCreateWithoutCommunityInput[] | Prisma.TripUncheckedCreateWithoutCommunityInput[]
+  connectOrCreate?: Prisma.TripCreateOrConnectWithoutCommunityInput | Prisma.TripCreateOrConnectWithoutCommunityInput[]
+  upsert?: Prisma.TripUpsertWithWhereUniqueWithoutCommunityInput | Prisma.TripUpsertWithWhereUniqueWithoutCommunityInput[]
+  createMany?: Prisma.TripCreateManyCommunityInputEnvelope
+  set?: Prisma.TripWhereUniqueInput | Prisma.TripWhereUniqueInput[]
+  disconnect?: Prisma.TripWhereUniqueInput | Prisma.TripWhereUniqueInput[]
+  delete?: Prisma.TripWhereUniqueInput | Prisma.TripWhereUniqueInput[]
+  connect?: Prisma.TripWhereUniqueInput | Prisma.TripWhereUniqueInput[]
+  update?: Prisma.TripUpdateWithWhereUniqueWithoutCommunityInput | Prisma.TripUpdateWithWhereUniqueWithoutCommunityInput[]
+  updateMany?: Prisma.TripUpdateManyWithWhereWithoutCommunityInput | Prisma.TripUpdateManyWithWhereWithoutCommunityInput[]
+  deleteMany?: Prisma.TripScalarWhereInput | Prisma.TripScalarWhereInput[]
+}
+
 export type TripCreateWithoutCreatorInput = {
   id?: string
   title: string
@@ -611,6 +705,8 @@ export type TripCreateWithoutCreatorInput = {
   difficulty?: $Enums.TripDifficulty
   itineraryItems?: Prisma.ItineraryItemCreateNestedManyWithoutTripInput
   participants?: Prisma.TripParticipantCreateNestedManyWithoutTripInput
+  posts?: Prisma.PostCreateNestedManyWithoutTripInput
+  community?: Prisma.CommunityCreateNestedOneWithoutTripsInput
 }
 
 export type TripUncheckedCreateWithoutCreatorInput = {
@@ -624,8 +720,10 @@ export type TripUncheckedCreateWithoutCreatorInput = {
   updatedAt?: Date | string
   maxParticipants?: number
   difficulty?: $Enums.TripDifficulty
+  communityId?: string | null
   itineraryItems?: Prisma.ItineraryItemUncheckedCreateNestedManyWithoutTripInput
   participants?: Prisma.TripParticipantUncheckedCreateNestedManyWithoutTripInput
+  posts?: Prisma.PostUncheckedCreateNestedManyWithoutTripInput
 }
 
 export type TripCreateOrConnectWithoutCreatorInput = {
@@ -669,6 +767,7 @@ export type TripScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Trip"> | Date | string
   maxParticipants?: Prisma.IntFilter<"Trip"> | number
   difficulty?: Prisma.EnumTripDifficultyFilter<"Trip"> | $Enums.TripDifficulty
+  communityId?: Prisma.UuidNullableFilter<"Trip"> | string | null
 }
 
 export type TripCreateWithoutItineraryItemsInput = {
@@ -684,6 +783,8 @@ export type TripCreateWithoutItineraryItemsInput = {
   difficulty?: $Enums.TripDifficulty
   creator: Prisma.UserCreateNestedOneWithoutCreatedTripsInput
   participants?: Prisma.TripParticipantCreateNestedManyWithoutTripInput
+  posts?: Prisma.PostCreateNestedManyWithoutTripInput
+  community?: Prisma.CommunityCreateNestedOneWithoutTripsInput
 }
 
 export type TripUncheckedCreateWithoutItineraryItemsInput = {
@@ -698,7 +799,9 @@ export type TripUncheckedCreateWithoutItineraryItemsInput = {
   updatedAt?: Date | string
   maxParticipants?: number
   difficulty?: $Enums.TripDifficulty
+  communityId?: string | null
   participants?: Prisma.TripParticipantUncheckedCreateNestedManyWithoutTripInput
+  posts?: Prisma.PostUncheckedCreateNestedManyWithoutTripInput
 }
 
 export type TripCreateOrConnectWithoutItineraryItemsInput = {
@@ -730,6 +833,8 @@ export type TripUpdateWithoutItineraryItemsInput = {
   difficulty?: Prisma.EnumTripDifficultyFieldUpdateOperationsInput | $Enums.TripDifficulty
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTripsNestedInput
   participants?: Prisma.TripParticipantUpdateManyWithoutTripNestedInput
+  posts?: Prisma.PostUpdateManyWithoutTripNestedInput
+  community?: Prisma.CommunityUpdateOneWithoutTripsNestedInput
 }
 
 export type TripUncheckedUpdateWithoutItineraryItemsInput = {
@@ -744,7 +849,9 @@ export type TripUncheckedUpdateWithoutItineraryItemsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   maxParticipants?: Prisma.IntFieldUpdateOperationsInput | number
   difficulty?: Prisma.EnumTripDifficultyFieldUpdateOperationsInput | $Enums.TripDifficulty
+  communityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   participants?: Prisma.TripParticipantUncheckedUpdateManyWithoutTripNestedInput
+  posts?: Prisma.PostUncheckedUpdateManyWithoutTripNestedInput
 }
 
 export type TripCreateWithoutParticipantsInput = {
@@ -760,6 +867,8 @@ export type TripCreateWithoutParticipantsInput = {
   difficulty?: $Enums.TripDifficulty
   creator: Prisma.UserCreateNestedOneWithoutCreatedTripsInput
   itineraryItems?: Prisma.ItineraryItemCreateNestedManyWithoutTripInput
+  posts?: Prisma.PostCreateNestedManyWithoutTripInput
+  community?: Prisma.CommunityCreateNestedOneWithoutTripsInput
 }
 
 export type TripUncheckedCreateWithoutParticipantsInput = {
@@ -774,7 +883,9 @@ export type TripUncheckedCreateWithoutParticipantsInput = {
   updatedAt?: Date | string
   maxParticipants?: number
   difficulty?: $Enums.TripDifficulty
+  communityId?: string | null
   itineraryItems?: Prisma.ItineraryItemUncheckedCreateNestedManyWithoutTripInput
+  posts?: Prisma.PostUncheckedCreateNestedManyWithoutTripInput
 }
 
 export type TripCreateOrConnectWithoutParticipantsInput = {
@@ -806,6 +917,8 @@ export type TripUpdateWithoutParticipantsInput = {
   difficulty?: Prisma.EnumTripDifficultyFieldUpdateOperationsInput | $Enums.TripDifficulty
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTripsNestedInput
   itineraryItems?: Prisma.ItineraryItemUpdateManyWithoutTripNestedInput
+  posts?: Prisma.PostUpdateManyWithoutTripNestedInput
+  community?: Prisma.CommunityUpdateOneWithoutTripsNestedInput
 }
 
 export type TripUncheckedUpdateWithoutParticipantsInput = {
@@ -820,7 +933,153 @@ export type TripUncheckedUpdateWithoutParticipantsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   maxParticipants?: Prisma.IntFieldUpdateOperationsInput | number
   difficulty?: Prisma.EnumTripDifficultyFieldUpdateOperationsInput | $Enums.TripDifficulty
+  communityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itineraryItems?: Prisma.ItineraryItemUncheckedUpdateManyWithoutTripNestedInput
+  posts?: Prisma.PostUncheckedUpdateManyWithoutTripNestedInput
+}
+
+export type TripCreateWithoutPostsInput = {
+  id?: string
+  title: string
+  description?: string | null
+  startDate: Date | string
+  endDate: Date | string
+  status?: $Enums.TripStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  maxParticipants?: number
+  difficulty?: $Enums.TripDifficulty
+  creator: Prisma.UserCreateNestedOneWithoutCreatedTripsInput
+  itineraryItems?: Prisma.ItineraryItemCreateNestedManyWithoutTripInput
+  participants?: Prisma.TripParticipantCreateNestedManyWithoutTripInput
+  community?: Prisma.CommunityCreateNestedOneWithoutTripsInput
+}
+
+export type TripUncheckedCreateWithoutPostsInput = {
+  id?: string
+  title: string
+  description?: string | null
+  startDate: Date | string
+  endDate: Date | string
+  status?: $Enums.TripStatus
+  creatorId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  maxParticipants?: number
+  difficulty?: $Enums.TripDifficulty
+  communityId?: string | null
+  itineraryItems?: Prisma.ItineraryItemUncheckedCreateNestedManyWithoutTripInput
+  participants?: Prisma.TripParticipantUncheckedCreateNestedManyWithoutTripInput
+}
+
+export type TripCreateOrConnectWithoutPostsInput = {
+  where: Prisma.TripWhereUniqueInput
+  create: Prisma.XOR<Prisma.TripCreateWithoutPostsInput, Prisma.TripUncheckedCreateWithoutPostsInput>
+}
+
+export type TripUpsertWithoutPostsInput = {
+  update: Prisma.XOR<Prisma.TripUpdateWithoutPostsInput, Prisma.TripUncheckedUpdateWithoutPostsInput>
+  create: Prisma.XOR<Prisma.TripCreateWithoutPostsInput, Prisma.TripUncheckedCreateWithoutPostsInput>
+  where?: Prisma.TripWhereInput
+}
+
+export type TripUpdateToOneWithWhereWithoutPostsInput = {
+  where?: Prisma.TripWhereInput
+  data: Prisma.XOR<Prisma.TripUpdateWithoutPostsInput, Prisma.TripUncheckedUpdateWithoutPostsInput>
+}
+
+export type TripUpdateWithoutPostsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumTripStatusFieldUpdateOperationsInput | $Enums.TripStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  maxParticipants?: Prisma.IntFieldUpdateOperationsInput | number
+  difficulty?: Prisma.EnumTripDifficultyFieldUpdateOperationsInput | $Enums.TripDifficulty
+  creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTripsNestedInput
+  itineraryItems?: Prisma.ItineraryItemUpdateManyWithoutTripNestedInput
+  participants?: Prisma.TripParticipantUpdateManyWithoutTripNestedInput
+  community?: Prisma.CommunityUpdateOneWithoutTripsNestedInput
+}
+
+export type TripUncheckedUpdateWithoutPostsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumTripStatusFieldUpdateOperationsInput | $Enums.TripStatus
+  creatorId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  maxParticipants?: Prisma.IntFieldUpdateOperationsInput | number
+  difficulty?: Prisma.EnumTripDifficultyFieldUpdateOperationsInput | $Enums.TripDifficulty
+  communityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itineraryItems?: Prisma.ItineraryItemUncheckedUpdateManyWithoutTripNestedInput
+  participants?: Prisma.TripParticipantUncheckedUpdateManyWithoutTripNestedInput
+}
+
+export type TripCreateWithoutCommunityInput = {
+  id?: string
+  title: string
+  description?: string | null
+  startDate: Date | string
+  endDate: Date | string
+  status?: $Enums.TripStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  maxParticipants?: number
+  difficulty?: $Enums.TripDifficulty
+  creator: Prisma.UserCreateNestedOneWithoutCreatedTripsInput
+  itineraryItems?: Prisma.ItineraryItemCreateNestedManyWithoutTripInput
+  participants?: Prisma.TripParticipantCreateNestedManyWithoutTripInput
+  posts?: Prisma.PostCreateNestedManyWithoutTripInput
+}
+
+export type TripUncheckedCreateWithoutCommunityInput = {
+  id?: string
+  title: string
+  description?: string | null
+  startDate: Date | string
+  endDate: Date | string
+  status?: $Enums.TripStatus
+  creatorId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  maxParticipants?: number
+  difficulty?: $Enums.TripDifficulty
+  itineraryItems?: Prisma.ItineraryItemUncheckedCreateNestedManyWithoutTripInput
+  participants?: Prisma.TripParticipantUncheckedCreateNestedManyWithoutTripInput
+  posts?: Prisma.PostUncheckedCreateNestedManyWithoutTripInput
+}
+
+export type TripCreateOrConnectWithoutCommunityInput = {
+  where: Prisma.TripWhereUniqueInput
+  create: Prisma.XOR<Prisma.TripCreateWithoutCommunityInput, Prisma.TripUncheckedCreateWithoutCommunityInput>
+}
+
+export type TripCreateManyCommunityInputEnvelope = {
+  data: Prisma.TripCreateManyCommunityInput | Prisma.TripCreateManyCommunityInput[]
+  skipDuplicates?: boolean
+}
+
+export type TripUpsertWithWhereUniqueWithoutCommunityInput = {
+  where: Prisma.TripWhereUniqueInput
+  update: Prisma.XOR<Prisma.TripUpdateWithoutCommunityInput, Prisma.TripUncheckedUpdateWithoutCommunityInput>
+  create: Prisma.XOR<Prisma.TripCreateWithoutCommunityInput, Prisma.TripUncheckedCreateWithoutCommunityInput>
+}
+
+export type TripUpdateWithWhereUniqueWithoutCommunityInput = {
+  where: Prisma.TripWhereUniqueInput
+  data: Prisma.XOR<Prisma.TripUpdateWithoutCommunityInput, Prisma.TripUncheckedUpdateWithoutCommunityInput>
+}
+
+export type TripUpdateManyWithWhereWithoutCommunityInput = {
+  where: Prisma.TripScalarWhereInput
+  data: Prisma.XOR<Prisma.TripUpdateManyMutationInput, Prisma.TripUncheckedUpdateManyWithoutCommunityInput>
 }
 
 export type TripCreateManyCreatorInput = {
@@ -834,6 +1093,7 @@ export type TripCreateManyCreatorInput = {
   updatedAt?: Date | string
   maxParticipants?: number
   difficulty?: $Enums.TripDifficulty
+  communityId?: string | null
 }
 
 export type TripUpdateWithoutCreatorInput = {
@@ -849,6 +1109,8 @@ export type TripUpdateWithoutCreatorInput = {
   difficulty?: Prisma.EnumTripDifficultyFieldUpdateOperationsInput | $Enums.TripDifficulty
   itineraryItems?: Prisma.ItineraryItemUpdateManyWithoutTripNestedInput
   participants?: Prisma.TripParticipantUpdateManyWithoutTripNestedInput
+  posts?: Prisma.PostUpdateManyWithoutTripNestedInput
+  community?: Prisma.CommunityUpdateOneWithoutTripsNestedInput
 }
 
 export type TripUncheckedUpdateWithoutCreatorInput = {
@@ -862,8 +1124,10 @@ export type TripUncheckedUpdateWithoutCreatorInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   maxParticipants?: Prisma.IntFieldUpdateOperationsInput | number
   difficulty?: Prisma.EnumTripDifficultyFieldUpdateOperationsInput | $Enums.TripDifficulty
+  communityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itineraryItems?: Prisma.ItineraryItemUncheckedUpdateManyWithoutTripNestedInput
   participants?: Prisma.TripParticipantUncheckedUpdateManyWithoutTripNestedInput
+  posts?: Prisma.PostUncheckedUpdateManyWithoutTripNestedInput
 }
 
 export type TripUncheckedUpdateManyWithoutCreatorInput = {
@@ -873,6 +1137,69 @@ export type TripUncheckedUpdateManyWithoutCreatorInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumTripStatusFieldUpdateOperationsInput | $Enums.TripStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  maxParticipants?: Prisma.IntFieldUpdateOperationsInput | number
+  difficulty?: Prisma.EnumTripDifficultyFieldUpdateOperationsInput | $Enums.TripDifficulty
+  communityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type TripCreateManyCommunityInput = {
+  id?: string
+  title: string
+  description?: string | null
+  startDate: Date | string
+  endDate: Date | string
+  status?: $Enums.TripStatus
+  creatorId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  maxParticipants?: number
+  difficulty?: $Enums.TripDifficulty
+}
+
+export type TripUpdateWithoutCommunityInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumTripStatusFieldUpdateOperationsInput | $Enums.TripStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  maxParticipants?: Prisma.IntFieldUpdateOperationsInput | number
+  difficulty?: Prisma.EnumTripDifficultyFieldUpdateOperationsInput | $Enums.TripDifficulty
+  creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTripsNestedInput
+  itineraryItems?: Prisma.ItineraryItemUpdateManyWithoutTripNestedInput
+  participants?: Prisma.TripParticipantUpdateManyWithoutTripNestedInput
+  posts?: Prisma.PostUpdateManyWithoutTripNestedInput
+}
+
+export type TripUncheckedUpdateWithoutCommunityInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumTripStatusFieldUpdateOperationsInput | $Enums.TripStatus
+  creatorId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  maxParticipants?: Prisma.IntFieldUpdateOperationsInput | number
+  difficulty?: Prisma.EnumTripDifficultyFieldUpdateOperationsInput | $Enums.TripDifficulty
+  itineraryItems?: Prisma.ItineraryItemUncheckedUpdateManyWithoutTripNestedInput
+  participants?: Prisma.TripParticipantUncheckedUpdateManyWithoutTripNestedInput
+  posts?: Prisma.PostUncheckedUpdateManyWithoutTripNestedInput
+}
+
+export type TripUncheckedUpdateManyWithoutCommunityInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumTripStatusFieldUpdateOperationsInput | $Enums.TripStatus
+  creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   maxParticipants?: Prisma.IntFieldUpdateOperationsInput | number
@@ -887,11 +1214,13 @@ export type TripUncheckedUpdateManyWithoutCreatorInput = {
 export type TripCountOutputType = {
   itineraryItems: number
   participants: number
+  posts: number
 }
 
 export type TripCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   itineraryItems?: boolean | TripCountOutputTypeCountItineraryItemsArgs
   participants?: boolean | TripCountOutputTypeCountParticipantsArgs
+  posts?: boolean | TripCountOutputTypeCountPostsArgs
 }
 
 /**
@@ -918,6 +1247,13 @@ export type TripCountOutputTypeCountParticipantsArgs<ExtArgs extends runtime.Typ
   where?: Prisma.TripParticipantWhereInput
 }
 
+/**
+ * TripCountOutputType without action
+ */
+export type TripCountOutputTypeCountPostsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PostWhereInput
+}
+
 
 export type TripSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -931,9 +1267,12 @@ export type TripSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   updatedAt?: boolean
   maxParticipants?: boolean
   difficulty?: boolean
+  communityId?: boolean
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   itineraryItems?: boolean | Prisma.Trip$itineraryItemsArgs<ExtArgs>
   participants?: boolean | Prisma.Trip$participantsArgs<ExtArgs>
+  posts?: boolean | Prisma.Trip$postsArgs<ExtArgs>
+  community?: boolean | Prisma.Trip$communityArgs<ExtArgs>
   _count?: boolean | Prisma.TripCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["trip"]>
 
@@ -949,7 +1288,9 @@ export type TripSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   updatedAt?: boolean
   maxParticipants?: boolean
   difficulty?: boolean
+  communityId?: boolean
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  community?: boolean | Prisma.Trip$communityArgs<ExtArgs>
 }, ExtArgs["result"]["trip"]>
 
 export type TripSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -964,7 +1305,9 @@ export type TripSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   updatedAt?: boolean
   maxParticipants?: boolean
   difficulty?: boolean
+  communityId?: boolean
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  community?: boolean | Prisma.Trip$communityArgs<ExtArgs>
 }, ExtArgs["result"]["trip"]>
 
 export type TripSelectScalar = {
@@ -979,20 +1322,25 @@ export type TripSelectScalar = {
   updatedAt?: boolean
   maxParticipants?: boolean
   difficulty?: boolean
+  communityId?: boolean
 }
 
-export type TripOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "startDate" | "endDate" | "status" | "creatorId" | "createdAt" | "updatedAt" | "maxParticipants" | "difficulty", ExtArgs["result"]["trip"]>
+export type TripOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "startDate" | "endDate" | "status" | "creatorId" | "createdAt" | "updatedAt" | "maxParticipants" | "difficulty" | "communityId", ExtArgs["result"]["trip"]>
 export type TripInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   itineraryItems?: boolean | Prisma.Trip$itineraryItemsArgs<ExtArgs>
   participants?: boolean | Prisma.Trip$participantsArgs<ExtArgs>
+  posts?: boolean | Prisma.Trip$postsArgs<ExtArgs>
+  community?: boolean | Prisma.Trip$communityArgs<ExtArgs>
   _count?: boolean | Prisma.TripCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TripIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  community?: boolean | Prisma.Trip$communityArgs<ExtArgs>
 }
 export type TripIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  community?: boolean | Prisma.Trip$communityArgs<ExtArgs>
 }
 
 export type $TripPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1001,6 +1349,8 @@ export type $TripPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     creator: Prisma.$UserPayload<ExtArgs>
     itineraryItems: Prisma.$ItineraryItemPayload<ExtArgs>[]
     participants: Prisma.$TripParticipantPayload<ExtArgs>[]
+    posts: Prisma.$PostPayload<ExtArgs>[]
+    community: Prisma.$CommunityPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1014,6 +1364,7 @@ export type $TripPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     updatedAt: Date
     maxParticipants: number
     difficulty: $Enums.TripDifficulty
+    communityId: string | null
   }, ExtArgs["result"]["trip"]>
   composites: {}
 }
@@ -1411,6 +1762,8 @@ export interface Prisma__TripClient<T, Null = never, ExtArgs extends runtime.Typ
   creator<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   itineraryItems<T extends Prisma.Trip$itineraryItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Trip$itineraryItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ItineraryItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   participants<T extends Prisma.Trip$participantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Trip$participantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TripParticipantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  posts<T extends Prisma.Trip$postsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Trip$postsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PostPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  community<T extends Prisma.Trip$communityArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Trip$communityArgs<ExtArgs>>): Prisma.Prisma__CommunityClient<runtime.Types.Result.GetResult<Prisma.$CommunityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1451,6 +1804,7 @@ export interface TripFieldRefs {
   readonly updatedAt: Prisma.FieldRef<"Trip", 'DateTime'>
   readonly maxParticipants: Prisma.FieldRef<"Trip", 'Int'>
   readonly difficulty: Prisma.FieldRef<"Trip", 'TripDifficulty'>
+  readonly communityId: Prisma.FieldRef<"Trip", 'String'>
 }
     
 
@@ -1897,6 +2251,49 @@ export type Trip$participantsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.TripParticipantScalarFieldEnum | Prisma.TripParticipantScalarFieldEnum[]
+}
+
+/**
+ * Trip.posts
+ */
+export type Trip$postsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Post
+   */
+  select?: Prisma.PostSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Post
+   */
+  omit?: Prisma.PostOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PostInclude<ExtArgs> | null
+  where?: Prisma.PostWhereInput
+  orderBy?: Prisma.PostOrderByWithRelationInput | Prisma.PostOrderByWithRelationInput[]
+  cursor?: Prisma.PostWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PostScalarFieldEnum | Prisma.PostScalarFieldEnum[]
+}
+
+/**
+ * Trip.community
+ */
+export type Trip$communityArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Community
+   */
+  select?: Prisma.CommunitySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Community
+   */
+  omit?: Prisma.CommunityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CommunityInclude<ExtArgs> | null
+  where?: Prisma.CommunityWhereInput
 }
 
 /**
