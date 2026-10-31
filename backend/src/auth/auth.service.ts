@@ -121,4 +121,56 @@ export class AuthService {
             refreshToken,
         };
     }
+
+    async refresh(refreshToken: string){
+        if(!refreshToken)
+            throw new UnauthorizedException('Redresh token missing');
+
+        const tokenHash = createHash("sha256").update(refreshToken).digest("hex");
+
+        const session = await this.prisma.session.findFirst({
+            where: {
+                tokenHash,
+                expiresAt: {
+                    gt: new Date(),
+                },
+            },
+            include: {
+                user: true,
+            },
+        });
+
+        if(!session || !session.user.isActive){
+            throw new UnauthorizedException('Invalid or expired refresh token');
+        }
+
+        const accessToken = await this.jwtService.signAsync({
+            sub: session.user.id,
+        });
+
+        const newRefreshToken = randomBytes(32).toString("hex");
+        const newTokenHash = createHash("sha256").update(newRefreshToken).digest("hex");
+        const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+        const updated = await this.prisma.session.updateMany({
+            where: {
+                id: session.id,
+                tokenHash,
+                expiresAt: {
+                    gt: new Date(),
+                },
+            },
+            data: {
+               tokenHash: newTokenHash,
+               expiresAt,
+            },
+        });
+
+        if(updated.count !== 1){
+            throw new UnauthorizedException('Refresh token already used or expired');
+        }
+        return {
+            access_token: accessToken,
+            refresh_token: newRefreshToken,
+        };
+    }
 }

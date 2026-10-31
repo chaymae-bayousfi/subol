@@ -4,8 +4,8 @@ import { LoginDto } from './dto/login.dto';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from './authenticated-request.interface';
+import type { Request, Response } from "express";
 
-import type { Response } from 'express';
 
 @Controller('auth')
 export class AuthController {
@@ -25,7 +25,7 @@ export class AuthController {
         
         response.cookie('refresh_token', refreshToken, {
             httpOnly: true,
-            secure: process.env.NODE_END === 'production',
+            secure: process.env.NODE_ENV === 'production',
             sameSite: 'lax',
             path: '/auth',
             maxAge: 7 * 24 * 60 * 60 * 1000,
@@ -44,6 +44,27 @@ export class AuthController {
         return {
             message: 'Authenticated user',
             userId: request.user?.id,
+        };
+    }
+
+    @Post('refresh')
+    async refresh(@Req() request: Request,
+            @Res({passthrough: true}) response: Response    
+    ) {
+        const refreshToken = request.cookies?.refresh_token;
+
+        const tokens = await this.authservice.refresh(refreshToken);
+
+        response.cookie('refresh_token', tokens.refresh_token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            path: '/auth',
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+        });
+
+        return {
+            access_token: tokens.access_token
         };
     }
 }
