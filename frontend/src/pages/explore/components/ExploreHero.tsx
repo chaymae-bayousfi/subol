@@ -1,4 +1,4 @@
-import heroImage from "../../../assets/explore-hero.jpg"
+import heroImage from "../../../images/explore-hero.jpg"
 import { Compass } from 'lucide-react';
 
 function ExploreHero(){

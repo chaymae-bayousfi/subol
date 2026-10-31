@@ -14,7 +14,7 @@ function Navbar() {
     <header className="sticky top-0 z-50 w-full border-b border-[#292f2b] bg-[#101311] text-[#e8ece8]">
       <div className="mx-auto flex min-h-[88px] w-full items-center justify-between gap-6 px-6 lg:px-[4.3%]">
         {/* LOGO */}
-        <a href="/" className="flex shrink-0 items-center gap-2.5 no-underline" aria-label="Subol Morocco home">
+        <a href="/" className="flex shrink-0 items-center gap-2.5 no-underline">
           <span className="relative flex h-11 w-11 items-center justify-center overflow-hidden rounded border border-[#405844] bg-[#1c3025] text-[#a6c8ac]">
             <Mountain size={27} strokeWidth={1.4} />
             <span className="absolute bottom-0.5 left-3 rotate-[-45deg] text-lg text-[#d0c6a5]">
@@ -38,7 +38,6 @@ function Navbar() {
           <button
             type="button"
             onClick={() => setIsDarkMode(!isDarkMode)}
-            aria-label="Toggle theme"
             className="hidden items-center gap-1 rounded-full border border-[#343b36] bg-[#242a26] p-1 sm:flex"
           >
             <span
@@ -65,7 +64,6 @@ function Navbar() {
           {/* NOTIFICATION ICON */}
           <button
             type="button"
-            aria-label="Notifications"
             className="flex h-10 w-10 items-center justify-center rounded-full bg-[#b5d4bc] text-[#20382a] transition hover:scale-105"
           >
             <Bell size={21} />

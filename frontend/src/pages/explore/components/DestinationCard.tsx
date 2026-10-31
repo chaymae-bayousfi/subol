@@ -1,7 +1,7 @@
 //import { url } from "inspector";
-import beachMakram from "../../../assets/beachMakram.jpg"
-import fahssLmahr from "../../../assets/fahssLmahr.jpg"
-import Merzouga from "../../../assets/Merzouga.jpg"
+import beachMakram from "../../../images/beachMakram.jpg"
+import fahssLmahr from "../../../images/fahssLmahr.jpg"
+import Merzouga from "../../../images/Merzouga.jpg"
 import { MapPin } from 'lucide-react';
 
 

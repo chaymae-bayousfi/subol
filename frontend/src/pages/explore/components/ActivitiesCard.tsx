@@ -2,9 +2,9 @@
 
 
 //import { url } from "inspector";
-import swiming from "../../../assets/swiming.jpg"
-import hiking from "../../../assets/hiking.jpg"
-import sandboarding from "../../../assets/sandboarding.jpg"
+import swiming from "../../../images/swiming.jpg"
+import hiking from "../../../images/hiking.jpg"
+import sandboarding from "../../../images/sandboarding.jpg"
 import { MapPin } from 'lucide-react';
 
 
