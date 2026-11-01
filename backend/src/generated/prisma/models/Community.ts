@@ -28,6 +28,7 @@ export type CommunityMinAggregateOutputType = {
   id: string | null
   name: string | null
   description: string | null
+  coverImageUrl: string | null
   creatorId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -37,6 +38,7 @@ export type CommunityMaxAggregateOutputType = {
   id: string | null
   name: string | null
   description: string | null
+  coverImageUrl: string | null
   creatorId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -46,6 +48,7 @@ export type CommunityCountAggregateOutputType = {
   id: number
   name: number
   description: number
+  coverImageUrl: number
   creatorId: number
   createdAt: number
   updatedAt: number
@@ -57,6 +60,7 @@ export type CommunityMinAggregateInputType = {
   id?: true
   name?: true
   description?: true
+  coverImageUrl?: true
   creatorId?: true
   createdAt?: true
   updatedAt?: true
@@ -66,6 +70,7 @@ export type CommunityMaxAggregateInputType = {
   id?: true
   name?: true
   description?: true
+  coverImageUrl?: true
   creatorId?: true
   createdAt?: true
   updatedAt?: true
@@ -75,6 +80,7 @@ export type CommunityCountAggregateInputType = {
   id?: true
   name?: true
   description?: true
+  coverImageUrl?: true
   creatorId?: true
   createdAt?: true
   updatedAt?: true
@@ -157,6 +163,7 @@ export type CommunityGroupByOutputType = {
   id: string
   name: string
   description: string | null
+  coverImageUrl: string | null
   creatorId: string
   createdAt: Date
   updatedAt: Date
@@ -187,6 +194,7 @@ export type CommunityWhereInput = {
   id?: Prisma.UuidFilter<"Community"> | string
   name?: Prisma.StringFilter<"Community"> | string
   description?: Prisma.StringNullableFilter<"Community"> | string | null
+  coverImageUrl?: Prisma.StringNullableFilter<"Community"> | string | null
   creatorId?: Prisma.UuidFilter<"Community"> | string
   createdAt?: Prisma.DateTimeFilter<"Community"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Community"> | Date | string
@@ -200,6 +208,7 @@ export type CommunityOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  coverImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   creatorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -216,6 +225,7 @@ export type CommunityWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.CommunityWhereInput[]
   NOT?: Prisma.CommunityWhereInput | Prisma.CommunityWhereInput[]
   description?: Prisma.StringNullableFilter<"Community"> | string | null
+  coverImageUrl?: Prisma.StringNullableFilter<"Community"> | string | null
   creatorId?: Prisma.UuidFilter<"Community"> | string
   createdAt?: Prisma.DateTimeFilter<"Community"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Community"> | Date | string
@@ -229,6 +239,7 @@ export type CommunityOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  coverImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   creatorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -244,6 +255,7 @@ export type CommunityScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"Community"> | string
   name?: Prisma.StringWithAggregatesFilter<"Community"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Community"> | string | null
+  coverImageUrl?: Prisma.StringNullableWithAggregatesFilter<"Community"> | string | null
   creatorId?: Prisma.UuidWithAggregatesFilter<"Community"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Community"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Community"> | Date | string
@@ -253,6 +265,7 @@ export type CommunityCreateInput = {
   id?: string
   name: string
   description?: string | null
+  coverImageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   creator: Prisma.UserCreateNestedOneWithoutCreatedCommunitiesInput
@@ -265,6 +278,7 @@ export type CommunityUncheckedCreateInput = {
   id?: string
   name: string
   description?: string | null
+  coverImageUrl?: string | null
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -277,6 +291,7 @@ export type CommunityUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedCommunitiesNestedInput
@@ -289,6 +304,7 @@ export type CommunityUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -301,6 +317,7 @@ export type CommunityCreateManyInput = {
   id?: string
   name: string
   description?: string | null
+  coverImageUrl?: string | null
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -310,6 +327,7 @@ export type CommunityUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -318,6 +336,7 @@ export type CommunityUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -342,6 +361,7 @@ export type CommunityCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  coverImageUrl?: Prisma.SortOrder
   creatorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -351,6 +371,7 @@ export type CommunityMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  coverImageUrl?: Prisma.SortOrder
   creatorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -360,6 +381,7 @@ export type CommunityMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  coverImageUrl?: Prisma.SortOrder
   creatorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -462,6 +484,7 @@ export type CommunityCreateWithoutCreatorInput = {
   id?: string
   name: string
   description?: string | null
+  coverImageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.CommunityMemberCreateNestedManyWithoutCommunityInput
@@ -473,6 +496,7 @@ export type CommunityUncheckedCreateWithoutCreatorInput = {
   id?: string
   name: string
   description?: string | null
+  coverImageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutCommunityInput
@@ -513,6 +537,7 @@ export type CommunityScalarWhereInput = {
   id?: Prisma.UuidFilter<"Community"> | string
   name?: Prisma.StringFilter<"Community"> | string
   description?: Prisma.StringNullableFilter<"Community"> | string | null
+  coverImageUrl?: Prisma.StringNullableFilter<"Community"> | string | null
   creatorId?: Prisma.UuidFilter<"Community"> | string
   createdAt?: Prisma.DateTimeFilter<"Community"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Community"> | Date | string
@@ -522,6 +547,7 @@ export type CommunityCreateWithoutTripsInput = {
   id?: string
   name: string
   description?: string | null
+  coverImageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   creator: Prisma.UserCreateNestedOneWithoutCreatedCommunitiesInput
@@ -533,6 +559,7 @@ export type CommunityUncheckedCreateWithoutTripsInput = {
   id?: string
   name: string
   description?: string | null
+  coverImageUrl?: string | null
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -560,6 +587,7 @@ export type CommunityUpdateWithoutTripsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedCommunitiesNestedInput
@@ -571,6 +599,7 @@ export type CommunityUncheckedUpdateWithoutTripsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -582,6 +611,7 @@ export type CommunityCreateWithoutPostsInput = {
   id?: string
   name: string
   description?: string | null
+  coverImageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   creator: Prisma.UserCreateNestedOneWithoutCreatedCommunitiesInput
@@ -593,6 +623,7 @@ export type CommunityUncheckedCreateWithoutPostsInput = {
   id?: string
   name: string
   description?: string | null
+  coverImageUrl?: string | null
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -620,6 +651,7 @@ export type CommunityUpdateWithoutPostsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedCommunitiesNestedInput
@@ -631,6 +663,7 @@ export type CommunityUncheckedUpdateWithoutPostsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -642,6 +675,7 @@ export type CommunityCreateWithoutMembersInput = {
   id?: string
   name: string
   description?: string | null
+  coverImageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   creator: Prisma.UserCreateNestedOneWithoutCreatedCommunitiesInput
@@ -653,6 +687,7 @@ export type CommunityUncheckedCreateWithoutMembersInput = {
   id?: string
   name: string
   description?: string | null
+  coverImageUrl?: string | null
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -680,6 +715,7 @@ export type CommunityUpdateWithoutMembersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedCommunitiesNestedInput
@@ -691,6 +727,7 @@ export type CommunityUncheckedUpdateWithoutMembersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -702,6 +739,7 @@ export type CommunityCreateManyCreatorInput = {
   id?: string
   name: string
   description?: string | null
+  coverImageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -710,6 +748,7 @@ export type CommunityUpdateWithoutCreatorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.CommunityMemberUpdateManyWithoutCommunityNestedInput
@@ -721,6 +760,7 @@ export type CommunityUncheckedUpdateWithoutCreatorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.CommunityMemberUncheckedUpdateManyWithoutCommunityNestedInput
@@ -732,6 +772,7 @@ export type CommunityUncheckedUpdateManyWithoutCreatorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -789,6 +830,7 @@ export type CommunitySelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   id?: boolean
   name?: boolean
   description?: boolean
+  coverImageUrl?: boolean
   creatorId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -803,6 +845,7 @@ export type CommunitySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   id?: boolean
   name?: boolean
   description?: boolean
+  coverImageUrl?: boolean
   creatorId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -813,6 +856,7 @@ export type CommunitySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   id?: boolean
   name?: boolean
   description?: boolean
+  coverImageUrl?: boolean
   creatorId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -823,12 +867,13 @@ export type CommunitySelectScalar = {
   id?: boolean
   name?: boolean
   description?: boolean
+  coverImageUrl?: boolean
   creatorId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CommunityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "creatorId" | "createdAt" | "updatedAt", ExtArgs["result"]["community"]>
+export type CommunityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "coverImageUrl" | "creatorId" | "createdAt" | "updatedAt", ExtArgs["result"]["community"]>
 export type CommunityInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   members?: boolean | Prisma.Community$membersArgs<ExtArgs>
@@ -855,6 +900,7 @@ export type $CommunityPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     id: string
     name: string
     description: string | null
+    coverImageUrl: string | null
     creatorId: string
     createdAt: Date
     updatedAt: Date
@@ -1288,6 +1334,7 @@ export interface CommunityFieldRefs {
   readonly id: Prisma.FieldRef<"Community", 'String'>
   readonly name: Prisma.FieldRef<"Community", 'String'>
   readonly description: Prisma.FieldRef<"Community", 'String'>
+  readonly coverImageUrl: Prisma.FieldRef<"Community", 'String'>
   readonly creatorId: Prisma.FieldRef<"Community", 'String'>
   readonly createdAt: Prisma.FieldRef<"Community", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Community", 'DateTime'>

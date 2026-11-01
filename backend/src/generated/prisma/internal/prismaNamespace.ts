@@ -1399,6 +1399,7 @@ export type ProfileScalarFieldEnum = (typeof ProfileScalarFieldEnum)[keyof typeo
 export const TripScalarFieldEnum = {
   id: 'id',
   title: 'title',
+  coverImageUrl: 'coverImageUrl',
   description: 'description',
   startDate: 'startDate',
   endDate: 'endDate',
@@ -1435,7 +1436,7 @@ export const TripParticipantScalarFieldEnum = {
   userId: 'userId',
   tripId: 'tripId',
   status: 'status',
-  requesteddAt: 'requesteddAt'
+  requestedAt: 'requestedAt'
 } as const
 
 export type TripParticipantScalarFieldEnum = (typeof TripParticipantScalarFieldEnum)[keyof typeof TripParticipantScalarFieldEnum]
@@ -1495,6 +1496,7 @@ export const CommunityScalarFieldEnum = {
   id: 'id',
   name: 'name',
   description: 'description',
+  coverImageUrl: 'coverImageUrl',
   creatorId: 'creatorId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -1507,6 +1509,8 @@ export const CommunityMemberScalarFieldEnum = {
   communityId: 'communityId',
   userId: 'userId',
   role: 'role',
+  status: 'status',
+  requestedAt: 'requestedAt',
   joinedAt: 'joinedAt'
 } as const
 
@@ -1645,6 +1649,20 @@ export type EnumCommunityRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
  * Reference to a field of type 'CommunityRole[]'
  */
 export type ListEnumCommunityRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CommunityRole[]'>
+    
+
+
+/**
+ * Reference to a field of type 'CommunityRequestStatus'
+ */
+export type EnumCommunityRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CommunityRequestStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'CommunityRequestStatus[]'
+ */
+export type ListEnumCommunityRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CommunityRequestStatus[]'>
     
 
 

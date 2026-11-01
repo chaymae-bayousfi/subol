@@ -287,6 +287,13 @@ export type EnumCommunityRoleFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumCommunityRoleFilter<$PrismaModel> | $Enums.CommunityRole
 }
 
+export type EnumCommunityRequestStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.CommunityRequestStatus | Prisma.EnumCommunityRequestStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CommunityRequestStatus[] | Prisma.ListEnumCommunityRequestStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CommunityRequestStatus[] | Prisma.ListEnumCommunityRequestStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCommunityRequestStatusFilter<$PrismaModel> | $Enums.CommunityRequestStatus
+}
+
 export type EnumCommunityRoleWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.CommunityRole | Prisma.EnumCommunityRoleFieldRefInput<$PrismaModel>
   in?: $Enums.CommunityRole[] | Prisma.ListEnumCommunityRoleFieldRefInput<$PrismaModel>
@@ -295,6 +302,16 @@ export type EnumCommunityRoleWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumCommunityRoleFilter<$PrismaModel>
   _max?: Prisma.NestedEnumCommunityRoleFilter<$PrismaModel>
+}
+
+export type EnumCommunityRequestStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CommunityRequestStatus | Prisma.EnumCommunityRequestStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CommunityRequestStatus[] | Prisma.ListEnumCommunityRequestStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CommunityRequestStatus[] | Prisma.ListEnumCommunityRequestStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCommunityRequestStatusWithAggregatesFilter<$PrismaModel> | $Enums.CommunityRequestStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCommunityRequestStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCommunityRequestStatusFilter<$PrismaModel>
 }
 
 export type NestedUuidFilter<$PrismaModel = never> = {
@@ -579,6 +596,13 @@ export type NestedEnumCommunityRoleFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumCommunityRoleFilter<$PrismaModel> | $Enums.CommunityRole
 }
 
+export type NestedEnumCommunityRequestStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.CommunityRequestStatus | Prisma.EnumCommunityRequestStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CommunityRequestStatus[] | Prisma.ListEnumCommunityRequestStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CommunityRequestStatus[] | Prisma.ListEnumCommunityRequestStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCommunityRequestStatusFilter<$PrismaModel> | $Enums.CommunityRequestStatus
+}
+
 export type NestedEnumCommunityRoleWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.CommunityRole | Prisma.EnumCommunityRoleFieldRefInput<$PrismaModel>
   in?: $Enums.CommunityRole[] | Prisma.ListEnumCommunityRoleFieldRefInput<$PrismaModel>
@@ -587,6 +611,16 @@ export type NestedEnumCommunityRoleWithAggregatesFilter<$PrismaModel = never> = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumCommunityRoleFilter<$PrismaModel>
   _max?: Prisma.NestedEnumCommunityRoleFilter<$PrismaModel>
+}
+
+export type NestedEnumCommunityRequestStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CommunityRequestStatus | Prisma.EnumCommunityRequestStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CommunityRequestStatus[] | Prisma.ListEnumCommunityRequestStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CommunityRequestStatus[] | Prisma.ListEnumCommunityRequestStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCommunityRequestStatusWithAggregatesFilter<$PrismaModel> | $Enums.CommunityRequestStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCommunityRequestStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCommunityRequestStatusFilter<$PrismaModel>
 }
 
 

@@ -37,6 +37,12 @@ enum CommunityRole {
   MEMBER
 }
 
+enum CommunityRequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
 model Role {
   id          String   @id @default(uuid()) @db.Uuid
   name        String   @unique
@@ -66,7 +72,7 @@ model User {
   posts         Post[]
   uploadedFiles File[]
   postLikes     PostLike[]
-  postcomments PostComment[]
+  postcomments  PostComment[]
 
   createdCommunities   Community[]       @relation("CommunityCreator")
   communityMemberships CommunityMember[]
@@ -88,13 +94,13 @@ model Profile {
 }
 
 model Trip {
-  id          String     @id @default(uuid()) @db.Uuid
-  title       String
-  coverImageUrl   String?
-  description String?    @db.Text
-  startDate   DateTime
-  endDate     DateTime
-  status      TripStatus @default(DRAFT)
+  id            String     @id @default(uuid()) @db.Uuid
+  title         String
+  coverImageUrl String?
+  description   String?    @db.Text
+  startDate     DateTime
+  endDate       DateTime
+  status        TripStatus @default(DRAFT)
 
   creatorId      String            @db.Uuid
   creator        User              @relation("TripCreator", fields: [creatorId], references: [id], onDelete: Cascade)
@@ -143,7 +149,7 @@ model TripParticipant {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
 
-  requesteddAt DateTime @default(now())
+  requestedAt DateTime @default(now())
 
   @@id([userId, tripId])
   @@index([tripId])
@@ -221,12 +227,11 @@ model PostComment {
 }
 
 model Community {
-
   id String @id @default(uuid()) @db.Uuid
 
-  name        String  @unique
-  description String? @db.Text
-  coverImageUrl   String?
+  name          String  @unique
+  description   String? @db.Text
+  coverImageUrl String?
 
   creatorId String @db.Uuid
 
@@ -243,18 +248,19 @@ model Community {
   @@index([creatorId])
 }
 
-
 model CommunityMember {
   communityId String @db.Uuid
 
-  userId String        @db.Uuid
-  role   CommunityRole @default(MEMBER)
+  userId String                 @db.Uuid
+  role   CommunityRole          @default(MEMBER)
+  status CommunityRequestStatus @default(PENDING)
 
   community Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  joinedAt DateTime @default(now())
+  requestedAt DateTime @default(now())
+  joinedAt    DateTime?
 
-  @@id([communityId, userId])
+  @@id([userId, communityId])
   @@index([userId])
 }

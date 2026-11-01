@@ -37,6 +37,7 @@ export type TripSumAggregateOutputType = {
 export type TripMinAggregateOutputType = {
   id: string | null
   title: string | null
+  coverImageUrl: string | null
   description: string | null
   startDate: Date | null
   endDate: Date | null
@@ -52,6 +53,7 @@ export type TripMinAggregateOutputType = {
 export type TripMaxAggregateOutputType = {
   id: string | null
   title: string | null
+  coverImageUrl: string | null
   description: string | null
   startDate: Date | null
   endDate: Date | null
@@ -67,6 +69,7 @@ export type TripMaxAggregateOutputType = {
 export type TripCountAggregateOutputType = {
   id: number
   title: number
+  coverImageUrl: number
   description: number
   startDate: number
   endDate: number
@@ -92,6 +95,7 @@ export type TripSumAggregateInputType = {
 export type TripMinAggregateInputType = {
   id?: true
   title?: true
+  coverImageUrl?: true
   description?: true
   startDate?: true
   endDate?: true
@@ -107,6 +111,7 @@ export type TripMinAggregateInputType = {
 export type TripMaxAggregateInputType = {
   id?: true
   title?: true
+  coverImageUrl?: true
   description?: true
   startDate?: true
   endDate?: true
@@ -122,6 +127,7 @@ export type TripMaxAggregateInputType = {
 export type TripCountAggregateInputType = {
   id?: true
   title?: true
+  coverImageUrl?: true
   description?: true
   startDate?: true
   endDate?: true
@@ -224,6 +230,7 @@ export type TripGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
 export type TripGroupByOutputType = {
   id: string
   title: string
+  coverImageUrl: string | null
   description: string | null
   startDate: Date
   endDate: Date
@@ -262,6 +269,7 @@ export type TripWhereInput = {
   NOT?: Prisma.TripWhereInput | Prisma.TripWhereInput[]
   id?: Prisma.UuidFilter<"Trip"> | string
   title?: Prisma.StringFilter<"Trip"> | string
+  coverImageUrl?: Prisma.StringNullableFilter<"Trip"> | string | null
   description?: Prisma.StringNullableFilter<"Trip"> | string | null
   startDate?: Prisma.DateTimeFilter<"Trip"> | Date | string
   endDate?: Prisma.DateTimeFilter<"Trip"> | Date | string
@@ -282,6 +290,7 @@ export type TripWhereInput = {
 export type TripOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  coverImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
@@ -305,6 +314,7 @@ export type TripWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.TripWhereInput[]
   NOT?: Prisma.TripWhereInput | Prisma.TripWhereInput[]
   title?: Prisma.StringFilter<"Trip"> | string
+  coverImageUrl?: Prisma.StringNullableFilter<"Trip"> | string | null
   description?: Prisma.StringNullableFilter<"Trip"> | string | null
   startDate?: Prisma.DateTimeFilter<"Trip"> | Date | string
   endDate?: Prisma.DateTimeFilter<"Trip"> | Date | string
@@ -325,6 +335,7 @@ export type TripWhereUniqueInput = Prisma.AtLeast<{
 export type TripOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  coverImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
@@ -348,6 +359,7 @@ export type TripScalarWhereWithAggregatesInput = {
   NOT?: Prisma.TripScalarWhereWithAggregatesInput | Prisma.TripScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"Trip"> | string
   title?: Prisma.StringWithAggregatesFilter<"Trip"> | string
+  coverImageUrl?: Prisma.StringNullableWithAggregatesFilter<"Trip"> | string | null
   description?: Prisma.StringNullableWithAggregatesFilter<"Trip"> | string | null
   startDate?: Prisma.DateTimeWithAggregatesFilter<"Trip"> | Date | string
   endDate?: Prisma.DateTimeWithAggregatesFilter<"Trip"> | Date | string
@@ -363,6 +375,7 @@ export type TripScalarWhereWithAggregatesInput = {
 export type TripCreateInput = {
   id?: string
   title: string
+  coverImageUrl?: string | null
   description?: string | null
   startDate: Date | string
   endDate: Date | string
@@ -381,6 +394,7 @@ export type TripCreateInput = {
 export type TripUncheckedCreateInput = {
   id?: string
   title: string
+  coverImageUrl?: string | null
   description?: string | null
   startDate: Date | string
   endDate: Date | string
@@ -399,6 +413,7 @@ export type TripUncheckedCreateInput = {
 export type TripUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -417,6 +432,7 @@ export type TripUpdateInput = {
 export type TripUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -435,6 +451,7 @@ export type TripUncheckedUpdateInput = {
 export type TripCreateManyInput = {
   id?: string
   title: string
+  coverImageUrl?: string | null
   description?: string | null
   startDate: Date | string
   endDate: Date | string
@@ -450,6 +467,7 @@ export type TripCreateManyInput = {
 export type TripUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -463,6 +481,7 @@ export type TripUpdateManyMutationInput = {
 export type TripUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -488,6 +507,7 @@ export type TripOrderByRelationAggregateInput = {
 export type TripCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  coverImageUrl?: Prisma.SortOrder
   description?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
@@ -507,6 +527,7 @@ export type TripAvgOrderByAggregateInput = {
 export type TripMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  coverImageUrl?: Prisma.SortOrder
   description?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
@@ -522,6 +543,7 @@ export type TripMaxOrderByAggregateInput = {
 export type TripMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  coverImageUrl?: Prisma.SortOrder
   description?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
@@ -695,6 +717,7 @@ export type TripUncheckedUpdateManyWithoutCommunityNestedInput = {
 export type TripCreateWithoutCreatorInput = {
   id?: string
   title: string
+  coverImageUrl?: string | null
   description?: string | null
   startDate: Date | string
   endDate: Date | string
@@ -712,6 +735,7 @@ export type TripCreateWithoutCreatorInput = {
 export type TripUncheckedCreateWithoutCreatorInput = {
   id?: string
   title: string
+  coverImageUrl?: string | null
   description?: string | null
   startDate: Date | string
   endDate: Date | string
@@ -758,6 +782,7 @@ export type TripScalarWhereInput = {
   NOT?: Prisma.TripScalarWhereInput | Prisma.TripScalarWhereInput[]
   id?: Prisma.UuidFilter<"Trip"> | string
   title?: Prisma.StringFilter<"Trip"> | string
+  coverImageUrl?: Prisma.StringNullableFilter<"Trip"> | string | null
   description?: Prisma.StringNullableFilter<"Trip"> | string | null
   startDate?: Prisma.DateTimeFilter<"Trip"> | Date | string
   endDate?: Prisma.DateTimeFilter<"Trip"> | Date | string
@@ -773,6 +798,7 @@ export type TripScalarWhereInput = {
 export type TripCreateWithoutItineraryItemsInput = {
   id?: string
   title: string
+  coverImageUrl?: string | null
   description?: string | null
   startDate: Date | string
   endDate: Date | string
@@ -790,6 +816,7 @@ export type TripCreateWithoutItineraryItemsInput = {
 export type TripUncheckedCreateWithoutItineraryItemsInput = {
   id?: string
   title: string
+  coverImageUrl?: string | null
   description?: string | null
   startDate: Date | string
   endDate: Date | string
@@ -823,6 +850,7 @@ export type TripUpdateToOneWithWhereWithoutItineraryItemsInput = {
 export type TripUpdateWithoutItineraryItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -840,6 +868,7 @@ export type TripUpdateWithoutItineraryItemsInput = {
 export type TripUncheckedUpdateWithoutItineraryItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -857,6 +886,7 @@ export type TripUncheckedUpdateWithoutItineraryItemsInput = {
 export type TripCreateWithoutParticipantsInput = {
   id?: string
   title: string
+  coverImageUrl?: string | null
   description?: string | null
   startDate: Date | string
   endDate: Date | string
@@ -874,6 +904,7 @@ export type TripCreateWithoutParticipantsInput = {
 export type TripUncheckedCreateWithoutParticipantsInput = {
   id?: string
   title: string
+  coverImageUrl?: string | null
   description?: string | null
   startDate: Date | string
   endDate: Date | string
@@ -907,6 +938,7 @@ export type TripUpdateToOneWithWhereWithoutParticipantsInput = {
 export type TripUpdateWithoutParticipantsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -924,6 +956,7 @@ export type TripUpdateWithoutParticipantsInput = {
 export type TripUncheckedUpdateWithoutParticipantsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -941,6 +974,7 @@ export type TripUncheckedUpdateWithoutParticipantsInput = {
 export type TripCreateWithoutPostsInput = {
   id?: string
   title: string
+  coverImageUrl?: string | null
   description?: string | null
   startDate: Date | string
   endDate: Date | string
@@ -958,6 +992,7 @@ export type TripCreateWithoutPostsInput = {
 export type TripUncheckedCreateWithoutPostsInput = {
   id?: string
   title: string
+  coverImageUrl?: string | null
   description?: string | null
   startDate: Date | string
   endDate: Date | string
@@ -991,6 +1026,7 @@ export type TripUpdateToOneWithWhereWithoutPostsInput = {
 export type TripUpdateWithoutPostsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1008,6 +1044,7 @@ export type TripUpdateWithoutPostsInput = {
 export type TripUncheckedUpdateWithoutPostsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1025,6 +1062,7 @@ export type TripUncheckedUpdateWithoutPostsInput = {
 export type TripCreateWithoutCommunityInput = {
   id?: string
   title: string
+  coverImageUrl?: string | null
   description?: string | null
   startDate: Date | string
   endDate: Date | string
@@ -1042,6 +1080,7 @@ export type TripCreateWithoutCommunityInput = {
 export type TripUncheckedCreateWithoutCommunityInput = {
   id?: string
   title: string
+  coverImageUrl?: string | null
   description?: string | null
   startDate: Date | string
   endDate: Date | string
@@ -1085,6 +1124,7 @@ export type TripUpdateManyWithWhereWithoutCommunityInput = {
 export type TripCreateManyCreatorInput = {
   id?: string
   title: string
+  coverImageUrl?: string | null
   description?: string | null
   startDate: Date | string
   endDate: Date | string
@@ -1099,6 +1139,7 @@ export type TripCreateManyCreatorInput = {
 export type TripUpdateWithoutCreatorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1116,6 +1157,7 @@ export type TripUpdateWithoutCreatorInput = {
 export type TripUncheckedUpdateWithoutCreatorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1133,6 +1175,7 @@ export type TripUncheckedUpdateWithoutCreatorInput = {
 export type TripUncheckedUpdateManyWithoutCreatorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1147,6 +1190,7 @@ export type TripUncheckedUpdateManyWithoutCreatorInput = {
 export type TripCreateManyCommunityInput = {
   id?: string
   title: string
+  coverImageUrl?: string | null
   description?: string | null
   startDate: Date | string
   endDate: Date | string
@@ -1161,6 +1205,7 @@ export type TripCreateManyCommunityInput = {
 export type TripUpdateWithoutCommunityInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1178,6 +1223,7 @@ export type TripUpdateWithoutCommunityInput = {
 export type TripUncheckedUpdateWithoutCommunityInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1195,6 +1241,7 @@ export type TripUncheckedUpdateWithoutCommunityInput = {
 export type TripUncheckedUpdateManyWithoutCommunityInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1258,6 +1305,7 @@ export type TripCountOutputTypeCountPostsArgs<ExtArgs extends runtime.Types.Exte
 export type TripSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   title?: boolean
+  coverImageUrl?: boolean
   description?: boolean
   startDate?: boolean
   endDate?: boolean
@@ -1279,6 +1327,7 @@ export type TripSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
 export type TripSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   title?: boolean
+  coverImageUrl?: boolean
   description?: boolean
   startDate?: boolean
   endDate?: boolean
@@ -1296,6 +1345,7 @@ export type TripSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
 export type TripSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   title?: boolean
+  coverImageUrl?: boolean
   description?: boolean
   startDate?: boolean
   endDate?: boolean
@@ -1313,6 +1363,7 @@ export type TripSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
 export type TripSelectScalar = {
   id?: boolean
   title?: boolean
+  coverImageUrl?: boolean
   description?: boolean
   startDate?: boolean
   endDate?: boolean
@@ -1325,7 +1376,7 @@ export type TripSelectScalar = {
   communityId?: boolean
 }
 
-export type TripOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "startDate" | "endDate" | "status" | "creatorId" | "createdAt" | "updatedAt" | "maxParticipants" | "difficulty" | "communityId", ExtArgs["result"]["trip"]>
+export type TripOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "coverImageUrl" | "description" | "startDate" | "endDate" | "status" | "creatorId" | "createdAt" | "updatedAt" | "maxParticipants" | "difficulty" | "communityId", ExtArgs["result"]["trip"]>
 export type TripInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   itineraryItems?: boolean | Prisma.Trip$itineraryItemsArgs<ExtArgs>
@@ -1355,6 +1406,7 @@ export type $TripPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     title: string
+    coverImageUrl: string | null
     description: string | null
     startDate: Date
     endDate: Date
@@ -1795,6 +1847,7 @@ export interface Prisma__TripClient<T, Null = never, ExtArgs extends runtime.Typ
 export interface TripFieldRefs {
   readonly id: Prisma.FieldRef<"Trip", 'String'>
   readonly title: Prisma.FieldRef<"Trip", 'String'>
+  readonly coverImageUrl: Prisma.FieldRef<"Trip", 'String'>
   readonly description: Prisma.FieldRef<"Trip", 'String'>
   readonly startDate: Prisma.FieldRef<"Trip", 'DateTime'>
   readonly endDate: Prisma.FieldRef<"Trip", 'DateTime'>

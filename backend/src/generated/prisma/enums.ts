@@ -44,3 +44,12 @@ export const CommunityRole = {
 } as const
 
 export type CommunityRole = (typeof CommunityRole)[keyof typeof CommunityRole]
+
+
+export const CommunityRequestStatus = {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type CommunityRequestStatus = (typeof CommunityRequestStatus)[keyof typeof CommunityRequestStatus]

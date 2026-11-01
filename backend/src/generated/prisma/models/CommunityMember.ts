@@ -28,6 +28,8 @@ export type CommunityMemberMinAggregateOutputType = {
   communityId: string | null
   userId: string | null
   role: $Enums.CommunityRole | null
+  status: $Enums.CommunityRequestStatus | null
+  requestedAt: Date | null
   joinedAt: Date | null
 }
 
@@ -35,6 +37,8 @@ export type CommunityMemberMaxAggregateOutputType = {
   communityId: string | null
   userId: string | null
   role: $Enums.CommunityRole | null
+  status: $Enums.CommunityRequestStatus | null
+  requestedAt: Date | null
   joinedAt: Date | null
 }
 
@@ -42,6 +46,8 @@ export type CommunityMemberCountAggregateOutputType = {
   communityId: number
   userId: number
   role: number
+  status: number
+  requestedAt: number
   joinedAt: number
   _all: number
 }
@@ -51,6 +57,8 @@ export type CommunityMemberMinAggregateInputType = {
   communityId?: true
   userId?: true
   role?: true
+  status?: true
+  requestedAt?: true
   joinedAt?: true
 }
 
@@ -58,6 +66,8 @@ export type CommunityMemberMaxAggregateInputType = {
   communityId?: true
   userId?: true
   role?: true
+  status?: true
+  requestedAt?: true
   joinedAt?: true
 }
 
@@ -65,6 +75,8 @@ export type CommunityMemberCountAggregateInputType = {
   communityId?: true
   userId?: true
   role?: true
+  status?: true
+  requestedAt?: true
   joinedAt?: true
   _all?: true
 }
@@ -145,7 +157,9 @@ export type CommunityMemberGroupByOutputType = {
   communityId: string
   userId: string
   role: $Enums.CommunityRole
-  joinedAt: Date
+  status: $Enums.CommunityRequestStatus
+  requestedAt: Date
+  joinedAt: Date | null
   _count: CommunityMemberCountAggregateOutputType | null
   _min: CommunityMemberMinAggregateOutputType | null
   _max: CommunityMemberMaxAggregateOutputType | null
@@ -173,7 +187,9 @@ export type CommunityMemberWhereInput = {
   communityId?: Prisma.UuidFilter<"CommunityMember"> | string
   userId?: Prisma.UuidFilter<"CommunityMember"> | string
   role?: Prisma.EnumCommunityRoleFilter<"CommunityMember"> | $Enums.CommunityRole
-  joinedAt?: Prisma.DateTimeFilter<"CommunityMember"> | Date | string
+  status?: Prisma.EnumCommunityRequestStatusFilter<"CommunityMember"> | $Enums.CommunityRequestStatus
+  requestedAt?: Prisma.DateTimeFilter<"CommunityMember"> | Date | string
+  joinedAt?: Prisma.DateTimeNullableFilter<"CommunityMember"> | Date | string | null
   community?: Prisma.XOR<Prisma.CommunityScalarRelationFilter, Prisma.CommunityWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
@@ -182,29 +198,35 @@ export type CommunityMemberOrderByWithRelationInput = {
   communityId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   role?: Prisma.SortOrder
-  joinedAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  requestedAt?: Prisma.SortOrder
+  joinedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   community?: Prisma.CommunityOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
 }
 
 export type CommunityMemberWhereUniqueInput = Prisma.AtLeast<{
-  communityId_userId?: Prisma.CommunityMemberCommunityIdUserIdCompoundUniqueInput
+  userId_communityId?: Prisma.CommunityMemberUserIdCommunityIdCompoundUniqueInput
   AND?: Prisma.CommunityMemberWhereInput | Prisma.CommunityMemberWhereInput[]
   OR?: Prisma.CommunityMemberWhereInput[]
   NOT?: Prisma.CommunityMemberWhereInput | Prisma.CommunityMemberWhereInput[]
   communityId?: Prisma.UuidFilter<"CommunityMember"> | string
   userId?: Prisma.UuidFilter<"CommunityMember"> | string
   role?: Prisma.EnumCommunityRoleFilter<"CommunityMember"> | $Enums.CommunityRole
-  joinedAt?: Prisma.DateTimeFilter<"CommunityMember"> | Date | string
+  status?: Prisma.EnumCommunityRequestStatusFilter<"CommunityMember"> | $Enums.CommunityRequestStatus
+  requestedAt?: Prisma.DateTimeFilter<"CommunityMember"> | Date | string
+  joinedAt?: Prisma.DateTimeNullableFilter<"CommunityMember"> | Date | string | null
   community?: Prisma.XOR<Prisma.CommunityScalarRelationFilter, Prisma.CommunityWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-}, "communityId_userId">
+}, "userId_communityId">
 
 export type CommunityMemberOrderByWithAggregationInput = {
   communityId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   role?: Prisma.SortOrder
-  joinedAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  requestedAt?: Prisma.SortOrder
+  joinedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.CommunityMemberCountOrderByAggregateInput
   _max?: Prisma.CommunityMemberMaxOrderByAggregateInput
   _min?: Prisma.CommunityMemberMinOrderByAggregateInput
@@ -217,12 +239,16 @@ export type CommunityMemberScalarWhereWithAggregatesInput = {
   communityId?: Prisma.UuidWithAggregatesFilter<"CommunityMember"> | string
   userId?: Prisma.UuidWithAggregatesFilter<"CommunityMember"> | string
   role?: Prisma.EnumCommunityRoleWithAggregatesFilter<"CommunityMember"> | $Enums.CommunityRole
-  joinedAt?: Prisma.DateTimeWithAggregatesFilter<"CommunityMember"> | Date | string
+  status?: Prisma.EnumCommunityRequestStatusWithAggregatesFilter<"CommunityMember"> | $Enums.CommunityRequestStatus
+  requestedAt?: Prisma.DateTimeWithAggregatesFilter<"CommunityMember"> | Date | string
+  joinedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CommunityMember"> | Date | string | null
 }
 
 export type CommunityMemberCreateInput = {
   role?: $Enums.CommunityRole
-  joinedAt?: Date | string
+  status?: $Enums.CommunityRequestStatus
+  requestedAt?: Date | string
+  joinedAt?: Date | string | null
   community: Prisma.CommunityCreateNestedOneWithoutMembersInput
   user: Prisma.UserCreateNestedOneWithoutCommunityMembershipsInput
 }
@@ -231,12 +257,16 @@ export type CommunityMemberUncheckedCreateInput = {
   communityId: string
   userId: string
   role?: $Enums.CommunityRole
-  joinedAt?: Date | string
+  status?: $Enums.CommunityRequestStatus
+  requestedAt?: Date | string
+  joinedAt?: Date | string | null
 }
 
 export type CommunityMemberUpdateInput = {
   role?: Prisma.EnumCommunityRoleFieldUpdateOperationsInput | $Enums.CommunityRole
-  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumCommunityRequestStatusFieldUpdateOperationsInput | $Enums.CommunityRequestStatus
+  requestedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   community?: Prisma.CommunityUpdateOneRequiredWithoutMembersNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutCommunityMembershipsNestedInput
 }
@@ -245,26 +275,34 @@ export type CommunityMemberUncheckedUpdateInput = {
   communityId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumCommunityRoleFieldUpdateOperationsInput | $Enums.CommunityRole
-  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumCommunityRequestStatusFieldUpdateOperationsInput | $Enums.CommunityRequestStatus
+  requestedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type CommunityMemberCreateManyInput = {
   communityId: string
   userId: string
   role?: $Enums.CommunityRole
-  joinedAt?: Date | string
+  status?: $Enums.CommunityRequestStatus
+  requestedAt?: Date | string
+  joinedAt?: Date | string | null
 }
 
 export type CommunityMemberUpdateManyMutationInput = {
   role?: Prisma.EnumCommunityRoleFieldUpdateOperationsInput | $Enums.CommunityRole
-  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumCommunityRequestStatusFieldUpdateOperationsInput | $Enums.CommunityRequestStatus
+  requestedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type CommunityMemberUncheckedUpdateManyInput = {
   communityId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumCommunityRoleFieldUpdateOperationsInput | $Enums.CommunityRole
-  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumCommunityRequestStatusFieldUpdateOperationsInput | $Enums.CommunityRequestStatus
+  requestedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type CommunityMemberListRelationFilter = {
@@ -277,15 +315,17 @@ export type CommunityMemberOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type CommunityMemberCommunityIdUserIdCompoundUniqueInput = {
-  communityId: string
+export type CommunityMemberUserIdCommunityIdCompoundUniqueInput = {
   userId: string
+  communityId: string
 }
 
 export type CommunityMemberCountOrderByAggregateInput = {
   communityId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  requestedAt?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
 }
 
@@ -293,6 +333,8 @@ export type CommunityMemberMaxOrderByAggregateInput = {
   communityId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  requestedAt?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
 }
 
@@ -300,6 +342,8 @@ export type CommunityMemberMinOrderByAggregateInput = {
   communityId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  requestedAt?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
 }
 
@@ -391,16 +435,24 @@ export type EnumCommunityRoleFieldUpdateOperationsInput = {
   set?: $Enums.CommunityRole
 }
 
+export type EnumCommunityRequestStatusFieldUpdateOperationsInput = {
+  set?: $Enums.CommunityRequestStatus
+}
+
 export type CommunityMemberCreateWithoutUserInput = {
   role?: $Enums.CommunityRole
-  joinedAt?: Date | string
+  status?: $Enums.CommunityRequestStatus
+  requestedAt?: Date | string
+  joinedAt?: Date | string | null
   community: Prisma.CommunityCreateNestedOneWithoutMembersInput
 }
 
 export type CommunityMemberUncheckedCreateWithoutUserInput = {
   communityId: string
   role?: $Enums.CommunityRole
-  joinedAt?: Date | string
+  status?: $Enums.CommunityRequestStatus
+  requestedAt?: Date | string
+  joinedAt?: Date | string | null
 }
 
 export type CommunityMemberCreateOrConnectWithoutUserInput = {
@@ -436,19 +488,25 @@ export type CommunityMemberScalarWhereInput = {
   communityId?: Prisma.UuidFilter<"CommunityMember"> | string
   userId?: Prisma.UuidFilter<"CommunityMember"> | string
   role?: Prisma.EnumCommunityRoleFilter<"CommunityMember"> | $Enums.CommunityRole
-  joinedAt?: Prisma.DateTimeFilter<"CommunityMember"> | Date | string
+  status?: Prisma.EnumCommunityRequestStatusFilter<"CommunityMember"> | $Enums.CommunityRequestStatus
+  requestedAt?: Prisma.DateTimeFilter<"CommunityMember"> | Date | string
+  joinedAt?: Prisma.DateTimeNullableFilter<"CommunityMember"> | Date | string | null
 }
 
 export type CommunityMemberCreateWithoutCommunityInput = {
   role?: $Enums.CommunityRole
-  joinedAt?: Date | string
+  status?: $Enums.CommunityRequestStatus
+  requestedAt?: Date | string
+  joinedAt?: Date | string | null
   user: Prisma.UserCreateNestedOneWithoutCommunityMembershipsInput
 }
 
 export type CommunityMemberUncheckedCreateWithoutCommunityInput = {
   userId: string
   role?: $Enums.CommunityRole
-  joinedAt?: Date | string
+  status?: $Enums.CommunityRequestStatus
+  requestedAt?: Date | string
+  joinedAt?: Date | string | null
 }
 
 export type CommunityMemberCreateOrConnectWithoutCommunityInput = {
@@ -480,49 +538,65 @@ export type CommunityMemberUpdateManyWithWhereWithoutCommunityInput = {
 export type CommunityMemberCreateManyUserInput = {
   communityId: string
   role?: $Enums.CommunityRole
-  joinedAt?: Date | string
+  status?: $Enums.CommunityRequestStatus
+  requestedAt?: Date | string
+  joinedAt?: Date | string | null
 }
 
 export type CommunityMemberUpdateWithoutUserInput = {
   role?: Prisma.EnumCommunityRoleFieldUpdateOperationsInput | $Enums.CommunityRole
-  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumCommunityRequestStatusFieldUpdateOperationsInput | $Enums.CommunityRequestStatus
+  requestedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   community?: Prisma.CommunityUpdateOneRequiredWithoutMembersNestedInput
 }
 
 export type CommunityMemberUncheckedUpdateWithoutUserInput = {
   communityId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumCommunityRoleFieldUpdateOperationsInput | $Enums.CommunityRole
-  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumCommunityRequestStatusFieldUpdateOperationsInput | $Enums.CommunityRequestStatus
+  requestedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type CommunityMemberUncheckedUpdateManyWithoutUserInput = {
   communityId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumCommunityRoleFieldUpdateOperationsInput | $Enums.CommunityRole
-  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumCommunityRequestStatusFieldUpdateOperationsInput | $Enums.CommunityRequestStatus
+  requestedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type CommunityMemberCreateManyCommunityInput = {
   userId: string
   role?: $Enums.CommunityRole
-  joinedAt?: Date | string
+  status?: $Enums.CommunityRequestStatus
+  requestedAt?: Date | string
+  joinedAt?: Date | string | null
 }
 
 export type CommunityMemberUpdateWithoutCommunityInput = {
   role?: Prisma.EnumCommunityRoleFieldUpdateOperationsInput | $Enums.CommunityRole
-  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumCommunityRequestStatusFieldUpdateOperationsInput | $Enums.CommunityRequestStatus
+  requestedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutCommunityMembershipsNestedInput
 }
 
 export type CommunityMemberUncheckedUpdateWithoutCommunityInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumCommunityRoleFieldUpdateOperationsInput | $Enums.CommunityRole
-  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumCommunityRequestStatusFieldUpdateOperationsInput | $Enums.CommunityRequestStatus
+  requestedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type CommunityMemberUncheckedUpdateManyWithoutCommunityInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumCommunityRoleFieldUpdateOperationsInput | $Enums.CommunityRole
-  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumCommunityRequestStatusFieldUpdateOperationsInput | $Enums.CommunityRequestStatus
+  requestedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -531,6 +605,8 @@ export type CommunityMemberSelect<ExtArgs extends runtime.Types.Extensions.Inter
   communityId?: boolean
   userId?: boolean
   role?: boolean
+  status?: boolean
+  requestedAt?: boolean
   joinedAt?: boolean
   community?: boolean | Prisma.CommunityDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -540,6 +616,8 @@ export type CommunityMemberSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   communityId?: boolean
   userId?: boolean
   role?: boolean
+  status?: boolean
+  requestedAt?: boolean
   joinedAt?: boolean
   community?: boolean | Prisma.CommunityDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -549,6 +627,8 @@ export type CommunityMemberSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   communityId?: boolean
   userId?: boolean
   role?: boolean
+  status?: boolean
+  requestedAt?: boolean
   joinedAt?: boolean
   community?: boolean | Prisma.CommunityDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -558,10 +638,12 @@ export type CommunityMemberSelectScalar = {
   communityId?: boolean
   userId?: boolean
   role?: boolean
+  status?: boolean
+  requestedAt?: boolean
   joinedAt?: boolean
 }
 
-export type CommunityMemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"communityId" | "userId" | "role" | "joinedAt", ExtArgs["result"]["communityMember"]>
+export type CommunityMemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"communityId" | "userId" | "role" | "status" | "requestedAt" | "joinedAt", ExtArgs["result"]["communityMember"]>
 export type CommunityMemberInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   community?: boolean | Prisma.CommunityDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -585,7 +667,9 @@ export type $CommunityMemberPayload<ExtArgs extends runtime.Types.Extensions.Int
     communityId: string
     userId: string
     role: $Enums.CommunityRole
-    joinedAt: Date
+    status: $Enums.CommunityRequestStatus
+    requestedAt: Date
+    joinedAt: Date | null
   }, ExtArgs["result"]["communityMember"]>
   composites: {}
 }
@@ -1014,6 +1098,8 @@ export interface CommunityMemberFieldRefs {
   readonly communityId: Prisma.FieldRef<"CommunityMember", 'String'>
   readonly userId: Prisma.FieldRef<"CommunityMember", 'String'>
   readonly role: Prisma.FieldRef<"CommunityMember", 'CommunityRole'>
+  readonly status: Prisma.FieldRef<"CommunityMember", 'CommunityRequestStatus'>
+  readonly requestedAt: Prisma.FieldRef<"CommunityMember", 'DateTime'>
   readonly joinedAt: Prisma.FieldRef<"CommunityMember", 'DateTime'>
 }
     

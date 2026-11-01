@@ -36,7 +36,7 @@ export class TripParticipantController {
 	updateRequest(@Param('tripId') tripId : string,
 				@Param('userId') userId : string, @Req() request : AuthenticatedRequest, @Body() updataData : UpdateTripParticipantDto)
 	{
-		return this.tripParticipantService.traitRequest(tripId, userId, request.user!.id, updataData);
+		return this.tripParticipantService.treatRequest(tripId, userId, request.user!.id, updataData);
 	}
 
 	@Delete(':userId')

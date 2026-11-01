@@ -4,6 +4,7 @@ import { ConflictException, ForbiddenException, Injectable } from '@nestjs/commo
 import { PrismaService } from '../prisma/prisma.service';
 import { NotFoundException, BadRequestException } from '@nestjs/common';
 import { ParticipantStatus, TripStatus } from '../generated/prisma/enums';
+import { now } from 'effect/DateTime';
 
 
 
@@ -36,7 +37,7 @@ export class TripParticipantService {
 
 		if (trip.status !== TripStatus.PLANNED) {
 				throw new BadRequestException('You can only join the planned trips');
-			}
+		}
 
 		const existing = await this.prisma.tripParticipant.findUnique(
 			{ where : {
@@ -79,7 +80,7 @@ export class TripParticipantService {
 	// list all the accepted requests
 	async listParticipants(tripId : string) {
 
-		const trip = await this.findTrip(tripId);
+		await this.findTrip(tripId);
 
 		return this.prisma.tripParticipant.findMany({
 			where : {
@@ -111,7 +112,7 @@ export class TripParticipantService {
 
 	async listPendingRequest(tripId : string, requesterId : string)
 {
-			const trip = await this.findTrip(tripId);
+		const trip = await this.findTrip(tripId);
 
 		if (trip.creatorId !== requesterId)
 		{
@@ -146,7 +147,7 @@ export class TripParticipantService {
 
 	}
 
-	async traitRequest(tripId : string, userId	:string, requesterId : string, updateData : UpdateTripParticipantDto)
+	async treatRequest(tripId : string, userId	:string, requesterId : string, updateData : UpdateTripParticipantDto)
 	{
 		const trip = await this.findTrip(tripId);
 
