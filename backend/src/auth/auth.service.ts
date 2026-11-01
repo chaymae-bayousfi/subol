@@ -173,4 +173,48 @@ export class AuthService {
             refresh_token: newRefreshToken,
         };
     }
+
+    async logout(refreshToken: string){
+        if (!refreshToken)
+            return ;
+
+        const tokenHash = createHash("sha256").update(refreshToken).digest("hex");
+
+        await this.prisma.session.deleteMany({
+            where: {
+                tokenHash,
+            },
+        });
+    }
+
+    async getMe(userId: string){
+        const user = await this.prisma.user.findUnique({
+            where: {
+                id: userId,
+            },
+            select: {
+                id: true,
+                email: true,
+                isActive: true,
+                role: {
+                    select: {
+                        name: true,
+                    },
+                },
+                profile: {
+                    select: {
+                        firstName: true,
+                        lastName: true,
+                        userName: true,
+                        avatarUrl: true,
+                    },
+                },
+            },
+        });
+
+        if(!user || !user.isActive)
+            throw new UnauthorizedException('User not found or inactive');
+
+        return user;
+    }
 }

@@ -1,11 +1,25 @@
 import { createContext, useState, useEffect, type ReactNode } from "react";
 
-
+interface User {
+    id: string;
+    email: string;
+    isActive: boolean;
+    role: {
+        name: string;
+    };
+    profile: {
+        firstName: string,
+        lastName: string,
+        userName: string,
+        avatarUrl: string | null
+    } | null;
+}
 type AuthContextType = {
     accessToken: string | null;
+    user: User | null;
     isInitializing: boolean;
     login: (token: string) => void;
-    logout: () => void;
+    logout: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextType | null>(null);
@@ -13,6 +27,7 @@ export const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({children} : {children: ReactNode}){
     const [accessToken, setAccessToken] = useState<string | null>(null);
     const [isInitializing, setIsInitializing] = useState(true);
+    const [user, setUser] = useState<User | null>(null);
 
     useEffect(()=>{
         let cancelled = false;
@@ -31,10 +46,18 @@ export function AuthProvider({children} : {children: ReactNode}){
                 const data = await response.json();
 
                 if(!cancelled)
+                {
                     setAccessToken(data.access_token);
+                    await fetchUser(data.access_token);
+                }
 
             } catch (error){
                 console.error("Session restoration failed:", error);
+
+                if(!cancelled){
+                    setAccessToken(null);
+                    setUser(null);
+                }
             } finally {
                 if(!cancelled)
                     setIsInitializing(false);
@@ -48,16 +71,40 @@ export function AuthProvider({children} : {children: ReactNode}){
         };
     }, []);
     
-    function login(token: string){
+    async function fetchUser(token: string){
+        const response = await fetch("http://localhost:3000/auth/me", {
+            method: "GET",
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        });
+        if(!response.ok)
+            throw new Error("Failed to fetch user");
+
+        const data: User = await response.json();
+
+        setUser(data);
+    }
+    async function login(token: string){
         setAccessToken(token);
+        await fetchUser(token);
     }
 
-    function logout(){
+    async function logout(){
+        const response = await fetch("http://localhost:3000/auth/logout", {
+            method: "POST",
+            credentials: "include",
+        });
+
+        if (!response.ok) {
+            throw new Error("Logout failed");
+        }
         setAccessToken(null);
+        setUser(null);
     }
 
     return(
-        <AuthContext.Provider value={{accessToken,isInitializing,  login, logout}}>
+        <AuthContext.Provider value={{accessToken, user,isInitializing,  login, logout}}>
             {children}
         </AuthContext.Provider>
     );

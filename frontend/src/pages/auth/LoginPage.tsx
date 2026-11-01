@@ -101,7 +101,7 @@ export default function LoginPage(){
                 setAuthError("Invalid authentication response.");
                 return;
             }
-            login(accessToken);
+            await login(accessToken);
             navigate("/dashboard", {replace: true});
 
             ///handel

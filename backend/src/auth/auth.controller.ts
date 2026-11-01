@@ -39,12 +39,9 @@ export class AuthController {
 
     @Get('me')
     @UseGuards(JwtAuthGuard)
-    getMe(@Req() request: AuthenticatedRequest) {
+    async getMe(@Req() request: AuthenticatedRequest) {
 
-        return {
-            message: 'Authenticated user',
-            userId: request.user?.id,
-        };
+       return this.authservice.getMe(request.user!.id);
     }
 
     @Post('refresh')
@@ -65,6 +62,26 @@ export class AuthController {
 
         return {
             access_token: tokens.access_token
+        };
+    }
+
+    @Post('logout')
+    async logout(@Req() request: Request,
+           @Res({passthrough: true}) response: Response        
+    ){
+        const refreshToken = request.cookies?.refresh_token;
+
+        await this.authservice.logout(refreshToken);
+
+        response.clearCookie('refresh_token', {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            path: '/auth',
+        });
+
+        return {
+            message: 'Logged out successfully'
         };
     }
 }
