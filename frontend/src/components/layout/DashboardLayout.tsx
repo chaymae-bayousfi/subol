@@ -1,5 +1,6 @@
 import { Outlet } from "react-router-dom";
 import Sidebar from "../Sidebar";
+import Navebar from "../Navbar";
 
 export default function DashboardLayout(){
     return (
@@ -9,7 +10,7 @@ export default function DashboardLayout(){
             </aside>
             <div className="min-w-0 flex-1">
                 <header className="h-20 border-b border-[#252a27]">
-                    Navbar
+                    <Navebar />
                 </header>
 
                 <main className="p-8">

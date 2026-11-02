@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../auth/useAuth";
+import { useAuth } from "@/context/useAuth";
+
 
 export default function DashboardPage(){
     const {logout, user} = useAuth();

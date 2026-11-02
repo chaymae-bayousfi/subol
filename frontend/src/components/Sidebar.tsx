@@ -1,6 +1,9 @@
-import { Compass, LayoutDashboard, MessageCircle, Settings, ShieldCheck, Users, CircleUserRound, Bell, LogOut } from "lucide-react";
+import {Map, Compass, LayoutDashboard, MessageCircle, Settings, ShieldCheck, Users, CircleUserRound, Bell, LogOut } from "lucide-react";
 import Logo from "./logo";
-import { NavLink } from "react-router-dom";
+import { NavLink, replace } from "react-router-dom";
+
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/context/useAuth";
 
 
 
@@ -17,6 +20,15 @@ const navigationItems = [
 ];
 
 export default function Sidebar() {
+
+    const {logout}= useAuth();
+    const navigate = useNavigate();
+
+    const handleLogout = async() => {
+        await logout();
+        navigate("/login", {replace: true});
+    };
+
     return(
         <div className="flex h-full flex-col p-5">
             <div className="mb-10 px-3">
@@ -39,7 +51,7 @@ export default function Sidebar() {
                                 }`
                             }
                         >
-                            {/* <Icon size={19} /> */}
+                            <Icon size={19} />
                             <span>{item.label}</span>
                         </NavLink>
                     );
@@ -47,10 +59,14 @@ export default function Sidebar() {
             </nav>
 
             <div className="mt-auto border-t border-white/10 pt-5">
-                <div className="flex items-center gap-3 px-3 text-gray-400">
+                <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-3 text-left text-gray-400 transition-colors hover:bg-red-500/10 hover:text-red-400"
+                >
                     <LogOut size={19}/>
                     <span className="text-sm">Logout</span>
-                </div>
+                </button>
             </div>
         </div>
     );

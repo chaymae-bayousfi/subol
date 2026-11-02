@@ -5,7 +5,7 @@ import loginImage from "@/images/loginImage.png"
 import AuthLayout from "./components/AuthLayout";
 import GoogleAuthButton from "./components/GoogleAuthButton";
 import AuthInpute from "./components/AuthInput";
-import { useAuth } from "./useAuth";
+import { useAuth } from "@/context/useAuth";
 
 import { ArrowRight, Mail, LockKeyhole, Info, X} from 'lucide-react';
 
