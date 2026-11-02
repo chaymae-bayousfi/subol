@@ -4,7 +4,6 @@ import { ConflictException, ForbiddenException, Injectable } from '@nestjs/commo
 import { PrismaService } from '../prisma/prisma.service';
 import { NotFoundException, BadRequestException } from '@nestjs/common';
 import { ParticipantStatus, TripStatus } from '../generated/prisma/enums';
-import { now } from 'effect/DateTime';
 
 
 
@@ -47,7 +46,38 @@ export class TripParticipantService {
 
 		if (existing)
 		{
-			throw new ConflictException('You already have a request for this trip ');
+			if (existing.status === ParticipantStatus.ACCEPTED)
+			{
+				throw new ConflictException('You are already a participant of this trip ');
+			}
+			if (existing?.status === ParticipantStatus.PENDING)
+			{
+				throw new ConflictException('You already have a pending request for this trip ');
+			}
+			if (existing?.status === ParticipantStatus.REJECTED)
+			{
+				const request =  await this.prisma.tripParticipant.update({
+				where : {
+						userId_tripId : {
+									userId,tripId}
+						},
+						data : {
+							status : ParticipantStatus.PENDING,
+							requestedAt : new Date(),
+						},
+						select : {
+								tripId : true,
+								userId : true,
+								status : true,
+								requestedAt : true,
+							},
+						});
+
+				return ({
+					message : "Join Request submitted successfully",
+					request,
+				});
+			}
 		}
 
 		// counting the only approved participants
@@ -58,8 +88,8 @@ export class TripParticipantService {
 				status : ParticipantStatus.ACCEPTED,
 			},
 		});
-
-		if (countParticipants >= trip.maxParticipants)
+		// counting the owner too
+		if (countParticipants + 1 >= trip.maxParticipants)
 		{
 			throw new BadRequestException('This trip is already full');
 		}
@@ -182,7 +212,7 @@ export class TripParticipantService {
 				},
 			});
 
-			if (countParticipants >= trip.maxParticipants)
+			if (countParticipants + 1 >= trip.maxParticipants)
 			{
 				throw new BadRequestException('This trip is Full');
 			}
@@ -193,7 +223,11 @@ export class TripParticipantService {
 			{
 				userId_tripId : {userId, tripId},
 			},
-			data : {status : updateData.status},
+			data : {
+				status : updateData.status,
+				joinedAt :
+				updateData.status === ParticipantStatus.ACCEPTED ? new Date() : null,
+			},
 		});
 
 		return ({
@@ -211,14 +245,18 @@ export class TripParticipantService {
 			throw new ForbiddenException('You can not remove this  participant');
 		}
 
+		if (requesterId === userId &&  requesterId === trip.creatorId)
+		{
+			throw new ForbiddenException('You can not leave your own trip ');
+		}
+
 		const existing = await this.prisma.tripParticipant.findUnique({
 			where : {
 				userId_tripId : {userId, tripId},
-				status : ParticipantStatus.ACCEPTED,
 			},
 		});
 
-		if (!existing)
+		if (!existing || existing.status !== ParticipantStatus.ACCEPTED)
 		{
 			throw new NotFoundException('Participant record not Found');
 		}

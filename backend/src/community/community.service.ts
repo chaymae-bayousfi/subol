@@ -1,5 +1,4 @@
-import { Strict } from './../../dist/generated/prisma/internal/prismaNamespace.d';
-import { Community, CommunityRole } from './../generated/prisma/browser';
+import { CommunityRequestStatus, CommunityRole } from './../generated/prisma/browser';
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateCommunityDto } from './dto/create-community.dto';
 import { PrismaService } from '../prisma/prisma.service';
@@ -25,6 +24,8 @@ export class CommunityService {
 					create: {
 						userId : requesterId,
 						role : CommunityRole.OWNER,
+						status: CommunityRequestStatus.ACCEPTED,
+						joinedAt : new Date(),
 					},
 				},
 			},
@@ -46,7 +47,8 @@ export class CommunityService {
 	{
 		return await this.prisma.community.findMany(
 			{
-				include: {
+				select : {
+					id : true,
 					name : true,
 					description : true,
 					coverImageUrl : true,
@@ -64,7 +66,11 @@ export class CommunityService {
 					},
 					_count : {
 					select : {
-						members: true,
+						members : {
+						where : {
+							status : CommunityRequestStatus.ACCEPTED,
+						},
+					},
 					},
 				},
 			},
@@ -79,7 +85,7 @@ export class CommunityService {
 			where : {
 				id : comId
 			},
-			include: {
+			select: {
 					name : true,
 					description : true,
 					coverImageUrl : true,
@@ -96,6 +102,9 @@ export class CommunityService {
 						},
 					},
 					members : {
+						where : {
+							status : CommunityRequestStatus.ACCEPTED,
+						},
 						include : {
 							user : {
 								select :
@@ -114,7 +123,11 @@ export class CommunityService {
 					},
 					_count : {
 					select : {
-						members: true,
+						members : {
+							where : {
+								status : CommunityRequestStatus.ACCEPTED,
+							},
+						},
 						posts: true,
 						trips: true,
 					},

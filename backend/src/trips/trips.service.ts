@@ -38,7 +38,26 @@ export class TripsService {
 			// 	status: 'COMPLETED',
 
 			// },
-			include : {
+
+			// include : {
+			// 	creator: {
+			// 		select: {
+			// 			id : true,
+			// 			profile: {
+			// 				select: {
+			// 					userName: true,
+			// 					firstName: true,
+			// 					lastName: true,
+			// 					avatarUrl: true,
+			// 				},
+			// 			},
+			// 		},
+			// 	},
+			// },
+			select : {
+				title : true,
+				coverImageUrl : true,
+				description :true,
 				creator: {
 					select: {
 						id : true,

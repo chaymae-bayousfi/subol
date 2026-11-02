@@ -12,6 +12,7 @@ import { ItineraryModule } from './itinerary/itinerary.module';
 import { TripParticipantModule } from './trip-participant/trip-participant.module';
 import { CommunityModule } from './community/community.module';
 import { CommunityMemberModule } from './community-member/community-member.module';
+import { PostsModule } from './posts/posts.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -34,6 +35,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     TripParticipantModule,
     CommunityModule,
     CommunityMemberModule,
+    PostsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
