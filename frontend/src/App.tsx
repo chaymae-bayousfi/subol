@@ -16,11 +16,11 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/chat" element={<ChatPage />} />
         
-        {/* <Route element={<ProtectedRoute />}> */}
+        <Route element={<ProtectedRoute />}>
           <Route element={<DashboardLayout />} >
             <Route path="/dashboard" element={<DashboardPage />} />
           </Route>
-        {/* </Route> */}
+        </Route>
 
       </Routes>
     </BrowserRouter>

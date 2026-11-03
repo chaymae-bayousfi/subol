@@ -59,7 +59,9 @@ export default function Navebar(){
         try{
             await logout();
             navigate("/login", {replace: true});
-        } finally{
+        }
+        finally{
+
             setIsLoggingOut(false);
         }
     };
@@ -129,7 +131,7 @@ export default function Navebar(){
                         className="w-48 border-white/10 bg-[#1a211d] text-gray-200"
                     >
                         <DropdownMenuItem
-                            onSelect={() => navigate("/profile")}
+                            onClick={() => navigate("/profile")}
                             className="cursor-pointer"
                         >
                             <UserRound size={17} />
@@ -137,7 +139,7 @@ export default function Navebar(){
                         </DropdownMenuItem>
 
                         <DropdownMenuItem
-                           onSelect={() => navigate("/settings")}
+                           onClick={() => navigate("/settings")}
                            className="cursor-pointer" 
                         >
                             <Settings size={17} />
@@ -148,7 +150,7 @@ export default function Navebar(){
 
                         <DropdownMenuItem
                             disabled={isLoggingOut}
-                            onSelect={handleLogout}
+                            onClick={handleLogout}
                             className="cursor-pointer text-red-500"
                         >
                             <LogOut size={17} />
