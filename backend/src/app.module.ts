@@ -13,6 +13,8 @@ import { TripParticipantModule } from './trip-participant/trip-participant.modul
 import { CommunityModule } from './community/community.module';
 import { CommunityMemberModule } from './community-member/community-member.module';
 import { PostsModule } from './posts/posts.module';
+import { PostCommentsModule } from './post-comments/post-comments.module';
+import { PostLikesModule } from './post-likes/post-likes.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -36,6 +38,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     CommunityModule,
     CommunityMemberModule,
     PostsModule,
+    PostCommentsModule,
+    PostLikesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

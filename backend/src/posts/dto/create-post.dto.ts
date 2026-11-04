@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, MaxLength } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength } from "class-validator";
 
 
 export class CreatePostDto {
@@ -6,6 +6,17 @@ export class CreatePostDto {
 
 	@IsString()
 	@IsNotEmpty()
-	@MaxLength(2000)
+	@MaxLength(5000)
 	content !: string;
+
+
+
+	@IsOptional()
+	@IsUUID()
+	tripId ? : string;
+
+
+	@IsOptional()
+	@IsUUID()
+	communityId ?: string;
 }
