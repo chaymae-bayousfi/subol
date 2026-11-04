@@ -1,20 +1,19 @@
-// import { Controller, Get , Param} from '@nestjs/common';
-// import { ChecklistService } from './checklist.service'
-// import type { CheckGuide, LineCheckmark } from './checklist.service';
-// import { get } from 'http';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch} from '@nestjs/common';
+import { ChecklistProgressService } from './checklist-progress.service';
+import { UpdateChecklistItemDto } from './dto/update-checklist-item.dto';
 
-
-// @Controller('checklist')
-// export class ChecklistController {
-//     constructor(readonly ChecklistService: ChecklistService) {}
-//     @Get()
-//     getAllChecks(): CheckGuide{
-//         return this.ChecklistService.findAll();
-//     }
+@Controller('trips/:tripId/checklist')
+export class ChecklistController {
+    constructor(private readonly checklistProgressService: ChecklistProgressService,) {}
+    @Get()
+    findTripChecklist(@Param('tripId') tripId: string) {
+        return this.checklistProgressService.findTripChecklist(tripId);
+    }
     
-//     @Get(':id')
-//     getCheckById(@Param('id') id: string): LineCheckmark{
-//         return this.ChecklistService.findById(id);
-//     }
-// }
-//old functions,
+    @Patch(':categoryId/items/:itemId')
+    updateItem( @Param('tripId') tripId: string, @Param('categoryId', ParseIntPipe) categoryId: number,
+             @Param('itemId') itemId: string, @Body() dto: UpdateChecklistItemDto) {
+        return this.checklistProgressService.updateItem( tripId, categoryId, itemId, dto);
+    }
+    //@Delete add it
+}

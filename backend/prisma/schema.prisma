@@ -119,6 +119,7 @@ model Trip {
   creator        User              @relation("TripCreator", fields: [creatorId], references: [id], onDelete: Cascade)
   itineraryItems ItineraryItem[]
   participants   TripParticipant[]
+  checklistItems TripChecklistItem[] //added this
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -233,4 +234,16 @@ model Notification {
   @@index([userId, isRead, createdAt])
 }
 
+model TripChecklistItem {
+  tripId     String   @db.Uuid
+  categoryId Int
+  itemId     String
+  checked    Boolean  @default(false)
 
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  trip       Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@id([tripId, categoryId, itemId])
+}

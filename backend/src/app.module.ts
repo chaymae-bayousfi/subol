@@ -10,6 +10,8 @@ import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { ItineraryModule } from './itinerary/itinerary.module';
 import { ChatModule } from './chat/chat.module';
+import { ChecklistModule } from './admin/checklist/checklist.module';
+import { SafetyModule } from './admin/safety/safety.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -30,6 +32,9 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     PrismaModule,
     ItineraryModule,
     ChatModule,
+    ChecklistModule,
+    SafetyModule,
+    
   ],
   controllers: [AppController],
   providers: [AppService],

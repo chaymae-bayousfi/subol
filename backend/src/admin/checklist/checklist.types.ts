@@ -14,11 +14,13 @@ export interface CheckGuide {
     lineChecker: ChecklistCategory[];
 }
 
-export interface ChecklistItemWithProgress extends ChecklistItem {
+export interface ChecklistItemWithProgress{
+    id: string;
+    label: string;
     checked: boolean;
 }
 
-export interface ChecklistCategoryWithProgress {
+export interface ChecklistCategoryWithProgress{
     id: number;
     category: string;
     addedChecks: ChecklistItemWithProgress[];
@@ -27,10 +29,4 @@ export interface ChecklistCategoryWithProgress {
 export interface ChecklistWithProgress {
     warning: string;
     lineChecker: ChecklistCategoryWithProgress[];
-    customItems: {
-        id: string;
-        categoryId: number;
-        label: string;
-        checked: boolean;
-    }[];
 }
