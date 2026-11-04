@@ -30,6 +30,15 @@ async function main() {
       },
     });
 
+    await prisma.role.upsert({
+        where: {name: 'ADMIN'},
+        update: {},
+        create: {
+            name: 'ADMIN',
+            description: 'Platform administrator',
+        },
+    });
+    
     // 2. Define two test users.
     const testUsers = [
       {
