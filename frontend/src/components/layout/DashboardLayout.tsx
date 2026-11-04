@@ -1,6 +1,7 @@
 import { Outlet } from "react-router-dom";
 import Sidebar from "../Sidebar";
 import Navebar from "../Navbar";
+// import Footer from "@/components/Footer";
 
 export default function DashboardLayout(){
     return (
@@ -16,6 +17,8 @@ export default function DashboardLayout(){
                 <main className="p-8">
                     <Outlet />
                 </main>
+
+                {/* <Footer /> */}
             </div>
         </div>
     );
