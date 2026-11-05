@@ -1,5 +1,5 @@
 import { useAuth } from "@/context/useAuth";
-import adventureImage from "@/images/morocco-adventure.jpg";
+import welcomImage from "@/images/welcom.png";
 import { TentTree } from 'lucide-react';
 
 export default function WelcomeBanner() {
@@ -11,7 +11,7 @@ export default function WelcomeBanner() {
         <section 
             className="relative flex min-h-[270px] items-center overflow-hidden rounded-2xl bg-cover bg-center p-8 md:p-10"
             style={{
-                backgroundImage: `url(${adventureImage})`,
+                backgroundImage: `url(${welcomImage})`,
             }}
         >
             <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-black/20" />
