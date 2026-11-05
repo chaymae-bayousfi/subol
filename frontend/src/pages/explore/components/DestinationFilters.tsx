@@ -1,8 +1,13 @@
-import { Search, ChevronDown } from "lucide-react"
-import { useState } from "react"
+import { Search, ChevronDown, X } from "lucide-react"
+type DestinationFiltersProps={
+    destination:string;
+    setDestination:(value: string) => void;
+};
 
-function DestinationFilters(){
-    const [destination, setDestination] = useState("");
+function DestinationFilters({
+    destination,
+     setDestination
+    }:DestinationFiltersProps) {
     return(
 
         <section className="mt-6 mx-6">
@@ -20,7 +25,7 @@ function DestinationFilters(){
                 //onClick={()=> console.log(destination)}
                 onClick={()=> setDestination("")}
                 className="shrink-0 rounded-3xl bg-[#b9d8b1] px-3 py-3 font-medium text-[#19251d]">
-                    Find Destination
+                    <X size={18} />
                 </button>
         </div>
         <div className ="mt-6 flex  w-full items-center gap-4">

@@ -142,5 +142,22 @@ model Destination{
   difficulty TripDifficulty?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  createdBy String @db.Uuid
+  createdBy String? @db.Uuid
+  activities DestinationActivity[]
+}
+model Activity{
+  id String @id @default(uuid()) @db.Uuid
+  name String
+  description String? @db.Text
+  difficulty TripDifficulty?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  destinations  DestinationActivity[]
+}
+model DestinationActivity{
+  destinationId String @db.Uuid
+  activityId String @db.Uuid
+  activity Activity @relation(fields: [activityId], references: [id])
+  destination Destination @relation(fields: [destinationId], references: [id]) 
+  @@id([destinationId, activityId])
 }
