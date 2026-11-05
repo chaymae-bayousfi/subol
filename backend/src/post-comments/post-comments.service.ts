@@ -1,10 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateCommentDto } from './dto/create-post-comment.dto';
 import { CommunityRequestStatus, ParticipantStatus } from '../generated/prisma/enums';
-import { NotFoundException, ForbiddenException } from '@nestjs/common';
+import { BadRequestException, Injectable,NotFoundException, ForbiddenException } from '@nestjs/common';
 import { UpdateCommentDto } from './dto/update-post-comment.dto';
-import e from 'express';
 
 
 
@@ -13,7 +11,7 @@ export class PostCommentsService {
 	constructor (private readonly prisma : PrismaService) {}
 
 
-	private async checkAccess(postId : string, requesterId : string, action : string)
+	private async checkAccess(postId : string, requesterId : string, action : 'add comment' | 'see comments' | 'see this comment' | 'update this comment' | 'delete this comment')
 		{
 			const post = await this.prisma.post.findUnique({
 				where : {
@@ -57,7 +55,7 @@ export class PostCommentsService {
 					});
 					if (!participant || participant.status !== ParticipantStatus.ACCEPTED)
 					{
-						throw new ForbiddenException(`You cannot ${action} this post`);
+						throw new ForbiddenException(`You cannot ${action} `);
 					}
 				}
 			}
@@ -75,7 +73,7 @@ export class PostCommentsService {
 					});
 					if (!member || member.status !== CommunityRequestStatus.ACCEPTED)
 					{
-						throw new ForbiddenException(`You cannot ${action} this post`);
+						throw new ForbiddenException(`You cannot ${action} `);
 					}
 				}
 			}
@@ -108,13 +106,14 @@ export class PostCommentsService {
 
 	async getComments(postId : string, requesterId : string)
 	{
-		await this.checkAccess(postId, requesterId, 'see comments of');
+		await this.checkAccess(postId, requesterId, 'see comments');
 
 		return this.prisma.postComment.findMany({
 			where : {
 				postId : postId,
 			},
 			select : {
+				id : true,
 				content : true,
 				createdAt : true,
 				user : {
@@ -137,15 +136,17 @@ export class PostCommentsService {
 
 	async getComment(postId : string, commentId : string, requesterId : string)
 	{
-		await this.checkAccess(postId, requesterId, 'see this comment of ');
+		await this.checkAccess(postId, requesterId, 'see this comment');
 
-		const comment = await this.prisma.postComment.findUnique(
+		const comment = await this.prisma.postComment.findFirst(
 			{
 				where :
 				{
-					id : commentId
+					id : commentId,
+					postId,
 				},
 				select : {
+					id : true,
 					content : true,
 					user : {
 						select : {
@@ -172,27 +173,38 @@ export class PostCommentsService {
 
 	async updateComment(postId : string, commentId : string, requesterId : string, data : UpdateCommentDto)
 	{
-		await this.checkAccess(postId, requesterId, 'update this comment of ');
+		await this.checkAccess(postId, requesterId, 'update this comment');
 
-		if (!data.content!.trim())
+		if (!data.content?.trim())
 		{
 			throw new BadRequestException('Comments can not be empty');
 		}
 
-		const existingcoment = await this.prisma.postComment.findUnique({where : {id : commentId}});
+		const existingcoment = await this.prisma.postComment.findFirst(
+			{
+				where : {
+					id : commentId,
+					postId,
+				},
+				select : {
+					id : true,
+					userId: true,
+				},
+		});
 
 		if (!existingcoment)
 		{
 			throw new NotFoundException('Comment not Found');
 		}
+
 		if (existingcoment.userId !== requesterId)
 		{
 			throw new ForbiddenException('You cannot update this comment');
 		}
-		const updated = this.prisma.postComment.update({
+		const updated = await this.prisma.postComment.update({
 			where : {id : commentId},
 			data : {
-				content : data.content,
+				content : data.content.trim(),
 			},
 		});
 		return ({
@@ -204,13 +216,48 @@ export class PostCommentsService {
 
 	async removeComment(postId : string, commentId : string, requesterId : string)
 	{
-		await this.checkAccess(postId, requesterId, 'delete this comment of ');
+		await this.checkAccess(postId, requesterId, 'delete this comment');
 
-		const existingcoment = await this.prisma.postComment.findUnique({where : {id : commentId}});
-
+		const existingcoment = await this.prisma.postComment.findFirst(
+			{
+				where : {
+					id : commentId,
+					postId,
+				},
+				select : {
+					id : true,
+					userId: true,
+				},
+		});
 		if (!existingcoment)
 		{
 			throw new NotFoundException('Comment not Found');
+		}
+
+		const post = await this.prisma.post.findUnique(
+			{
+				where : {id : postId},
+				select : {
+					trip : {
+						select :{
+							creatorId : true,
+						},
+					},
+					community : {
+						select : {
+							creatorId : true,
+						},
+					},
+				},
+			});
+
+		const isCommentAuthor = existingcoment.userId === requesterId;
+		const isTripOwner = post?.trip?.creatorId === requesterId;
+		const isCommunityOwner = post?.community?.creatorId === requesterId;
+
+		if (!isCommentAuthor && ! isTripOwner && !isCommunityOwner)
+		{
+			throw new ForbiddenException('You are not allowed to delete this comment');
 		}
 
 		await this.prisma.postComment.delete({where : {id : commentId}});

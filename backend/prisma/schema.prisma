@@ -43,6 +43,12 @@ enum CommunityRequestStatus {
   REJECTED
 }
 
+enum FileCategory {
+  IMAGE
+  DOCUMENT
+  OTHER
+}
+
 model Role {
   id          String   @id @default(uuid()) @db.Uuid
   name        String   @unique
@@ -161,10 +167,11 @@ model File {
   postId     String @db.Uuid
 
   originalName String
-  storedName   String @unique
+  storedName   String       @unique
   storagePath  String
   mimeType     String
   fileSize     Int
+  category     FileCategory @default(OTHER)
 
   uploader User @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
   post     Post @relation(fields: [postId], references: [id], onDelete: Cascade)
@@ -258,7 +265,7 @@ model CommunityMember {
   community Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  requestedAt DateTime @default(now())
+  requestedAt DateTime  @default(now())
   joinedAt    DateTime?
 
   @@id([userId, communityId])

@@ -7,18 +7,18 @@ import { CreateCommentDto } from './dto/create-post-comment.dto';
 import { UpdateCommentDto } from './dto/update-post-comment.dto';
 
 
-@Controller('post-comments')
+@Controller('posts')
 @UseGuards(JwtAuthGuard)
 export class PostCommentsController {
 	constructor ( private readonly postCommentsService : PostCommentsService) {}
 
-	@Post(':postId')
-	createComment(@Param('postdId') postId : string, @Req() request :AuthenticatedRequest, @Body() data : CreateCommentDto)
+	@Post(':postId/comments')
+	createComment(@Param('postId') postId : string, @Req() request :AuthenticatedRequest, @Body() data : CreateCommentDto)
 	{
 		return this.postCommentsService.createComment(postId, request.user!.id, data);
 	}
 
-	@Get(':postId')
+	@Get(':postId/comments')
 	getComments(@Param('postId') postId : string, @Req() request :AuthenticatedRequest)
 	{
 		return this.postCommentsService.getComments(postId, request.user!.id);
