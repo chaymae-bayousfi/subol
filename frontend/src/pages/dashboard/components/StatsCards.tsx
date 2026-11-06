@@ -50,13 +50,13 @@ export default function StatsCards({stats}: StatsCardsProps ) {
     ];
 
     return (
-        <section className="py-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section className="py-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 ">
             {cards.map((card)=>{
                 const Icon = card.icon;
 
                 return (
                     <div key={card.title}
-                        className="flex items-center gap-4 rounded-xl border border-white/5 bg-[#1D2220] p-5"
+                        className="flex items-center gap-4 rounded-xl border border-white/5 bg-[#1D2220] p-5 transition-all duration-300 ease-out hover:-translate-y-1  hover:border-[#50775A] "
                     >
                         <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg ${card.iconBg}`}>
                             <Icon size={23} className={card.iconColor}/>
