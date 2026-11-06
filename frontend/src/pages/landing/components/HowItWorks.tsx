@@ -1,4 +1,3 @@
-
 const plans = [
   {
     number: "01",
@@ -30,7 +29,6 @@ export default function HowItWorks() {
   return (
     <section className="bg-[#121413] px-6 py-20 text-white md:px-12 lg:px-16">
       <div className="mx-auto max-w-7xl">
-
         <div className="mx-auto mb-20 max-w-3xl text-center">
           <span className="h-2 w-2 rounded-full bg-[#e9a77f]" />
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#d99c75]">
@@ -42,8 +40,9 @@ export default function HowItWorks() {
           </h2>
 
           <p className="mx-auto max-w-2xl text-base leading-relaxed text-[#b8bcb9] md:text-lg">
-             Start with an idea, turn it into a plan, and get ready to enjoy the outdoors. 
-             Subol makes it easy to organize your next adventure in three simple steps.
+            Start with an idea, turn it into a plan, and get ready to enjoy the
+            outdoors. Subol makes it easy to organize your next adventure in
+            three simple steps.
           </p>
         </div>
 

@@ -7,245 +7,239 @@ import GoogleAuthButton from "./components/GoogleAuthButton";
 import PasswordStrength from "./components/PasswordStrength";
 import AuthInpute from "./components/AuthInput";
 
-import { ArrowRight,UserRoundCheck,  AtSign, Mail, LockKeyhole} from 'lucide-react';
+import {
+  ArrowRight,
+  UserRoundCheck,
+  AtSign,
+  Mail,
+  LockKeyhole,
+} from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 
 type RegisterForm = {
-   firstName: string;
-   lastName: string;
-   userName: string;
-   email: string;
-   password: string;
-   confirmPassword: string;
-}
-export default function RegisterPage(){
+  firstName: string;
+  lastName: string;
+  userName: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+};
+export default function RegisterPage() {
+  const [form, setForm] = useState<RegisterForm>({
+    firstName: "",
+    lastName: "",
+    userName: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
 
-   const [form, setForm] = useState<RegisterForm>({
-      firstName: "",
-      lastName: "",
-      userName: "",
-      email: "",
-      password: "",
-      confirmPassword: "",
-   });
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  // Store optional error messages for each form field and the terms checkbox.
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof RegisterForm | "terms", string>>
+  >({});
 
-   const [acceptedTerms, setAcceptedTerms] = useState(false);
-   // Store optional error messages for each form field and the terms checkbox.
-   const [errors, setErrors] = useState<
-      Partial<Record<keyof RegisterForm | "terms", string>>
-   >({});
+  function updateField(field: keyof RegisterForm, value: string) {
+    setForm((previous) => ({
+      ...previous,
+      [field]: value,
+    }));
 
-   function updateField(field: keyof RegisterForm, value: string){
-      setForm((previous) => ({
-         ...previous,
-         [field]: value,
-      }));
+    setErrors((previous) => ({
+      ...previous,
+      [field]: undefined,
+    }));
+  }
+  function handelSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
 
-      setErrors((previous) => ({
-         ...previous,
-         [field]: undefined,
-      }));
-   }
-   function handelSubmit(event: FormEvent<HTMLFormElement>){
-      event.preventDefault();
+    const newErrors: typeof errors = {};
 
-      const newErrors: typeof errors = {};
+    if (!form.firstName.trim()) newErrors.firstName = "Fisrt name is required";
 
-      if(!form.firstName.trim())
-         newErrors.firstName="Fisrt name is required";
+    if (!form.lastName.trim()) newErrors.lastName = "Last name is required";
 
-      if(!form.lastName.trim())
-         newErrors.lastName="Last name is required";
-      
-      if(!form.userName.trim())
-         newErrors.userName="Username is required";
+    if (!form.userName.trim()) newErrors.userName = "Username is required";
 
-      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
-         newErrors.email="Enter a valid email address";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
+      newErrors.email = "Enter a valid email address";
 
-      if(form.password.length < 8)
-         newErrors.password="Password must contain at least 8 characters";
-      
-      if(form.password !== form.confirmPassword)
-         newErrors.confirmPassword="Passwords do not match";
-      
-      if(!acceptedTerms)
-         newErrors.terms = "You must accept the terms";
+    if (form.password.length < 8)
+      newErrors.password = "Password must contain at least 8 characters";
 
-      setErrors(newErrors);
+    if (form.password !== form.confirmPassword)
+      newErrors.confirmPassword = "Passwords do not match";
 
-      if(Object.keys(newErrors).length > 0)
-         return;
+    if (!acceptedTerms) newErrors.terms = "You must accept the terms";
 
-      //handel in backend
-      console.log("Registration form is valid");
-   }
+    setErrors(newErrors);
 
-   function handelGoogleRegister(){
-      console.log("Google registration clicked");//a modifiere
-   }
-    return (
-       <AuthLayout 
-       imageSrc={registerImage}
-       subtitle="YOUR NEXT ADVENTURE STARTS HERE"
-       title="Sanctuary above the timberline."
-       quote="From high-altitude Atlas plateaus to silent desert dunes,
+    if (Object.keys(newErrors).length > 0) return;
+
+    //handel in backend
+    console.log("Registration form is valid");
+  }
+
+  function handelGoogleRegister() {
+    console.log("Google registration clicked"); //a modifiere
+  }
+  return (
+    <AuthLayout
+      imageSrc={registerImage}
+      subtitle="YOUR NEXT ADVENTURE STARTS HERE"
+      title="Sanctuary above the timberline."
+      quote="From high-altitude Atlas plateaus to silent desert dunes,
        connect with people who share your reverence for the
        wilderness."
-       >
-         <div className="w-full  rounded-2xl border border-[#2b342e] bg-[#1d211f] px-10 py-12 shadow-xl">
-            <div className="flex items-center">
-               <UserRoundCheck size="1rem"/>
-               <span className="px-2 mb-2 text-xs font-semibold uppercase tracking-[0.15em] text-[#e5a47f]">
-                  BIVOUAC REGISTRY
-               </span>
-            </div>
+    >
+      <div className="w-full  rounded-2xl border border-[#2b342e] bg-[#1d211f] px-10 py-12 shadow-xl">
+        <div className="flex items-center">
+          <UserRoundCheck size="1rem" />
+          <span className="px-2 mb-2 text-xs font-semibold uppercase tracking-[0.15em] text-[#e5a47f]">
+            BIVOUAC REGISTRY
+          </span>
+        </div>
 
-            <h2 className="font-serif text-4xl font-semibold text-[#e7e9e5]">
-               Create your SUBOL account
-            </h2>
+        <h2 className="font-serif text-4xl font-semibold text-[#e7e9e5]">
+          Create your SUBOL account
+        </h2>
 
-            <p className="mt-2 text-base leading-relaxed text-[#b1bab3]">
-               Start discovering remote camps and planning your next
-               Moroccan expedition.
-            </p>
+        <p className="mt-2 text-base leading-relaxed text-[#b1bab3]">
+          Start discovering remote camps and planning your next Moroccan
+          expedition.
+        </p>
 
-            <div className="mt-6">
-               <GoogleAuthButton onClick={handelGoogleRegister} />
-            </div>
+        <div className="mt-6">
+          <GoogleAuthButton onClick={handelGoogleRegister} />
+        </div>
 
-            <div className="my-6 flex items-center gap-3">
-               <div className="h-px flex-1 bg-[#303b33]" />
-               <span className="text-[0.7rem] font-medium uppercase tracking-wide text-[#b1bab3]">
-                  OR REGISTER WITH EMAIL
-               </span>
-               <div className="h-px flex-1 bg-[#303b33]" />
-            </div>
+        <div className="my-6 flex items-center gap-3">
+          <div className="h-px flex-1 bg-[#303b33]" />
+          <span className="text-[0.7rem] font-medium uppercase tracking-wide text-[#b1bab3]">
+            OR REGISTER WITH EMAIL
+          </span>
+          <div className="h-px flex-1 bg-[#303b33]" />
+        </div>
 
-            <form onSubmit={handelSubmit} noValidate className="space-y-5">
-               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 ">
-                  <AuthInpute 
-                     label="First name" 
-                     placeholder="Enter your first name"
-                     value={form.firstName}
-                     onChange={(event) => 
-                        updateField("firstName", event.target.value)
-                     }
-                     error={errors.firstName}
-                  />
+        <form onSubmit={handelSubmit} noValidate className="space-y-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 ">
+            <AuthInpute
+              label="First name"
+              placeholder="Enter your first name"
+              value={form.firstName}
+              onChange={(event) => updateField("firstName", event.target.value)}
+              error={errors.firstName}
+            />
 
-                  <AuthInpute 
-                     label="last name" 
-                     placeholder="Enter your last name" 
-                     value={form.lastName}
-                     onChange={(event)=>
-                        updateField("lastName", event.target.value)
-                     }
-                     error={errors.lastName}
-                  />
-               </div>
+            <AuthInpute
+              label="last name"
+              placeholder="Enter your last name"
+              value={form.lastName}
+              onChange={(event) => updateField("lastName", event.target.value)}
+              error={errors.lastName}
+            />
+          </div>
 
-               <AuthInpute 
-                  label="user name" 
-                  icon={AtSign} 
-                  placeholder="Choose a username" 
-                  value={form.userName}
-                  onChange={(event)=>
-                     updateField("userName", event.target.value)
-                  }
-                  error={errors.userName}
-               />
+          <AuthInpute
+            label="user name"
+            icon={AtSign}
+            placeholder="Choose a username"
+            value={form.userName}
+            onChange={(event) => updateField("userName", event.target.value)}
+            error={errors.userName}
+          />
 
-               <AuthInpute 
-                  label="email address"
-                  type="email"
-                  icon={Mail} 
-                  placeholder="Enter your email"
-                  value={form.email}
-                  onChange={(event)=>
-                     updateField("email", event.target.value)
-                  }
-                  error={errors.email}
-               />
+          <AuthInpute
+            label="email address"
+            type="email"
+            icon={Mail}
+            placeholder="Enter your email"
+            value={form.email}
+            onChange={(event) => updateField("email", event.target.value)}
+            error={errors.email}
+          />
 
-               <div className="space-y-2">
-                  <AuthInpute 
-                     label="password" 
-                     type="password" 
-                     icon={LockKeyhole} 
-                     placeholder="Enter your password"
-                     value={form.password}
-                     onChange={(event)=>
-                        updateField("password", event.target.value)
-                     }
-                     error={errors.password}
-                  />
+          <div className="space-y-2">
+            <AuthInpute
+              label="password"
+              type="password"
+              icon={LockKeyhole}
+              placeholder="Enter your password"
+              value={form.password}
+              onChange={(event) => updateField("password", event.target.value)}
+              error={errors.password}
+            />
 
-                  <PasswordStrength password={form.password}/>
-               </div>
+            <PasswordStrength password={form.password} />
+          </div>
 
-               <AuthInpute 
-                  label="Confirm Password" 
-                  type="password" 
-                  icon={LockKeyhole} 
-                  placeholder="Confirm your password" 
-                  value={form.confirmPassword}
-                  onChange={(event)=>
-                     updateField("confirmPassword", event.target.value)
-                  }
-                  error={errors.confirmPassword}
-               />
-               
-               <div className="flex">
-                  <Checkbox
-                     id="register-terms"
-                     checked={acceptedTerms}
-                     onCheckedChange={(checked) =>{
-                        setAcceptedTerms(checked===true);
-                        setErrors((previous)=>({
-                           ...previous,
-                           terms: undefined,
-                        }));
-                     }}
-                     className="mt-1 mx-1 border-[#647669] data-[state=checked]:border-[#94bfa1] data-[state=checked]:bg-[#94bfa1]"
-                  />
-                  <label htmlFor="register-terms">
-                     I agree to the {" "}
-                     <Link to="/terms" className="text-[#d5dfd6] underline">
-                        Terms of Service
-                     </Link>
-                     , Wilderness Safety Protocol, and {" "}
-                     <Link to="/privacy" className="text-[#d5dfd6] underline">
-                        Privacy Policy
-                     </Link>
-                     .
-                  </label>
-               </div>
+          <AuthInpute
+            label="Confirm Password"
+            type="password"
+            icon={LockKeyhole}
+            placeholder="Confirm your password"
+            value={form.confirmPassword}
+            onChange={(event) =>
+              updateField("confirmPassword", event.target.value)
+            }
+            error={errors.confirmPassword}
+          />
 
-                 {errors.terms && (
-                     <p className="text-xs text-red-400">
-                        {errors.terms}
-                     </p>
-                  )}
+          <div className="flex">
+            <Checkbox
+              id="register-terms"
+              checked={acceptedTerms}
+              onCheckedChange={(checked) => {
+                setAcceptedTerms(checked === true);
+                setErrors((previous) => ({
+                  ...previous,
+                  terms: undefined,
+                }));
+              }}
+              className="mt-1 mx-1 border-[#647669] data-[state=checked]:border-[#94bfa1] data-[state=checked]:bg-[#94bfa1]"
+            />
+            <label htmlFor="register-terms">
+              I agree to the{" "}
+              <Link to="/terms" className="text-[#d5dfd6] underline">
+                Terms of Service
+              </Link>
+              , Wilderness Safety Protocol, and{" "}
+              <Link to="/privacy" className="text-[#d5dfd6] underline">
+                Privacy Policy
+              </Link>
+              .
+            </label>
+          </div>
 
-               <Button type="submit" className="h-14 w-full rounded-lg bg-[#204b32] font-semibold uppercase tracking-wide text-[#e7efe9] hover:bg-[#2c6343]">
-                  Create Account
-                  <ArrowRight size={17} />
-               </Button>
-            </form>
+          {errors.terms && (
+            <p className="text-xs text-red-400">{errors.terms}</p>
+          )}
 
-            <div className="mt-6 border-t border-[#303b33] pt-5 text-center text-sm text-[#b1bab3]">
-               <p>Already have an account?</p>
-               <Link to="/login" className="font-semibold text-[#a6cdb0] hover:text-white">
-                  Log in
-               </Link>
-            </div>
-         </div>
+          <Button
+            type="submit"
+            className="h-14 w-full rounded-lg bg-[#204b32] font-semibold uppercase tracking-wide text-[#e7efe9] hover:bg-[#2c6343]"
+          >
+            Create Account
+            <ArrowRight size={17} />
+          </Button>
+        </form>
 
-         <p className="mt-4 text-center text-[0.65rem] uppercase tracking-[0.12em] text-[#77847a]">
-            Secured by Subol authentication
-         </p>
-      </AuthLayout>    
-    );
+        <div className="mt-6 border-t border-[#303b33] pt-5 text-center text-sm text-[#b1bab3]">
+          <p>Already have an account?</p>
+          <Link
+            to="/login"
+            className="font-semibold text-[#a6cdb0] hover:text-white"
+          >
+            Log in
+          </Link>
+        </div>
+      </div>
+
+      <p className="mt-4 text-center text-[0.65rem] uppercase tracking-[0.12em] text-[#77847a]">
+        Secured by Subol authentication
+      </p>
+    </AuthLayout>
+  );
 }

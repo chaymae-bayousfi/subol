@@ -1,8 +1,4 @@
-
-import {
-  ConversationItem,
-  type Conversation,
-} from "./ConversationItem";
+import { ConversationItem, type Conversation } from "./ConversationItem";
 
 interface ConversationsListProps {
   conversations: Conversation[];

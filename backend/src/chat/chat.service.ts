@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException} from "@nestjs/common";
+import { BadRequestException, Injectable, NotFoundException,ForbiddenException} from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 
 
@@ -105,6 +105,85 @@ export class ChatService{
         });
     }
 
-    
+
+    async getMessages(me: string,conversationId: string,page: number,limit: number,) {
+        if (
+            !Number.isInteger(page) ||
+            !Number.isInteger(limit) ||
+            page < 1 ||
+            limit < 1 ||
+            limit > 100
+        ) {
+            throw new BadRequestException('Invalid page or limit');
+        }
+
+        const conversation = await this.prisma.conversation.findUnique({
+            where: { id: conversationId },
+            select: { id: true },
+        });
+
+        if (!conversation) {
+            throw new NotFoundException('Conversation not found');
+        }
+
+        const membership = await this.prisma.conversationMember.findUnique({
+            where: {
+            conversationId_userId: {
+                conversationId,
+                userId: me,
+            },
+            },
+        });
+
+        if (!membership) {
+            throw new ForbiddenException(
+            'You are not a member of this conversation',
+            );
+        }
+
+        // Calculate how many messages to skip
+        const skip = (page - 1) * limit;
+
+        // Retrieve messages and count them
+        const [messages, total] = await Promise.all([
+            this.prisma.message.findMany({
+            where: { conversationId },
+            orderBy: { sentAt: 'desc' },
+            skip,
+            take: limit,
+            include: {
+                sender: {
+                select: {
+                    id: true,
+                    profile: {
+                    select: {
+                        userName: true,
+                        firstName: true,
+                        lastName: true,
+                        avatarUrl: true,
+                    },
+                    },
+                },
+                },
+            },
+            }),
+
+            this.prisma.message.count({
+            where: { conversationId },
+            }),
+        ]);
+
+        return {
+            messages: messages.reverse(),
+            pagination: {
+            page,
+            limit,
+            total,
+            totalPages: Math.ceil(total / limit),
+            },
+        };
 }
+
+}
+
 

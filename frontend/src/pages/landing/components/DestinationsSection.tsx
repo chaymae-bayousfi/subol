@@ -1,4 +1,3 @@
-
 // import { useNavigate } from "react-router-dom";
 // import { useAuth } from "../../../context/AuthContext";
 import { ArrowRight } from "lucide-react";
@@ -69,9 +68,7 @@ export default function DestinationsSection() {
       className="relative overflow-hidden border-y border-[#35483a]/60  from-[#17221a] via-[#131b15] to-[#101612] px-6 py-20 text-[#e5e7e3] sm:px-10 lg:px-[4.3%] lg:py-24"
     >
       {/* Subtle background glow */}
-      <div
-        className="pointer-events-none absolute -top-32 left-1/3 h-80 w-80 rounded-full bg-[#344d39]/15 blur-3xl"
-      />
+      <div className="pointer-events-none absolute -top-32 left-1/3 h-80 w-80 rounded-full bg-[#344d39]/15 blur-3xl" />
 
       <div className="relative mx-auto max-w-[1400px]">
         <div className="max-w-3xl">
@@ -84,8 +81,8 @@ export default function DestinationsSection() {
           </h2>
 
           <p className="mt-4 max-w-2xl text-sm leading-7 text-[#c0c8c1] sm:text-base">
-            From the peaks of the Atlas to the golden Sahara dunes,
-            discover remarkable places for your next outdoor adventure.
+            From the peaks of the Atlas to the golden Sahara dunes, discover
+            remarkable places for your next outdoor adventure.
           </p>
         </div>
 

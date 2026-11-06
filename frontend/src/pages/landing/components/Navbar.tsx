@@ -1,5 +1,5 @@
 import { useState } from "react";
-import {  UserRound, Menu, X,} from "lucide-react";
+import { UserRound, Menu, X } from "lucide-react";
 import Logo from "@/components/logo";
 import Dark_white from "@/components/Dark_white";
 
@@ -10,75 +10,95 @@ const navLinks = [
   { label: "About Us", href: "#about", active: false },
 ];
 
-function Navbar(){
-    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+function Navbar() {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-    return (
-        <header className="sticky top-0 z-50 w-full border-b border-[#292f2b] bg-[#101311] text-[#e8ece8]">
-            <div className="mx-auto flex min-h-[88px] w-full items-center justify-between gap-6 px-6 lg:px-[4.3%]">
-                <Logo />
-                <nav className="hidden items-center gap-1 rounded-xl border border-[#252b27] bg-[#151916] p-1.5 md:flex">
-                  {navLinks.map((link)=> (
-                    <a key={link.label} href={link.href} 
-                        className={`rounded-lg px-4 py-4 text-xs font-medium uppercase tracking-[1px] transition-colors lg:px-5 lg:text-sm ${
-                          link.active
-                            ? "bg-[#1d3b2a] text-[#91b29a]"
-                            : "text-[#c3c8c3] hover:bg-[#202b23] hover:text-white"
-                        }`}
-                        >
-                      {link.label}
-                    </a>
-                  ))}
-                </nav>
+  return (
+    <header className="sticky top-0 z-50 w-full border-b border-[#292f2b] bg-[#101311] text-[#e8ece8]">
+      <div className="mx-auto flex min-h-[88px] w-full items-center justify-between gap-6 px-6 lg:px-[4.3%]">
+        <Logo />
+        <nav className="hidden items-center gap-1 rounded-xl border border-[#252b27] bg-[#151916] p-1.5 md:flex">
+          {navLinks.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              className={`rounded-lg px-4 py-4 text-xs font-medium uppercase tracking-[1px] transition-colors lg:px-5 lg:text-sm ${
+                link.active
+                  ? "bg-[#1d3b2a] text-[#91b29a]"
+                  : "text-[#c3c8c3] hover:bg-[#202b23] hover:text-white"
+              }`}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
 
-                <div className="flex shrink-0 items-center gap-3 lg:gap-5">
+        <div className="flex shrink-0 items-center gap-3 lg:gap-5">
+          <Dark_white />
+          <a
+            href="/login"
+            className="hidden whitespace-nowrap text-sm font-medium uppercase tracking-[1px] text-[#cbd0cb] transition hover:text-white sm:block"
+          >
+            Login
+          </a>
 
-                  <Dark_white />
-                  <a href="/login" className="hidden whitespace-nowrap text-sm font-medium uppercase tracking-[1px] text-[#cbd0cb] transition hover:text-white sm:block">
-                    Login
-                  </a>
+          <a
+            href="/register"
+            className="hidden min-h-11 items-center justify-center whitespace-nowrap rounded-xl border border-[#244532] bg-[#1c3c2b] px-5 text-xs font-semibold uppercase tracking-wide text-[#9db8a3] transition hover:bg-[#28543b] hover:text-white sm:flex lg:px-6"
+          >
+            Get Started
+          </a>
 
-                  <a href="/register"  className="hidden min-h-11 items-center justify-center whitespace-nowrap rounded-xl border border-[#244532] bg-[#1c3c2b] px-5 text-xs font-semibold uppercase tracking-wide text-[#9db8a3] transition hover:bg-[#28543b] hover:text-white sm:flex lg:px-6">
-                    Get Started
-                  </a>
+          <a
+            href="##"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#b5d4bc] text-[#20382a] transition hover:scale-105"
+          >
+            <UserRound size={21} />
+          </a>
 
-                  <a href="##"  className="flex h-10 w-10 items-center justify-center rounded-full bg-[#b5d4bc] text-[#20382a] transition hover:scale-105">
-                    <UserRound size={21}/>
-                  </a>
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="flex items-center justify-center rounded-lg border border-[#343b36] p-2 text-white md:hidden"
+          >
+            {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
+      </div>
 
-                  <button type="button" 
-                          onClick={()=>setIsMobileMenuOpen(!isMobileMenuOpen)}
-                          className="flex items-center justify-center rounded-lg border border-[#343b36] p-2 text-white md:hidden"
-                  >
-                    {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-                  </button>
-                </div>
-            </div>
+      {isMobileMenuOpen && (
+        <nav className="flex flex-col gap-1 border-t border-[#292f2b] bg-[#101311] p-4 md:hidden">
+          {navLinks.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className={`rounded-lg px-4 py-3 text-sm uppercase tracking-wide ${
+                link.active
+                  ? "bg-[#1d3b2a] text-[#91b29a]"
+                  : "text-[#c3c8c3] hover:bg-[#202b23]"
+              }`}
+            >
+              {link.label}
+            </a>
+          ))}
 
-            {isMobileMenuOpen && (
-              <nav className="flex flex-col gap-1 border-t border-[#292f2b] bg-[#101311] p-4 md:hidden">
-                  {navLinks.map((link)=>(
-                    <a key={link.label} href={link.href} onClick={()=>setIsMobileMenuOpen(false)}
-                        className={`rounded-lg px-4 py-3 text-sm uppercase tracking-wide ${
-                          link.active
-                            ? "bg-[#1d3b2a] text-[#91b29a]"
-                            : "text-[#c3c8c3] hover:bg-[#202b23]"
-                        }`}
-                    >
-                      {link.label}
-                    </a>
-                  ))}
+          <a
+            href="/login"
+            className="rounded-lg px-4 py-3 text-sm text-[#c3c8c3] hover:bg-[#202b23]"
+          >
+            Login
+          </a>
 
-                  <a href="/login" className="rounded-lg px-4 py-3 text-sm text-[#c3c8c3] hover:bg-[#202b23]">
-                    Login
-                  </a>
-
-                  <a href="/register" className="rounded-lg bg-[#1c3c2b] px-4 py-3 text-sm font-semibold text-[#b5d4bc]">
-                    Get Started
-                  </a>
-              </nav>
-            )}
-        </header>
-    );
+          <a
+            href="/register"
+            className="rounded-lg bg-[#1c3c2b] px-4 py-3 text-sm font-semibold text-[#b5d4bc]"
+          >
+            Get Started
+          </a>
+        </nav>
+      )}
+    </header>
+  );
 }
 export default Navbar;
