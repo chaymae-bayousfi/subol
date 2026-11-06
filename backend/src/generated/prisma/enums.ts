@@ -53,3 +53,12 @@ export const CommunityRequestStatus = {
 } as const
 
 export type CommunityRequestStatus = (typeof CommunityRequestStatus)[keyof typeof CommunityRequestStatus]
+
+
+export const FileCategory = {
+  IMAGE: 'IMAGE',
+  DOCUMENT: 'DOCUMENT',
+  OTHER: 'OTHER'
+} as const
+
+export type FileCategory = (typeof FileCategory)[keyof typeof FileCategory]

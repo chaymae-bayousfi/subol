@@ -43,6 +43,7 @@ export type FileMinAggregateOutputType = {
   storagePath: string | null
   mimeType: string | null
   fileSize: number | null
+  category: $Enums.FileCategory | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -56,6 +57,7 @@ export type FileMaxAggregateOutputType = {
   storagePath: string | null
   mimeType: string | null
   fileSize: number | null
+  category: $Enums.FileCategory | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -69,6 +71,7 @@ export type FileCountAggregateOutputType = {
   storagePath: number
   mimeType: number
   fileSize: number
+  category: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -92,6 +95,7 @@ export type FileMinAggregateInputType = {
   storagePath?: true
   mimeType?: true
   fileSize?: true
+  category?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -105,6 +109,7 @@ export type FileMaxAggregateInputType = {
   storagePath?: true
   mimeType?: true
   fileSize?: true
+  category?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -118,6 +123,7 @@ export type FileCountAggregateInputType = {
   storagePath?: true
   mimeType?: true
   fileSize?: true
+  category?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -218,6 +224,7 @@ export type FileGroupByOutputType = {
   storagePath: string
   mimeType: string
   fileSize: number
+  category: $Enums.FileCategory
   createdAt: Date
   updatedAt: Date
   _count: FileCountAggregateOutputType | null
@@ -254,6 +261,7 @@ export type FileWhereInput = {
   storagePath?: Prisma.StringFilter<"File"> | string
   mimeType?: Prisma.StringFilter<"File"> | string
   fileSize?: Prisma.IntFilter<"File"> | number
+  category?: Prisma.EnumFileCategoryFilter<"File"> | $Enums.FileCategory
   createdAt?: Prisma.DateTimeFilter<"File"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"File"> | Date | string
   uploader?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -269,6 +277,7 @@ export type FileOrderByWithRelationInput = {
   storagePath?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   uploader?: Prisma.UserOrderByWithRelationInput
@@ -287,6 +296,7 @@ export type FileWhereUniqueInput = Prisma.AtLeast<{
   storagePath?: Prisma.StringFilter<"File"> | string
   mimeType?: Prisma.StringFilter<"File"> | string
   fileSize?: Prisma.IntFilter<"File"> | number
+  category?: Prisma.EnumFileCategoryFilter<"File"> | $Enums.FileCategory
   createdAt?: Prisma.DateTimeFilter<"File"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"File"> | Date | string
   uploader?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -302,6 +312,7 @@ export type FileOrderByWithAggregationInput = {
   storagePath?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.FileCountOrderByAggregateInput
@@ -323,6 +334,7 @@ export type FileScalarWhereWithAggregatesInput = {
   storagePath?: Prisma.StringWithAggregatesFilter<"File"> | string
   mimeType?: Prisma.StringWithAggregatesFilter<"File"> | string
   fileSize?: Prisma.IntWithAggregatesFilter<"File"> | number
+  category?: Prisma.EnumFileCategoryWithAggregatesFilter<"File"> | $Enums.FileCategory
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"File"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"File"> | Date | string
 }
@@ -334,6 +346,7 @@ export type FileCreateInput = {
   storagePath: string
   mimeType: string
   fileSize: number
+  category?: $Enums.FileCategory
   createdAt?: Date | string
   updatedAt?: Date | string
   uploader: Prisma.UserCreateNestedOneWithoutUploadedFilesInput
@@ -349,6 +362,7 @@ export type FileUncheckedCreateInput = {
   storagePath: string
   mimeType: string
   fileSize: number
+  category?: $Enums.FileCategory
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -360,6 +374,7 @@ export type FileUpdateInput = {
   storagePath?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
+  category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   uploader?: Prisma.UserUpdateOneRequiredWithoutUploadedFilesNestedInput
@@ -375,6 +390,7 @@ export type FileUncheckedUpdateInput = {
   storagePath?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
+  category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -388,6 +404,7 @@ export type FileCreateManyInput = {
   storagePath: string
   mimeType: string
   fileSize: number
+  category?: $Enums.FileCategory
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -399,6 +416,7 @@ export type FileUpdateManyMutationInput = {
   storagePath?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
+  category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -412,6 +430,7 @@ export type FileUncheckedUpdateManyInput = {
   storagePath?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
+  category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -435,6 +454,7 @@ export type FileCountOrderByAggregateInput = {
   storagePath?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -452,6 +472,7 @@ export type FileMaxOrderByAggregateInput = {
   storagePath?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -465,6 +486,7 @@ export type FileMinOrderByAggregateInput = {
   storagePath?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -513,6 +535,10 @@ export type FileUncheckedUpdateManyWithoutUploaderNestedInput = {
   update?: Prisma.FileUpdateWithWhereUniqueWithoutUploaderInput | Prisma.FileUpdateWithWhereUniqueWithoutUploaderInput[]
   updateMany?: Prisma.FileUpdateManyWithWhereWithoutUploaderInput | Prisma.FileUpdateManyWithWhereWithoutUploaderInput[]
   deleteMany?: Prisma.FileScalarWhereInput | Prisma.FileScalarWhereInput[]
+}
+
+export type EnumFileCategoryFieldUpdateOperationsInput = {
+  set?: $Enums.FileCategory
 }
 
 export type FileCreateNestedManyWithoutPostInput = {
@@ -564,6 +590,7 @@ export type FileCreateWithoutUploaderInput = {
   storagePath: string
   mimeType: string
   fileSize: number
+  category?: $Enums.FileCategory
   createdAt?: Date | string
   updatedAt?: Date | string
   post: Prisma.PostCreateNestedOneWithoutFilesInput
@@ -577,6 +604,7 @@ export type FileUncheckedCreateWithoutUploaderInput = {
   storagePath: string
   mimeType: string
   fileSize: number
+  category?: $Enums.FileCategory
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -619,6 +647,7 @@ export type FileScalarWhereInput = {
   storagePath?: Prisma.StringFilter<"File"> | string
   mimeType?: Prisma.StringFilter<"File"> | string
   fileSize?: Prisma.IntFilter<"File"> | number
+  category?: Prisma.EnumFileCategoryFilter<"File"> | $Enums.FileCategory
   createdAt?: Prisma.DateTimeFilter<"File"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"File"> | Date | string
 }
@@ -630,6 +659,7 @@ export type FileCreateWithoutPostInput = {
   storagePath: string
   mimeType: string
   fileSize: number
+  category?: $Enums.FileCategory
   createdAt?: Date | string
   updatedAt?: Date | string
   uploader: Prisma.UserCreateNestedOneWithoutUploadedFilesInput
@@ -643,6 +673,7 @@ export type FileUncheckedCreateWithoutPostInput = {
   storagePath: string
   mimeType: string
   fileSize: number
+  category?: $Enums.FileCategory
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -681,6 +712,7 @@ export type FileCreateManyUploaderInput = {
   storagePath: string
   mimeType: string
   fileSize: number
+  category?: $Enums.FileCategory
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -692,6 +724,7 @@ export type FileUpdateWithoutUploaderInput = {
   storagePath?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
+  category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   post?: Prisma.PostUpdateOneRequiredWithoutFilesNestedInput
@@ -705,6 +738,7 @@ export type FileUncheckedUpdateWithoutUploaderInput = {
   storagePath?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
+  category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -717,6 +751,7 @@ export type FileUncheckedUpdateManyWithoutUploaderInput = {
   storagePath?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
+  category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -729,6 +764,7 @@ export type FileCreateManyPostInput = {
   storagePath: string
   mimeType: string
   fileSize: number
+  category?: $Enums.FileCategory
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -740,6 +776,7 @@ export type FileUpdateWithoutPostInput = {
   storagePath?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
+  category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   uploader?: Prisma.UserUpdateOneRequiredWithoutUploadedFilesNestedInput
@@ -753,6 +790,7 @@ export type FileUncheckedUpdateWithoutPostInput = {
   storagePath?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
+  category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -765,6 +803,7 @@ export type FileUncheckedUpdateManyWithoutPostInput = {
   storagePath?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
+  category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -780,6 +819,7 @@ export type FileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   storagePath?: boolean
   mimeType?: boolean
   fileSize?: boolean
+  category?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   uploader?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -795,6 +835,7 @@ export type FileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   storagePath?: boolean
   mimeType?: boolean
   fileSize?: boolean
+  category?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   uploader?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -810,6 +851,7 @@ export type FileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   storagePath?: boolean
   mimeType?: boolean
   fileSize?: boolean
+  category?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   uploader?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -825,11 +867,12 @@ export type FileSelectScalar = {
   storagePath?: boolean
   mimeType?: boolean
   fileSize?: boolean
+  category?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type FileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "uploaderId" | "postId" | "originalName" | "storedName" | "storagePath" | "mimeType" | "fileSize" | "createdAt" | "updatedAt", ExtArgs["result"]["file"]>
+export type FileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "uploaderId" | "postId" | "originalName" | "storedName" | "storagePath" | "mimeType" | "fileSize" | "category" | "createdAt" | "updatedAt", ExtArgs["result"]["file"]>
 export type FileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   uploader?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
@@ -858,6 +901,7 @@ export type $FilePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     storagePath: string
     mimeType: string
     fileSize: number
+    category: $Enums.FileCategory
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["file"]>
@@ -1293,6 +1337,7 @@ export interface FileFieldRefs {
   readonly storagePath: Prisma.FieldRef<"File", 'String'>
   readonly mimeType: Prisma.FieldRef<"File", 'String'>
   readonly fileSize: Prisma.FieldRef<"File", 'Int'>
+  readonly category: Prisma.FieldRef<"File", 'FileCategory'>
   readonly createdAt: Prisma.FieldRef<"File", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"File", 'DateTime'>
 }

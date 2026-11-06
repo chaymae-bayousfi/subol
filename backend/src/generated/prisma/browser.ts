@@ -38,6 +38,21 @@ export type Profile = Prisma.ProfileModel
  */
 export type Trip = Prisma.TripModel
 /**
+ * Model Destination
+ * 
+ */
+export type Destination = Prisma.DestinationModel
+/**
+ * Model Activity
+ * 
+ */
+export type Activity = Prisma.ActivityModel
+/**
+ * Model DestinationActivity
+ * 
+ */
+export type DestinationActivity = Prisma.DestinationActivityModel
+/**
  * Model ItineraryItem
  * 
  */

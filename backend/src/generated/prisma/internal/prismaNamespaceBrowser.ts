@@ -55,6 +55,9 @@ export const ModelName = {
   User: 'User',
   Profile: 'Profile',
   Trip: 'Trip',
+  Destination: 'Destination',
+  Activity: 'Activity',
+  DestinationActivity: 'DestinationActivity',
   ItineraryItem: 'ItineraryItem',
   TripParticipant: 'TripParticipant',
   File: 'File',
@@ -141,16 +144,54 @@ export const TripScalarFieldEnum = {
 export type TripScalarFieldEnum = (typeof TripScalarFieldEnum)[keyof typeof TripScalarFieldEnum]
 
 
+export const DestinationScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  imageUrl: 'imageUrl',
+  region: 'region',
+  latitude: 'latitude',
+  longitude: 'longitude',
+  difficulty: 'difficulty',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  createdBy: 'createdBy'
+} as const
+
+export type DestinationScalarFieldEnum = (typeof DestinationScalarFieldEnum)[keyof typeof DestinationScalarFieldEnum]
+
+
+export const ActivityScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  imageUrl: 'imageUrl',
+  difficulty: 'difficulty',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ActivityScalarFieldEnum = (typeof ActivityScalarFieldEnum)[keyof typeof ActivityScalarFieldEnum]
+
+
+export const DestinationActivityScalarFieldEnum = {
+  destinationId: 'destinationId',
+  activityId: 'activityId'
+} as const
+
+export type DestinationActivityScalarFieldEnum = (typeof DestinationActivityScalarFieldEnum)[keyof typeof DestinationActivityScalarFieldEnum]
+
+
 export const ItineraryItemScalarFieldEnum = {
   id: 'id',
   title: 'title',
-  destination: 'destination',
-  activity: 'activity',
   description: 'description',
   startAt: 'startAt',
   endAt: 'endAt',
   order: 'order',
   tripId: 'tripId',
+  destinationId: 'destinationId',
+  activityId: 'activityId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -177,6 +218,7 @@ export const FileScalarFieldEnum = {
   storagePath: 'storagePath',
   mimeType: 'mimeType',
   fileSize: 'fileSize',
+  category: 'category',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

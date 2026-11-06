@@ -15,6 +15,14 @@ import { CommunityMemberModule } from './community-member/community-member.modul
 import { PostsModule } from './posts/posts.module';
 import { PostCommentsModule } from './post-comments/post-comments.module';
 import { PostLikesModule } from './post-likes/post-likes.module';
+import { FilesModule } from './files/files.module';
+import { ProfileModule } from './profile/profile.module';
+import { DestinationsModule } from './destinations/destinations.module';
+
+
+
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { join } from 'path';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -30,6 +38,23 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       isGlobal: true,
       envFilePath: '../.env',
     }),
+    ServeStaticModule.forRoot(
+      {
+        rootPath : join(process.cwd(), 'uploads', 'avatars'),
+        serveRoot : '/uploads/avatars',
+      },
+      {
+        rootPath : join(process.cwd(), 'uploads', 'destinations'),
+        serveRoot : '/uploads/destinations',
+      },
+      {
+        rootPath : join(process.cwd(), 'uploads', 'trip'),
+        serveRoot : '/uploads/covers',
+      },
+      {
+        rootPath : join(process.cwd(), 'uploads', 'community'),
+        serveRoot : '/uploads/destinations',
+      }),
     TripsModule,
     AuthModule,
     PrismaModule,
@@ -40,6 +65,9 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     PostsModule,
     PostCommentsModule,
     PostLikesModule,
+    FilesModule,
+    ProfileModule,
+    DestinationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
