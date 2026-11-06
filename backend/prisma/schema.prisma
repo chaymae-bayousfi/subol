@@ -100,13 +100,17 @@ model Profile {
 }
 
 model Trip {
-  id            String     @id @default(uuid()) @db.Uuid
-  title         String
-  coverImageUrl String?
-  description   String?    @db.Text
-  startDate     DateTime
-  endDate       DateTime
-  status        TripStatus @default(DRAFT)
+  id              String     @id @default(uuid()) @db.Uuid
+  title           String
+  coverImageUrl   String?
+  description     String?    @db.Text
+  startDate       DateTime
+  endDate         DateTime
+  status          TripStatus @default(DRAFT)
+
+
+  mainDestinationId  String   @db.Uuid
+  mainDestination  Destination @relation("TripMainDestination",fields: [mainDestinationId], references: [id])
 
   creatorId      String            @db.Uuid
   creator        User              @relation("TripCreator", fields: [creatorId], references: [id], onDelete: Cascade)
@@ -125,43 +129,46 @@ model Trip {
   community   Community? @relation(fields: [communityId], references: [id], onDelete: Cascade)
 
   @@index([creatorId])
+  @@index([mainDestinationId])
 }
 
 model Destination {
-  id          String                @id @default(uuid()) @db.Uuid
+  id          String  @id @default(uuid()) @db.Uuid
   name        String
-  description String                @db.Text
-  imageUrl   String?
+  description String  @db.Text
+  imageUrl    String?
 
-  region      String
-  latitude    Float
-  longitude   Float
+  region    String
+  latitude  Float
+  longitude Float
 
-  difficulty  TripDifficulty?
-  createdAt   DateTime              @default(now())
-  updatedAt   DateTime              @updatedAt
+  difficulty TripDifficulty?
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
 
-  createdBy   String?               @db.Uuid
-  activities  DestinationActivity[]
+  createdBy  String?               @db.Uuid
+  activities DestinationActivity[]
 
-  itineraryItem   ItineraryItem[]
+  itineraryItem ItineraryItem[]
+
+  mainTrips   Trip[]  @relation("TripMainDestination")
 }
 
 model Activity {
-  id           String                @id @default(uuid()) @db.Uuid
-  name         String
+  id   String @id @default(uuid()) @db.Uuid
+  name String
 
-  description  String?               @db.Text
+  description String? @db.Text
   imageUrl    String?
 
-  difficulty   TripDifficulty?
+  difficulty TripDifficulty?
 
-  createdAt    DateTime              @default(now())
-  updatedAt    DateTime              @updatedAt
-  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   destinations DestinationActivity[]
 
-  itineraryItem   ItineraryItem[]
+  itineraryItem ItineraryItem[]
 }
 
 model DestinationActivity {
@@ -174,8 +181,8 @@ model DestinationActivity {
 }
 
 model ItineraryItem {
-  id          String   @id @default(uuid()) @db.Uuid
-  title       String
+  id    String @id @default(uuid()) @db.Uuid
+  title String
 
   description String?  @db.Text
   startAt     DateTime
@@ -185,12 +192,11 @@ model ItineraryItem {
   tripId String @db.Uuid
   trip   Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
 
-  destinationId String  @db.Uuid
-  destination Destination   @relation(fields: [destinationId], references: [id])
+  destinationId String      @db.Uuid
+  destination   Destination @relation(fields: [destinationId], references: [id])
 
-
-  activityId  String    @db.Uuid
-  activity    Activity  @relation(fields: [activityId], references: [id])
+  activityId String   @db.Uuid
+  activity   Activity @relation(fields: [activityId], references: [id])
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

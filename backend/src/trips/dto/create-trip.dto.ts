@@ -17,6 +17,10 @@ export class CreateTripDto{
 	@MaxLength(2000)
 	description?: string;
 
+	@IsUUID()
+	mainDestinationId: string;
+
+
 	@IsDateString()
 	startDate!:string;
 
