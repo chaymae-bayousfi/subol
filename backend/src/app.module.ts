@@ -31,6 +31,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     PrismaModule,
     ItineraryModule,
     ChatModule,
+    DestinationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
