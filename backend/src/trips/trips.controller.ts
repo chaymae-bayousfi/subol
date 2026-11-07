@@ -5,17 +5,10 @@ import { UpdateTripDto } from './dto/update-trip.dto';
 import type {AuthenticatedRequest} from "../auth/authenticated-request.interface";
 import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { FileInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import { randomUUID } from 'crypto';
-import { extname, join } from 'path';
-import { mkdirSync } from 'fs';
 import { BadRequestException , UseInterceptors, UploadedFile} from '@nestjs/common';
+import { createFileInterceptor } from '../files/file-upload.interceptor';
+import { retry } from 'rxjs';
 
-
-const uploadDirectory = join(process.cwd(), 'uploads', 'covers');
-
-mkdirSync(uploadDirectory, { recursive: true });
 
 
 @Controller('trips')
@@ -32,28 +25,9 @@ export class TripsController {
 
 	@Post(':id/cover')
 	@UseInterceptors(
-			FileInterceptor('file', {
-				storage: diskStorage({
-					destination: uploadDirectory,
-					filename: (_req, file, callback) => {
-						const extension = extname(file.originalname).toLowerCase();
-						callback(null, `${randomUUID()}${extension}`);
-					},
-				}),
-				limits: {
-					fileSize: 5 * 1024 * 1024,
-				},
-				fileFilter: (_req, file, callback) => {
-					const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-					if (!allowedTypes.includes(file.mimetype)) {
-						return callback(
-							new BadRequestException('Unsupported file type'), false,
-						);
-					}
-
-					callback(null, true);
-				},
-			}),
+			createFileInterceptor('trip',
+				['image/jpeg', 'image/png', 'image/webp',]
+			)
 		)
 		uploadCover(@Param('id') tripId : string,
 					@UploadedFile() file: Express.Multer.File, @Req() request: AuthenticatedRequest)
@@ -67,12 +41,17 @@ export class TripsController {
 
 
 
-
-
 	@Get()
 	getTrips() {
 		return this.tripsService.findAll();
 	}
+
+	@Get('community/:communityId')
+	getCommunitytrips(@Param('communityId') communityId : string, @Req() request : AuthenticatedRequest)
+	{
+		return this.tripsService.getCommunitytrips(communityId, request.user!.id);
+	}
+
 
 	@Get(':id')
 	findOne(@Param('id') id: string) {
@@ -88,5 +67,10 @@ export class TripsController {
 	remove(@Param('id') id : string, @Req() request : AuthenticatedRequest ) {
 		return this.tripsService.remove(id, request.user!.id);
 	}
+	@Delete(':id/cover')
+	removeCover(@Param('id') tripId : string, @Req() request : AuthenticatedRequest)
+		{
+			return this.tripsService.removeCover(tripId, request.user!.id);
+		}
 
 }

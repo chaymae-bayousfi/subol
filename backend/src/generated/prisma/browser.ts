@@ -33,6 +33,31 @@ export type User = Prisma.UserModel
  */
 export type Profile = Prisma.ProfileModel
 /**
+ * Model Friendship
+ * 
+ */
+export type Friendship = Prisma.FriendshipModel
+/**
+ * Model Conversation
+ * 
+ */
+export type Conversation = Prisma.ConversationModel
+/**
+ * Model ConversationMember
+ * 
+ */
+export type ConversationMember = Prisma.ConversationMemberModel
+/**
+ * Model Message
+ * 
+ */
+export type Message = Prisma.MessageModel
+/**
+ * Model Notification
+ * 
+ */
+export type Notification = Prisma.NotificationModel
+/**
  * Model Trip
  * 
  */
@@ -42,6 +67,11 @@ export type Trip = Prisma.TripModel
  * 
  */
 export type Destination = Prisma.DestinationModel
+/**
+ * Model DestinationImage
+ * 
+ */
+export type DestinationImage = Prisma.DestinationImageModel
 /**
  * Model Activity
  * 

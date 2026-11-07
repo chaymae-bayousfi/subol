@@ -25,6 +25,7 @@ import { ChatModule } from './chat/chat.module';
 
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
+import { ActivityModule } from './activity/activity.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -42,21 +43,9 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
     ServeStaticModule.forRoot(
       {
-        rootPath : join(process.cwd(), 'uploads', 'avatars'),
-        serveRoot : '/uploads/avatars',
-      },
-      {
-        rootPath : join(process.cwd(), 'uploads', 'destinations'),
-        serveRoot : '/uploads/destinations',
-      },
-      {
-        rootPath : join(process.cwd(), 'uploads', 'trip'),
-        serveRoot : '/uploads/covers',
-      },
-      {
-        rootPath : join(process.cwd(), 'uploads', 'community'),
-        serveRoot : '/uploads/destinations',
-      }),
+        rootPath : join(process.cwd(), 'uploads'),
+        serveRoot : '/uploads',
+      },),
     TripsModule,
     AuthModule,
     PrismaModule,
@@ -71,6 +60,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ProfileModule,
     DestinationsModule,
     ChatModule,
+    ActivityModule,
   ],
   controllers: [AppController],
   providers: [AppService],

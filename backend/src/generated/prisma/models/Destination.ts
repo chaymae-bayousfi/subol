@@ -40,7 +40,7 @@ export type DestinationMinAggregateOutputType = {
   id: string | null
   name: string | null
   description: string | null
-  imageUrl: string | null
+  mainImageUrl: string | null
   region: string | null
   latitude: number | null
   longitude: number | null
@@ -54,7 +54,7 @@ export type DestinationMaxAggregateOutputType = {
   id: string | null
   name: string | null
   description: string | null
-  imageUrl: string | null
+  mainImageUrl: string | null
   region: string | null
   latitude: number | null
   longitude: number | null
@@ -68,7 +68,7 @@ export type DestinationCountAggregateOutputType = {
   id: number
   name: number
   description: number
-  imageUrl: number
+  mainImageUrl: number
   region: number
   latitude: number
   longitude: number
@@ -94,7 +94,7 @@ export type DestinationMinAggregateInputType = {
   id?: true
   name?: true
   description?: true
-  imageUrl?: true
+  mainImageUrl?: true
   region?: true
   latitude?: true
   longitude?: true
@@ -108,7 +108,7 @@ export type DestinationMaxAggregateInputType = {
   id?: true
   name?: true
   description?: true
-  imageUrl?: true
+  mainImageUrl?: true
   region?: true
   latitude?: true
   longitude?: true
@@ -122,7 +122,7 @@ export type DestinationCountAggregateInputType = {
   id?: true
   name?: true
   description?: true
-  imageUrl?: true
+  mainImageUrl?: true
   region?: true
   latitude?: true
   longitude?: true
@@ -223,7 +223,7 @@ export type DestinationGroupByOutputType = {
   id: string
   name: string
   description: string
-  imageUrl: string | null
+  mainImageUrl: string | null
   region: string
   latitude: number
   longitude: number
@@ -260,7 +260,7 @@ export type DestinationWhereInput = {
   id?: Prisma.UuidFilter<"Destination"> | string
   name?: Prisma.StringFilter<"Destination"> | string
   description?: Prisma.StringFilter<"Destination"> | string
-  imageUrl?: Prisma.StringNullableFilter<"Destination"> | string | null
+  mainImageUrl?: Prisma.StringNullableFilter<"Destination"> | string | null
   region?: Prisma.StringFilter<"Destination"> | string
   latitude?: Prisma.FloatFilter<"Destination"> | number
   longitude?: Prisma.FloatFilter<"Destination"> | number
@@ -268,15 +268,17 @@ export type DestinationWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Destination"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Destination"> | Date | string
   createdBy?: Prisma.UuidNullableFilter<"Destination"> | string | null
+  images?: Prisma.DestinationImageListRelationFilter
   activities?: Prisma.DestinationActivityListRelationFilter
   itineraryItem?: Prisma.ItineraryItemListRelationFilter
+  mainTrips?: Prisma.TripListRelationFilter
 }
 
 export type DestinationOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
-  imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  mainImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   region?: Prisma.SortOrder
   latitude?: Prisma.SortOrder
   longitude?: Prisma.SortOrder
@@ -284,8 +286,10 @@ export type DestinationOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  images?: Prisma.DestinationImageOrderByRelationAggregateInput
   activities?: Prisma.DestinationActivityOrderByRelationAggregateInput
   itineraryItem?: Prisma.ItineraryItemOrderByRelationAggregateInput
+  mainTrips?: Prisma.TripOrderByRelationAggregateInput
 }
 
 export type DestinationWhereUniqueInput = Prisma.AtLeast<{
@@ -295,7 +299,7 @@ export type DestinationWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.DestinationWhereInput | Prisma.DestinationWhereInput[]
   name?: Prisma.StringFilter<"Destination"> | string
   description?: Prisma.StringFilter<"Destination"> | string
-  imageUrl?: Prisma.StringNullableFilter<"Destination"> | string | null
+  mainImageUrl?: Prisma.StringNullableFilter<"Destination"> | string | null
   region?: Prisma.StringFilter<"Destination"> | string
   latitude?: Prisma.FloatFilter<"Destination"> | number
   longitude?: Prisma.FloatFilter<"Destination"> | number
@@ -303,15 +307,17 @@ export type DestinationWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Destination"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Destination"> | Date | string
   createdBy?: Prisma.UuidNullableFilter<"Destination"> | string | null
+  images?: Prisma.DestinationImageListRelationFilter
   activities?: Prisma.DestinationActivityListRelationFilter
   itineraryItem?: Prisma.ItineraryItemListRelationFilter
+  mainTrips?: Prisma.TripListRelationFilter
 }, "id">
 
 export type DestinationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
-  imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  mainImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   region?: Prisma.SortOrder
   latitude?: Prisma.SortOrder
   longitude?: Prisma.SortOrder
@@ -333,7 +339,7 @@ export type DestinationScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"Destination"> | string
   name?: Prisma.StringWithAggregatesFilter<"Destination"> | string
   description?: Prisma.StringWithAggregatesFilter<"Destination"> | string
-  imageUrl?: Prisma.StringNullableWithAggregatesFilter<"Destination"> | string | null
+  mainImageUrl?: Prisma.StringNullableWithAggregatesFilter<"Destination"> | string | null
   region?: Prisma.StringWithAggregatesFilter<"Destination"> | string
   latitude?: Prisma.FloatWithAggregatesFilter<"Destination"> | number
   longitude?: Prisma.FloatWithAggregatesFilter<"Destination"> | number
@@ -347,7 +353,7 @@ export type DestinationCreateInput = {
   id?: string
   name: string
   description: string
-  imageUrl?: string | null
+  mainImageUrl?: string | null
   region: string
   latitude: number
   longitude: number
@@ -355,15 +361,17 @@ export type DestinationCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy?: string | null
+  images?: Prisma.DestinationImageCreateNestedManyWithoutDestinationInput
   activities?: Prisma.DestinationActivityCreateNestedManyWithoutDestinationInput
   itineraryItem?: Prisma.ItineraryItemCreateNestedManyWithoutDestinationInput
+  mainTrips?: Prisma.TripCreateNestedManyWithoutMainDestinationInput
 }
 
 export type DestinationUncheckedCreateInput = {
   id?: string
   name: string
   description: string
-  imageUrl?: string | null
+  mainImageUrl?: string | null
   region: string
   latitude: number
   longitude: number
@@ -371,15 +379,17 @@ export type DestinationUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy?: string | null
+  images?: Prisma.DestinationImageUncheckedCreateNestedManyWithoutDestinationInput
   activities?: Prisma.DestinationActivityUncheckedCreateNestedManyWithoutDestinationInput
   itineraryItem?: Prisma.ItineraryItemUncheckedCreateNestedManyWithoutDestinationInput
+  mainTrips?: Prisma.TripUncheckedCreateNestedManyWithoutMainDestinationInput
 }
 
 export type DestinationUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
-  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mainImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   region?: Prisma.StringFieldUpdateOperationsInput | string
   latitude?: Prisma.FloatFieldUpdateOperationsInput | number
   longitude?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -387,15 +397,17 @@ export type DestinationUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  images?: Prisma.DestinationImageUpdateManyWithoutDestinationNestedInput
   activities?: Prisma.DestinationActivityUpdateManyWithoutDestinationNestedInput
   itineraryItem?: Prisma.ItineraryItemUpdateManyWithoutDestinationNestedInput
+  mainTrips?: Prisma.TripUpdateManyWithoutMainDestinationNestedInput
 }
 
 export type DestinationUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
-  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mainImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   region?: Prisma.StringFieldUpdateOperationsInput | string
   latitude?: Prisma.FloatFieldUpdateOperationsInput | number
   longitude?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -403,15 +415,17 @@ export type DestinationUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  images?: Prisma.DestinationImageUncheckedUpdateManyWithoutDestinationNestedInput
   activities?: Prisma.DestinationActivityUncheckedUpdateManyWithoutDestinationNestedInput
   itineraryItem?: Prisma.ItineraryItemUncheckedUpdateManyWithoutDestinationNestedInput
+  mainTrips?: Prisma.TripUncheckedUpdateManyWithoutMainDestinationNestedInput
 }
 
 export type DestinationCreateManyInput = {
   id?: string
   name: string
   description: string
-  imageUrl?: string | null
+  mainImageUrl?: string | null
   region: string
   latitude: number
   longitude: number
@@ -425,7 +439,7 @@ export type DestinationUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
-  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mainImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   region?: Prisma.StringFieldUpdateOperationsInput | string
   latitude?: Prisma.FloatFieldUpdateOperationsInput | number
   longitude?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -439,7 +453,7 @@ export type DestinationUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
-  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mainImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   region?: Prisma.StringFieldUpdateOperationsInput | string
   latitude?: Prisma.FloatFieldUpdateOperationsInput | number
   longitude?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -449,11 +463,16 @@ export type DestinationUncheckedUpdateManyInput = {
   createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
+export type DestinationScalarRelationFilter = {
+  is?: Prisma.DestinationWhereInput
+  isNot?: Prisma.DestinationWhereInput
+}
+
 export type DestinationCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
-  imageUrl?: Prisma.SortOrder
+  mainImageUrl?: Prisma.SortOrder
   region?: Prisma.SortOrder
   latitude?: Prisma.SortOrder
   longitude?: Prisma.SortOrder
@@ -472,7 +491,7 @@ export type DestinationMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
-  imageUrl?: Prisma.SortOrder
+  mainImageUrl?: Prisma.SortOrder
   region?: Prisma.SortOrder
   latitude?: Prisma.SortOrder
   longitude?: Prisma.SortOrder
@@ -486,7 +505,7 @@ export type DestinationMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
-  imageUrl?: Prisma.SortOrder
+  mainImageUrl?: Prisma.SortOrder
   region?: Prisma.SortOrder
   latitude?: Prisma.SortOrder
   longitude?: Prisma.SortOrder
@@ -501,9 +520,18 @@ export type DestinationSumOrderByAggregateInput = {
   longitude?: Prisma.SortOrder
 }
 
-export type DestinationScalarRelationFilter = {
-  is?: Prisma.DestinationWhereInput
-  isNot?: Prisma.DestinationWhereInput
+export type DestinationCreateNestedOneWithoutMainTripsInput = {
+  create?: Prisma.XOR<Prisma.DestinationCreateWithoutMainTripsInput, Prisma.DestinationUncheckedCreateWithoutMainTripsInput>
+  connectOrCreate?: Prisma.DestinationCreateOrConnectWithoutMainTripsInput
+  connect?: Prisma.DestinationWhereUniqueInput
+}
+
+export type DestinationUpdateOneRequiredWithoutMainTripsNestedInput = {
+  create?: Prisma.XOR<Prisma.DestinationCreateWithoutMainTripsInput, Prisma.DestinationUncheckedCreateWithoutMainTripsInput>
+  connectOrCreate?: Prisma.DestinationCreateOrConnectWithoutMainTripsInput
+  upsert?: Prisma.DestinationUpsertWithoutMainTripsInput
+  connect?: Prisma.DestinationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DestinationUpdateToOneWithWhereWithoutMainTripsInput, Prisma.DestinationUpdateWithoutMainTripsInput>, Prisma.DestinationUncheckedUpdateWithoutMainTripsInput>
 }
 
 export type FloatFieldUpdateOperationsInput = {
@@ -516,6 +544,20 @@ export type FloatFieldUpdateOperationsInput = {
 
 export type NullableEnumTripDifficultyFieldUpdateOperationsInput = {
   set?: $Enums.TripDifficulty | null
+}
+
+export type DestinationCreateNestedOneWithoutImagesInput = {
+  create?: Prisma.XOR<Prisma.DestinationCreateWithoutImagesInput, Prisma.DestinationUncheckedCreateWithoutImagesInput>
+  connectOrCreate?: Prisma.DestinationCreateOrConnectWithoutImagesInput
+  connect?: Prisma.DestinationWhereUniqueInput
+}
+
+export type DestinationUpdateOneRequiredWithoutImagesNestedInput = {
+  create?: Prisma.XOR<Prisma.DestinationCreateWithoutImagesInput, Prisma.DestinationUncheckedCreateWithoutImagesInput>
+  connectOrCreate?: Prisma.DestinationCreateOrConnectWithoutImagesInput
+  upsert?: Prisma.DestinationUpsertWithoutImagesInput
+  connect?: Prisma.DestinationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DestinationUpdateToOneWithWhereWithoutImagesInput, Prisma.DestinationUpdateWithoutImagesInput>, Prisma.DestinationUncheckedUpdateWithoutImagesInput>
 }
 
 export type DestinationCreateNestedOneWithoutActivitiesInput = {
@@ -546,11 +588,11 @@ export type DestinationUpdateOneRequiredWithoutItineraryItemNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DestinationUpdateToOneWithWhereWithoutItineraryItemInput, Prisma.DestinationUpdateWithoutItineraryItemInput>, Prisma.DestinationUncheckedUpdateWithoutItineraryItemInput>
 }
 
-export type DestinationCreateWithoutActivitiesInput = {
+export type DestinationCreateWithoutMainTripsInput = {
   id?: string
   name: string
   description: string
-  imageUrl?: string | null
+  mainImageUrl?: string | null
   region: string
   latitude: number
   longitude: number
@@ -558,14 +600,184 @@ export type DestinationCreateWithoutActivitiesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy?: string | null
+  images?: Prisma.DestinationImageCreateNestedManyWithoutDestinationInput
+  activities?: Prisma.DestinationActivityCreateNestedManyWithoutDestinationInput
   itineraryItem?: Prisma.ItineraryItemCreateNestedManyWithoutDestinationInput
+}
+
+export type DestinationUncheckedCreateWithoutMainTripsInput = {
+  id?: string
+  name: string
+  description: string
+  mainImageUrl?: string | null
+  region: string
+  latitude: number
+  longitude: number
+  difficulty?: $Enums.TripDifficulty | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdBy?: string | null
+  images?: Prisma.DestinationImageUncheckedCreateNestedManyWithoutDestinationInput
+  activities?: Prisma.DestinationActivityUncheckedCreateNestedManyWithoutDestinationInput
+  itineraryItem?: Prisma.ItineraryItemUncheckedCreateNestedManyWithoutDestinationInput
+}
+
+export type DestinationCreateOrConnectWithoutMainTripsInput = {
+  where: Prisma.DestinationWhereUniqueInput
+  create: Prisma.XOR<Prisma.DestinationCreateWithoutMainTripsInput, Prisma.DestinationUncheckedCreateWithoutMainTripsInput>
+}
+
+export type DestinationUpsertWithoutMainTripsInput = {
+  update: Prisma.XOR<Prisma.DestinationUpdateWithoutMainTripsInput, Prisma.DestinationUncheckedUpdateWithoutMainTripsInput>
+  create: Prisma.XOR<Prisma.DestinationCreateWithoutMainTripsInput, Prisma.DestinationUncheckedCreateWithoutMainTripsInput>
+  where?: Prisma.DestinationWhereInput
+}
+
+export type DestinationUpdateToOneWithWhereWithoutMainTripsInput = {
+  where?: Prisma.DestinationWhereInput
+  data: Prisma.XOR<Prisma.DestinationUpdateWithoutMainTripsInput, Prisma.DestinationUncheckedUpdateWithoutMainTripsInput>
+}
+
+export type DestinationUpdateWithoutMainTripsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  mainImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  region?: Prisma.StringFieldUpdateOperationsInput | string
+  latitude?: Prisma.FloatFieldUpdateOperationsInput | number
+  longitude?: Prisma.FloatFieldUpdateOperationsInput | number
+  difficulty?: Prisma.NullableEnumTripDifficultyFieldUpdateOperationsInput | $Enums.TripDifficulty | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  images?: Prisma.DestinationImageUpdateManyWithoutDestinationNestedInput
+  activities?: Prisma.DestinationActivityUpdateManyWithoutDestinationNestedInput
+  itineraryItem?: Prisma.ItineraryItemUpdateManyWithoutDestinationNestedInput
+}
+
+export type DestinationUncheckedUpdateWithoutMainTripsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  mainImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  region?: Prisma.StringFieldUpdateOperationsInput | string
+  latitude?: Prisma.FloatFieldUpdateOperationsInput | number
+  longitude?: Prisma.FloatFieldUpdateOperationsInput | number
+  difficulty?: Prisma.NullableEnumTripDifficultyFieldUpdateOperationsInput | $Enums.TripDifficulty | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  images?: Prisma.DestinationImageUncheckedUpdateManyWithoutDestinationNestedInput
+  activities?: Prisma.DestinationActivityUncheckedUpdateManyWithoutDestinationNestedInput
+  itineraryItem?: Prisma.ItineraryItemUncheckedUpdateManyWithoutDestinationNestedInput
+}
+
+export type DestinationCreateWithoutImagesInput = {
+  id?: string
+  name: string
+  description: string
+  mainImageUrl?: string | null
+  region: string
+  latitude: number
+  longitude: number
+  difficulty?: $Enums.TripDifficulty | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdBy?: string | null
+  activities?: Prisma.DestinationActivityCreateNestedManyWithoutDestinationInput
+  itineraryItem?: Prisma.ItineraryItemCreateNestedManyWithoutDestinationInput
+  mainTrips?: Prisma.TripCreateNestedManyWithoutMainDestinationInput
+}
+
+export type DestinationUncheckedCreateWithoutImagesInput = {
+  id?: string
+  name: string
+  description: string
+  mainImageUrl?: string | null
+  region: string
+  latitude: number
+  longitude: number
+  difficulty?: $Enums.TripDifficulty | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdBy?: string | null
+  activities?: Prisma.DestinationActivityUncheckedCreateNestedManyWithoutDestinationInput
+  itineraryItem?: Prisma.ItineraryItemUncheckedCreateNestedManyWithoutDestinationInput
+  mainTrips?: Prisma.TripUncheckedCreateNestedManyWithoutMainDestinationInput
+}
+
+export type DestinationCreateOrConnectWithoutImagesInput = {
+  where: Prisma.DestinationWhereUniqueInput
+  create: Prisma.XOR<Prisma.DestinationCreateWithoutImagesInput, Prisma.DestinationUncheckedCreateWithoutImagesInput>
+}
+
+export type DestinationUpsertWithoutImagesInput = {
+  update: Prisma.XOR<Prisma.DestinationUpdateWithoutImagesInput, Prisma.DestinationUncheckedUpdateWithoutImagesInput>
+  create: Prisma.XOR<Prisma.DestinationCreateWithoutImagesInput, Prisma.DestinationUncheckedCreateWithoutImagesInput>
+  where?: Prisma.DestinationWhereInput
+}
+
+export type DestinationUpdateToOneWithWhereWithoutImagesInput = {
+  where?: Prisma.DestinationWhereInput
+  data: Prisma.XOR<Prisma.DestinationUpdateWithoutImagesInput, Prisma.DestinationUncheckedUpdateWithoutImagesInput>
+}
+
+export type DestinationUpdateWithoutImagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  mainImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  region?: Prisma.StringFieldUpdateOperationsInput | string
+  latitude?: Prisma.FloatFieldUpdateOperationsInput | number
+  longitude?: Prisma.FloatFieldUpdateOperationsInput | number
+  difficulty?: Prisma.NullableEnumTripDifficultyFieldUpdateOperationsInput | $Enums.TripDifficulty | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activities?: Prisma.DestinationActivityUpdateManyWithoutDestinationNestedInput
+  itineraryItem?: Prisma.ItineraryItemUpdateManyWithoutDestinationNestedInput
+  mainTrips?: Prisma.TripUpdateManyWithoutMainDestinationNestedInput
+}
+
+export type DestinationUncheckedUpdateWithoutImagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  mainImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  region?: Prisma.StringFieldUpdateOperationsInput | string
+  latitude?: Prisma.FloatFieldUpdateOperationsInput | number
+  longitude?: Prisma.FloatFieldUpdateOperationsInput | number
+  difficulty?: Prisma.NullableEnumTripDifficultyFieldUpdateOperationsInput | $Enums.TripDifficulty | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activities?: Prisma.DestinationActivityUncheckedUpdateManyWithoutDestinationNestedInput
+  itineraryItem?: Prisma.ItineraryItemUncheckedUpdateManyWithoutDestinationNestedInput
+  mainTrips?: Prisma.TripUncheckedUpdateManyWithoutMainDestinationNestedInput
+}
+
+export type DestinationCreateWithoutActivitiesInput = {
+  id?: string
+  name: string
+  description: string
+  mainImageUrl?: string | null
+  region: string
+  latitude: number
+  longitude: number
+  difficulty?: $Enums.TripDifficulty | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdBy?: string | null
+  images?: Prisma.DestinationImageCreateNestedManyWithoutDestinationInput
+  itineraryItem?: Prisma.ItineraryItemCreateNestedManyWithoutDestinationInput
+  mainTrips?: Prisma.TripCreateNestedManyWithoutMainDestinationInput
 }
 
 export type DestinationUncheckedCreateWithoutActivitiesInput = {
   id?: string
   name: string
   description: string
-  imageUrl?: string | null
+  mainImageUrl?: string | null
   region: string
   latitude: number
   longitude: number
@@ -573,7 +785,9 @@ export type DestinationUncheckedCreateWithoutActivitiesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy?: string | null
+  images?: Prisma.DestinationImageUncheckedCreateNestedManyWithoutDestinationInput
   itineraryItem?: Prisma.ItineraryItemUncheckedCreateNestedManyWithoutDestinationInput
+  mainTrips?: Prisma.TripUncheckedCreateNestedManyWithoutMainDestinationInput
 }
 
 export type DestinationCreateOrConnectWithoutActivitiesInput = {
@@ -596,7 +810,7 @@ export type DestinationUpdateWithoutActivitiesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
-  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mainImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   region?: Prisma.StringFieldUpdateOperationsInput | string
   latitude?: Prisma.FloatFieldUpdateOperationsInput | number
   longitude?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -604,14 +818,16 @@ export type DestinationUpdateWithoutActivitiesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  images?: Prisma.DestinationImageUpdateManyWithoutDestinationNestedInput
   itineraryItem?: Prisma.ItineraryItemUpdateManyWithoutDestinationNestedInput
+  mainTrips?: Prisma.TripUpdateManyWithoutMainDestinationNestedInput
 }
 
 export type DestinationUncheckedUpdateWithoutActivitiesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
-  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mainImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   region?: Prisma.StringFieldUpdateOperationsInput | string
   latitude?: Prisma.FloatFieldUpdateOperationsInput | number
   longitude?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -619,14 +835,16 @@ export type DestinationUncheckedUpdateWithoutActivitiesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  images?: Prisma.DestinationImageUncheckedUpdateManyWithoutDestinationNestedInput
   itineraryItem?: Prisma.ItineraryItemUncheckedUpdateManyWithoutDestinationNestedInput
+  mainTrips?: Prisma.TripUncheckedUpdateManyWithoutMainDestinationNestedInput
 }
 
 export type DestinationCreateWithoutItineraryItemInput = {
   id?: string
   name: string
   description: string
-  imageUrl?: string | null
+  mainImageUrl?: string | null
   region: string
   latitude: number
   longitude: number
@@ -634,14 +852,16 @@ export type DestinationCreateWithoutItineraryItemInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy?: string | null
+  images?: Prisma.DestinationImageCreateNestedManyWithoutDestinationInput
   activities?: Prisma.DestinationActivityCreateNestedManyWithoutDestinationInput
+  mainTrips?: Prisma.TripCreateNestedManyWithoutMainDestinationInput
 }
 
 export type DestinationUncheckedCreateWithoutItineraryItemInput = {
   id?: string
   name: string
   description: string
-  imageUrl?: string | null
+  mainImageUrl?: string | null
   region: string
   latitude: number
   longitude: number
@@ -649,7 +869,9 @@ export type DestinationUncheckedCreateWithoutItineraryItemInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy?: string | null
+  images?: Prisma.DestinationImageUncheckedCreateNestedManyWithoutDestinationInput
   activities?: Prisma.DestinationActivityUncheckedCreateNestedManyWithoutDestinationInput
+  mainTrips?: Prisma.TripUncheckedCreateNestedManyWithoutMainDestinationInput
 }
 
 export type DestinationCreateOrConnectWithoutItineraryItemInput = {
@@ -672,7 +894,7 @@ export type DestinationUpdateWithoutItineraryItemInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
-  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mainImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   region?: Prisma.StringFieldUpdateOperationsInput | string
   latitude?: Prisma.FloatFieldUpdateOperationsInput | number
   longitude?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -680,14 +902,16 @@ export type DestinationUpdateWithoutItineraryItemInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  images?: Prisma.DestinationImageUpdateManyWithoutDestinationNestedInput
   activities?: Prisma.DestinationActivityUpdateManyWithoutDestinationNestedInput
+  mainTrips?: Prisma.TripUpdateManyWithoutMainDestinationNestedInput
 }
 
 export type DestinationUncheckedUpdateWithoutItineraryItemInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
-  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mainImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   region?: Prisma.StringFieldUpdateOperationsInput | string
   latitude?: Prisma.FloatFieldUpdateOperationsInput | number
   longitude?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -695,7 +919,9 @@ export type DestinationUncheckedUpdateWithoutItineraryItemInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  images?: Prisma.DestinationImageUncheckedUpdateManyWithoutDestinationNestedInput
   activities?: Prisma.DestinationActivityUncheckedUpdateManyWithoutDestinationNestedInput
+  mainTrips?: Prisma.TripUncheckedUpdateManyWithoutMainDestinationNestedInput
 }
 
 
@@ -704,13 +930,17 @@ export type DestinationUncheckedUpdateWithoutItineraryItemInput = {
  */
 
 export type DestinationCountOutputType = {
+  images: number
   activities: number
   itineraryItem: number
+  mainTrips: number
 }
 
 export type DestinationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  images?: boolean | DestinationCountOutputTypeCountImagesArgs
   activities?: boolean | DestinationCountOutputTypeCountActivitiesArgs
   itineraryItem?: boolean | DestinationCountOutputTypeCountItineraryItemArgs
+  mainTrips?: boolean | DestinationCountOutputTypeCountMainTripsArgs
 }
 
 /**
@@ -721,6 +951,13 @@ export type DestinationCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.
    * Select specific fields to fetch from the DestinationCountOutputType
    */
   select?: Prisma.DestinationCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * DestinationCountOutputType without action
+ */
+export type DestinationCountOutputTypeCountImagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DestinationImageWhereInput
 }
 
 /**
@@ -737,12 +974,19 @@ export type DestinationCountOutputTypeCountItineraryItemArgs<ExtArgs extends run
   where?: Prisma.ItineraryItemWhereInput
 }
 
+/**
+ * DestinationCountOutputType without action
+ */
+export type DestinationCountOutputTypeCountMainTripsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TripWhereInput
+}
+
 
 export type DestinationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
   description?: boolean
-  imageUrl?: boolean
+  mainImageUrl?: boolean
   region?: boolean
   latitude?: boolean
   longitude?: boolean
@@ -750,8 +994,10 @@ export type DestinationSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   createdAt?: boolean
   updatedAt?: boolean
   createdBy?: boolean
+  images?: boolean | Prisma.Destination$imagesArgs<ExtArgs>
   activities?: boolean | Prisma.Destination$activitiesArgs<ExtArgs>
   itineraryItem?: boolean | Prisma.Destination$itineraryItemArgs<ExtArgs>
+  mainTrips?: boolean | Prisma.Destination$mainTripsArgs<ExtArgs>
   _count?: boolean | Prisma.DestinationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["destination"]>
 
@@ -759,7 +1005,7 @@ export type DestinationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   id?: boolean
   name?: boolean
   description?: boolean
-  imageUrl?: boolean
+  mainImageUrl?: boolean
   region?: boolean
   latitude?: boolean
   longitude?: boolean
@@ -773,7 +1019,7 @@ export type DestinationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   id?: boolean
   name?: boolean
   description?: boolean
-  imageUrl?: boolean
+  mainImageUrl?: boolean
   region?: boolean
   latitude?: boolean
   longitude?: boolean
@@ -787,7 +1033,7 @@ export type DestinationSelectScalar = {
   id?: boolean
   name?: boolean
   description?: boolean
-  imageUrl?: boolean
+  mainImageUrl?: boolean
   region?: boolean
   latitude?: boolean
   longitude?: boolean
@@ -797,10 +1043,12 @@ export type DestinationSelectScalar = {
   createdBy?: boolean
 }
 
-export type DestinationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "imageUrl" | "region" | "latitude" | "longitude" | "difficulty" | "createdAt" | "updatedAt" | "createdBy", ExtArgs["result"]["destination"]>
+export type DestinationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "mainImageUrl" | "region" | "latitude" | "longitude" | "difficulty" | "createdAt" | "updatedAt" | "createdBy", ExtArgs["result"]["destination"]>
 export type DestinationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  images?: boolean | Prisma.Destination$imagesArgs<ExtArgs>
   activities?: boolean | Prisma.Destination$activitiesArgs<ExtArgs>
   itineraryItem?: boolean | Prisma.Destination$itineraryItemArgs<ExtArgs>
+  mainTrips?: boolean | Prisma.Destination$mainTripsArgs<ExtArgs>
   _count?: boolean | Prisma.DestinationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DestinationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -809,14 +1057,16 @@ export type DestinationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.
 export type $DestinationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Destination"
   objects: {
+    images: Prisma.$DestinationImagePayload<ExtArgs>[]
     activities: Prisma.$DestinationActivityPayload<ExtArgs>[]
     itineraryItem: Prisma.$ItineraryItemPayload<ExtArgs>[]
+    mainTrips: Prisma.$TripPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     name: string
     description: string
-    imageUrl: string | null
+    mainImageUrl: string | null
     region: string
     latitude: number
     longitude: number
@@ -1218,8 +1468,10 @@ readonly fields: DestinationFieldRefs;
  */
 export interface Prisma__DestinationClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  images<T extends Prisma.Destination$imagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Destination$imagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DestinationImagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   activities<T extends Prisma.Destination$activitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Destination$activitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DestinationActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   itineraryItem<T extends Prisma.Destination$itineraryItemArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Destination$itineraryItemArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ItineraryItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  mainTrips<T extends Prisma.Destination$mainTripsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Destination$mainTripsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TripPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1252,7 +1504,7 @@ export interface DestinationFieldRefs {
   readonly id: Prisma.FieldRef<"Destination", 'String'>
   readonly name: Prisma.FieldRef<"Destination", 'String'>
   readonly description: Prisma.FieldRef<"Destination", 'String'>
-  readonly imageUrl: Prisma.FieldRef<"Destination", 'String'>
+  readonly mainImageUrl: Prisma.FieldRef<"Destination", 'String'>
   readonly region: Prisma.FieldRef<"Destination", 'String'>
   readonly latitude: Prisma.FieldRef<"Destination", 'Float'>
   readonly longitude: Prisma.FieldRef<"Destination", 'Float'>
@@ -1653,6 +1905,30 @@ export type DestinationDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 /**
+ * Destination.images
+ */
+export type Destination$imagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DestinationImage
+   */
+  select?: Prisma.DestinationImageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DestinationImage
+   */
+  omit?: Prisma.DestinationImageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DestinationImageInclude<ExtArgs> | null
+  where?: Prisma.DestinationImageWhereInput
+  orderBy?: Prisma.DestinationImageOrderByWithRelationInput | Prisma.DestinationImageOrderByWithRelationInput[]
+  cursor?: Prisma.DestinationImageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DestinationImageScalarFieldEnum | Prisma.DestinationImageScalarFieldEnum[]
+}
+
+/**
  * Destination.activities
  */
 export type Destination$activitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1698,6 +1974,30 @@ export type Destination$itineraryItemArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.ItineraryItemScalarFieldEnum | Prisma.ItineraryItemScalarFieldEnum[]
+}
+
+/**
+ * Destination.mainTrips
+ */
+export type Destination$mainTripsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Trip
+   */
+  select?: Prisma.TripSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Trip
+   */
+  omit?: Prisma.TripOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TripInclude<ExtArgs> | null
+  where?: Prisma.TripWhereInput
+  orderBy?: Prisma.TripOrderByWithRelationInput | Prisma.TripOrderByWithRelationInput[]
+  cursor?: Prisma.TripWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TripScalarFieldEnum | Prisma.TripScalarFieldEnum[]
 }
 
 /**

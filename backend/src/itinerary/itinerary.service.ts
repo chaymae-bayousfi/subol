@@ -50,11 +50,41 @@ export class ItineraryService {
 
 		this.validateDates(trip.startDate, trip.endDate, startAt, endAt);
 
+		const destinationActivity = await this.prisma.destinationActivity.findUnique(
+			{
+				where : {
+					destinationId_activityId : {
+						destinationId : createItineraryItemDto.destinationId,
+						activityId : createItineraryItemDto.activityId,
+					},
+				},
+			});
+
+		if (!destinationActivity)
+		{
+			throw new BadRequestException('This activity is not available at this destination');
+		}
+		const existedOrder = await this.prisma. itineraryItem.findUnique(
+			{
+				where : {
+					tripId_order : {
+						tripId : trip.id,
+						order : createItineraryItemDto.order,
+					},
+				},
+			});
+
+		if (existedOrder)
+		{
+			throw new BadRequestException('This order is already used in the itinerary');
+		}
+
+
 		const itinery = await this.prisma.itineraryItem.create({
 			data: {
 				title : createItineraryItemDto.title,
-				destination: createItineraryItemDto.destination,
-				activity: createItineraryItemDto.activity,
+				destinationId: createItineraryItemDto.destinationId,
+				activityId: createItineraryItemDto.activityId,
 				description:createItineraryItemDto.description,
 				startAt,
 				endAt,
@@ -70,9 +100,7 @@ export class ItineraryService {
 	}
 
 	async findAll(tripid : string) {
-
-		const trip = await this.findTrip(tripid);
-
+		 await this.findTrip(tripid);
 		return this.prisma.itineraryItem.findMany({
 			where : {tripId : tripid},
 			orderBy: {order : 'asc'},
@@ -81,8 +109,7 @@ export class ItineraryService {
 	}
 
 	async findOne(tripid : string, id : string) {
-		const trip = await this.findTrip(tripid);
-
+		await this.findTrip(tripid);
 		const item = await this.prisma.itineraryItem.findFirst({
 			where :{
 				tripId: tripid,
@@ -122,13 +149,52 @@ export class ItineraryService {
 
 		this.validateDates(trip.startDate, trip.endDate, startDate, endDate);
 
+		if (item.order  !== updateaData.order && updateaData.order !== undefined)
+		{
+			const existedOrder = await this.prisma. itineraryItem.findUnique(
+				{
+					where : {
+						tripId_order : {
+							tripId : trip.id,
+							order : updateaData.order,
+						},
+					},
+				});
+
+			if (existedOrder)
+			{
+				throw new BadRequestException('This order is already used in the itinerary');
+			}
+		}
+
+		const destinationId = updateaData.destinationId ? updateaData.destinationId : item.destinationId;
+		const activityId = updateaData.activityId ? updateaData.activityId : item.activityId;
+
+
+		const destinationActivity = await this.prisma.destinationActivity.findUnique(
+			{
+				where : {
+					destinationId_activityId : {
+						destinationId : destinationId,
+						activityId : activityId,
+					},
+				},
+			});
+
+			if (!destinationActivity)
+			{
+				throw new BadRequestException('This activity is not available at this destination');
+			}
+
+
+
 		const updatedItem =  await this.prisma.itineraryItem.update({
 			where : {id: item.id},
 			data : {
 				title : updateaData.title,
 				description : updateaData.description,
-				destination : updateaData.destination,
-				activity : updateaData.activity,
+				destinationId : destinationId,
+				activityId : activityId,
 				startAt : startDate,
 				endAt :endDate,
 				order : updateaData.order,

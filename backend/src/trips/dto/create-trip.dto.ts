@@ -5,6 +5,11 @@ import { TripDifficulty, TripStatus } from "../../generated/prisma/enums";
 
 export class CreateTripDto{
 
+	@IsOptional()
+	@IsUUID()
+	communityId?: string;
+
+
 	@IsString()
 	@IsNotEmpty()
 	@MinLength(3)

@@ -1,5 +1,5 @@
 import {
-	Controller, Post, Req,Param,
+	Controller, Post,Param,Delete,Patch,
 	UseInterceptors, UploadedFile, BadRequestException, UseGuards
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -14,7 +14,7 @@ export class DestinationsController {
 
 	constructor (private readonly destinationService : DestinationsService) {}
 
-@Post('/:destinationId/mainimage')
+@Post('/:destinationId/main-image')
 @UseInterceptors(
 		createFileInterceptor('destinations',
 			['image/jpeg',
@@ -44,5 +44,29 @@ export class DestinationsController {
 		}
 		return this.destinationService.addGalleryImage(destinationId, file);
 	}
+
+	@Delete(':destinationId/main-image')
+			removeImage(@Param('destinationId') destinationId : string)
+				{
+					return this.destinationService.removeImage(destinationId);
+				}
+
+	@Patch(':destinationId/images/:imageId')
+	@UseInterceptors(
+		createFileInterceptor('destinations',
+			['image/jpeg',
+			'image/png',
+			'image/webp',]))
+	updateImageFromGallery(@Param('destinationId') destinationId : string, @Param('imageId') imageId : string,@UploadedFile() file: Express.Multer.File)
+	{
+		return this.destinationService.updateImageFromGallery(destinationId, imageId,file);
+		}
+
+	@Delete(':destinationId/images/:imageId')
+	removeImageFromGallery(@Param('destinationId') destinationId : string, @Param('imageId') imageId : string)
+	{
+		return this.destinationService.removeImageFromGallery(destinationId, imageId);
+		}
+
 
 }

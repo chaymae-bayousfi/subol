@@ -62,3 +62,39 @@ export const FileCategory = {
 } as const
 
 export type FileCategory = (typeof FileCategory)[keyof typeof FileCategory]
+
+
+export const FriendshipStatus = {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  REJECTED: 'REJECTED',
+  BLOCKED: 'BLOCKED'
+} as const
+
+export type FriendshipStatus = (typeof FriendshipStatus)[keyof typeof FriendshipStatus]
+
+
+export const ConversationType = {
+  DIRECT: 'DIRECT',
+  GROUP: 'GROUP'
+} as const
+
+export type ConversationType = (typeof ConversationType)[keyof typeof ConversationType]
+
+
+export const ConversationMemberRole = {
+  ADMIN: 'ADMIN',
+  MEMBER: 'MEMBER'
+} as const
+
+export type ConversationMemberRole = (typeof ConversationMemberRole)[keyof typeof ConversationMemberRole]
+
+
+export const NotificationType = {
+  FRIEND_REQUEST: 'FRIEND_REQUEST',
+  FRIEND_ACCEPTED: 'FRIEND_ACCEPTED',
+  NEW_MESSAGE: 'NEW_MESSAGE',
+  GROUP_ADDED: 'GROUP_ADDED'
+} as const
+
+export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]

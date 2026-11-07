@@ -80,7 +80,6 @@ export class DestinationsService {
 				where : {id : destinationId},
 				select : {
 					mainImageUrl : true,
-					createdBy : true,
 				},
 			});
 
@@ -91,7 +90,7 @@ export class DestinationsService {
 		}
 
 		const oldImage = destination.mainImageUrl;
-		const imageUrl = `/upload/destinations/${file.filename}`;
+		const imageUrl = `/uploads/destinations/${file.filename}`;
 
 		let updatedImage;
 		try{
@@ -118,9 +117,21 @@ export class DestinationsService {
 		{
 			try{
 					const OldImagePath = this.getFullPath(oldImage);
-					await this.removeFile(OldImagePath);
-			}
+					const galleryImage = await this.prisma.destinationImage.findFirst(
+						{
+							where : {
+								destinationId : destinationId,
+								imageUrl : oldImage,
+							},
+							select :{
+								id : true
+							},
+						});
+					if (!galleryImage){
 
+						await this.removeFile(OldImagePath);
+					}
+			}
 			catch(error)
 			{
 				console.error("Could not delete the previous destination image");
@@ -160,10 +171,10 @@ export class DestinationsService {
 		}
 		try{
 
-			const imageUrl = `/upload/destinations/${file.filename}`;
+			const imageUrl = `/uploads/destinations/${file.filename}`;
 
 			const image = await this.prisma.$transaction(async (tx) => {
-				const createdImage = await this.prisma.destinationImage.create(
+				const createdImage = await tx.destinationImage.create(
 				{
 					data : {
 						imageUrl,
@@ -173,7 +184,7 @@ export class DestinationsService {
 
 				if (!destination.mainImageUrl)
 				{
-					await this.prisma.destination.update(
+					await tx.destination.update(
 						{
 							where : {id : destinationId},
 							data :
@@ -195,6 +206,216 @@ export class DestinationsService {
 			await this.removeFile(file.path);
 			throw error;
 		}
-
 	}
+
+	async updateImageFromGallery(destinationId : string, imageId : string,file : Express.Multer.File){
+		try{
+			await this.validateFileSignature(file);
+		}
+		catch(error)
+		{
+			await this.removeFile(file.path);
+			throw error;
+		}
+
+		const destination = await this.prisma.destination.findUnique(
+			{
+				where : {id : destinationId},
+				select : {
+					id : true,
+					mainImageUrl : true,
+				},
+			});
+
+		if (!destination)
+		{
+			await this.removeFile(file.path);
+			throw new NotFoundException('Destination not found');
+		}
+
+			const oldImage = await this.prisma.destinationImage.findFirst(
+			{
+				where : {
+					destinationId : destinationId,
+					id : imageId,
+				},
+			});
+		if (!oldImage)
+		{
+			await this.removeFile(file.path);
+			throw new BadRequestException('Image not found on the gallery of the destination');
+		}
+
+		const newImageUrl = `/uploads/destinations/${file.filename}`;
+
+		let updatedImage;
+		try {
+			updatedImage = await this.prisma.$transaction(async (tx) => {
+				const updated = await tx.destinationImage.update({
+					where : {id : imageId},
+					data : {
+						imageUrl : newImageUrl,
+					},
+				});
+
+				await tx.destination.updateMany({
+					where : {
+						id : destinationId,
+						mainImageUrl : oldImage.imageUrl,
+					},
+					data : {
+						mainImageUrl : newImageUrl,
+					},
+				});
+				return updated;
+			})
+		}
+		catch(error)
+		{
+			await this.removeFile(file.path);
+			throw error;
+		}
+		try{
+			await this.removeFile(this.getFullPath(oldImage.imageUrl));
+		}
+		catch(error)
+		{
+			console.error('Could not remove the previous gallery image: ', error);
+		}
+
+		return ({
+			message : 'image updated successfully',
+			updatedImage,
+		});
+	}
+
+
+
+
+	async removeImage(destinationId : string)
+	{
+
+		const destination = await this.prisma.destination.findUnique({where : {id : destinationId}});
+
+		if (!destination)
+		{
+			throw new NotFoundException('destination not Found');
+		}
+
+		if (!destination.mainImageUrl)
+		{
+			throw new BadRequestException('The destination does not have a main image')
+		}
+
+		const coverPath = this.getFullPath(destination.mainImageUrl);
+
+		const oldImage = destination.mainImageUrl;
+
+		const result = await this.prisma.$transaction(async (tx) => {
+			await tx.destination.update({
+			where : {
+					id : destinationId},
+					data : {
+						mainImageUrl : null,
+					},
+			});
+
+			const galleryImage = await tx.destinationImage.findFirst(
+				{
+					where : {
+					destinationId : destinationId,
+					imageUrl : oldImage,
+				},
+				select : {
+					id : true,
+				},
+			});
+
+			return {
+				stillUsedINGallery : galleryImage !== null,
+			};
+		});
+
+		if (!result.stillUsedINGallery)
+		{
+			await this.removeFile(coverPath);
+		}
+		return ({
+			message : 'Main image removed successfully',
+			mainImageUrl : null,
+		});
+	}
+
+	async removeImageFromGallery(destinationId : string, imageId : string)
+	{
+		const destination = await this.prisma.destination.findUnique({where : {id : destinationId}});
+
+		if (!destination)
+		{
+			throw new NotFoundException('destination not Found');
+		}
+		const image = await this.prisma.destinationImage.findFirst(
+			{
+				where : {
+					destinationId : destinationId,
+					id : imageId,
+				},
+			});
+		if (!image)
+		{
+			throw new BadRequestException('Image not found on the gallery of the destination');
+		}
+
+		const imagePath = this.getFullPath(image.imageUrl);
+
+
+		const updateImageMain = await this.prisma.$transaction(async (tx) => {
+
+			const  destination = await tx.destination.findUnique({
+				where : {id : destinationId},
+				select : {mainImageUrl : true},
+			});
+			if (!destination)
+			{
+				throw new NotFoundException('destination not Found');
+			}
+			let newMainImageUrl = destination.mainImageUrl ? destination.mainImageUrl : null;
+
+			//find another image to be the main image
+
+			if (newMainImageUrl === image.imageUrl)
+			{
+				const anotherImage = await tx.destinationImage.findFirst(
+					{
+						where : {
+							destinationId : destinationId,
+							id : {not: imageId},
+						},
+					});
+
+				newMainImageUrl = anotherImage?.imageUrl ? anotherImage.imageUrl : null;
+
+				await tx.destination.update( {
+					where : { id : destinationId},
+					data : {
+						mainImageUrl : newMainImageUrl,
+					},
+				});
+			}
+
+			await tx.destinationImage.delete({
+				where : {id : imageId},
+			});
+
+			return newMainImageUrl;
+		});
+
+		await this.removeFile(imagePath);
+
+		return ({
+			message :'Gallery image removed successfully',
+			mainImageUrl : updateImageMain,
+		});
+	}
+
 }

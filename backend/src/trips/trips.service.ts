@@ -4,8 +4,6 @@ import { PrismaService } from '../prisma/prisma.service';
 import { UpdateTripDto } from './dto/update-trip.dto';
 import { unlink } from 'fs/promises';
 import { basename,extname, join } from 'path';
-import { tupled } from 'effect/Function';
-import { date } from 'effect/Filter';
 
 
 
@@ -28,15 +26,36 @@ export class TripsService {
 
 		if(!destination)
 		{
-			throw new NotFoundException('Desstination not found');
+			throw new NotFoundException('Destination not found');
 		}
+		if (!createTripDto.communityId)
+		{
+			const community = await this.prisma.community.findUnique(
+				{
+					where : {id : createTripDto.communityId},
+					select : {
+						id : true,
+						creatorId : true,
+					},
+				});
+			if (!community)
+			{
+				throw new NotFoundException('Comunity not found');
+			}
 
+			if (community.creatorId !== requesterId)
+			{
+				throw new ForbiddenException('Only the owner of the community get to create the trip');
+			}
+
+		}
 		const trip = await this.prisma.trip.create({
 			data: {
 				...createTripDto,
 				startDate,
 				endDate,
-				creatorId: requesterId
+				creatorId: requesterId,
+				communityId : createTripDto.communityId ? createTripDto.communityId : null,
 			},
 		});
 
@@ -63,13 +82,13 @@ export class TripsService {
 		}
 
 		private getFullPath(storagePath : string) : string {
-			if (!storagePath.startsWith('/uploads/avatars/'))
+			if (!storagePath.startsWith('/uploads/trip/'))
 			{
-				throw new BadRequestException('Invalid avatar path');
+				throw new BadRequestException('Invalid trip cover path');
 			}
 				const filename = basename(storagePath);
 
-				return join(process.cwd(), 'uploads', 'avatars', filename);
+				return join(process.cwd(), 'uploads', 'trip', filename);
 
 			}
 		private async validateFileSignature(file  : Express.Multer.File)
@@ -138,7 +157,7 @@ export class TripsService {
 		}
 
 		const oldCover = trip.coverImageUrl;
-		const coverUrl = `upload/covers/${file.path}`;
+		const coverUrl = `/uploads/trip/${file.filename}`;
 
 		let updatedcover;
 		try {
@@ -206,7 +225,14 @@ export class TripsService {
 				title : true,
 				coverImageUrl : true,
 				description :true,
-				mainDestination : true,
+				mainDestination : {
+					select : {
+						id : true,
+						name : true,
+						region : true,
+						mainImageUrl : true,
+					},
+				},
 				creator: {
 					select: {
 						id : true,
@@ -224,6 +250,41 @@ export class TripsService {
 	});
 	}
 
+
+	async getCommunitytrips(communityId : string, requesterId : string)
+	{
+		const community = await this.prisma.community.findUnique(
+				{
+					where : {id : communityId},
+					select : {
+						id : true,
+						creatorId : true,
+					},
+				});
+		if (!community)
+		{
+			throw new NotFoundException('Comunity not found');
+		}
+
+		if (community.creatorId !== requesterId)
+		{
+				throw new ForbiddenException('Only the owner of the community get to create the trip');
+		}
+
+		return this.prisma.trip.findMany(
+			{
+				where :{
+					communityId : communityId,
+				},
+				orderBy : {
+					createdAt : 'desc',
+				},
+			});
+	}
+
+
+
+
 	async findOne(id : string) {
 		const trip = await this.prisma.trip.findUnique({
 			where : { id },
@@ -235,8 +296,8 @@ export class TripsService {
 					select : {
 						id : true,
 						name : true,
-						region = true,
-						imageUrl : true,
+						region : true,
+						mainImageUrl : true,
 					},
 				},
 				creator: {
@@ -259,7 +320,7 @@ export class TripsService {
 							select : {
 								name : true,
 								description : true,
-								imageUrl : true,
+								mainImageUrl : true,
 								difficulty : true,
 								activities : {
 									select : {
@@ -313,6 +374,17 @@ export class TripsService {
 			throw new BadRequestException('End date must be after start date');
 		}
 
+		if (updatedData.mainDestinationId)
+		{
+			const destination = await this.prisma.destination.findUnique(
+			{where : {id : updatedData.mainDestinationId}});
+
+			if(!destination)
+			{
+				throw new NotFoundException('Desstination not found');
+			}
+		}
+
 		const updated_trip = await this.prisma.trip.update({
 			where: { id },
 			data: {
@@ -322,6 +394,7 @@ export class TripsService {
 				endDate: endDate,
 				status: updatedData.status,
 				difficulty: updatedData.difficulty,
+				mainDestinationId : updatedData.mainDestinationId,
 			},
 		});
 
@@ -349,6 +422,49 @@ export class TripsService {
 
 		return ({
 			message : "Trip deleted successfuly"
+		});
+	}
+
+
+
+
+
+	async removeCover(tripId : string, requesterId :string){
+		const trip = await this.prisma.trip.findUnique({where : {id : tripId}});
+
+		if (!trip)
+		{
+			throw new NotFoundException('trip not Found');
+		}
+
+		if (trip.creatorId !== requesterId)
+		{
+			throw new ForbiddenException('Your not allowed to remove  the trip')
+		}
+
+		if (!trip.coverImageUrl)
+		{
+			throw new BadRequestException('The trip does not have a cover')
+		}
+
+		const coverPath = this.getFullPath(trip.coverImageUrl);
+
+
+		const apdated = await this.prisma.trip.update(
+			{
+				where : {
+					id : tripId},
+					data : {
+						coverImageUrl : null,
+					},
+				},
+		);
+
+		await this.removeFile(coverPath);
+
+		return ({
+			message : 'Cover removed successfully',
+			apdated,
 		});
 	}
 }
