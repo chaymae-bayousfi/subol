@@ -4,17 +4,9 @@ import {
 	UseInterceptors, UploadedFile, BadRequestException, UseGuards
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { FileInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import { randomUUID } from 'crypto';
-import { extname, join } from 'path';
-import { mkdirSync } from 'fs';
 import { ProfileService } from './profile.service';
+import { createFileInterceptor } from '../files/file-upload.interceptor';
 
-
-const uploadDirectory = join(process.cwd(), 'uploads', 'avatars');
-
-mkdirSync(uploadDirectory, { recursive: true });
 
 
 
@@ -27,28 +19,10 @@ export class ProfileController {
 
 	@Post('me/avatar')
 	@UseInterceptors(
-		FileInterceptor('file', {
-			storage: diskStorage({
-				destination: uploadDirectory,
-				filename: (_req, file, callback) => {
-					const extension = extname(file.originalname).toLowerCase();
-					callback(null, `${randomUUID()}${extension}`);
-				},
-			}),
-			limits: {
-				fileSize: 5 * 1024 * 1024,
-			},
-			fileFilter: (_req, file, callback) => {
-				const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-				if (!allowedTypes.includes(file.mimetype)) {
-					return callback(
-						new BadRequestException('Unsupported file type'), false,
-					);
-				}
-
-				callback(null, true);
-			},
-		}),
+			createFileInterceptor('avatars',
+				['image/jpeg',
+					'image/png',
+					'image/webp',])
 	)
 	uploadAvatar( @UploadedFile() file: Express.Multer.File, @Req() request: AuthenticatedRequest)
 	{

@@ -103,9 +103,10 @@ export class ProfileService {
 		}
 
 		const old_avatar = user.profile.avatarUrl;
-		const imageUrl = `upload/avatars/${file.path}`;
+		const imageUrl = `/upload/avatars/${file.filename}`;
+		let updateAvatar;
 		try {
-			const updateAvatar = await this.prisma.profile.update(
+			 	updateAvatar = await this.prisma.profile.update(
 				{
 					where : {userId : requesterId},
 					data : {
@@ -116,22 +117,27 @@ export class ProfileService {
 						avatarUrl : true,
 					},
 			});
-
-			if (old_avatar)
-			{
-				const old_avatar_path = this.getFullPath(old_avatar);
-				await this.removeFile(old_avatar_path);
-			}
-
-			return {
-				message : 'Avatar uploaded successfully',
-				updateAvatar,
-			}
 		}
 		catch(error)
 		{
 			await this.removeFile(file.path);
 			throw error;
+		}
+
+		if (old_avatar)
+		{
+			try{
+				const old_avatar_path = this.getFullPath(old_avatar);
+				await this.removeFile(old_avatar_path);
+			}
+			catch(error)
+			{
+				console.error("Could not delete the previous avatar");
+			}
+		}
+		return {
+			message : 'Avatar uploaded successfully',
+			updateAvatar,
 		}
 	}
 }
