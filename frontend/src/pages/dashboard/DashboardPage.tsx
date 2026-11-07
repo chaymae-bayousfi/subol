@@ -3,12 +3,17 @@ import StatsCards from "./components/StatsCards";
 import FeatureDestination from "./components/FeaturedDestinations";
 import { featuredDestinations } from "./data/destinations";
 import { fakeTrips } from "./data/trips";
+import { fakeFriends } from "./data/friends";
+
 import UpcomingTrips from "./components/UpcomingTrips";
-import { useAuth } from "@/context/useAuth";
-import { use } from "react";
+// import { useAuth } from "@/context/useAuth";
+// import { use } from "react";
+import YourFriends from "./components/YourFriends";
+import QuickActions from "./components/QuickActions";
+
 
 export default function DashboardPage(){
-    const {user} = useAuth();
+    // const {user} = useAuth();
     return (
         <div>
             <WelcomeBanner />
@@ -22,7 +27,16 @@ export default function DashboardPage(){
             />
 
             <FeatureDestination destinations={featuredDestinations}/>
-            <UpcomingTrips trips={fakeTrips} currentUserId="user-1" />
+            <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
+                <div className="xl:col-span-3">
+                    <UpcomingTrips trips={fakeTrips} currentUserId="user-1" />
+                </div>
+                <div className="xl:col-span-2">
+                    <YourFriends friends={fakeFriends} />
+                </div>
+            </div>
+
+            <QuickActions />
         </div>
     );
 }

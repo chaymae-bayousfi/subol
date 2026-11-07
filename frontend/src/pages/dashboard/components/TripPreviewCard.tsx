@@ -39,7 +39,7 @@ export default function TripPreviewCard({trip}: TripPreviewCardProps){
                         {trip.title}
                     </h3>
 
-                    <span className="rounded-full border border-[#416D50] bg-[#203B2C] px-2 py-1 text-[10px] font-medium uppercase text-[#BCE0C7]">
+                    <span className="rounded-full border border-[#D9A477]/30 bg-[#D9A477]/10 px-2 py-1 text-[10px] font-medium uppercase text-[#D9A477]">
                         Upcoming
                     </span>
                 </div>

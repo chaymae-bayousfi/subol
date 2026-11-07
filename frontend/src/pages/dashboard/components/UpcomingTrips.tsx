@@ -32,56 +32,51 @@ export default function UpcomingTrips({trips, currentUserId} : UpcomingTripsProp
     ).slice(0, 3);
 
     return (
-        <section>
-            <div>
+        <section className="rounded-2xl border border-white/10 bg-[#171C1A] p-5 mt-4">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2>
+                    <h2 className="text-lg font-semibold text-white">
                         Your Trips
                     </h2>
-                    <p>
+                    <p className="mt-1 text-xs text-white/50">
                         Your next adventure
                     </p>
                 </div>
 
-                <Link to="/trips">
+                <Link to="/trips" className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-[#D9A477] transition hover:text-[#EAC39E]">
                     View All Trips
                     <ArrowUpRight size={15} />
                 </Link>
             </div>
 
             {upcomingTrips.length > 0 ? (
-                <div>
+                <div className="space-y-3">
                     {upcomingTrips.map((trip) => (
                         <TripPreviewCard trip={trip} />
                     ))}
                 </div>
             ) : (
-                <div>
-                    <div>
+                <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-4 py-10 text-center">
+                    <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#203B2C]">
                         <Compass size={26} />
                     </div>
 
-                    <h3>
+                    <h3 className="text-sm font-semibold text-white">
                         No upcoming trips yet
                     </h3>
 
-                    <p>
+                    <p className="mt-2 max-w-xs leading-5 text-white/50">
                         Your next adventure starts here. Create a trip
                         and start planning your journey.
                     </p>
 
-                    <Link to="/trips/create">
+                    <Link to="/trips/create" 
+                        className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#D9A477] px-4 py-2.5 text-sm font-semibold text-[#171C1A] transition hover:bg-[#EAC39E]"
+                    >
                         <CalendarPlus size={16} />
                         Create a Trip
                     </Link>
                 </div>
-            )}
-
-            {upcomingTrips.length > 0 && (
-                <Link to="/trips/create">
-                    <CalendarPlus size={16} />
-                    Create a Trip
-                </Link>
             )}
         </section>
     );

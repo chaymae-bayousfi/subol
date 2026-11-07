@@ -23,11 +23,11 @@ export const fakeTrips: TripPreview[] = [
     endDate: "2026-11-14",
     status: "PLANNED",
     participants: [
-    {
-      userId: "user-1",
-      status: "ACCEPTED",
-    },
-  ],
+      {
+        userId: "user-1",
+        status: "ACCEPTED",
+      },
+    ],
   },
   {
     id: "2",
@@ -37,12 +37,12 @@ export const fakeTrips: TripPreview[] = [
     startDate: "2026-11-20",
     endDate: "2026-11-23",
     status: "PLANNED",
-     participants: [
-    {
-      userId: "user-2",
-      status: "ACCEPTED",
-    },
-  ],
+    participants: [
+      {
+        userId: "user-2",
+        status: "ACCEPTED",
+      },
+    ],
   },
   {
     id: "3",
@@ -52,12 +52,12 @@ export const fakeTrips: TripPreview[] = [
     startDate: "2026-12-05",
     endDate: "2026-12-07",
     status: "PLANNED",
-     participants: [
-    {
-      userId: "user-3",
-      status: "ACCEPTED",
-    },
-  ],
+    participants: [
+      {
+        userId: "user-3",
+        status: "ACCEPTED",
+      },
+    ],
   },
   {
     id: "4",
@@ -67,12 +67,12 @@ export const fakeTrips: TripPreview[] = [
     startDate: "2026-10-10",
     endDate: "2026-10-12",
     status: "COMPLETED",
-     participants: [
-    {
-      userId: "user-4",
-      status: "ACCEPTED",
-    },
-  ],
+    participants: [
+      {
+        userId: "user-4",
+        status: "ACCEPTED",
+      },
+    ],
   },
   {
     id: "5",
@@ -82,11 +82,11 @@ export const fakeTrips: TripPreview[] = [
     startDate: "2026-12-15",
     endDate: "2026-12-17",
     status: "PLANNED",
-     participants: [
-    {
-      userId: "user-5",
-      status: "ACCEPTED",
-    },
-  ],
+    participants: [
+      {
+        userId: "user-5",
+        status: "ACCEPTED",
+      },
+    ],
   },
 ];

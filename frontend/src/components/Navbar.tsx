@@ -3,8 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   Search,
   Bell,
-  Sun,
-  Moon,
   ChevronDown,
   UserRound,
   Settings,
@@ -16,7 +14,7 @@ import { useAuth } from "@/context/useAuth";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
-import { Switch } from "./ui/switch";
+
 
 import {
   DropdownMenu,
@@ -33,7 +31,6 @@ export default function Navebar(){
     const {user, logout} = useAuth();
 
     const [search, setSearch] = useState("");
-    const [isDark, setIsDark] = useState(true);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
 
     const firstName = user?.profile?.firstName || "User";

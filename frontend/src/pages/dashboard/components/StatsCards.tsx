@@ -56,7 +56,7 @@ export default function StatsCards({stats}: StatsCardsProps ) {
 
                 return (
                     <div key={card.title}
-                        className="flex items-center gap-4 rounded-xl border border-white/5 bg-[#1D2220] p-5 transition-all duration-300 ease-out hover:-translate-y-1  hover:border-[#50775A] "
+                        className="flex items-center gap-4 rounded-xl border border-white/5 bg-[#1D2220] p-5 transition-all duration-300 ease-out hover:-translate-y-1  hover:border-[#D9A477]"
                     >
                         <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg ${card.iconBg}`}>
                             <Icon size={23} className={card.iconColor}/>
