@@ -4,7 +4,8 @@ import RegisterPage from "./pages/auth/RegisterPage";
 import LoginPage from "./pages/auth/LoginPage";
 import DashboardPage from "./pages/dashboard/DashboardPage"
 import ChatPage from "./pages/chat/ChatPage";
-import ProtectedRoute from "./pages/auth/ProtectedRoute";
+import FirstAidsPage from "./pages/safety/FirstAidsPage";
+// import ProtectedRoute from "./pages/auth/ProtectedRoute";
 import DashboardLayout from "./components/layout/DashboardLayout";
 
 function App() {
@@ -16,11 +17,12 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/chat" element={<ChatPage />} />
         
-        <Route element={<ProtectedRoute />}>
+        {/* <Route element={<ProtectedRoute />}> */}
           <Route element={<DashboardLayout />} >
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/safety" element={<FirstAidsPage />} />
           </Route>
-        </Route>
+        {/* </Route> */}
 
       </Routes>
     </BrowserRouter>
