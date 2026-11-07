@@ -32,6 +32,30 @@ enum ParticipantStatus {
   REJECTED
 }
 
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  BLOCKED
+}
+
+enum ConversationType {
+  DIRECT
+  GROUP
+}
+
+enum ConversationMemberRole {
+  ADMIN
+  MEMBER
+}
+
+enum NotificationType {
+  FRIEND_REQUEST
+  FRIEND_ACCEPTED
+  NEW_MESSAGE
+  GROUP_ADDED
+}
+
 model Role {
   id          String   @id @default(uuid()) @db.Uuid
   name        String   @unique
@@ -55,13 +79,23 @@ model User {
 
   role               Role              @relation(fields: [roleId], references: [id])
   profile            Profile?
+  session       Session[]
   createdTrips       Trip[]            @relation("TripCreator")
   tripParticipations TripParticipant[]
+
+  sentFriendships     Friendship[] @relation("FriendshipSender")
+  receivedFriendships Friendship[] @relation("FriendshipReceiver")
+
+  conversations ConversationMember[] @relation("UserConversations")
+
+  sentMessages Message[] @relation("MessageSender")
+
+  notifications Notification[] @relation("UserNotifications")
 }
 
 model Profile {
-  id        String @id @default(uuid()) @db.Uuid
-  userId    String @unique @db.Uuid
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @db.Uuid
   firstName String
   lastName  String
   userName  String  @unique
@@ -70,8 +104,19 @@ model Profile {
   location  String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-
   user      User     @relation(fields: [userId], references: [id])
+}
+
+model Session {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])////??
 }
 
 model Trip {
@@ -82,7 +127,7 @@ model Trip {
   endDate     DateTime
   status      TripStatus @default(DRAFT)
 
-  creatorId      String @db.Uuid
+  creatorId      String            @db.Uuid
   creator        User              @relation("TripCreator", fields: [creatorId], references: [id], onDelete: Cascade)
   itineraryItems ItineraryItem[]
   participants   TripParticipant[]
@@ -143,8 +188,13 @@ model Destination{
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   createdBy String? @db.Uuid
+  season String?
+  category String?
+  duration String?
+  images DestinationImage[]
   activities DestinationActivity[]
 }
+
 model Activity{
   id String @id @default(uuid()) @db.Uuid
   name String
@@ -161,3 +211,83 @@ model DestinationActivity{
   destination Destination @relation(fields: [destinationId], references: [id]) 
   @@id([destinationId, activityId])
 }
+
+model DestinationImage{
+  id String @id @default(uuid()) @db.Uuid
+  url String
+  destinationId String @db.Uuid
+  destination Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+//
+model Friendship {
+  id         String           @id @default(uuid()) @db.Uuid
+  senderId   String           @db.Uuid
+  receiverId String           @db.Uuid
+  status     FriendshipStatus @default(PENDING)
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  sender   User @relation("FriendshipSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("FriendshipReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, receiverId])
+  @@index([receiverId, status])
+}
+
+model Conversation {
+  id        String           @id @default(uuid()) @db.Uuid
+  type      ConversationType @default(DIRECT)
+  name      String? // NEW: only used by GROUP
+  directKey String?          @unique
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  members  ConversationMember[]
+  messages Message[]
+}
+
+model ConversationMember {
+  conversationId String                 @db.Uuid
+  userId         String                 @db.Uuid
+  role           ConversationMemberRole @default(MEMBER) // NEW
+  joinedAt       DateTime               @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation("UserConversations", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, userId])
+  @@index([userId])
+}
+
+model Message {
+  id             String    @id @default(uuid()) @db.Uuid
+  conversationId String    @db.Uuid
+  senderId       String    @db.Uuid
+  content        String    @db.Text
+  sentAt         DateTime  @default(now())
+  readAt         DateTime?
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, sentAt])
+}
+
+model Notification {
+  id         String           @id @default(uuid()) @db.Uuid
+  userId     String           @db.Uuid
+  type       NotificationType
+  title      String
+  message    String           @db.Text
+  entityType String?
+  entityId   String?          @db.Uuid
+  isRead     Boolean          @default(false)
+  createdAt  DateTime         @default(now())
+
+  user User @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+}
+
+

@@ -9,6 +9,8 @@ import {ConfigModule} from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { ItineraryModule } from './itinerary/itinerary.module';
+import { ChatModule } from './chat/chat.module';
+import { DestinationsModule } from './destinations/destinations.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -28,6 +30,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     AuthModule,
     PrismaModule,
     ItineraryModule,
+    ChatModule,
   ],
   controllers: [AppController],
   providers: [AppService],

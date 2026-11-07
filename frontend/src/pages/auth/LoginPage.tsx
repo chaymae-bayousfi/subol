@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import loginImage from "@/images/loginImage.png"
 import AuthLayout from "./components/AuthLayout";
 import GoogleAuthButton from "./components/GoogleAuthButton";
 import AuthInpute from "./components/AuthInput";
+import { useAuth } from "@/context/useAuth";
 
 import { ArrowRight, Mail, LockKeyhole, Info, X} from 'lucide-react';
 
@@ -18,6 +19,8 @@ type LoginForm = {
 
 export default function LoginPage(){
 
+    const navigate = useNavigate();
+
     const [form, setForm] = useState<LoginForm>({
         email: "",
         password: "",
@@ -29,8 +32,10 @@ export default function LoginPage(){
         Partial<Record<keyof LoginForm , string>>
     >({});
 
-    const [authError, setAuthError] = useState("hi hh");
-    
+    const [authError, setAuthError] = useState("");
+    const [isLoading, setIsLoading] = useState(false);
+    const {login} = useAuth();
+
     function updateField(field: keyof LoginForm, value: string){
         setForm((previous)=>({
             ...previous,
@@ -46,7 +51,7 @@ export default function LoginPage(){
     }
 
 
-    function handelSubmit(event: FormEvent<HTMLFormElement>){
+    async function handelSubmit(event: FormEvent<HTMLFormElement>){
         event.preventDefault();
 
         const newErrors: typeof errors = {};
@@ -63,11 +68,52 @@ export default function LoginPage(){
         if(Object.keys(newErrors).length > 0)
             return;
 
-        //handel in backend
-        console.log("Login form validated", {
+        const loginData = {
             email: form.email,
-            rememberMe,
-        });
+            password: form.password,
+        };
+
+        setAuthError("");
+        setIsLoading(true);
+        try{
+            const response = await fetch("http://localhost:3000/auth/login", {
+                method: "POST",
+                headers: {
+                    "content-type": "application/json",
+                },
+                credentials: "include",
+                body: JSON.stringify(loginData),
+            });
+            console.log("status: ",response.status);
+
+            const data = await response.json();
+            if(!response.ok){
+                setAuthError(
+                    Array.isArray(data.message)
+                    ? data.message.join(", ")
+                    : data.message || "Login failed. Please try again."
+                );
+                return;
+            }
+
+            const accessToken = data.access_token;
+            if(typeof accessToken !== "string" || !accessToken) {
+                setAuthError("Invalid authentication response.");
+                return;
+            }
+            await login(accessToken);
+            navigate("/dashboard", {replace: true});
+
+            ///handel
+            console.log(rememberMe);
+
+        } catch (error){
+            console.error("error connecting to backend: ", error);
+            setAuthError("Unable to connect to the server. Please try again.");
+        } finally {
+            setIsLoading(false);
+        }
+
     }
 
     function handelGoogleRegister(){
@@ -149,7 +195,7 @@ export default function LoginPage(){
                         <div className="flex items-center gap-2">
                             <Checkbox 
                                 id="remember-me"
-                                onCheckedChange={(checked)=>{
+                                onCheckedChange={(checked: boolean | "indeterminate")=>{
                                     setRememberMe(checked===true)
                                 }}
                                 className="border-[#647669] data-[state=checked]:border-[#e7a17b] data-[state=checked]:bg-[#e7a17b]"
@@ -167,11 +213,12 @@ export default function LoginPage(){
                     </div>
 
                     <Button 
-                        type="submit" 
-                         className="h-12 w-full rounded-lg bg-[#204b32] font-semibold uppercase tracking-wide text-[#e7efe9] hover:bg-[#2c6343]"
+                        type="submit"
+                        disabled= {isLoading}
+                        className="h-12 w-full rounded-lg bg-[#204b32] font-semibold uppercase tracking-wide text-[#e7efe9] hover:bg-[#2c6343]"
                     >
-                        LOG IN
-                        <ArrowRight size={17} />
+                        {isLoading ? "Login..." : "LOG IN"}
+                        {!isLoading && <ArrowRight size={17} />}
                     </Button>
 
                     <div className="flex items-center gap-3 py-1">

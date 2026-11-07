@@ -36,13 +36,13 @@ function DestinationCard({ destinations }: DestinationCardProps){
         </span>
         {/*<span className="rounded-md bg-orange-500/80 px-3 py-1 text-[10px] font-medium tracking-wider text-orange-100 uppercase"></span>*/}
         <span className="rounded-md bg-orange-500/80 px-3 py-1 text-[10px] font-medium tracking-wider text-orange-100 uppercase">
-            {destination.location}
+            {destination.region}
         </span>
         </div>
         </div>
         <div className="mt-3 inline-flex items-center gap-2 px-3 py-1.5 text-xs text-orange-300">
         <MapPin size={14} />
-            {destination.region}
+            {destination.location}
         </div>
         <h2 className="mx-4 mt-1 text-xl font-semibold leading-tight text-white">
             {destination.name}
@@ -51,7 +51,7 @@ function DestinationCard({ destinations }: DestinationCardProps){
         {destination.description}
         </p>
         {destination.activities.map((activity) => (
-            <span key={activity} className="rounded-md bg-[#202322]/95 px-2 py-2 pt-2 mx-2 text-[11px] font-medium tracking-wider whitespace-nowrap text-white">
+            <span key={activity} className="rounded-md flex inline-flex   bg-[#202322]/95 px-2 py-2 pt-2 m-1 text-[11px] font-medium tracking-wider whitespace-nowrap text-white">
                 {activity}
             </span>
         ))}
@@ -60,7 +60,7 @@ function DestinationCard({ destinations }: DestinationCardProps){
             Duration
         </span>
         
-        <span className="text-white mx-4 font-semibold text-sm whitespace-nowrap"> 
+        <span className="text-white mx-4 font-semibold flex inline-flex my-2 text-sm whitespace-nowrap"> 
             {destination.duration}</span>
         <span className="bg-[#1c3024] mx-5 mb-8 font-semibold  text-[#a8d5ba] px-4 py-2.5 rounded-xl font-semibold text-xs tracking-wider uppercase">
             {destination.season}</span>

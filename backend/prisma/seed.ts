@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 import path from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
+import * as bcrypt from 'bcrypt';
 
 dotenv.config({
   path: path.resolve(process.cwd(), '../.env'),
@@ -19,7 +20,7 @@ async function main() {
   const prisma = new PrismaClient({ adapter });
 
   try {
-    // 1. Create the role if it doesn't already exist.
+    // 1. Create the USER role if it doesn't exist.
     const role = await prisma.role.upsert({
       where: { name: 'USER' },
       update: {},
@@ -29,37 +30,67 @@ async function main() {
       },
     });
 
-    // 2. Create the user if it doesn't already exist.
-    const user = await prisma.user.upsert({
-      where: { email: 'test@example.com' },
-      update: {},
-      create: {
-        email: 'test@example.com',
-        passwordHash: 'NOT_A_REAL_PASSWORD_HASH',
-        roleId: role.id,
-      },
+    await prisma.role.upsert({
+        where: {name: 'ADMIN'},
+        update: {},
+        create: {
+            name: 'ADMIN',
+            description: 'Platform administrator',
+        },
     });
-
-    // 3. Create the user's profile if it doesn't already exist.
-    const profile = await prisma.profile.upsert({
-      where: { userId: user.id },
-      update: {},
-      create: {
-        userId: user.id,
-        firstName: 'Test',
-        lastName: 'User',
-        userName: 'testuser',
-        bio: 'Test account for the trips API',
-        location: 'Morocco',
+    
+    // 2. Define two test users.
+    const testUsers = [
+      {
+        email: 'fatima.test@example.com',
+        password: 'Password123!',
+        firstName: 'Fatima',
+        lastName: 'Test',
+        userName: 'fatima_test',
       },
-    });
+      {
+        email: 'sara.test@example.com',
+        password: 'Password123!',
+        firstName: 'Sara',
+        lastName: 'Test',
+        userName: 'sara_test',
+      },
+    ];
 
-    console.log('\nTest data is ready!');
-    console.log('Role:', role.name);
-    console.log('User ID:', user.id);
-    console.log('Email:', user.email);
-    console.log('Profile userName:', profile.userName);
-    console.log('\nUse this User ID as creatorId when testing POST /trips.');
+    // 3. Create users and their profiles.
+    for (const testUser of testUsers) {
+      const passwordHash = await bcrypt.hash(testUser.password, 10);
+
+      const user = await prisma.user.upsert({
+        where: { email: testUser.email },
+        update: {},
+        create: {
+          email: testUser.email,
+          passwordHash,
+          roleId: role.id,
+        },
+      });
+
+      const profile = await prisma.profile.upsert({
+        where: { userId: user.id },
+        update: {},
+        create: {
+          userId: user.id,
+          firstName: testUser.firstName,
+          lastName: testUser.lastName,
+          userName: testUser.userName,
+          bio: 'Test account for chat development',
+          location: 'Morocco',
+        },
+      });
+
+      console.log(`Created/Found: ${user.email}`);
+      console.log(`User ID: ${user.id}`);
+      console.log(`Username: ${profile.userName}\n`);
+    }
+
+    console.log('Both test accounts are ready!');
+    console.log('Password for both: Password123!');
   } finally {
     await prisma.$disconnect();
   }
@@ -69,3 +100,4 @@ main().catch((error) => {
   console.error('Seed failed:', error);
   process.exitCode = 1;
 });
+
