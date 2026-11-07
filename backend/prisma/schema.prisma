@@ -49,6 +49,30 @@ enum FileCategory {
   OTHER
 }
 
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  BLOCKED
+}
+
+enum ConversationType {
+  DIRECT
+  GROUP
+}
+
+enum ConversationMemberRole {
+  ADMIN
+  MEMBER
+}
+
+enum NotificationType {
+  FRIEND_REQUEST
+  FRIEND_ACCEPTED
+  NEW_MESSAGE
+  GROUP_ADDED
+}
+
 model Role {
   id          String   @id @default(uuid()) @db.Uuid
   name        String   @unique
@@ -75,6 +99,15 @@ model User {
   createdTrips       Trip[]            @relation("TripCreator")
   tripParticipations TripParticipant[]
 
+  sentFriendships     Friendship[] @relation("FriendshipSender")
+  receivedFriendships Friendship[] @relation("FriendshipReceiver")
+
+  conversations ConversationMember[] @relation("UserConversations")
+
+  sentMessages Message[] @relation("MessageSender")
+
+  notifications Notification[] @relation("UserNotifications")
+
   posts         Post[]
   uploadedFiles File[]
   postLikes     PostLike[]
@@ -99,18 +132,92 @@ model Profile {
   user User @relation(fields: [userId], references: [id])
 }
 
+model Friendship {
+  id         String           @id @default(uuid()) @db.Uuid
+  senderId   String           @db.Uuid
+  receiverId String           @db.Uuid
+  status     FriendshipStatus @default(PENDING)
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  sender   User @relation("FriendshipSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("FriendshipReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, receiverId])
+  @@index([receiverId, status])
+}
+
+model Conversation {
+  id        String           @id @default(uuid()) @db.Uuid
+  type      ConversationType @default(DIRECT)
+  name      String?
+  directKey String?          @unique
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  members  ConversationMember[]
+  messages Message[]
+
+  imageUrl  String?
+}
+
+model ConversationMember {
+  conversationId String                 @db.Uuid
+  userId         String                 @db.Uuid
+  role           ConversationMemberRole @default(MEMBER)
+  joinedAt       DateTime               @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation("UserConversations", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, userId])
+  @@index([userId])
+}
+
+model Message {
+  id             String    @id @default(uuid()) @db.Uuid
+  conversationId String    @db.Uuid
+  senderId       String    @db.Uuid
+  content        String    @db.Text
+  sentAt         DateTime  @default(now())
+  readAt         DateTime?
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, sentAt])
+}
+
+model Notification {
+  id         String           @id @default(uuid()) @db.Uuid
+  userId     String           @db.Uuid
+  type       NotificationType
+  title      String
+  message    String           @db.Text
+  entityType String?
+  entityId   String?          @db.Uuid
+  isRead     Boolean          @default(false)
+  createdAt  DateTime         @default(now())
+
+  user User @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+}
+
+
+
+
 model Trip {
-  id              String     @id @default(uuid()) @db.Uuid
-  title           String
-  coverImageUrl   String?
-  description     String?    @db.Text
-  startDate       DateTime
-  endDate         DateTime
-  status          TripStatus @default(DRAFT)
+  id            String     @id @default(uuid()) @db.Uuid
+  title         String
+  coverImageUrl String?
+  description   String?    @db.Text
+  startDate     DateTime
+  endDate       DateTime
+  status        TripStatus @default(DRAFT)
 
-
-  mainDestinationId  String   @db.Uuid
-  mainDestination  Destination @relation("TripMainDestination",fields: [mainDestinationId], references: [id])
+  mainDestinationId String      @db.Uuid
+  mainDestination   Destination @relation("TripMainDestination", fields: [mainDestinationId], references: [id])
 
   creatorId      String            @db.Uuid
   creator        User              @relation("TripCreator", fields: [creatorId], references: [id], onDelete: Cascade)
@@ -133,10 +240,12 @@ model Trip {
 }
 
 model Destination {
-  id          String  @id @default(uuid()) @db.Uuid
+  id          String @id @default(uuid()) @db.Uuid
   name        String
-  description String  @db.Text
-  imageUrl    String?
+  description String @db.Text
+
+  mainImageUrl String
+  images       DestinationImage[]
 
   region    String
   latitude  Float
@@ -151,7 +260,17 @@ model Destination {
 
   itineraryItem ItineraryItem[]
 
-  mainTrips   Trip[]  @relation("TripMainDestination")
+  mainTrips Trip[] @relation("TripMainDestination")
+}
+
+model DestinationImage {
+  id       String @id @default(uuid()) @db.Uuid
+  imageUrl String
+
+  createdAt DateTime @default(now())
+
+  destinationId String      @db.Uuid
+  destination   Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
 }
 
 model Activity {
@@ -172,10 +291,11 @@ model Activity {
 }
 
 model DestinationActivity {
-  destinationId String      @db.Uuid
-  activityId    String      @db.Uuid
-  activity      Activity    @relation(fields: [activityId], references: [id])
-  destination   Destination @relation(fields: [destinationId], references: [id])
+  destinationId String @db.Uuid
+  activityId    String @db.Uuid
+
+  activity    Activity    @relation(fields: [activityId], references: [id])
+  destination Destination @relation(fields: [destinationId], references: [id])
 
   @@id([destinationId, activityId])
 }

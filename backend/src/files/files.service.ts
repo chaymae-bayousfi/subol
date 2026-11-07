@@ -1,6 +1,5 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { Injectable, ForbiddenException, NotFoundException, BadRequestException} from '@nestjs/common';
-import { CommunityRequestStatus, ParticipantStatus} from '../generated/prisma/enums';
 import { unlink } from 'fs/promises';
 import {readFile } from 'fs/promises';
 import {extname } from 'path';
@@ -120,14 +119,14 @@ export class FilesService {
 			throw new ForbiddenException('Only the post owner can upload files to a his post');
 		}
 
-		const  MAX_FILES_PER_PASSWORD = 5;
+		const  MAX_FILES_PER_POST = 5;
 
 		const count = await this.prisma.file.count({where : {postId: postId}});
 
-		if (count >= MAX_FILES_PER_PASSWORD)
+		if (count >= MAX_FILES_PER_POST)
 		{
 			await this.removeFile(file.path);
-			throw new BadRequestException(`You cannot have more than ${MAX_FILES_PER_PASSWORD} files`);
+			throw new BadRequestException(`You cannot have more than ${MAX_FILES_PER_POST} files`);
 		}
 
 		try {
@@ -135,7 +134,7 @@ export class FilesService {
 				data : {
 					originalName : file.originalname,
 					storedName : file.filename,
-					storagePath : `posts/${file.path}`,
+					storagePath : `/uploads/posts/${file.filename}`,
 					mimeType : verifiedMimeType,
 					fileSize : file.size,
 					uploaderId : requesterId,

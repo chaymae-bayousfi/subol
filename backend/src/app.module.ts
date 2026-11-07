@@ -8,6 +8,7 @@ import {ConfigModule} from '@nestjs/config';
 
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
+
 import { ItineraryModule } from './itinerary/itinerary.module';
 import { TripParticipantModule } from './trip-participant/trip-participant.module';
 import { CommunityModule } from './community/community.module';
@@ -19,6 +20,7 @@ import { FilesModule } from './files/files.module';
 import { ProfileModule } from './profile/profile.module';
 import { DestinationsModule } from './destinations/destinations.module';
 
+import { ChatModule } from './chat/chat.module';
 
 
 import { ServeStaticModule } from '@nestjs/serve-static';
@@ -68,6 +70,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     FilesModule,
     ProfileModule,
     DestinationsModule,
+    ChatModule,
   ],
   controllers: [AppController],
   providers: [AppService],

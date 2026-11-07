@@ -26,6 +26,7 @@ services:
       - "3000:3000"
     volumes:
       - ./backend/prisma:/app/prisma
+      - uploaded_files:/app/uploads
     networks:
       - trip_network
 
@@ -71,8 +72,12 @@ volumes:
      type: none
      o : bind
      device : /media/slakhrou/USB_LINUX/data/postgres
-
-
+  uploaded_files:
+    driver: local
+    driver_opts:
+     type: none
+     o : bind
+     device : /media/slakhrou/USB_LINUX/data/uploaded_files
 
 networks:
   trip_network:
