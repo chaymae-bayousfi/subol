@@ -6,6 +6,7 @@ import DashboardPage from "./pages/dashboard/DashboardPage"
 import ChatPage from "./pages/chat/ChatPage";
 import ExplorePage from "./pages/explore/ExplorePage";
 //import ProtectedRoute from "./pages/auth/ProtectedRoute";
+import FirstAidsPage from "./pages/safety/FirstAidsPage";
 import DashboardLayout from "./components/layout/DashboardLayout";
 
 function App() {
@@ -21,6 +22,7 @@ function App() {
           <Route element={<DashboardLayout />} >
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/explore" element={<ExplorePage />} />
+            <Route path="/safety" element={<FirstAidsPage />} />
           </Route>
         {/* </Route> */}
 
