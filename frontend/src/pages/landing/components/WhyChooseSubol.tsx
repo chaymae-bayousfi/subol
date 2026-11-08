@@ -1,5 +1,4 @@
-
-import { Mountain, MapPinned, Users, Images} from "lucide-react";
+import { Mountain, MapPinned, Users, Images } from "lucide-react";
 
 const benefits = [
   {
@@ -38,7 +37,10 @@ const benefits = [
 
 export default function WhyChooseSubol() {
   return (
-    <section id="experiences" className="bg-[#0b100d] px-6 py-20 text-white md:px-12 lg:px-16">
+    <section
+      id="experiences"
+      className="bg-[#0b100d] px-6 py-20 text-white md:px-12 lg:px-16"
+    >
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#a8c9b2]">
@@ -50,9 +52,10 @@ export default function WhyChooseSubol() {
           </h2>
 
           <p className="mt-5 text-base leading-7 text-stone-400 sm:text-lg">
-                Discover new places in Morocco, choose outdoor activities, 
-                plan trips with friends, and share your best moments. 
-                Subol brings everything together to make your next outdoor adventure easier and more enjoyable.
+            Discover new places in Morocco, choose outdoor activities, plan
+            trips with friends, and share your best moments. Subol brings
+            everything together to make your next outdoor adventure easier and
+            more enjoyable.
           </p>
         </div>
 
@@ -73,9 +76,7 @@ export default function WhyChooseSubol() {
                   {benefit.number} / {benefit.label}
                 </p>
 
-                <h3 className="mt-2 text-2xl font-medium">
-                  {benefit.title}
-                </h3>
+                <h3 className="mt-2 text-2xl font-medium">{benefit.title}</h3>
 
                 <p className="mt-3 leading-7 text-stone-400">
                   {benefit.description}

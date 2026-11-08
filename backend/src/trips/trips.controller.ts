@@ -1,23 +1,57 @@
-import { Body, Controller, Post, Get, Param, Patch, Delete} from '@nestjs/common';
+import { Body, Controller, Post, Get, Param, Patch, Delete, Req} from '@nestjs/common';
 import { CreateTripDto } from './dto/create-trip.dto';
 import { TripsService } from './trips.service';
 import { UpdateTripDto } from './dto/update-trip.dto';
+import type {AuthenticatedRequest} from "../auth/authenticated-request.interface";
+import { UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { BadRequestException , UseInterceptors, UploadedFile} from '@nestjs/common';
+import { createFileInterceptor } from '../files/file-upload.interceptor';
+import { retry } from 'rxjs';
+
+
 
 @Controller('trips')
+@UseGuards(JwtAuthGuard)
 export class TripsController {
 
 	constructor( private readonly tripsService : TripsService) {}
 
 
 	@Post()
-	create(@Body() createTripDto : CreateTripDto) {
-		return this.tripsService.create(createTripDto);
+	create(@Body() createTripDto : CreateTripDto,  @Req() request : AuthenticatedRequest ) {
+		return this.tripsService.create(createTripDto, request.user!.id);
 	}
 
+	@Post(':id/cover')
+	@UseInterceptors(
+			createFileInterceptor('trip',
+				['image/jpeg', 'image/png', 'image/webp',]
+			)
+		)
+		uploadCover(@Param('id') tripId : string,
+					@UploadedFile() file: Express.Multer.File, @Req() request: AuthenticatedRequest)
+		{
+			if (!file)
+			{
+				throw new BadRequestException('Please select a file');
+			}
+			return this.tripsService.uploadCover(tripId, file, request.user!.id);
+		}
+
+
+
 	@Get()
-	agetTrips() {
+	getTrips() {
 		return this.tripsService.findAll();
 	}
+
+	@Get('community/:communityId')
+	getCommunitytrips(@Param('communityId') communityId : string, @Req() request : AuthenticatedRequest)
+	{
+		return this.tripsService.getCommunitytrips(communityId, request.user!.id);
+	}
+
 
 	@Get(':id')
 	findOne(@Param('id') id: string) {
@@ -25,13 +59,18 @@ export class TripsController {
 	}
 
 	@Patch(':id')
-	update(@Param('id') id : string, @Body() updateTripDto : UpdateTripDto) {
-		return this.tripsService.update(id, updateTripDto);
+	update(@Param('id') id : string, @Body() updateTripDto : UpdateTripDto, @Req() request : AuthenticatedRequest ) {
+		return this.tripsService.update(id, updateTripDto, request.user!.id);
 	}
 
 	@Delete(':id')
-	remove(@Param('id') id : string) {
-		return this.tripsService.remove(id);
+	remove(@Param('id') id : string, @Req() request : AuthenticatedRequest ) {
+		return this.tripsService.remove(id, request.user!.id);
 	}
+	@Delete(':id/cover')
+	removeCover(@Param('id') tripId : string, @Req() request : AuthenticatedRequest)
+		{
+			return this.tripsService.removeCover(tripId, request.user!.id);
+		}
 
 }

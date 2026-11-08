@@ -1,6 +1,7 @@
 import { IsDateString, IsNotEmpty,
 	IsOptional, IsString, MaxLength,
-	 MinLength, IsInt, Min } from "class-validator";
+	 MinLength, IsInt, Min,
+	 IsUUID} from "class-validator";
 
 
 
@@ -12,15 +13,11 @@ export class CreateItineraryItemDto {
 	@MaxLength(100)
 	title!: string;
 
-	@IsString()
-	@IsNotEmpty()
-	@MaxLength(150)
-	destination!: string;
+	@IsUUID()
+	destinationId!: string;
 
-	@IsString()
-	@IsNotEmpty()
-	@MaxLength(150)
-	activity!: string;
+	@IsUUID()
+	activityId!: string;
 
 	@IsOptional()
 	@IsString()

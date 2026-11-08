@@ -42,9 +42,7 @@ function Navbar() {
           >
             <span
               className={`flex h-8 w-8 items-center justify-center rounded-full ${
-                !isDarkMode
-                  ? "bg-[#254b34] text-[#b2d1b8]"
-                  : "text-[#aab3ac]"
+                !isDarkMode ? "bg-[#254b34] text-[#b2d1b8]" : "text-[#aab3ac]"
               }`}
             >
               <Sun size={17} />
@@ -52,9 +50,7 @@ function Navbar() {
 
             <span
               className={`flex h-8 w-8 items-center justify-center rounded-full ${
-                isDarkMode
-                  ? "bg-[#254b34] text-[#b2d1b8]"
-                  : "text-[#aab3ac]"
+                isDarkMode ? "bg-[#254b34] text-[#b2d1b8]" : "text-[#aab3ac]"
               }`}
             >
               <Moon size={17} />

@@ -8,8 +8,25 @@ import {ConfigModule} from '@nestjs/config';
 
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
+
 import { ItineraryModule } from './itinerary/itinerary.module';
+import { ChecklistModule } from './admin/checklist/checklist.module';
+import { TripParticipantModule } from './trip-participant/trip-participant.module';
+import { CommunityModule } from './community/community.module';
+import { CommunityMemberModule } from './community-member/community-member.module';
+import { PostsModule } from './posts/posts.module';
+import { PostCommentsModule } from './post-comments/post-comments.module';
+import { PostLikesModule } from './post-likes/post-likes.module';
+import { FilesModule } from './files/files.module';
+import { ProfileModule } from './profile/profile.module';
+import { DestinationsModule } from './destinations/destinations.module';
+
 import { ChatModule } from './chat/chat.module';
+
+
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { join } from 'path';
+import { ActivityModule } from './activity/activity.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -25,11 +42,27 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       isGlobal: true,
       envFilePath: '../.env',
     }),
+    ServeStaticModule.forRoot(
+      {
+        rootPath : join(process.cwd(), 'uploads'),
+        serveRoot : '/uploads',
+      },),
     TripsModule,
     AuthModule,
     PrismaModule,
     ItineraryModule,
+    TripParticipantModule,
+    ChecklistModule,
+    CommunityModule,
+    CommunityMemberModule,
+    PostsModule,
+    PostCommentsModule,
+    PostLikesModule,
+    FilesModule,
+    ProfileModule,
+    DestinationsModule,
     ChatModule,
+    ActivityModule,
   ],
   controllers: [AppController],
   providers: [AppService],

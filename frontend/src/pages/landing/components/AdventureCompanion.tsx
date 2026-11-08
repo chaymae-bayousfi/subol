@@ -1,5 +1,11 @@
 import adventureImage from "@/images/morocco-adventure.jpg";
-import { MapPin, ListChecks, MessageCircle, ArrowRight, Check } from "lucide-react";
+import {
+  MapPin,
+  ListChecks,
+  MessageCircle,
+  ArrowRight,
+  Check,
+} from "lucide-react";
 // import { useNavigate } from "react-router-dom";
 
 const features = [
@@ -23,9 +29,7 @@ const features = [
   },
 ];
 
-
 export default function AdventureCompanion() {
-
   return (
     <section className="bg-[#0d100e] px-6 py-20 text-white md:px-12 lg:px-16">
       <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
@@ -40,7 +44,7 @@ export default function AdventureCompanion() {
 
           <div className="absolute bottom-5 left-5 right-5 rounded-2xl border border-white/10 bg-[#171a18]/95 p-5 backdrop-blur-sm sm:bottom-7 sm:left-7 sm:right-7 sm:flex sm:items-center sm:gap-4">
             <div className="mb-3 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#70401f] text-[#ffc39d] sm:mb-0">
-              <MapPin size={23}/>
+              <MapPin size={23} />
             </div>
             <div>
               <p className="font-medium text-[#eeeeea]">Your Next Escape</p>
@@ -70,8 +74,8 @@ export default function AdventureCompanion() {
           <p className="mb-8 text-base leading-7 text-[#b8bcb9] md:text-lg md:leading-8">
             The best adventures come with unforgettable memories, not forgotten
             essentials. Subol helps you prepare for your trip, keep important
-            information close, and learn from other travelers. Get ready for
-            the outdoors with greater confidence.
+            information close, and learn from other travelers. Get ready for the
+            outdoors with greater confidence.
           </p>
 
           <div className="space-y-6">
@@ -86,10 +90,7 @@ export default function AdventureCompanion() {
 
                   <div>
                     <div className="mb-2 flex items-center gap-2">
-                      <Icon
-                        size={18}
-                        className="text-[#d9a17b]"
-                      />
+                      <Icon size={18} className="text-[#d9a17b]" />
                       <h3 className="text-base font-semibold text-[#e5e5e0] md:text-lg">
                         {feature.title}
                       </h3>

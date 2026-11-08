@@ -1,10 +1,6 @@
-
-
-
-
 import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {Avatar,AvatarFallback,AvatarImage} from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export interface Conversation {
   id: string;
@@ -31,9 +27,7 @@ export function ConversationItem({
     <div
       className={`group flex w-full items-center gap-2 rounded-xl p-2
         transition-colors ${
-          isSelected
-            ? "bg-[#1f3d2b]/10"
-            : "hover:bg-muted/70"
+          isSelected ? "bg-[#1f3d2b]/10" : "hover:bg-muted/70"
         }`}
     >
       {/* Select conversation */}
@@ -47,16 +41,12 @@ export function ConversationItem({
         {/* Avatar and online status */}
         <div className="relative shrink-0">
           <Avatar className="h-12 w-12">
-            <AvatarImage
-              src={conversation.avatar}
-              alt={conversation.name}
-            />
-            <AvatarFallback className="bg-[#1f3d2b]/10
+            <AvatarImage src={conversation.avatar} alt={conversation.name} />
+            <AvatarFallback
+              className="bg-[#1f3d2b]/10
               font-semibold text-[#1f3d2b]"
             >
-              {
-                conversation.name.charAt(0).toUpperCase()
-              }
+              {conversation.name.charAt(0).toUpperCase()}
             </AvatarFallback>
           </Avatar>
 

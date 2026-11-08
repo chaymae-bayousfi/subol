@@ -1,5 +1,3 @@
-
-
 // src/components/chat/ChatWindowHeader.tsx
 
 import { Info } from "lucide-react";
@@ -58,4 +56,3 @@ export default function ChatWindowHeader({
     </div>
   );
 }
-

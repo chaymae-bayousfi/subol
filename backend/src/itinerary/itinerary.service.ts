@@ -1,6 +1,6 @@
 import { UpdateItineraryItemDto } from './dto/update-itinerary-item.dto';
 import { CreateItineraryItemDto } from './dto/create-itinerary-item.dto';
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -12,6 +12,7 @@ export class ItineraryService {
 		const trip = await this.prisma.trip.findUnique({
 			where: {id : tripid},
 		});
+
 		if (!trip){
 			throw new NotFoundException('Trip not Found');
 		}
@@ -35,21 +36,55 @@ export class ItineraryService {
 		}
 	}
 
-	async create(tripid : string, createItineraryItemDto : CreateItineraryItemDto) {
+	async create(tripid : string, createItineraryItemDto : CreateItineraryItemDto, requesterId	:string) {
 
 		// check first if the trip exist
 		const trip =  await this.findTrip(tripid);
+		if (trip.creatorId !== requesterId)
+		{
+			throw new ForbiddenException('Your are not allowed to create an itinerary');
+		}
 
 		const startAt = new Date (createItineraryItemDto.startAt);
 		const endAt = new Date (createItineraryItemDto.endAt);
 
 		this.validateDates(trip.startDate, trip.endDate, startAt, endAt);
 
-		return this.prisma.itineraryItem.create({
+		const destinationActivity = await this.prisma.destinationActivity.findUnique(
+			{
+				where : {
+					destinationId_activityId : {
+						destinationId : createItineraryItemDto.destinationId,
+						activityId : createItineraryItemDto.activityId,
+					},
+				},
+			});
+
+		if (!destinationActivity)
+		{
+			throw new BadRequestException('This activity is not available at this destination');
+		}
+		const existedOrder = await this.prisma. itineraryItem.findUnique(
+			{
+				where : {
+					tripId_order : {
+						tripId : trip.id,
+						order : createItineraryItemDto.order,
+					},
+				},
+			});
+
+		if (existedOrder)
+		{
+			throw new BadRequestException('This order is already used in the itinerary');
+		}
+
+
+		const itinery = await this.prisma.itineraryItem.create({
 			data: {
 				title : createItineraryItemDto.title,
-				destination: createItineraryItemDto.destination,
-				activity: createItineraryItemDto.activity,
+				destinationId: createItineraryItemDto.destinationId,
+				activityId: createItineraryItemDto.activityId,
 				description:createItineraryItemDto.description,
 				startAt,
 				endAt,
@@ -57,12 +92,15 @@ export class ItineraryService {
 				tripId: trip.id,
 			},
 		});
+
+		return ({
+			message : 'Itinerary Item created successfully',
+			itinery,
+		});
 	}
 
 	async findAll(tripid : string) {
-
-		const trip = await this.findTrip(tripid);
-
+		 await this.findTrip(tripid);
 		return this.prisma.itineraryItem.findMany({
 			where : {tripId : tripid},
 			orderBy: {order : 'asc'},
@@ -71,8 +109,7 @@ export class ItineraryService {
 	}
 
 	async findOne(tripid : string, id : string) {
-		const trip = await this.findTrip(tripid);
-
+		await this.findTrip(tripid);
 		const item = await this.prisma.itineraryItem.findFirst({
 			where :{
 				tripId: tripid,
@@ -86,19 +123,112 @@ export class ItineraryService {
 		return item;
 	}
 
-	// async update(tripId: string, id : string, updataData : UpdateItineraryItemDto) {
-	// 	const trip = await this.findTrip(tripId);
-	// 	const item = await this.prisma.itineraryItem.findFirst({
-	// 		where :{
-	// 			tripId: tripId,
-	// 			id : id,
-	// 		},
-	// 	});
+	async update(tripId: string, id : string, updateaData : UpdateItineraryItemDto, requesterId	:string) {
+		const trip = await this.findTrip(tripId);
+		const item = await this.prisma.itineraryItem.findFirst({
+			where :{
+				tripId: tripId,
+				id : id,
+			},
+		});
 
-	// 	if (!item) {
-	// 		throw new NotFoundException('Itinerary item not found for this trip',);
-	// 	}
+		if (!item) {
+			throw new NotFoundException('Itinerary item not found for this trip',);
+		}
+
+		if (trip.creatorId !== requesterId)
+		{
+			throw new ForbiddenException('Your are not allowed to modify  an itinerary');
+		}
 
 
-	// }
+		const startDate = updateaData.startAt ? new Date(updateaData.startAt) : item.startAt;
+
+		const endDate = updateaData.endAt ? new Date(updateaData.endAt) : item.endAt;
+
+
+		this.validateDates(trip.startDate, trip.endDate, startDate, endDate);
+
+		if (item.order  !== updateaData.order && updateaData.order !== undefined)
+		{
+			const existedOrder = await this.prisma. itineraryItem.findUnique(
+				{
+					where : {
+						tripId_order : {
+							tripId : trip.id,
+							order : updateaData.order,
+						},
+					},
+				});
+
+			if (existedOrder)
+			{
+				throw new BadRequestException('This order is already used in the itinerary');
+			}
+		}
+
+		const destinationId = updateaData.destinationId ? updateaData.destinationId : item.destinationId;
+		const activityId = updateaData.activityId ? updateaData.activityId : item.activityId;
+
+
+		const destinationActivity = await this.prisma.destinationActivity.findUnique(
+			{
+				where : {
+					destinationId_activityId : {
+						destinationId : destinationId,
+						activityId : activityId,
+					},
+				},
+			});
+
+			if (!destinationActivity)
+			{
+				throw new BadRequestException('This activity is not available at this destination');
+			}
+
+
+
+		const updatedItem =  await this.prisma.itineraryItem.update({
+			where : {id: item.id},
+			data : {
+				title : updateaData.title,
+				description : updateaData.description,
+				destinationId : destinationId,
+				activityId : activityId,
+				startAt : startDate,
+				endAt :endDate,
+				order : updateaData.order,
+			}
+		});
+
+		return ({
+			message : "Itinerary Item updated successfully",
+			updatedItem,
+		});
+	}
+
+	async remove(tripId : string, id : string, requesterId	:string) {
+		const trip = await this.findTrip(tripId);
+		const item = await this.prisma.itineraryItem.findFirst({
+			where :{
+				tripId: tripId,
+				id : id,
+			},
+		});
+
+		if (!item) {
+			throw new NotFoundException('Itinerary item not found for this trip',);
+		}
+
+		if (trip.creatorId !== requesterId)
+		{
+			throw new ForbiddenException('Your are not allowed to remove  an itinerary');
+		}
+
+		await  this.prisma.itineraryItem.delete({where : {id : item.id}});
+
+		return ({
+			message : "Itinerary Item removed successfully"
+		});
+	}
 }
