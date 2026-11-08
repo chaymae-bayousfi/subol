@@ -38,21 +38,6 @@ export type Profile = Prisma.ProfileModel
  */
 export type Session = Prisma.SessionModel
 /**
- * Model Trip
- * 
- */
-export type Trip = Prisma.TripModel
-/**
- * Model ItineraryItem
- * 
- */
-export type ItineraryItem = Prisma.ItineraryItemModel
-/**
- * Model TripParticipant
- * 
- */
-export type TripParticipant = Prisma.TripParticipantModel
-/**
  * Model Friendship
  * 
  */
@@ -78,7 +63,72 @@ export type Message = Prisma.MessageModel
  */
 export type Notification = Prisma.NotificationModel
 /**
+ * Model Trip
+ * 
+ */
+export type Trip = Prisma.TripModel
+/**
+ * Model Destination
+ * 
+ */
+export type Destination = Prisma.DestinationModel
+/**
+ * Model DestinationImage
+ * 
+ */
+export type DestinationImage = Prisma.DestinationImageModel
+/**
+ * Model Activity
+ * 
+ */
+export type Activity = Prisma.ActivityModel
+/**
+ * Model DestinationActivity
+ * 
+ */
+export type DestinationActivity = Prisma.DestinationActivityModel
+/**
+ * Model ItineraryItem
+ * 
+ */
+export type ItineraryItem = Prisma.ItineraryItemModel
+/**
+ * Model TripParticipant
+ * 
+ */
+export type TripParticipant = Prisma.TripParticipantModel
+/**
  * Model TripChecklistItem
  * 
  */
 export type TripChecklistItem = Prisma.TripChecklistItemModel
+/**
+ * Model File
+ * 
+ */
+export type File = Prisma.FileModel
+/**
+ * Model Post
+ * 
+ */
+export type Post = Prisma.PostModel
+/**
+ * Model PostLike
+ * 
+ */
+export type PostLike = Prisma.PostLikeModel
+/**
+ * Model PostComment
+ * 
+ */
+export type PostComment = Prisma.PostCommentModel
+/**
+ * Model Community
+ * 
+ */
+export type Community = Prisma.CommunityModel
+/**
+ * Model CommunityMember
+ * 
+ */
+export type CommunityMember = Prisma.CommunityMemberModel

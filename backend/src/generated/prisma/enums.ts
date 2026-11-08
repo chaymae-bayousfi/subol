@@ -38,6 +38,32 @@ export const ParticipantStatus = {
 export type ParticipantStatus = (typeof ParticipantStatus)[keyof typeof ParticipantStatus]
 
 
+export const CommunityRole = {
+  OWNER: 'OWNER',
+  MEMBER: 'MEMBER'
+} as const
+
+export type CommunityRole = (typeof CommunityRole)[keyof typeof CommunityRole]
+
+
+export const CommunityRequestStatus = {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type CommunityRequestStatus = (typeof CommunityRequestStatus)[keyof typeof CommunityRequestStatus]
+
+
+export const FileCategory = {
+  IMAGE: 'IMAGE',
+  DOCUMENT: 'DOCUMENT',
+  OTHER: 'OTHER'
+} as const
+
+export type FileCategory = (typeof FileCategory)[keyof typeof FileCategory]
+
+
 export const FriendshipStatus = {
   PENDING: 'PENDING',
   ACCEPTED: 'ACCEPTED',

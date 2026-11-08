@@ -55,15 +55,25 @@ export const ModelName = {
   User: 'User',
   Profile: 'Profile',
   Session: 'Session',
-  Trip: 'Trip',
-  ItineraryItem: 'ItineraryItem',
-  TripParticipant: 'TripParticipant',
   Friendship: 'Friendship',
   Conversation: 'Conversation',
   ConversationMember: 'ConversationMember',
   Message: 'Message',
   Notification: 'Notification',
-  TripChecklistItem: 'TripChecklistItem'
+  Trip: 'Trip',
+  Destination: 'Destination',
+  DestinationImage: 'DestinationImage',
+  Activity: 'Activity',
+  DestinationActivity: 'DestinationActivity',
+  ItineraryItem: 'ItineraryItem',
+  TripParticipant: 'TripParticipant',
+  TripChecklistItem: 'TripChecklistItem',
+  File: 'File',
+  Post: 'Post',
+  PostLike: 'PostLike',
+  PostComment: 'PostComment',
+  Community: 'Community',
+  CommunityMember: 'CommunityMember'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -134,50 +144,6 @@ export const SessionScalarFieldEnum = {
 export type SessionScalarFieldEnum = (typeof SessionScalarFieldEnum)[keyof typeof SessionScalarFieldEnum]
 
 
-export const TripScalarFieldEnum = {
-  id: 'id',
-  title: 'title',
-  description: 'description',
-  startDate: 'startDate',
-  endDate: 'endDate',
-  status: 'status',
-  creatorId: 'creatorId',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  maxParticipants: 'maxParticipants',
-  difficulty: 'difficulty'
-} as const
-
-export type TripScalarFieldEnum = (typeof TripScalarFieldEnum)[keyof typeof TripScalarFieldEnum]
-
-
-export const ItineraryItemScalarFieldEnum = {
-  id: 'id',
-  title: 'title',
-  destination: 'destination',
-  activity: 'activity',
-  description: 'description',
-  startAt: 'startAt',
-  endAt: 'endAt',
-  order: 'order',
-  tripId: 'tripId',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-} as const
-
-export type ItineraryItemScalarFieldEnum = (typeof ItineraryItemScalarFieldEnum)[keyof typeof ItineraryItemScalarFieldEnum]
-
-
-export const TripParticipantScalarFieldEnum = {
-  userId: 'userId',
-  tripId: 'tripId',
-  status: 'status',
-  joinedAt: 'joinedAt'
-} as const
-
-export type TripParticipantScalarFieldEnum = (typeof TripParticipantScalarFieldEnum)[keyof typeof TripParticipantScalarFieldEnum]
-
-
 export const FriendshipScalarFieldEnum = {
   id: 'id',
   senderId: 'senderId',
@@ -239,6 +205,105 @@ export const NotificationScalarFieldEnum = {
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
 
 
+export const TripScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  coverImageUrl: 'coverImageUrl',
+  description: 'description',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  status: 'status',
+  mainDestinationId: 'mainDestinationId',
+  creatorId: 'creatorId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  maxParticipants: 'maxParticipants',
+  difficulty: 'difficulty',
+  communityId: 'communityId'
+} as const
+
+export type TripScalarFieldEnum = (typeof TripScalarFieldEnum)[keyof typeof TripScalarFieldEnum]
+
+
+export const DestinationScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  mainImageUrl: 'mainImageUrl',
+  region: 'region',
+  latitude: 'latitude',
+  longitude: 'longitude',
+  location: 'location',
+  season: 'season',
+  category: 'category',
+  duration: 'duration',
+  difficulty: 'difficulty',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  createdBy: 'createdBy'
+} as const
+
+export type DestinationScalarFieldEnum = (typeof DestinationScalarFieldEnum)[keyof typeof DestinationScalarFieldEnum]
+
+
+export const DestinationImageScalarFieldEnum = {
+  id: 'id',
+  imageUrl: 'imageUrl',
+  createdAt: 'createdAt',
+  destinationId: 'destinationId'
+} as const
+
+export type DestinationImageScalarFieldEnum = (typeof DestinationImageScalarFieldEnum)[keyof typeof DestinationImageScalarFieldEnum]
+
+
+export const ActivityScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  imageUrl: 'imageUrl',
+  difficulty: 'difficulty',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ActivityScalarFieldEnum = (typeof ActivityScalarFieldEnum)[keyof typeof ActivityScalarFieldEnum]
+
+
+export const DestinationActivityScalarFieldEnum = {
+  destinationId: 'destinationId',
+  activityId: 'activityId'
+} as const
+
+export type DestinationActivityScalarFieldEnum = (typeof DestinationActivityScalarFieldEnum)[keyof typeof DestinationActivityScalarFieldEnum]
+
+
+export const ItineraryItemScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  description: 'description',
+  startAt: 'startAt',
+  endAt: 'endAt',
+  order: 'order',
+  tripId: 'tripId',
+  destinationId: 'destinationId',
+  activityId: 'activityId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ItineraryItemScalarFieldEnum = (typeof ItineraryItemScalarFieldEnum)[keyof typeof ItineraryItemScalarFieldEnum]
+
+
+export const TripParticipantScalarFieldEnum = {
+  userId: 'userId',
+  tripId: 'tripId',
+  status: 'status',
+  requestedAt: 'requestedAt'
+} as const
+
+export type TripParticipantScalarFieldEnum = (typeof TripParticipantScalarFieldEnum)[keyof typeof TripParticipantScalarFieldEnum]
+
+
 export const TripChecklistItemScalarFieldEnum = {
   tripId: 'tripId',
   categoryId: 'categoryId',
@@ -249,6 +314,82 @@ export const TripChecklistItemScalarFieldEnum = {
 } as const
 
 export type TripChecklistItemScalarFieldEnum = (typeof TripChecklistItemScalarFieldEnum)[keyof typeof TripChecklistItemScalarFieldEnum]
+
+
+export const FileScalarFieldEnum = {
+  id: 'id',
+  uploaderId: 'uploaderId',
+  postId: 'postId',
+  originalName: 'originalName',
+  storedName: 'storedName',
+  storagePath: 'storagePath',
+  mimeType: 'mimeType',
+  fileSize: 'fileSize',
+  category: 'category',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FileScalarFieldEnum = (typeof FileScalarFieldEnum)[keyof typeof FileScalarFieldEnum]
+
+
+export const PostScalarFieldEnum = {
+  id: 'id',
+  content: 'content',
+  authorId: 'authorId',
+  tripId: 'tripId',
+  communityId: 'communityId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PostScalarFieldEnum = (typeof PostScalarFieldEnum)[keyof typeof PostScalarFieldEnum]
+
+
+export const PostLikeScalarFieldEnum = {
+  userId: 'userId',
+  postId: 'postId',
+  createdAt: 'createdAt'
+} as const
+
+export type PostLikeScalarFieldEnum = (typeof PostLikeScalarFieldEnum)[keyof typeof PostLikeScalarFieldEnum]
+
+
+export const PostCommentScalarFieldEnum = {
+  id: 'id',
+  content: 'content',
+  userId: 'userId',
+  postId: 'postId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PostCommentScalarFieldEnum = (typeof PostCommentScalarFieldEnum)[keyof typeof PostCommentScalarFieldEnum]
+
+
+export const CommunityScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  coverImageUrl: 'coverImageUrl',
+  creatorId: 'creatorId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CommunityScalarFieldEnum = (typeof CommunityScalarFieldEnum)[keyof typeof CommunityScalarFieldEnum]
+
+
+export const CommunityMemberScalarFieldEnum = {
+  communityId: 'communityId',
+  userId: 'userId',
+  role: 'role',
+  status: 'status',
+  requestedAt: 'requestedAt',
+  joinedAt: 'joinedAt'
+} as const
+
+export type CommunityMemberScalarFieldEnum = (typeof CommunityMemberScalarFieldEnum)[keyof typeof CommunityMemberScalarFieldEnum]
 
 
 export const SortOrder = {

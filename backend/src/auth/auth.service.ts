@@ -72,7 +72,7 @@ export class AuthService {
                 role: user.role.name,
                 profile:{
                     firstName: user.profile?.firstName,
-                    lastName: user.profile?.lastName,
+                    lastNmae: user.profile?.lastName,
                     userName: user.profile?.userName,
                 }
             }

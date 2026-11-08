@@ -32,6 +32,23 @@ enum ParticipantStatus {
   REJECTED
 }
 
+enum CommunityRole {
+  OWNER
+  MEMBER
+}
+
+enum CommunityRequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum FileCategory {
+  IMAGE
+  DOCUMENT
+  OTHER
+}
+
 enum FriendshipStatus {
   PENDING
   ACCEPTED
@@ -91,6 +108,14 @@ model User {
   sentMessages Message[] @relation("MessageSender")
 
   notifications Notification[] @relation("UserNotifications")
+
+  posts         Post[]
+  uploadedFiles File[]
+  postLikes     PostLike[]
+  postcomments  PostComment[]
+
+  createdCommunities   Community[]       @relation("CommunityCreator")
+  communityMemberships CommunityMember[]
 }
 
 model Profile {
@@ -98,13 +123,14 @@ model Profile {
   userId    String   @unique @db.Uuid
   firstName String
   lastName  String
-  userName  String  @unique
-  bio       String? @db.Text
+  userName  String   @unique
+  bio       String?  @db.Text
   avatarUrl String?
   location  String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  user      User     @relation(fields: [userId], references: [id])
+
+  user User @relation(fields: [userId], references: [id])
 }
 
 model Session {
@@ -119,109 +145,6 @@ model Session {
   @@index([userId])////??
 }
 
-model Trip {
-  id          String     @id @default(uuid()) @db.Uuid
-  title       String
-  description String?
-  startDate   DateTime
-  endDate     DateTime
-  status      TripStatus @default(DRAFT)
-
-  creatorId      String            @db.Uuid
-  creator        User              @relation("TripCreator", fields: [creatorId], references: [id], onDelete: Cascade)
-  itineraryItems ItineraryItem[]
-  participants   TripParticipant[]
-  checklistItems TripChecklistItem[] //added this
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  maxParticipants Int            @default(15)
-  difficulty      TripDifficulty @default(BEGINNER)
-
-  @@index([creatorId])
-}
-
-model ItineraryItem {
-  id          String   @id @default(uuid()) @db.Uuid
-  title       String
-  destination String
-  activity    String
-  description String?
-  startAt     DateTime
-  endAt       DateTime
-  order       Int
-
-  tripId String @db.Uuid
-  trip   Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([tripId, order])
-}
-
-model TripParticipant {
-  userId String @db.Uuid
-  tripId String @db.Uuid
-
-  status ParticipantStatus @default(PENDING)
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
-
-  joinedAt DateTime @default(now())
-
-  @@id([userId, tripId])
-  @@index([tripId])
-}
-//hajarr
-
-
-model Destination{
-  id String @id @default(uuid()) @db.Uuid
-  name String
-  description String @db.Text
-  region String
-  location String?
-  latitude Float?
-  longitude Float?
-  difficulty TripDifficulty?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  createdBy String? @db.Uuid
-  season String?
-  category String?
-  duration String?
-  images DestinationImage[]
-  activities DestinationActivity[]
-}
-
-model Activity{
-  id String @id @default(uuid()) @db.Uuid
-  name String
-  description String? @db.Text
-  difficulty TripDifficulty?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  destinations  DestinationActivity[]
-}
-model DestinationActivity{
-  destinationId String @db.Uuid
-  activityId String @db.Uuid
-  activity Activity @relation(fields: [activityId], references: [id])
-  destination Destination @relation(fields: [destinationId], references: [id]) 
-  @@id([destinationId, activityId])
-}
-
-model DestinationImage{
-  id String @id @default(uuid()) @db.Uuid
-  url String
-  destinationId String @db.Uuid
-  destination Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
-}
-//
 model Friendship {
   id         String           @id @default(uuid()) @db.Uuid
   senderId   String           @db.Uuid
@@ -240,19 +163,20 @@ model Friendship {
 model Conversation {
   id        String           @id @default(uuid()) @db.Uuid
   type      ConversationType @default(DIRECT)
-  name      String? 
+  name      String?
   directKey String?          @unique
   createdAt DateTime         @default(now())
   updatedAt DateTime         @updatedAt
 
   members  ConversationMember[]
   messages Message[]
+
 }
 
 model ConversationMember {
   conversationId String                 @db.Uuid
   userId         String                 @db.Uuid
-  role           ConversationMemberRole @default(MEMBER) 
+  role           ConversationMemberRole @default(MEMBER)
   joinedAt       DateTime               @default(now())
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
@@ -292,6 +216,149 @@ model Notification {
   @@index([userId, isRead, createdAt])
 }
 
+
+
+
+model Trip {
+  id            String     @id @default(uuid()) @db.Uuid
+  title         String
+  coverImageUrl String?
+  description   String?    @db.Text
+  startDate     DateTime
+  endDate       DateTime
+  status        TripStatus @default(DRAFT)
+
+  mainDestinationId String      @db.Uuid
+  mainDestination   Destination @relation("TripMainDestination", fields: [mainDestinationId], references: [id])
+
+  creatorId      String            @db.Uuid
+  creator        User              @relation("TripCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  itineraryItems ItineraryItem[]
+  participants   TripParticipant[]
+  checklistItems TripChecklistItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  maxParticipants Int            @default(15)
+  difficulty      TripDifficulty @default(BEGINNER)
+
+  posts Post[]
+
+  communityId String?    @db.Uuid
+  community   Community? @relation(fields: [communityId], references: [id], onDelete: Cascade)
+
+  @@index([creatorId])
+  @@index([mainDestinationId])
+}
+
+model Destination {
+  id          String @id @default(uuid()) @db.Uuid
+  name        String
+  description String @db.Text
+
+  mainImageUrl String?
+  images       DestinationImage[]
+
+  region    String
+  latitude  Float?
+  longitude Float?
+  location  String?
+  season    String?
+  category  String?
+  duration  String?
+  difficulty TripDifficulty?
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  createdBy  String?               @db.Uuid
+  activities DestinationActivity[]
+
+  itineraryItem ItineraryItem[]
+
+  mainTrips Trip[] @relation("TripMainDestination")
+}
+
+model DestinationImage {
+  id       String @id @default(uuid()) @db.Uuid
+  imageUrl String
+
+  createdAt DateTime @default(now())
+
+  destinationId String      @db.Uuid
+  destination   Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+}
+
+model Activity {
+  id   String @id @default(uuid()) @db.Uuid
+  name String
+
+  description String? @db.Text
+  imageUrl    String?
+
+  difficulty TripDifficulty?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  destinations DestinationActivity[]
+
+  itineraryItem ItineraryItem[]
+}
+
+model DestinationActivity {
+  destinationId String @db.Uuid
+  activityId    String @db.Uuid
+
+  activity    Activity    @relation(fields: [activityId], references: [id])
+  destination Destination @relation(fields: [destinationId], references: [id])
+
+  @@id([destinationId, activityId])
+}
+
+model ItineraryItem {
+  id    String @id @default(uuid()) @db.Uuid
+  title String
+
+  description String?  @db.Text
+  startAt     DateTime
+  endAt       DateTime
+  order       Int
+
+  tripId String @db.Uuid
+  trip   Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  destinationId String      @db.Uuid
+  destination   Destination @relation(fields: [destinationId], references: [id])
+
+  activityId String   @db.Uuid
+  activity   Activity @relation(fields: [activityId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tripId, order])
+  @@index([destinationId])
+  @@index([activityId])
+}
+
+model TripParticipant {
+  userId String @db.Uuid
+  tripId String @db.Uuid
+
+  status ParticipantStatus @default(PENDING)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  requestedAt DateTime @default(now())
+
+  @@id([userId, tripId])
+  @@index([tripId])
+}
+
+
+
 model TripChecklistItem {
   tripId     String   @db.Uuid
   categoryId Int
@@ -304,4 +371,115 @@ model TripChecklistItem {
   trip       Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
 
   @@id([tripId, categoryId, itemId])
+}
+
+model File {
+  id         String @id @default(uuid()) @db.Uuid
+  uploaderId String @db.Uuid
+  postId     String @db.Uuid
+
+  originalName String
+  storedName   String       @unique
+  storagePath  String
+  mimeType     String
+  fileSize     Int
+  category     FileCategory @default(OTHER)
+
+  uploader User @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+  post     Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([uploaderId])
+  @@index([postId])
+}
+
+model Post {
+  id      String @id @default(uuid()) @db.Uuid
+  content String @db.Text
+
+  authorId    String  @db.Uuid
+  tripId      String? @db.Uuid
+  communityId String? @db.Uuid
+
+  author    User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  trip      Trip?      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  community Community? @relation(fields: [communityId], references: [id], onDelete: Cascade)
+
+  files     File[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  likes    PostLike[]
+  comments PostComment[]
+
+  @@index([authorId])
+  @@index([tripId])
+  @@index([communityId])
+}
+
+model PostLike {
+  userId    String   @db.Uuid
+  postId    String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+  @@index([postId])
+}
+
+model PostComment {
+  id        String   @id @default(uuid()) @db.Uuid
+  content   String   @db.Text
+  userId    String   @db.Uuid
+  postId    String   @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+}
+
+model Community {
+  id String @id @default(uuid()) @db.Uuid
+
+  name          String  @unique
+  description   String? @db.Text
+  coverImageUrl String?
+
+  creatorId String @db.Uuid
+
+  creator User @relation("CommunityCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+
+  members CommunityMember[]
+  trips   Trip[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  posts Post[]
+
+  @@index([creatorId])
+}
+
+model CommunityMember {
+  communityId String @db.Uuid
+
+  userId String                 @db.Uuid
+  role   CommunityRole          @default(MEMBER)
+  status CommunityRequestStatus @default(PENDING)
+
+  community Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  requestedAt DateTime  @default(now())
+  joinedAt    DateTime?
+
+  @@id([userId, communityId])
+  @@index([userId])
 }

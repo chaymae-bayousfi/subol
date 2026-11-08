@@ -1,0 +1,205 @@
+import { PrismaService } from '../prisma/prisma.service';
+import { Injectable,NotFoundException, BadRequestException, ForbiddenException} from '@nestjs/common';
+import { unlink } from 'fs/promises';
+import { basename,extname, join } from 'path';
+
+
+
+@Injectable()
+
+export class ProfileService {
+
+	constructor(private readonly prisma : PrismaService)
+	{}
+
+
+	private async removeFile(filePath : string)
+	{
+		try{
+			await unlink(filePath);
+		}
+		catch(error)
+		{
+			if ((error as NodeJS.ErrnoException).code !== 'ENOENT')
+			{
+				throw error;
+			}
+		}
+	}
+
+	private getFullPath(storagePath : string) : string {
+		if (!storagePath.startsWith('/uploads/avatars/'))
+		{
+			throw new BadRequestException('Invalid avatar path');
+		}
+			const filename = basename(storagePath);
+
+			return join(process.cwd(), 'uploads', 'avatars', filename);
+
+		}
+	private async validateFileSignature(file  : Express.Multer.File)
+		{
+			const extension = extname(file.originalname).toLowerCase();
+
+			const {fileTypeFromFile} = await import('file-type');
+
+			const detectedType = await fileTypeFromFile(file.path);
+
+			const allowedTypes: Record<string, string[]> = {
+				'image/jpeg' : ['.jpg', '.jpeg'],
+				'image/png' : ['.png'],
+				'image/webp': ['.webp'],
+			};
+
+			if (!detectedType)
+			{
+				throw new BadRequestException('Unsupported or invalid image format');
+			}
+
+			const allowedExtensions = allowedTypes[detectedType.mime];
+
+			if (!allowedExtensions || !allowedExtensions.includes(extension)) {
+				throw new BadRequestException('Invalid image format');
+			}
+
+			return detectedType.mime;
+
+		}
+
+	async uploadAvatar(requesterId	: string, file : Express.Multer.File)
+	{
+		try{
+			await this.validateFileSignature(file);
+		}
+		catch(error)
+		{
+			await this.removeFile(file.path);
+			throw error;
+		}
+
+
+		const	user = await this.prisma.user.findUnique(
+			{
+				where : {id : requesterId},
+				select :{
+					id :   true,
+					profile : {
+						select : {
+							id : true,
+							userId : true,
+							avatarUrl : true,
+						},
+					},
+				},
+			});
+		if (!user)
+		{
+			await this.removeFile(file.path);
+			throw new NotFoundException('user Not Found');
+		}
+		if (!user.profile)
+		{
+			await this.removeFile(file.path);
+			throw new NotFoundException('profile Not Found');
+		}
+		if (user.id !== requesterId)
+		{
+			throw new ForbiddenException('You cannot add this user avatar');
+		}
+
+		const old_avatar = user.profile.avatarUrl;
+		const imageUrl = `/uploads/avatars/${file.filename}`;
+		let updateAvatar;
+		try {
+			 	updateAvatar = await this.prisma.profile.update(
+				{
+					where : {userId : requesterId},
+					data : {
+						avatarUrl : imageUrl,
+					},
+					select : {
+						userId : true,
+						avatarUrl : true,
+					},
+			});
+		}
+		catch(error)
+		{
+			await this.removeFile(file.path);
+			throw error;
+		}
+
+		if (old_avatar)
+		{
+			try{
+				const old_avatar_path = this.getFullPath(old_avatar);
+				await this.removeFile(old_avatar_path);
+			}
+			catch(error)
+			{
+				console.error("Could not delete the previous avatar");
+			}
+		}
+		return {
+			message : 'Avatar uploaded successfully',
+			updateAvatar,
+		}
+	}
+
+
+	async removeAvatar(requesterId : string)
+	{
+
+		const	user = await this.prisma.user.findUnique(
+			{
+				where : {id : requesterId},
+				select :{
+					id : true,
+					profile : {
+						select : {
+							id : true,
+							userId : true,
+							avatarUrl : true,
+						},
+					},
+				},
+			});
+		if (!user)
+		{
+			throw new NotFoundException('user Not Found');
+		}
+		if (!user.profile)
+		{
+			throw new NotFoundException('profile Not Found');
+		}
+		if (!user.profile.avatarUrl)
+		{
+			throw new BadRequestException('This user has no avatar');
+		}
+
+		const avatarPath = user.profile.avatarUrl;
+
+		if (user.id !== requesterId)
+		{
+			throw new ForbiddenException('You cannot remove this user avatar');
+		}
+
+		const updated = await this.prisma.profile.update(
+			{
+				where : {
+					id : user.profile.id},
+					data : {
+						avatarUrl : null,
+					},
+				},
+		);
+
+		await this.removeFile(avatarPath);
+
+		return ({
+			message : 'image removed successfully',
+			updated,
+		});
+
+	}
+}

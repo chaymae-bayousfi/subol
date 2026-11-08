@@ -37,13 +37,13 @@ export type ItineraryItemSumAggregateOutputType = {
 export type ItineraryItemMinAggregateOutputType = {
   id: string | null
   title: string | null
-  destination: string | null
-  activity: string | null
   description: string | null
   startAt: Date | null
   endAt: Date | null
   order: number | null
   tripId: string | null
+  destinationId: string | null
+  activityId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -51,13 +51,13 @@ export type ItineraryItemMinAggregateOutputType = {
 export type ItineraryItemMaxAggregateOutputType = {
   id: string | null
   title: string | null
-  destination: string | null
-  activity: string | null
   description: string | null
   startAt: Date | null
   endAt: Date | null
   order: number | null
   tripId: string | null
+  destinationId: string | null
+  activityId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -65,13 +65,13 @@ export type ItineraryItemMaxAggregateOutputType = {
 export type ItineraryItemCountAggregateOutputType = {
   id: number
   title: number
-  destination: number
-  activity: number
   description: number
   startAt: number
   endAt: number
   order: number
   tripId: number
+  destinationId: number
+  activityId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -89,13 +89,13 @@ export type ItineraryItemSumAggregateInputType = {
 export type ItineraryItemMinAggregateInputType = {
   id?: true
   title?: true
-  destination?: true
-  activity?: true
   description?: true
   startAt?: true
   endAt?: true
   order?: true
   tripId?: true
+  destinationId?: true
+  activityId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -103,13 +103,13 @@ export type ItineraryItemMinAggregateInputType = {
 export type ItineraryItemMaxAggregateInputType = {
   id?: true
   title?: true
-  destination?: true
-  activity?: true
   description?: true
   startAt?: true
   endAt?: true
   order?: true
   tripId?: true
+  destinationId?: true
+  activityId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -117,13 +117,13 @@ export type ItineraryItemMaxAggregateInputType = {
 export type ItineraryItemCountAggregateInputType = {
   id?: true
   title?: true
-  destination?: true
-  activity?: true
   description?: true
   startAt?: true
   endAt?: true
   order?: true
   tripId?: true
+  destinationId?: true
+  activityId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -218,13 +218,13 @@ export type ItineraryItemGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 export type ItineraryItemGroupByOutputType = {
   id: string
   title: string
-  destination: string
-  activity: string
   description: string | null
   startAt: Date
   endAt: Date
   order: number
   tripId: string
+  destinationId: string
+  activityId: string
   createdAt: Date
   updatedAt: Date
   _count: ItineraryItemCountAggregateOutputType | null
@@ -255,61 +255,68 @@ export type ItineraryItemWhereInput = {
   NOT?: Prisma.ItineraryItemWhereInput | Prisma.ItineraryItemWhereInput[]
   id?: Prisma.UuidFilter<"ItineraryItem"> | string
   title?: Prisma.StringFilter<"ItineraryItem"> | string
-  destination?: Prisma.StringFilter<"ItineraryItem"> | string
-  activity?: Prisma.StringFilter<"ItineraryItem"> | string
   description?: Prisma.StringNullableFilter<"ItineraryItem"> | string | null
   startAt?: Prisma.DateTimeFilter<"ItineraryItem"> | Date | string
   endAt?: Prisma.DateTimeFilter<"ItineraryItem"> | Date | string
   order?: Prisma.IntFilter<"ItineraryItem"> | number
   tripId?: Prisma.UuidFilter<"ItineraryItem"> | string
+  destinationId?: Prisma.UuidFilter<"ItineraryItem"> | string
+  activityId?: Prisma.UuidFilter<"ItineraryItem"> | string
   createdAt?: Prisma.DateTimeFilter<"ItineraryItem"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ItineraryItem"> | Date | string
   trip?: Prisma.XOR<Prisma.TripScalarRelationFilter, Prisma.TripWhereInput>
+  destination?: Prisma.XOR<Prisma.DestinationScalarRelationFilter, Prisma.DestinationWhereInput>
+  activity?: Prisma.XOR<Prisma.ActivityScalarRelationFilter, Prisma.ActivityWhereInput>
 }
 
 export type ItineraryItemOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
-  destination?: Prisma.SortOrder
-  activity?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   startAt?: Prisma.SortOrder
   endAt?: Prisma.SortOrder
   order?: Prisma.SortOrder
   tripId?: Prisma.SortOrder
+  destinationId?: Prisma.SortOrder
+  activityId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   trip?: Prisma.TripOrderByWithRelationInput
+  destination?: Prisma.DestinationOrderByWithRelationInput
+  activity?: Prisma.ActivityOrderByWithRelationInput
 }
 
 export type ItineraryItemWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  tripId_order?: Prisma.ItineraryItemTripIdOrderCompoundUniqueInput
   AND?: Prisma.ItineraryItemWhereInput | Prisma.ItineraryItemWhereInput[]
   OR?: Prisma.ItineraryItemWhereInput[]
   NOT?: Prisma.ItineraryItemWhereInput | Prisma.ItineraryItemWhereInput[]
   title?: Prisma.StringFilter<"ItineraryItem"> | string
-  destination?: Prisma.StringFilter<"ItineraryItem"> | string
-  activity?: Prisma.StringFilter<"ItineraryItem"> | string
   description?: Prisma.StringNullableFilter<"ItineraryItem"> | string | null
   startAt?: Prisma.DateTimeFilter<"ItineraryItem"> | Date | string
   endAt?: Prisma.DateTimeFilter<"ItineraryItem"> | Date | string
   order?: Prisma.IntFilter<"ItineraryItem"> | number
   tripId?: Prisma.UuidFilter<"ItineraryItem"> | string
+  destinationId?: Prisma.UuidFilter<"ItineraryItem"> | string
+  activityId?: Prisma.UuidFilter<"ItineraryItem"> | string
   createdAt?: Prisma.DateTimeFilter<"ItineraryItem"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ItineraryItem"> | Date | string
   trip?: Prisma.XOR<Prisma.TripScalarRelationFilter, Prisma.TripWhereInput>
-}, "id">
+  destination?: Prisma.XOR<Prisma.DestinationScalarRelationFilter, Prisma.DestinationWhereInput>
+  activity?: Prisma.XOR<Prisma.ActivityScalarRelationFilter, Prisma.ActivityWhereInput>
+}, "id" | "tripId_order">
 
 export type ItineraryItemOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
-  destination?: Prisma.SortOrder
-  activity?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   startAt?: Prisma.SortOrder
   endAt?: Prisma.SortOrder
   order?: Prisma.SortOrder
   tripId?: Prisma.SortOrder
+  destinationId?: Prisma.SortOrder
+  activityId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ItineraryItemCountOrderByAggregateInput
@@ -325,13 +332,13 @@ export type ItineraryItemScalarWhereWithAggregatesInput = {
   NOT?: Prisma.ItineraryItemScalarWhereWithAggregatesInput | Prisma.ItineraryItemScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"ItineraryItem"> | string
   title?: Prisma.StringWithAggregatesFilter<"ItineraryItem"> | string
-  destination?: Prisma.StringWithAggregatesFilter<"ItineraryItem"> | string
-  activity?: Prisma.StringWithAggregatesFilter<"ItineraryItem"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"ItineraryItem"> | string | null
   startAt?: Prisma.DateTimeWithAggregatesFilter<"ItineraryItem"> | Date | string
   endAt?: Prisma.DateTimeWithAggregatesFilter<"ItineraryItem"> | Date | string
   order?: Prisma.IntWithAggregatesFilter<"ItineraryItem"> | number
   tripId?: Prisma.UuidWithAggregatesFilter<"ItineraryItem"> | string
+  destinationId?: Prisma.UuidWithAggregatesFilter<"ItineraryItem"> | string
+  activityId?: Prisma.UuidWithAggregatesFilter<"ItineraryItem"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ItineraryItem"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ItineraryItem"> | Date | string
 }
@@ -339,8 +346,6 @@ export type ItineraryItemScalarWhereWithAggregatesInput = {
 export type ItineraryItemCreateInput = {
   id?: string
   title: string
-  destination: string
-  activity: string
   description?: string | null
   startAt: Date | string
   endAt: Date | string
@@ -348,18 +353,20 @@ export type ItineraryItemCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   trip: Prisma.TripCreateNestedOneWithoutItineraryItemsInput
+  destination: Prisma.DestinationCreateNestedOneWithoutItineraryItemInput
+  activity: Prisma.ActivityCreateNestedOneWithoutItineraryItemInput
 }
 
 export type ItineraryItemUncheckedCreateInput = {
   id?: string
   title: string
-  destination: string
-  activity: string
   description?: string | null
   startAt: Date | string
   endAt: Date | string
   order: number
   tripId: string
+  destinationId: string
+  activityId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -367,8 +374,6 @@ export type ItineraryItemUncheckedCreateInput = {
 export type ItineraryItemUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
-  destination?: Prisma.StringFieldUpdateOperationsInput | string
-  activity?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -376,18 +381,20 @@ export type ItineraryItemUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   trip?: Prisma.TripUpdateOneRequiredWithoutItineraryItemsNestedInput
+  destination?: Prisma.DestinationUpdateOneRequiredWithoutItineraryItemNestedInput
+  activity?: Prisma.ActivityUpdateOneRequiredWithoutItineraryItemNestedInput
 }
 
 export type ItineraryItemUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
-  destination?: Prisma.StringFieldUpdateOperationsInput | string
-  activity?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
   tripId?: Prisma.StringFieldUpdateOperationsInput | string
+  destinationId?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -395,13 +402,13 @@ export type ItineraryItemUncheckedUpdateInput = {
 export type ItineraryItemCreateManyInput = {
   id?: string
   title: string
-  destination: string
-  activity: string
   description?: string | null
   startAt: Date | string
   endAt: Date | string
   order: number
   tripId: string
+  destinationId: string
+  activityId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -409,8 +416,6 @@ export type ItineraryItemCreateManyInput = {
 export type ItineraryItemUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
-  destination?: Prisma.StringFieldUpdateOperationsInput | string
-  activity?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -422,13 +427,13 @@ export type ItineraryItemUpdateManyMutationInput = {
 export type ItineraryItemUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
-  destination?: Prisma.StringFieldUpdateOperationsInput | string
-  activity?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
   tripId?: Prisma.StringFieldUpdateOperationsInput | string
+  destinationId?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -443,16 +448,21 @@ export type ItineraryItemOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type ItineraryItemTripIdOrderCompoundUniqueInput = {
+  tripId: string
+  order: number
+}
+
 export type ItineraryItemCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
-  destination?: Prisma.SortOrder
-  activity?: Prisma.SortOrder
   description?: Prisma.SortOrder
   startAt?: Prisma.SortOrder
   endAt?: Prisma.SortOrder
   order?: Prisma.SortOrder
   tripId?: Prisma.SortOrder
+  destinationId?: Prisma.SortOrder
+  activityId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -464,13 +474,13 @@ export type ItineraryItemAvgOrderByAggregateInput = {
 export type ItineraryItemMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
-  destination?: Prisma.SortOrder
-  activity?: Prisma.SortOrder
   description?: Prisma.SortOrder
   startAt?: Prisma.SortOrder
   endAt?: Prisma.SortOrder
   order?: Prisma.SortOrder
   tripId?: Prisma.SortOrder
+  destinationId?: Prisma.SortOrder
+  activityId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -478,13 +488,13 @@ export type ItineraryItemMaxOrderByAggregateInput = {
 export type ItineraryItemMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
-  destination?: Prisma.SortOrder
-  activity?: Prisma.SortOrder
   description?: Prisma.SortOrder
   startAt?: Prisma.SortOrder
   endAt?: Prisma.SortOrder
   order?: Prisma.SortOrder
   tripId?: Prisma.SortOrder
+  destinationId?: Prisma.SortOrder
+  activityId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -535,28 +545,112 @@ export type ItineraryItemUncheckedUpdateManyWithoutTripNestedInput = {
   deleteMany?: Prisma.ItineraryItemScalarWhereInput | Prisma.ItineraryItemScalarWhereInput[]
 }
 
+export type ItineraryItemCreateNestedManyWithoutDestinationInput = {
+  create?: Prisma.XOR<Prisma.ItineraryItemCreateWithoutDestinationInput, Prisma.ItineraryItemUncheckedCreateWithoutDestinationInput> | Prisma.ItineraryItemCreateWithoutDestinationInput[] | Prisma.ItineraryItemUncheckedCreateWithoutDestinationInput[]
+  connectOrCreate?: Prisma.ItineraryItemCreateOrConnectWithoutDestinationInput | Prisma.ItineraryItemCreateOrConnectWithoutDestinationInput[]
+  createMany?: Prisma.ItineraryItemCreateManyDestinationInputEnvelope
+  connect?: Prisma.ItineraryItemWhereUniqueInput | Prisma.ItineraryItemWhereUniqueInput[]
+}
+
+export type ItineraryItemUncheckedCreateNestedManyWithoutDestinationInput = {
+  create?: Prisma.XOR<Prisma.ItineraryItemCreateWithoutDestinationInput, Prisma.ItineraryItemUncheckedCreateWithoutDestinationInput> | Prisma.ItineraryItemCreateWithoutDestinationInput[] | Prisma.ItineraryItemUncheckedCreateWithoutDestinationInput[]
+  connectOrCreate?: Prisma.ItineraryItemCreateOrConnectWithoutDestinationInput | Prisma.ItineraryItemCreateOrConnectWithoutDestinationInput[]
+  createMany?: Prisma.ItineraryItemCreateManyDestinationInputEnvelope
+  connect?: Prisma.ItineraryItemWhereUniqueInput | Prisma.ItineraryItemWhereUniqueInput[]
+}
+
+export type ItineraryItemUpdateManyWithoutDestinationNestedInput = {
+  create?: Prisma.XOR<Prisma.ItineraryItemCreateWithoutDestinationInput, Prisma.ItineraryItemUncheckedCreateWithoutDestinationInput> | Prisma.ItineraryItemCreateWithoutDestinationInput[] | Prisma.ItineraryItemUncheckedCreateWithoutDestinationInput[]
+  connectOrCreate?: Prisma.ItineraryItemCreateOrConnectWithoutDestinationInput | Prisma.ItineraryItemCreateOrConnectWithoutDestinationInput[]
+  upsert?: Prisma.ItineraryItemUpsertWithWhereUniqueWithoutDestinationInput | Prisma.ItineraryItemUpsertWithWhereUniqueWithoutDestinationInput[]
+  createMany?: Prisma.ItineraryItemCreateManyDestinationInputEnvelope
+  set?: Prisma.ItineraryItemWhereUniqueInput | Prisma.ItineraryItemWhereUniqueInput[]
+  disconnect?: Prisma.ItineraryItemWhereUniqueInput | Prisma.ItineraryItemWhereUniqueInput[]
+  delete?: Prisma.ItineraryItemWhereUniqueInput | Prisma.ItineraryItemWhereUniqueInput[]
+  connect?: Prisma.ItineraryItemWhereUniqueInput | Prisma.ItineraryItemWhereUniqueInput[]
+  update?: Prisma.ItineraryItemUpdateWithWhereUniqueWithoutDestinationInput | Prisma.ItineraryItemUpdateWithWhereUniqueWithoutDestinationInput[]
+  updateMany?: Prisma.ItineraryItemUpdateManyWithWhereWithoutDestinationInput | Prisma.ItineraryItemUpdateManyWithWhereWithoutDestinationInput[]
+  deleteMany?: Prisma.ItineraryItemScalarWhereInput | Prisma.ItineraryItemScalarWhereInput[]
+}
+
+export type ItineraryItemUncheckedUpdateManyWithoutDestinationNestedInput = {
+  create?: Prisma.XOR<Prisma.ItineraryItemCreateWithoutDestinationInput, Prisma.ItineraryItemUncheckedCreateWithoutDestinationInput> | Prisma.ItineraryItemCreateWithoutDestinationInput[] | Prisma.ItineraryItemUncheckedCreateWithoutDestinationInput[]
+  connectOrCreate?: Prisma.ItineraryItemCreateOrConnectWithoutDestinationInput | Prisma.ItineraryItemCreateOrConnectWithoutDestinationInput[]
+  upsert?: Prisma.ItineraryItemUpsertWithWhereUniqueWithoutDestinationInput | Prisma.ItineraryItemUpsertWithWhereUniqueWithoutDestinationInput[]
+  createMany?: Prisma.ItineraryItemCreateManyDestinationInputEnvelope
+  set?: Prisma.ItineraryItemWhereUniqueInput | Prisma.ItineraryItemWhereUniqueInput[]
+  disconnect?: Prisma.ItineraryItemWhereUniqueInput | Prisma.ItineraryItemWhereUniqueInput[]
+  delete?: Prisma.ItineraryItemWhereUniqueInput | Prisma.ItineraryItemWhereUniqueInput[]
+  connect?: Prisma.ItineraryItemWhereUniqueInput | Prisma.ItineraryItemWhereUniqueInput[]
+  update?: Prisma.ItineraryItemUpdateWithWhereUniqueWithoutDestinationInput | Prisma.ItineraryItemUpdateWithWhereUniqueWithoutDestinationInput[]
+  updateMany?: Prisma.ItineraryItemUpdateManyWithWhereWithoutDestinationInput | Prisma.ItineraryItemUpdateManyWithWhereWithoutDestinationInput[]
+  deleteMany?: Prisma.ItineraryItemScalarWhereInput | Prisma.ItineraryItemScalarWhereInput[]
+}
+
+export type ItineraryItemCreateNestedManyWithoutActivityInput = {
+  create?: Prisma.XOR<Prisma.ItineraryItemCreateWithoutActivityInput, Prisma.ItineraryItemUncheckedCreateWithoutActivityInput> | Prisma.ItineraryItemCreateWithoutActivityInput[] | Prisma.ItineraryItemUncheckedCreateWithoutActivityInput[]
+  connectOrCreate?: Prisma.ItineraryItemCreateOrConnectWithoutActivityInput | Prisma.ItineraryItemCreateOrConnectWithoutActivityInput[]
+  createMany?: Prisma.ItineraryItemCreateManyActivityInputEnvelope
+  connect?: Prisma.ItineraryItemWhereUniqueInput | Prisma.ItineraryItemWhereUniqueInput[]
+}
+
+export type ItineraryItemUncheckedCreateNestedManyWithoutActivityInput = {
+  create?: Prisma.XOR<Prisma.ItineraryItemCreateWithoutActivityInput, Prisma.ItineraryItemUncheckedCreateWithoutActivityInput> | Prisma.ItineraryItemCreateWithoutActivityInput[] | Prisma.ItineraryItemUncheckedCreateWithoutActivityInput[]
+  connectOrCreate?: Prisma.ItineraryItemCreateOrConnectWithoutActivityInput | Prisma.ItineraryItemCreateOrConnectWithoutActivityInput[]
+  createMany?: Prisma.ItineraryItemCreateManyActivityInputEnvelope
+  connect?: Prisma.ItineraryItemWhereUniqueInput | Prisma.ItineraryItemWhereUniqueInput[]
+}
+
+export type ItineraryItemUpdateManyWithoutActivityNestedInput = {
+  create?: Prisma.XOR<Prisma.ItineraryItemCreateWithoutActivityInput, Prisma.ItineraryItemUncheckedCreateWithoutActivityInput> | Prisma.ItineraryItemCreateWithoutActivityInput[] | Prisma.ItineraryItemUncheckedCreateWithoutActivityInput[]
+  connectOrCreate?: Prisma.ItineraryItemCreateOrConnectWithoutActivityInput | Prisma.ItineraryItemCreateOrConnectWithoutActivityInput[]
+  upsert?: Prisma.ItineraryItemUpsertWithWhereUniqueWithoutActivityInput | Prisma.ItineraryItemUpsertWithWhereUniqueWithoutActivityInput[]
+  createMany?: Prisma.ItineraryItemCreateManyActivityInputEnvelope
+  set?: Prisma.ItineraryItemWhereUniqueInput | Prisma.ItineraryItemWhereUniqueInput[]
+  disconnect?: Prisma.ItineraryItemWhereUniqueInput | Prisma.ItineraryItemWhereUniqueInput[]
+  delete?: Prisma.ItineraryItemWhereUniqueInput | Prisma.ItineraryItemWhereUniqueInput[]
+  connect?: Prisma.ItineraryItemWhereUniqueInput | Prisma.ItineraryItemWhereUniqueInput[]
+  update?: Prisma.ItineraryItemUpdateWithWhereUniqueWithoutActivityInput | Prisma.ItineraryItemUpdateWithWhereUniqueWithoutActivityInput[]
+  updateMany?: Prisma.ItineraryItemUpdateManyWithWhereWithoutActivityInput | Prisma.ItineraryItemUpdateManyWithWhereWithoutActivityInput[]
+  deleteMany?: Prisma.ItineraryItemScalarWhereInput | Prisma.ItineraryItemScalarWhereInput[]
+}
+
+export type ItineraryItemUncheckedUpdateManyWithoutActivityNestedInput = {
+  create?: Prisma.XOR<Prisma.ItineraryItemCreateWithoutActivityInput, Prisma.ItineraryItemUncheckedCreateWithoutActivityInput> | Prisma.ItineraryItemCreateWithoutActivityInput[] | Prisma.ItineraryItemUncheckedCreateWithoutActivityInput[]
+  connectOrCreate?: Prisma.ItineraryItemCreateOrConnectWithoutActivityInput | Prisma.ItineraryItemCreateOrConnectWithoutActivityInput[]
+  upsert?: Prisma.ItineraryItemUpsertWithWhereUniqueWithoutActivityInput | Prisma.ItineraryItemUpsertWithWhereUniqueWithoutActivityInput[]
+  createMany?: Prisma.ItineraryItemCreateManyActivityInputEnvelope
+  set?: Prisma.ItineraryItemWhereUniqueInput | Prisma.ItineraryItemWhereUniqueInput[]
+  disconnect?: Prisma.ItineraryItemWhereUniqueInput | Prisma.ItineraryItemWhereUniqueInput[]
+  delete?: Prisma.ItineraryItemWhereUniqueInput | Prisma.ItineraryItemWhereUniqueInput[]
+  connect?: Prisma.ItineraryItemWhereUniqueInput | Prisma.ItineraryItemWhereUniqueInput[]
+  update?: Prisma.ItineraryItemUpdateWithWhereUniqueWithoutActivityInput | Prisma.ItineraryItemUpdateWithWhereUniqueWithoutActivityInput[]
+  updateMany?: Prisma.ItineraryItemUpdateManyWithWhereWithoutActivityInput | Prisma.ItineraryItemUpdateManyWithWhereWithoutActivityInput[]
+  deleteMany?: Prisma.ItineraryItemScalarWhereInput | Prisma.ItineraryItemScalarWhereInput[]
+}
+
 export type ItineraryItemCreateWithoutTripInput = {
   id?: string
   title: string
-  destination: string
-  activity: string
   description?: string | null
   startAt: Date | string
   endAt: Date | string
   order: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  destination: Prisma.DestinationCreateNestedOneWithoutItineraryItemInput
+  activity: Prisma.ActivityCreateNestedOneWithoutItineraryItemInput
 }
 
 export type ItineraryItemUncheckedCreateWithoutTripInput = {
   id?: string
   title: string
-  destination: string
-  activity: string
   description?: string | null
   startAt: Date | string
   endAt: Date | string
   order: number
+  destinationId: string
+  activityId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -593,26 +687,130 @@ export type ItineraryItemScalarWhereInput = {
   NOT?: Prisma.ItineraryItemScalarWhereInput | Prisma.ItineraryItemScalarWhereInput[]
   id?: Prisma.UuidFilter<"ItineraryItem"> | string
   title?: Prisma.StringFilter<"ItineraryItem"> | string
-  destination?: Prisma.StringFilter<"ItineraryItem"> | string
-  activity?: Prisma.StringFilter<"ItineraryItem"> | string
   description?: Prisma.StringNullableFilter<"ItineraryItem"> | string | null
   startAt?: Prisma.DateTimeFilter<"ItineraryItem"> | Date | string
   endAt?: Prisma.DateTimeFilter<"ItineraryItem"> | Date | string
   order?: Prisma.IntFilter<"ItineraryItem"> | number
   tripId?: Prisma.UuidFilter<"ItineraryItem"> | string
+  destinationId?: Prisma.UuidFilter<"ItineraryItem"> | string
+  activityId?: Prisma.UuidFilter<"ItineraryItem"> | string
   createdAt?: Prisma.DateTimeFilter<"ItineraryItem"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ItineraryItem"> | Date | string
+}
+
+export type ItineraryItemCreateWithoutDestinationInput = {
+  id?: string
+  title: string
+  description?: string | null
+  startAt: Date | string
+  endAt: Date | string
+  order: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  trip: Prisma.TripCreateNestedOneWithoutItineraryItemsInput
+  activity: Prisma.ActivityCreateNestedOneWithoutItineraryItemInput
+}
+
+export type ItineraryItemUncheckedCreateWithoutDestinationInput = {
+  id?: string
+  title: string
+  description?: string | null
+  startAt: Date | string
+  endAt: Date | string
+  order: number
+  tripId: string
+  activityId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ItineraryItemCreateOrConnectWithoutDestinationInput = {
+  where: Prisma.ItineraryItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ItineraryItemCreateWithoutDestinationInput, Prisma.ItineraryItemUncheckedCreateWithoutDestinationInput>
+}
+
+export type ItineraryItemCreateManyDestinationInputEnvelope = {
+  data: Prisma.ItineraryItemCreateManyDestinationInput | Prisma.ItineraryItemCreateManyDestinationInput[]
+  skipDuplicates?: boolean
+}
+
+export type ItineraryItemUpsertWithWhereUniqueWithoutDestinationInput = {
+  where: Prisma.ItineraryItemWhereUniqueInput
+  update: Prisma.XOR<Prisma.ItineraryItemUpdateWithoutDestinationInput, Prisma.ItineraryItemUncheckedUpdateWithoutDestinationInput>
+  create: Prisma.XOR<Prisma.ItineraryItemCreateWithoutDestinationInput, Prisma.ItineraryItemUncheckedCreateWithoutDestinationInput>
+}
+
+export type ItineraryItemUpdateWithWhereUniqueWithoutDestinationInput = {
+  where: Prisma.ItineraryItemWhereUniqueInput
+  data: Prisma.XOR<Prisma.ItineraryItemUpdateWithoutDestinationInput, Prisma.ItineraryItemUncheckedUpdateWithoutDestinationInput>
+}
+
+export type ItineraryItemUpdateManyWithWhereWithoutDestinationInput = {
+  where: Prisma.ItineraryItemScalarWhereInput
+  data: Prisma.XOR<Prisma.ItineraryItemUpdateManyMutationInput, Prisma.ItineraryItemUncheckedUpdateManyWithoutDestinationInput>
+}
+
+export type ItineraryItemCreateWithoutActivityInput = {
+  id?: string
+  title: string
+  description?: string | null
+  startAt: Date | string
+  endAt: Date | string
+  order: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  trip: Prisma.TripCreateNestedOneWithoutItineraryItemsInput
+  destination: Prisma.DestinationCreateNestedOneWithoutItineraryItemInput
+}
+
+export type ItineraryItemUncheckedCreateWithoutActivityInput = {
+  id?: string
+  title: string
+  description?: string | null
+  startAt: Date | string
+  endAt: Date | string
+  order: number
+  tripId: string
+  destinationId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ItineraryItemCreateOrConnectWithoutActivityInput = {
+  where: Prisma.ItineraryItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ItineraryItemCreateWithoutActivityInput, Prisma.ItineraryItemUncheckedCreateWithoutActivityInput>
+}
+
+export type ItineraryItemCreateManyActivityInputEnvelope = {
+  data: Prisma.ItineraryItemCreateManyActivityInput | Prisma.ItineraryItemCreateManyActivityInput[]
+  skipDuplicates?: boolean
+}
+
+export type ItineraryItemUpsertWithWhereUniqueWithoutActivityInput = {
+  where: Prisma.ItineraryItemWhereUniqueInput
+  update: Prisma.XOR<Prisma.ItineraryItemUpdateWithoutActivityInput, Prisma.ItineraryItemUncheckedUpdateWithoutActivityInput>
+  create: Prisma.XOR<Prisma.ItineraryItemCreateWithoutActivityInput, Prisma.ItineraryItemUncheckedCreateWithoutActivityInput>
+}
+
+export type ItineraryItemUpdateWithWhereUniqueWithoutActivityInput = {
+  where: Prisma.ItineraryItemWhereUniqueInput
+  data: Prisma.XOR<Prisma.ItineraryItemUpdateWithoutActivityInput, Prisma.ItineraryItemUncheckedUpdateWithoutActivityInput>
+}
+
+export type ItineraryItemUpdateManyWithWhereWithoutActivityInput = {
+  where: Prisma.ItineraryItemScalarWhereInput
+  data: Prisma.XOR<Prisma.ItineraryItemUpdateManyMutationInput, Prisma.ItineraryItemUncheckedUpdateManyWithoutActivityInput>
 }
 
 export type ItineraryItemCreateManyTripInput = {
   id?: string
   title: string
-  destination: string
-  activity: string
   description?: string | null
   startAt: Date | string
   endAt: Date | string
   order: number
+  destinationId: string
+  activityId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -620,25 +818,25 @@ export type ItineraryItemCreateManyTripInput = {
 export type ItineraryItemUpdateWithoutTripInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
-  destination?: Prisma.StringFieldUpdateOperationsInput | string
-  activity?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  destination?: Prisma.DestinationUpdateOneRequiredWithoutItineraryItemNestedInput
+  activity?: Prisma.ActivityUpdateOneRequiredWithoutItineraryItemNestedInput
 }
 
 export type ItineraryItemUncheckedUpdateWithoutTripInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
-  destination?: Prisma.StringFieldUpdateOperationsInput | string
-  activity?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
+  destinationId?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -646,12 +844,116 @@ export type ItineraryItemUncheckedUpdateWithoutTripInput = {
 export type ItineraryItemUncheckedUpdateManyWithoutTripInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
-  destination?: Prisma.StringFieldUpdateOperationsInput | string
-  activity?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
+  destinationId?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ItineraryItemCreateManyDestinationInput = {
+  id?: string
+  title: string
+  description?: string | null
+  startAt: Date | string
+  endAt: Date | string
+  order: number
+  tripId: string
+  activityId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ItineraryItemUpdateWithoutDestinationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  trip?: Prisma.TripUpdateOneRequiredWithoutItineraryItemsNestedInput
+  activity?: Prisma.ActivityUpdateOneRequiredWithoutItineraryItemNestedInput
+}
+
+export type ItineraryItemUncheckedUpdateWithoutDestinationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  tripId?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ItineraryItemUncheckedUpdateManyWithoutDestinationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  tripId?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ItineraryItemCreateManyActivityInput = {
+  id?: string
+  title: string
+  description?: string | null
+  startAt: Date | string
+  endAt: Date | string
+  order: number
+  tripId: string
+  destinationId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ItineraryItemUpdateWithoutActivityInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  trip?: Prisma.TripUpdateOneRequiredWithoutItineraryItemsNestedInput
+  destination?: Prisma.DestinationUpdateOneRequiredWithoutItineraryItemNestedInput
+}
+
+export type ItineraryItemUncheckedUpdateWithoutActivityInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  tripId?: Prisma.StringFieldUpdateOperationsInput | string
+  destinationId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ItineraryItemUncheckedUpdateManyWithoutActivityInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  tripId?: Prisma.StringFieldUpdateOperationsInput | string
+  destinationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -661,88 +963,102 @@ export type ItineraryItemUncheckedUpdateManyWithoutTripInput = {
 export type ItineraryItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   title?: boolean
-  destination?: boolean
-  activity?: boolean
   description?: boolean
   startAt?: boolean
   endAt?: boolean
   order?: boolean
   tripId?: boolean
+  destinationId?: boolean
+  activityId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   trip?: boolean | Prisma.TripDefaultArgs<ExtArgs>
+  destination?: boolean | Prisma.DestinationDefaultArgs<ExtArgs>
+  activity?: boolean | Prisma.ActivityDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["itineraryItem"]>
 
 export type ItineraryItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   title?: boolean
-  destination?: boolean
-  activity?: boolean
   description?: boolean
   startAt?: boolean
   endAt?: boolean
   order?: boolean
   tripId?: boolean
+  destinationId?: boolean
+  activityId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   trip?: boolean | Prisma.TripDefaultArgs<ExtArgs>
+  destination?: boolean | Prisma.DestinationDefaultArgs<ExtArgs>
+  activity?: boolean | Prisma.ActivityDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["itineraryItem"]>
 
 export type ItineraryItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   title?: boolean
-  destination?: boolean
-  activity?: boolean
   description?: boolean
   startAt?: boolean
   endAt?: boolean
   order?: boolean
   tripId?: boolean
+  destinationId?: boolean
+  activityId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   trip?: boolean | Prisma.TripDefaultArgs<ExtArgs>
+  destination?: boolean | Prisma.DestinationDefaultArgs<ExtArgs>
+  activity?: boolean | Prisma.ActivityDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["itineraryItem"]>
 
 export type ItineraryItemSelectScalar = {
   id?: boolean
   title?: boolean
-  destination?: boolean
-  activity?: boolean
   description?: boolean
   startAt?: boolean
   endAt?: boolean
   order?: boolean
   tripId?: boolean
+  destinationId?: boolean
+  activityId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ItineraryItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "destination" | "activity" | "description" | "startAt" | "endAt" | "order" | "tripId" | "createdAt" | "updatedAt", ExtArgs["result"]["itineraryItem"]>
+export type ItineraryItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "startAt" | "endAt" | "order" | "tripId" | "destinationId" | "activityId" | "createdAt" | "updatedAt", ExtArgs["result"]["itineraryItem"]>
 export type ItineraryItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   trip?: boolean | Prisma.TripDefaultArgs<ExtArgs>
+  destination?: boolean | Prisma.DestinationDefaultArgs<ExtArgs>
+  activity?: boolean | Prisma.ActivityDefaultArgs<ExtArgs>
 }
 export type ItineraryItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   trip?: boolean | Prisma.TripDefaultArgs<ExtArgs>
+  destination?: boolean | Prisma.DestinationDefaultArgs<ExtArgs>
+  activity?: boolean | Prisma.ActivityDefaultArgs<ExtArgs>
 }
 export type ItineraryItemIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   trip?: boolean | Prisma.TripDefaultArgs<ExtArgs>
+  destination?: boolean | Prisma.DestinationDefaultArgs<ExtArgs>
+  activity?: boolean | Prisma.ActivityDefaultArgs<ExtArgs>
 }
 
 export type $ItineraryItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ItineraryItem"
   objects: {
     trip: Prisma.$TripPayload<ExtArgs>
+    destination: Prisma.$DestinationPayload<ExtArgs>
+    activity: Prisma.$ActivityPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     title: string
-    destination: string
-    activity: string
     description: string | null
     startAt: Date
     endAt: Date
     order: number
     tripId: string
+    destinationId: string
+    activityId: string
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["itineraryItem"]>
@@ -1140,6 +1456,8 @@ readonly fields: ItineraryItemFieldRefs;
 export interface Prisma__ItineraryItemClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   trip<T extends Prisma.TripDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TripDefaultArgs<ExtArgs>>): Prisma.Prisma__TripClient<runtime.Types.Result.GetResult<Prisma.$TripPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  destination<T extends Prisma.DestinationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DestinationDefaultArgs<ExtArgs>>): Prisma.Prisma__DestinationClient<runtime.Types.Result.GetResult<Prisma.$DestinationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  activity<T extends Prisma.ActivityDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ActivityDefaultArgs<ExtArgs>>): Prisma.Prisma__ActivityClient<runtime.Types.Result.GetResult<Prisma.$ActivityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1171,13 +1489,13 @@ export interface Prisma__ItineraryItemClient<T, Null = never, ExtArgs extends ru
 export interface ItineraryItemFieldRefs {
   readonly id: Prisma.FieldRef<"ItineraryItem", 'String'>
   readonly title: Prisma.FieldRef<"ItineraryItem", 'String'>
-  readonly destination: Prisma.FieldRef<"ItineraryItem", 'String'>
-  readonly activity: Prisma.FieldRef<"ItineraryItem", 'String'>
   readonly description: Prisma.FieldRef<"ItineraryItem", 'String'>
   readonly startAt: Prisma.FieldRef<"ItineraryItem", 'DateTime'>
   readonly endAt: Prisma.FieldRef<"ItineraryItem", 'DateTime'>
   readonly order: Prisma.FieldRef<"ItineraryItem", 'Int'>
   readonly tripId: Prisma.FieldRef<"ItineraryItem", 'String'>
+  readonly destinationId: Prisma.FieldRef<"ItineraryItem", 'String'>
+  readonly activityId: Prisma.FieldRef<"ItineraryItem", 'String'>
   readonly createdAt: Prisma.FieldRef<"ItineraryItem", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ItineraryItem", 'DateTime'>
 }
