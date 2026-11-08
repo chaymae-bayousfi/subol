@@ -23,11 +23,11 @@ export function ConversationsList({
           />
         ))}
 
-        {conversations.length === 0 && (
+        {/* {conversations.length === 0 && (
           <p className="px-3 py-8 text-center text-sm text-muted-foreground">
             No conversations yet.
           </p>
-        )}
+        )} */}
       </div>
     </div>
   );

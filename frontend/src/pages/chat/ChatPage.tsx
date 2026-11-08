@@ -10,7 +10,7 @@ import type { Conversation } from "./components/ConversationItem";
 import { formatTime } from "./utils";
 
 const API_URL = "http://localhost:3000";
-const MY_ID = "14ef43b2-78ce-40d6-b8e2-b481d6e2f8a3";
+const MY_ID = "390947e8-0fe3-4907-8bf8-dbd13201d46f";
 
 interface ApiConversation {
   id: string;
@@ -46,6 +46,7 @@ interface RightSideProps {
   messages: ApiMessage[];
   isLoading: boolean;
   error: string;
+  onSend: (content: string) => void | Promise<void>;
 }
 
 function Left_side({
@@ -88,6 +89,7 @@ function Right_side({
   messages,
   isLoading,
   error,
+  onSend
 }: RightSideProps) {
   if (!conversation)
     return (
@@ -124,7 +126,7 @@ function Right_side({
       </div>
 
       <div className="border-t border-white/10 bg-white/5 p-4">
-        <InputBasic />
+        <InputBasic onSend={onSend}/>
       </div>
     </main>
   );
@@ -142,6 +144,36 @@ export default function ChatPage() {
   // Message loading and error
   const [isMessagesLoading, setIsMessagesLoading] = useState(false);
   const [messagesError, setMessagesError] = useState("");
+
+
+  async function handleSendMessage(content: string) {
+  if (!selectedId) return;
+
+  const response = await fetch(
+    `${API_URL}/conversations/${selectedId}/messages`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-user-id": MY_ID,
+      },
+      body: JSON.stringify({
+        content: content,
+      }),
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to send message");
+  }
+
+  const newMessage: ApiMessage = await response.json();
+
+  setMessages((prevMessages) => [
+    ...prevMessages,
+    newMessage,
+  ]);
+}
 
   // Load conversations when the page appears
   useEffect(() => {
@@ -270,6 +302,7 @@ export default function ChatPage() {
           messages={messages}
           isLoading={isMessagesLoading}
           error={messagesError}
+          onSend={handleSendMessage}
         />
       </div>
     </div>
