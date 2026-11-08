@@ -9,14 +9,14 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
 
 @Module({
     imports: [PrismaModule,
-        ConfigModule,
+        ConfigModule.forRoot(),
         JwtModule.registerAsync({
             imports: [ConfigModule],
             inject: [ConfigService],
             useFactory: (config: ConfigService) => ({
                 secret: config.getOrThrow<string>('JWT_SECRET'),
                 signOptions: {
-                    expiresIn: '1d',
+                    expiresIn: '15m',
                 },
             }),
         }),

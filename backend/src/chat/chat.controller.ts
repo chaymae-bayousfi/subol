@@ -22,12 +22,11 @@ export class ChatController {
   }
 
 
-  // @Post('conversations/:id/image')
+
 
 }
 
 
 
-//
 
 

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import registerImage from "@/images/register_img.png";
 
 import AuthLayout from "./components/AuthLayout";
@@ -7,7 +7,7 @@ import GoogleAuthButton from "./components/GoogleAuthButton";
 import PasswordStrength from "./components/PasswordStrength";
 import AuthInpute from "./components/AuthInput";
 
-import { ArrowRight,UserRoundCheck,  AtSign, Mail, LockKeyhole} from 'lucide-react';
+import { ArrowRight,UserRoundCheck,  AtSign, Mail, LockKeyhole, Info, X} from 'lucide-react';
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 
@@ -21,6 +21,7 @@ type RegisterForm = {
 }
 export default function RegisterPage(){
 
+   const navigate = useNavigate();
    const [form, setForm] = useState<RegisterForm>({
       firstName: "",
       lastName: "",
@@ -35,6 +36,8 @@ export default function RegisterPage(){
    const [errors, setErrors] = useState<
       Partial<Record<keyof RegisterForm | "terms", string>>
    >({});
+   const [authError, setAuthError] = useState("");
+   const [isLoading, setIsLoading] = useState(false);
 
    function updateField(field: keyof RegisterForm, value: string){
       setForm((previous) => ({
@@ -46,12 +49,15 @@ export default function RegisterPage(){
          ...previous,
          [field]: undefined,
       }));
+
+      setAuthError("");
    }
-   function handelSubmit(event: FormEvent<HTMLFormElement>){
+
+   async function handelSubmit(event: FormEvent<HTMLFormElement>){
       event.preventDefault();
 
       const newErrors: typeof errors = {};
-
+      
       if(!form.firstName.trim())
          newErrors.firstName="Fisrt name is required";
 
@@ -60,7 +66,7 @@ export default function RegisterPage(){
       
       if(!form.userName.trim())
          newErrors.userName="Username is required";
-
+      
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
          newErrors.email="Enter a valid email address";
 
@@ -72,19 +78,56 @@ export default function RegisterPage(){
       
       if(!acceptedTerms)
          newErrors.terms = "You must accept the terms";
-
+      
       setErrors(newErrors);
-
+      
       if(Object.keys(newErrors).length > 0)
          return;
 
-      //handel in backend
-      console.log("Registration form is valid");
+      const registerData = {
+         email: form.email,
+         password: form.password,
+         firstName: form.firstName,
+         lastName: form.lastName,
+         userName: form.userName,
+      };
+      
+      setAuthError("");
+      setIsLoading(true);
+      try {
+         const response = await fetch("http://localhost:3000/auth/register", {
+            method: "POST",
+            headers: {
+               "content-type": "application/json",
+            },
+            credentials: "include",
+            body: JSON.stringify(registerData),
+         });
+         console.log("status: ",response.status);
+
+         const data = await response.json();
+         if(!response.ok){
+            setAuthError(
+               Array.isArray(data.message)
+                  ? data.message.join(", ")
+                  : data.message || "Registration failed. Please try again."
+            );
+            return;
+         }
+
+         navigate("/login", {replace: true});
+      } catch (error){
+         console.error("error connecting to backend: ", error);
+         setAuthError("Unable to connect to the server. Please try again.");
+      } finally {
+         setIsLoading(false);
+      }
    }
 
    function handelGoogleRegister(){
       console.log("Google registration clicked");//a modifiere
    }
+
     return (
        <AuthLayout 
        imageSrc={registerImage}
@@ -123,6 +166,28 @@ export default function RegisterPage(){
                <div className="h-px flex-1 bg-[#303b33]" />
             </div>
 
+            {authError && (
+            <div className="mb-6 flex items-start gap-3 rounded-lg border border-[#75482c] bg-[#41291c] px-4 py-3 text-[#f3b38c]">
+               <Info size={19} className="mt-0.5 shrink-0" />
+
+               <div className="flex-1">
+                  <p className="text-sm font-semibold">
+                  Registration Notice
+                  </p>
+                  <p className="mt-1 text-sm">
+                  {authError}
+                  </p>
+               </div>
+
+               <button
+                  type="button"
+                  onClick={() => setAuthError("")}
+                  className="text-[#f3b38c] hover:text-white"
+               >
+                  <X size={18} />
+               </button>
+            </div>
+            )}
             <form onSubmit={handelSubmit} noValidate className="space-y-5">
                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 ">
                   <AuthInpute 
@@ -201,7 +266,7 @@ export default function RegisterPage(){
                   <Checkbox
                      id="register-terms"
                      checked={acceptedTerms}
-                     onCheckedChange={(checked) =>{
+                     onCheckedChange={(checked: boolean | "indeterminate") =>{
                         setAcceptedTerms(checked===true);
                         setErrors((previous)=>({
                            ...previous,
@@ -229,9 +294,13 @@ export default function RegisterPage(){
                      </p>
                   )}
 
-               <Button type="submit" className="h-14 w-full rounded-lg bg-[#204b32] font-semibold uppercase tracking-wide text-[#e7efe9] hover:bg-[#2c6343]">
-                  Create Account
-                  <ArrowRight size={17} />
+               <Button 
+                  type="submit"
+                  disabled= {isLoading}
+                  className="h-14 w-full rounded-lg bg-[#204b32] font-semibold uppercase tracking-wide text-[#e7efe9] hover:bg-[#2c6343]"
+               >
+                  {isLoading ? "Creating account..." : "Create Account"}
+                  {!isLoading && <ArrowRight size={17} />}
                </Button>
             </form>
 

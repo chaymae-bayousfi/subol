@@ -83,6 +83,18 @@ model Role {
   users User[]
 }
 
+model Session {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+@@index([userId])////??
+}
+
 model User {
   id           String    @id @default(uuid()) @db.Uuid
   email        String    @unique
@@ -96,6 +108,7 @@ model User {
 
   role               Role              @relation(fields: [roleId], references: [id])
   profile            Profile?
+  session       Session[]
   createdTrips       Trip[]            @relation("TripCreator")
   tripParticipations TripParticipant[]
 

@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 import path from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
+import * as bcrypt from 'bcrypt';
 
 dotenv.config({
   path: path.resolve(process.cwd(), '../.env'),
@@ -238,3 +239,4 @@ main().catch((error) => {
   console.error('Seed failed:', error);
   process.exitCode = 1;
 });
+

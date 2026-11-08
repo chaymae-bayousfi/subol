@@ -5,8 +5,7 @@ import { LoginDto } from "./dto/login.dto";
 import { PrismaService } from "../prisma/prisma.service";
 import * as bcrypt from 'bcrypt';
 import { JwtService } from "@nestjs/jwt";
-
-
+import { randomBytes, createHash } from "node:crypto";
 
 @Injectable()
 export class AuthService {
@@ -98,14 +97,124 @@ export class AuthService {
             throw new UnauthorizedException('Invalide credentials');
         }
 
+        //accessToken
         const payload = {
             sub: user.id,
         };
         const accessToken = await this.jwtService.signAsync(payload);
 
+        //refreshToken
+        const refreshToken = randomBytes(32).toString("hex");
+        const tokenHash = createHash("sha256").update(refreshToken).digest("hex");
+        const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+        await this.prisma.session.create({
+            data: {
+                userId: user.id,
+                tokenHash,
+                expiresAt,
+            },
+        });
+
         return {
             message: 'Login successful',
             access_token: accessToken,
+            refreshToken,
         };
+    }
+
+    async refresh(refreshToken: string){
+        if(!refreshToken)
+            throw new UnauthorizedException('Redresh token missing');
+
+        const tokenHash = createHash("sha256").update(refreshToken).digest("hex");
+
+        const session = await this.prisma.session.findFirst({
+            where: {
+                tokenHash,
+                expiresAt: {
+                    gt: new Date(),
+                },
+            },
+            include: {
+                user: true,
+            },
+        });
+
+        if(!session || !session.user.isActive){
+            throw new UnauthorizedException('Invalid or expired refresh token');
+        }
+
+        const accessToken = await this.jwtService.signAsync({
+            sub: session.user.id,
+        });
+
+        const newRefreshToken = randomBytes(32).toString("hex");
+        const newTokenHash = createHash("sha256").update(newRefreshToken).digest("hex");
+        const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+        const updated = await this.prisma.session.updateMany({
+            where: {
+                id: session.id,
+                tokenHash,
+                expiresAt: {
+                    gt: new Date(),
+                },
+            },
+            data: {
+               tokenHash: newTokenHash,
+               expiresAt,
+            },
+        });
+
+        if(updated.count !== 1){
+            throw new UnauthorizedException('Refresh token already used or expired');
+        }
+        return {
+            access_token: accessToken,
+            refresh_token: newRefreshToken,
+        };
+    }
+
+    async logout(refreshToken: string){
+        if (!refreshToken)
+            return ;
+
+        const tokenHash = createHash("sha256").update(refreshToken).digest("hex");
+
+        await this.prisma.session.deleteMany({
+            where: {
+                tokenHash,
+            },
+        });
+    }
+
+    async getMe(userId: string){
+        const user = await this.prisma.user.findUnique({
+            where: {
+                id: userId,
+            },
+            select: {
+                id: true,
+                email: true,
+                isActive: true,
+                role: {
+                    select: {
+                        name: true,
+                    },
+                },
+                profile: {
+                    select: {
+                        firstName: true,
+                        lastName: true,
+                        userName: true,
+                        avatarUrl: true,
+                    },
+                },
+            },
+        });
+
+        if(!user || !user.isActive)
+            throw new UnauthorizedException('User not found or inactive');
+
+        return user;
     }
 }
