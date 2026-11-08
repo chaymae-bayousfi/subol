@@ -174,7 +174,53 @@ model TripParticipant {
   @@id([userId, tripId])
   @@index([tripId])
 }
+//hajarr
 
+
+model Destination{
+  id String @id @default(uuid()) @db.Uuid
+  name String
+  description String @db.Text
+  region String
+  location String?
+  latitude Float?
+  longitude Float?
+  difficulty TripDifficulty?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  createdBy String? @db.Uuid
+  season String?
+  category String?
+  duration String?
+  images DestinationImage[]
+  activities DestinationActivity[]
+}
+
+model Activity{
+  id String @id @default(uuid()) @db.Uuid
+  name String
+  description String? @db.Text
+  difficulty TripDifficulty?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  destinations  DestinationActivity[]
+}
+model DestinationActivity{
+  destinationId String @db.Uuid
+  activityId String @db.Uuid
+  activity Activity @relation(fields: [activityId], references: [id])
+  destination Destination @relation(fields: [destinationId], references: [id]) 
+  @@id([destinationId, activityId])
+}
+
+model DestinationImage{
+  id String @id @default(uuid()) @db.Uuid
+  url String
+  destinationId String @db.Uuid
+  destination Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+//
 model Friendship {
   id         String           @id @default(uuid()) @db.Uuid
   senderId   String           @db.Uuid
