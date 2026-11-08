@@ -15,7 +15,7 @@ export default function GuideCard({ guide, onClick }: GuideCardProps) {
                   <p className="text-gray-400 text-sm">
                         {guide.summary}
                   </p>
-                  <p className="text-emerald-400 text-sm mt-4">
+                  <p className="text-orange-300 text-sm mt-4">
                         View Guide →
                   </p>
             </div>
