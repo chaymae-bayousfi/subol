@@ -10,7 +10,7 @@ function headsection() {
         <div className="mx-auto w-full max-w-6xl">
             <div className="max-w-4xl">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-xs font-medium uppercase tracking-[0.18em] text-stone-200 backdrop-blur-sm">
-                <HeartPulse size={15} className="text-orange-300" />
+                <HeartPulse size={15} className="text-lime-800" />
                 Be prepared for the unexpected.
             </div>
                 <div className="p-6">

@@ -21,3 +21,7 @@ export default function GuideCard({ guide, onClick }: GuideCardProps) {
         </div>
     );
 }
+
+{/* <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-[#282e29] text-[#a8c9b2]">
+                  <Icon size={28} strokeWidth={1.8} />
+                </div> */}
