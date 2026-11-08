@@ -27,13 +27,38 @@ export class FilesController {
 			 'text/plain',]),
 		)
 	addFile(@Param('postId') postId: string,@UploadedFile() file : Express.Multer.File,
-	 @Req() request: AuthenticatedRequest) {
+	@Req() request: AuthenticatedRequest) {
 
 		if (!file)
 		{
 			throw new BadRequestException('Please select a file');
 		}
 		return this.filesService.uploadFile(postId ,request.user!.id , file);
+	}
+
+	@Patch(':fileId')
+	@UseInterceptors(
+		createFileInterceptor('posts',
+			['image/jpeg',
+			'image/png',
+			'image/webp',
+			'application/pdf',
+			 'text/plain',])
+		)
+	upateFile(@Param('fileId') fileId : string, @Param('postId') postId: string,@UploadedFile() file : Express.Multer.File,
+		@Req() request: AuthenticatedRequest)
+	{
+			if (!file)
+			{
+				throw new BadRequestException('Please select a file');
+			}
+			return this.filesService.updateFile(postId, fileId, file, request.user!.id);
+	}
+
+	@Delete(':fileId')
+	removeFile(@Param('fileId') fileId : string, @Param('postId') postId: string,@Req() request: AuthenticatedRequest)
+	{
+		return this.filesService.removeFileOfPost(fileId, postId, request.user!.id);
 	}
 
 }

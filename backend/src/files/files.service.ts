@@ -2,7 +2,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { Injectable, ForbiddenException, NotFoundException, BadRequestException} from '@nestjs/common';
 import { unlink } from 'fs/promises';
 import {readFile } from 'fs/promises';
-import {extname } from 'path';
+import {basename, extname, join } from 'path';
 
 
 @Injectable()
@@ -10,6 +10,15 @@ export class FilesService {
 
 	constructor(private readonly prisma : PrismaService) {}
 
+		private getFullPath(storagePath : string) : string {
+			if (!storagePath.startsWith('/uploads/destinations/'))
+			{
+				throw new BadRequestException('Invalid destination path');
+			}
+			const filename = basename(storagePath);
+
+			return join(process.cwd(), 'uploads', 'destinations', filename);
+		}
 	private async removeFile(filePath : string)
 	{
 		try{
@@ -93,18 +102,6 @@ export class FilesService {
 			select : {
 				id : true,
 				authorId : true,
-				trip : {
-					select : {
-						id : true,
-						creatorId : true,
-					},
-				},
-				community : {
-					select : {
-						id : true,
-						creatorId : true,
-					},
-				},
 			},
 		});
 
@@ -161,4 +158,153 @@ export class FilesService {
 		}
 	}
 
+
+
+	async	updateFile(postId : string, fileId : string, file : Express.Multer.File, requesterId : string)
+	{
+		let verifiedMimeType : string;
+
+		try{
+			verifiedMimeType = await this.validateFileSignature(file);
+		}
+		catch(error)
+		{
+			await this.removeFile(file.path);
+			throw error;
+		}
+		let oldFilePath;
+		let updated;
+		try{
+			const post = await this.prisma.post.findUnique(
+			{
+				where : {id : postId},
+				select : {
+					id : true,
+					authorId : true,
+				},
+			});
+
+			if (!post)
+			{
+				throw new NotFoundException('Post  not found');
+			}
+			if (post.authorId !== requesterId)
+			{
+				throw new ForbiddenException('Only the post owner can update files to a his post');
+			}
+
+			const oldFile = await this.prisma.file.findFirst(
+				{
+					where : {
+						postId : postId,
+						id : fileId,
+					},
+				});
+			if (!oldFile)
+			{
+				throw new NotFoundException('File not Found');
+			}
+
+			oldFilePath = this.getFullPath(oldFile.storagePath);
+
+			updated = await this.prisma.file.update({
+				where : {
+					id : fileId,
+				},
+					data :{
+						originalName : file.originalname,
+						storedName : file.filename,
+						storagePath : `/uploads/posts/${file.filename}`,
+						mimeType : verifiedMimeType,
+						fileSize : file.size,
+						uploaderId : requesterId,
+						postId : postId,
+					},
+					select :{
+						id : true,
+						originalName : true,
+						fileSize : true,
+						postId : true,
+						uploaderId : true,
+					},
+			});
+		}
+		catch(error)
+		{
+			await this.removeFile(file.path);
+			throw error;
+		}
+
+		try {
+			await this.removeFile(oldFilePath);
+		}
+		catch(error)
+		{
+			console.error('Could not delete the old file: ', error);
+		}
+		return ({
+			message : 'File updated successfully',
+			updated,
+		});
+	}
+
+
+	async removeFileOfPost(fileId : string , postId : string , requesterId : string)
+	{
+		const post = await this.prisma.post.findUnique(
+		{
+			where : {id : postId},
+			select : {
+				id : true,
+				authorId : true,
+				trip : {
+					select : {
+						id : true,
+						creatorId : true,
+					},
+				},
+				community : {
+					select : {
+						id : true,
+						creatorId : true,
+					},
+				},
+			},
+		});
+
+		if (!post)
+		{
+			throw new NotFoundException('Post  not found');
+		}
+		if (post.authorId !== requesterId)
+		{
+			throw new ForbiddenException('Only the post owner can upload files to a his post');
+		}
+
+		const file = await this.prisma.file.findFirst(
+			{
+				where : {
+					postId : postId,
+					id : fileId,
+				},
+			});
+		if (!file)
+		{
+			throw new NotFoundException('File not Found');
+		}
+
+		const filePath = this.getFullPath(file.storagePath);
+		await this.prisma.file.delete({where : {id : fileId}});
+		try {
+			await this.removeFile(filePath);
+		}
+		catch(error)
+		{
+			console.error('Could not delete the old file: ', error);
+		}
+
+		return ({
+			message : 'file removed successfully',
+		});
+	}
 }

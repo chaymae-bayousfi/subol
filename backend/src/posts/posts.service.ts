@@ -111,8 +111,8 @@ export class PostsService {
 	}
 
 
-	async getPersonalPosts(requesterId : string){
-
+	async getPersonalPosts(requesterId : string)
+	{
 		return this.prisma.post.findMany({
 			where : {
 				authorId : requesterId,
