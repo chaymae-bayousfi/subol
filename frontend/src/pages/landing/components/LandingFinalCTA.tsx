@@ -10,10 +10,26 @@ export default function LandingFinalCTA() {
         preserveAspectRatio="none"
         fill="none"
       >
-        <path d="M-80 115 C130 45 290 170 500 112 S870 42 1110 100 S1390 160 1520 90" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M-70 220 C160 145 300 280 530 215 S850 145 1110 210 S1380 275 1510 205" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M-70 330 C150 255 310 390 540 325 S850 255 1120 320 S1380 390 1510 315" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M-70 440 C170 365 330 500 560 435 S870 365 1130 430 S1380 500 1510 425" stroke="currentColor" strokeWidth="1.5" />
+        <path
+          d="M-80 115 C130 45 290 170 500 112 S870 42 1110 100 S1390 160 1520 90"
+          stroke="currentColor"
+          strokeWidth="1.5"
+        />
+        <path
+          d="M-70 220 C160 145 300 280 530 215 S850 145 1110 210 S1380 275 1510 205"
+          stroke="currentColor"
+          strokeWidth="1.5"
+        />
+        <path
+          d="M-70 330 C150 255 310 390 540 325 S850 255 1120 320 S1380 390 1510 315"
+          stroke="currentColor"
+          strokeWidth="1.5"
+        />
+        <path
+          d="M-70 440 C170 365 330 500 560 435 S870 365 1130 430 S1380 500 1510 425"
+          stroke="currentColor"
+          strokeWidth="1.5"
+        />
       </svg>
 
       <div className="relative mx-auto max-w-5xl rounded-2xl border border-white/[0.04] bg-[#1a1e1c]/95 px-6 py-12 text-center shadow-2xl shadow-black/20 sm:px-10 sm:py-14 lg:px-16">
@@ -27,8 +43,8 @@ export default function LandingFinalCTA() {
 
         <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-[#c1c6c2] sm:text-lg sm:leading-8">
           Create your SUBOL account today and discover outdoor destinations,
-          plan trips with friends, and share your adventures with a community
-          of travelers.
+          plan trips with friends, and share your adventures with a community of
+          travelers.
         </p>
 
         <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
@@ -52,12 +68,12 @@ export default function LandingFinalCTA() {
             <CheckCircle2 className="h-4 w-4 text-[#a8c5b2]" />
             Free account
           </span>
-          <span className="hidden text-white/20 sm:inline" >•</span>
+          <span className="hidden text-white/20 sm:inline">•</span>
           <span className="inline-flex items-center gap-2">
             <CreditCard className="h-4 w-4 text-[#a8c5b2]" />
             No credit card required
           </span>
-          <span className="hidden text-white/20 sm:inline" >•</span>
+          <span className="hidden text-white/20 sm:inline">•</span>
           <span className="inline-flex items-center gap-2">
             <Zap className="h-4 w-4 text-[#a8c5b2]" />
             Plan your next adventure
