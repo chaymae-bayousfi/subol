@@ -5,7 +5,7 @@ import LoginPage from "./pages/auth/LoginPage";
 import DashboardPage from "./pages/dashboard/DashboardPage"
 import ChatPage from "./pages/chat/ChatPage";
 import ExplorePage from "./pages/explore/ExplorePage";
-import ProtectedRoute from "./pages/auth/ProtectedRoute";
+//import ProtectedRoute from "./pages/auth/ProtectedRoute";
 import DashboardLayout from "./components/layout/DashboardLayout";
 
 function App() {

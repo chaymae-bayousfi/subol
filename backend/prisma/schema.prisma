@@ -182,8 +182,9 @@ model Destination{
   name String
   description String @db.Text
   region String
-  latitude Float
-  longitude Float
+  location String?
+  latitude Float?
+  longitude Float?
   difficulty TripDifficulty?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
