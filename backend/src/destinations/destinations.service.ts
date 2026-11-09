@@ -9,7 +9,15 @@ export class DestinationsService {
 	constructor(private readonly prisma : PrismaService){}
 
 	findAll(){
-
+		return this.prisma.destination.findMany({
+			include:{
+				activities:{
+					include:{
+						activity: true,
+					},
+				},
+			},
+		});
     }
 	private async removeFile(filePath : string)
 	{

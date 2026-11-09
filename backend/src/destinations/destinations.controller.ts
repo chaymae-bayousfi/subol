@@ -15,9 +15,9 @@ export class DestinationsController {
 	constructor (private readonly destinationService : DestinationsService) {}
 
 	@Get()
-    // findAll(){
-    //     return this.destinationsService.findAll();
-    // }
+     findAll(){
+         return this.destinationService.findAll();
+     }
 @Post('/:destinationId/main-image')
 @UseInterceptors(
 		createFileInterceptor('destinations',
