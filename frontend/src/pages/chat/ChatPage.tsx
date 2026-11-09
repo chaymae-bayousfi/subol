@@ -8,9 +8,14 @@ import { useState, useEffect } from "react";
 import { ConversationsList } from "./components/ConversationList";
 import type { Conversation } from "./components/ConversationItem";
 import { formatTime } from "./utils";
+import { useAuth } from "@/context/useAuth";
 
 const API_URL = "http://localhost:3000";
-const MY_ID = "390947e8-0fe3-4907-8bf8-dbd13201d46f";
+
+// const { accessToken, user } = useAuth();
+// const MY_ID = user?.id ?? "";
+
+// const MY_ID = "390947e8-0fe3-4907-8bf8-dbd13201d46f";
 
 interface ApiConversation {
   id: string;
@@ -42,6 +47,7 @@ interface LeftSideProps {
 }
 
 interface RightSideProps {
+  id_me : string
   conversation?: Conversation;
   messages: ApiMessage[];
   isLoading: boolean;
@@ -85,6 +91,7 @@ function Left_side({
 }
 
 function Right_side({
+  id_me,
   conversation,
   messages,
   isLoading,
@@ -118,7 +125,7 @@ function Right_side({
         ) : (
           <MessageList
             messages={messages}
-            myId={MY_ID}
+            myId={id_me}
             otherName={conversation.name}
             otherAvatar={conversation.avatar}
           />
@@ -133,6 +140,10 @@ function Right_side({
 }
 
 export default function ChatPage() {
+  
+
+  const { accessToken, user } = useAuth();
+  const MY_ID = user?.id ?? "";
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ApiMessage[]>([]);
@@ -155,7 +166,7 @@ export default function ChatPage() {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-user-id": MY_ID,
+        Authorization: `Bearer ${accessToken}`,
       },
       body: JSON.stringify({
         content: content,
@@ -184,7 +195,7 @@ export default function ChatPage() {
       try {
         const response = await fetch(`${API_URL}/conversations`, {
           headers: {
-            "x-user-id": MY_ID,
+            Authorization: `Bearer ${accessToken}`,
           },
         });
         const data = await response.json();
@@ -226,7 +237,7 @@ export default function ChatPage() {
     }
 
     loadConversations();
-  }, []);
+  }, [accessToken]);
 
   // Load messages whenever selectedId changes
   useEffect(() => {
@@ -245,7 +256,7 @@ export default function ChatPage() {
           `${API_URL}/conversations/${selectedId}/messages?page=1&limit=20`,
           {
             headers: {
-              "x-user-id": MY_ID,
+              Authorization: `Bearer ${accessToken}`,
             },
           },
         );
@@ -270,7 +281,7 @@ export default function ChatPage() {
       }
     }
     loadMessages();
-  }, [selectedId]);
+  }, [selectedId,accessToken]);
 
   // Select a conversation
   function handleSelect(id: string) {
@@ -298,6 +309,7 @@ export default function ChatPage() {
         />
 
         <Right_side
+          id_me={MY_ID}
           conversation={selectedConversation}
           messages={messages}
           isLoading={isMessagesLoading}
