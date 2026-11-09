@@ -8,8 +8,8 @@ export class DestinationsService {
 
 	constructor(private readonly prisma : PrismaService){}
 
-	findAll(){
-		return this.prisma.destination.findMany({
+	async findAll(){
+		const destinations = await this.prisma.destination.findMany({
 			include:{
 				activities:{
 					include:{
@@ -18,7 +18,14 @@ export class DestinationsService {
 				},
 			},
 		});
-    }
+		return destinations.map((destination) => {
+			return {
+				...destination,
+				activities: destination.activities.map((item) => item.activity.name
+					),
+				};
+			});
+		}
 	private async removeFile(filePath : string)
 	{
 		try{
