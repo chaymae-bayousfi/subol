@@ -3,6 +3,7 @@ import { Injectable, ForbiddenException, NotFoundException, BadRequestException}
 import { unlink } from 'fs/promises';
 import { basename, extname, join } from 'path';
 
+
 @Injectable()
 export class DestinationsService {
 
@@ -22,10 +23,34 @@ export class DestinationsService {
 			return {
 				...destination,
 				activities: destination.activities.map((item) => item.activity.name
-					),
-				};
-			});
+			),
+		};
+	});
+}
+	async findOne(id: string){
+		const destination = await this.prisma.destination.findUnique({
+			where: {
+				id: id,
+			},
+			include:{
+				activities:{
+					include:{
+						activity:true,
+					},
+				},
+			},
+		});
+		if(!destination){
+			throw new NotFoundException('Destination not found');
 		}
+		return {
+			...destination,
+			activities: destination.activities.map(
+				(item) => item.activity.name
+			),
+		};
+	}
+		///
 	private async removeFile(filePath : string)
 	{
 		try{

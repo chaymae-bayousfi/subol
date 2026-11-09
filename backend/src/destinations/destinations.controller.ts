@@ -18,6 +18,12 @@ export class DestinationsController {
      findAll(){
          return this.destinationService.findAll();
      }
+	@Get(':id')
+	findOne(@Param('id') id: string){
+		return this.destinationService.findOne(id);
+	}
+
+	 ///
 @Post('/:destinationId/main-image')
 @UseInterceptors(
 		createFileInterceptor('destinations',

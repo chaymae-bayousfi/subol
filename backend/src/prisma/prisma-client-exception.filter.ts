@@ -11,8 +11,7 @@ export class PrismaClientExceptionFilter extends BaseExceptionFilter{
 	{
 		const context = host.switchToHttp();
 		const response = context.getResponse<Response>();
-
-
+		//console.error('PRISMA ORIGINAL ERROR:', exception);
 		switch(exception.code){
 			case "P2002":{
 				const status = HttpStatus.CONFLICT;
