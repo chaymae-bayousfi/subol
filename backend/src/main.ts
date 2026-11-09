@@ -1,13 +1,16 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule, ObserveInstrument } from './app.module';
-import {ValidationPipe} from '@nestjs/common';
-import { PrismaClientExceptionFilter } from './prisma/prisma-client-exception.filter';
+import { ValidationPipe } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
+import { PrismaClientExceptionFilter } from './prisma/prisma-client-exception.filter';
+;
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     instrument: ObserveInstrument,
   });
+
+  app.use(cookieParser());
 
   app.useGlobalPipes(new ValidationPipe({
     whitelist: true,

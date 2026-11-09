@@ -145,6 +145,7 @@ model Profile {
   user User @relation(fields: [userId], references: [id])
 }
 
+
 model Friendship {
   id         String           @id @default(uuid()) @db.Uuid
   senderId   String           @db.Uuid
@@ -171,7 +172,6 @@ model Conversation {
   members  ConversationMember[]
   messages Message[]
 
-  imageUrl  String?
 }
 
 model ConversationMember {
@@ -236,8 +236,8 @@ model Trip {
   creator        User              @relation("TripCreator", fields: [creatorId], references: [id], onDelete: Cascade)
   itineraryItems ItineraryItem[]
   participants   TripParticipant[]
-
   checklistItems TripChecklistItem[]
+
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -277,9 +277,12 @@ model Destination {
   images       DestinationImage[]
 
   region    String
-  latitude  Float
-  longitude Float
-
+  latitude  Float?
+  longitude Float?
+  location  String?
+  season    String?
+  category  String?
+  duration  String?
   difficulty TripDifficulty?
   createdAt  DateTime        @default(now())
   updatedAt  DateTime        @updatedAt
@@ -369,6 +372,8 @@ model TripParticipant {
   @@id([userId, tripId])
   @@index([tripId])
 }
+
+
 
 model File {
   id         String @id @default(uuid()) @db.Uuid

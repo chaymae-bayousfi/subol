@@ -3,8 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   Search,
   Bell,
-  Sun,
-  Moon,
   ChevronDown,
   UserRound,
   Settings,
@@ -16,7 +14,6 @@ import { useAuth } from "@/context/useAuth";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
-import { Switch } from "./ui/switch";
 
 import {
   DropdownMenu,
@@ -25,6 +22,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "./ui/dropdown-menu";
+import Dark_white from "./Dark_white";
 
 export default function Navebar(){
 
@@ -32,7 +30,6 @@ export default function Navebar(){
     const {user, logout} = useAuth();
 
     const [search, setSearch] = useState("");
-    const [isDark, setIsDark] = useState(true);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
 
     const firstName = user?.profile?.firstName || "User";
@@ -72,11 +69,11 @@ export default function Navebar(){
                 onSubmit={handleSearch}
                 className="relative w-full max-w-[480px]"
             >
-                <Search 
+                <Search
                     size={17}
                     className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
                 />
-                <Input 
+                <Input
                     type="search"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
@@ -86,14 +83,7 @@ export default function Navebar(){
             </form>
 
             <div className="flex shrink-0 items-center gap-3">
-                <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-2 py-2">
-                    <Sun size={15} className="text-gray-400"/>
-                    <Switch 
-                        checked={isDark}
-                        onCheckedChange={setIsDark}
-                    />
-                    <Moon size={15} className="text-green-300"/>
-                </div>
+                <Dark_white />
 
                 <Link
                     to="/notifications"
@@ -126,7 +116,7 @@ export default function Navebar(){
                         <ChevronDown size={15} />
                     </DropdownMenuTrigger>
 
-                    <DropdownMenuContent 
+                    <DropdownMenuContent
                         align="end"
                         className="w-48 border-white/10 bg-[#1a211d] text-gray-200"
                     >
@@ -140,7 +130,7 @@ export default function Navebar(){
 
                         <DropdownMenuItem
                            onClick={() => navigate("/settings")}
-                           className="cursor-pointer" 
+                           className="cursor-pointer"
                         >
                             <Settings size={17} />
                             Settings

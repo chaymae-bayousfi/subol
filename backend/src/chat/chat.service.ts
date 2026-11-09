@@ -182,8 +182,40 @@ export class ChatService{
             totalPages: Math.ceil(total / limit),
             },
         };
-}
+    }
 
+    async sendMsg(me: string,conversationId: string,msg:string){
+        const conversation = await this.prisma.conversation.findUnique({
+            where: { id: conversationId },
+            select: { id: true },
+        });
+
+        if (!conversation) {
+            throw new NotFoundException('Conversation not found');
+        }
+
+        const membership = await this.prisma.conversationMember.findUnique({
+            where: {
+            conversationId_userId: {
+                conversationId,
+                userId: me,
+            },
+            },
+        });
+
+        if (!membership) {
+            throw new ForbiddenException(
+            'You are not a member of this conversation',
+            );
+        }
+        return this.prisma.message.create({
+            data: {
+                conversationId,
+                senderId: me,
+                content: msg,
+            },
+        })
+    }
 }
 
 

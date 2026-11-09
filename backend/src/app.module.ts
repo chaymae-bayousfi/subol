@@ -10,6 +10,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 
 import { ItineraryModule } from './itinerary/itinerary.module';
+import { ChecklistModule } from './admin/checklist/checklist.module';
 import { TripParticipantModule } from './trip-participant/trip-participant.module';
 import { CommunityModule } from './community/community.module';
 import { CommunityMemberModule } from './community-member/community-member.module';
@@ -51,6 +52,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     PrismaModule,
     ItineraryModule,
     TripParticipantModule,
+    ChecklistModule,
     CommunityModule,
     CommunityMemberModule,
     PostsModule,

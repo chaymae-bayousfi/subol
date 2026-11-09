@@ -8,7 +8,9 @@ export class DestinationsService {
 
 	constructor(private readonly prisma : PrismaService){}
 
+	findAll(){
 
+    }
 	private async removeFile(filePath : string)
 	{
 		try{

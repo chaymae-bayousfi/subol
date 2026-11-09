@@ -1,5 +1,5 @@
 import {
-	Controller, Post,Param,Delete,Patch,
+	Controller,Get, Post,Param,Delete,Patch,
 	UseInterceptors, UploadedFile, BadRequestException, UseGuards
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -14,6 +14,10 @@ export class DestinationsController {
 
 	constructor (private readonly destinationService : DestinationsService) {}
 
+	@Get()
+    // findAll(){
+    //     return this.destinationsService.findAll();
+    // }
 @Post('/:destinationId/main-image')
 @UseInterceptors(
 		createFileInterceptor('destinations',

@@ -1,15 +1,15 @@
+import {
+  Message,
+  MessageAvatar,
+  MessageContent,
+  MessageHeader,
+  MessageFooter,
+  MessageGroup,
+} from "@/components/ui/message";
 
+import { Bubble, BubbleContent } from "@/components/ui/bubble";
 
-
-
-
-import {Message,MessageAvatar,MessageContent,MessageHeader,MessageFooter,MessageGroup} from "@/components/ui/message";
-
-import {Bubble,BubbleContent,} from "@/components/ui/bubble";
-
-import {Avatar,AvatarFallback,AvatarImage,} from "@/components/ui/avatar";
-
-
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 interface ChatMessage {
   id: string;
@@ -50,9 +50,7 @@ export function ChatMessageGroup({
             {index === 0 && (
               <MessageHeader
                 className={`gap-2 ${
-                  isMine
-                    ? "flex-row-reverse self-end"
-                    : "self-start"
+                  isMine ? "flex-row-reverse self-end" : "self-start"
                 }`}
               >
                 <span className="font-semibold">
@@ -66,22 +64,20 @@ export function ChatMessageGroup({
             )}
 
             <Bubble
-            variant="default"
-            className={ 
-              isMine
-                ? "bg-[#1f3d2b] text-white border border-[#496653] rounded-2xl shadow-sm"
-                : "bg-white/5 text-white border border-white/10 rounded-2xl shadow-sm"
-            }
-          >
-            <BubbleContent>
-              <p className="break-words">{message.text}</p>
-            </BubbleContent>
-          </Bubble>
+              variant="default"
+              className={
+                isMine
+                  ? "bg-[#1f3d2b] text-white border border-[#496653] rounded-2xl shadow-sm"
+                  : "bg-white/5 text-white border border-white/10 rounded-2xl shadow-sm"
+              }
+            >
+              <BubbleContent>
+                <p className="break-words">{message.text}</p>
+              </BubbleContent>
+            </Bubble>
 
             <MessageFooter>
-              {isMine && message.status && (
-                <span>{message.status}</span>
-              )}
+              {isMine && message.status && <span>{message.status}</span>}
             </MessageFooter>
           </MessageContent>
         </Message>

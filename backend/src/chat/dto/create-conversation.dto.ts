@@ -4,3 +4,4 @@ export class CreateConversationDto{
     @IsUUID()
     userId: string
 }
+

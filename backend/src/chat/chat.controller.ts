@@ -1,6 +1,7 @@
 import { Body, Controller, Post, Get, Param,ParseUUIDPipe, Query } from '@nestjs/common';
 import { ChatService } from './chat.service';
 import { CreateConversationDto } from './dto/create-conversation.dto';
+import { SendMessageDto } from './dto/SendMessageDto.dto';
 import { CurrentUser } from '../common/current-user.decorator';
 
 @Controller('conversations')
@@ -20,10 +21,11 @@ export class ChatController {
   {
     return this.chatService.getMessages(me,id,Number(page),Number(limit));
   }
-
-
-
-
+  @Post(':id/messages')
+  update_messages(@CurrentUser() me: string, @Param('id',ParseUUIDPipe) id:string,@Body() dto: SendMessageDto)
+  {
+    return this.chatService.sendMsg(me,id,dto.content);
+  }
 }
 
 
