@@ -8,7 +8,6 @@ export class DashboardService {
 
     async getStats(userId: string) {
         const today = new Date();
-        today.setHours(0, 0, 0, 0);
 
         const myTripsFilter = {
             OR: [
@@ -24,7 +23,7 @@ export class DashboardService {
             ],
         };
 
-        const [myTrips, upcomingTrips, myFriends] = await Promise.all([
+        const [myTrips, upcomingTrips, myFriends, sharedMemories] = await Promise.all([
             this.prisma.trip.count({
                 where: myTripsFilter,
             }),
@@ -50,16 +49,48 @@ export class DashboardService {
                     ],
                 },
             }),
+
+            this.prisma.post.count({
+                where: {
+                    authorId: userId,
+                },
+            }),
         ]);
 
         return {
             myTrips,
             upcomingTrips,
             myFriends,
-            sharedMemories: 0,
+            sharedMemories,
         };
     }
 
+    async getFeaturedDestinations(){
+        const destinations = await this.prisma.destination.findMany({
+            select: {
+               id: true,
+               name: true,
+               location:  true,
+               description: true,
+               mainImageUrl: true,
+               category: true,
+            },
+            orderBy: {
+                createdAt: 'desc',
+            },
+
+            take: 3,
+        });
+
+        return destinations.map((destination) => ({
+            id: destination.id,
+            name: destination.name,
+            location: destination.location ?? '',
+            description: destination.description,
+            image: destination.mainImageUrl ?? '',
+            category: destination.category ?? '',
+        }));
+    }
     async getUpcomingTrips(userId: string) {
         const today = new Date();
 
@@ -94,6 +125,12 @@ export class DashboardService {
                     status: true,
                 },
                },
+               mainDestination: {
+                select: {
+                    name: true,
+                    location: true,
+                },
+               },
             },
 
             orderBy:{
@@ -107,7 +144,7 @@ export class DashboardService {
             id: trip.id,
             creatorId: trip.creatorId,
             title: trip.title,
-            location: '',
+            location: trip.mainDestination.location ?? trip.mainDestination.name,
             startDate: trip.startDate.toISOString(),
             endDate: trip.endDate.toISOString(),
             status: trip.status,
@@ -116,7 +153,7 @@ export class DashboardService {
     }
 
     async getFriendsPreview(userId: string){
-        const friendships = this.prisma.friendship.findMany({
+        const friendships = await this.prisma.friendship.findMany({
             where:{
                 status: 'ACCEPTED',
                 OR: [
@@ -135,8 +172,7 @@ export class DashboardService {
                         id: true,
                         profile: {
                             select: {
-                               firstName: true,
-                               lastName: true,
+                               userName: true,
                                avatarUrl: true, 
                             },
                         },
@@ -148,9 +184,8 @@ export class DashboardService {
                         id: true,
                         profile: {
                             select: {
-                               firstName: true,
-                               lastName: true,
-                               avatarUrl: true, 
+                                userName: true,
+                                avatarUrl: true, 
                             },
                         },
                     },
@@ -164,6 +199,18 @@ export class DashboardService {
             take:4,
         });
 
+        return friendships.map((friendship) => {
+            const friend = friendship.senderId === userId ? 
+                            friendship.receiver :
+                            friendship.sender;
 
+            return {
+                id: friend.id,
+                name: friend.profile?.userName ?? 'Unknown User',
+                avatarUrl: friend.profile?.avatarUrl ?? null,
+                isOnline: false,
+                friendshipStatus: friendship.status,
+            };
+        });
     }
 }

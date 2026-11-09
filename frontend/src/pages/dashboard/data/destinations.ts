@@ -1,9 +1,17 @@
 
-import type { DestinationPreview } from "../components/DestinationCard";
 
 import atlasImage from "@/images/atlas-mountains.png";
 import saharaImage from "@/images/sahara.png";
 import akchourImage from "@/images/akchour.png";
+
+export type DestinationPreview = {
+    id: string;
+    name: string;
+    location: string;
+    description: string;
+    image: string;
+    category: string;
+};
 
 export const featuredDestinations: DestinationPreview[] = [
   {

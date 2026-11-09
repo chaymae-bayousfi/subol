@@ -91,7 +91,7 @@ export default function Navebar(){
                     title="Notifications"
                     className="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-300 transition-colors hover:bg-white/10 hover:text-white"
                 >
-                    <Bell size={19} />
+                    <Bell size={21} />
                 </Link>
 
                 <DropdownMenu>

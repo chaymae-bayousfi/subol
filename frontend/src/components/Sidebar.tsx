@@ -51,7 +51,7 @@ export default function Sidebar() {
                                 }`
                             }
                         >
-                            <Icon size={19} />
+                            <Icon size={20} />
                             <span>{item.label}</span>
                         </NavLink>
                     );
