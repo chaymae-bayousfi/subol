@@ -76,7 +76,7 @@ export default function CreateTripForm(props : CreateTripFormProps)
 						className="rounded-lg bg-[#accfb6] px-6 py-3 text-sm font-semibold
 						text-[#183625] transition hover:bg-[#c0dfc8]">
 							{props.currentSteps === 3 ? "Finished" : "Next"}
-						</button>
+				</button>
 			</div>
 		</div>
 	);

@@ -27,14 +27,13 @@ export default function		StepIndicator(props : StepIndicatorProps)
 							className="flex flex-1 items-center last:flex-none"
 						>
 							<div className="flex flex-col items-center gap-2">
-								<div
-								className={`flex h-10 w-10 items-center rounded-full border text-sm font-semibold transition-colors ${
+								<div className={`grid h-10 w-10 shrink-0 place-items-center rounded-full border text-sm font-semibold transition-colors ${
 					isCompleted
 					? "border-[#accfb6] bg-[#accfb6] text-[#183625]"
 				: isActive
 				? "border-[#accfb6] bg-[#1f3d2d] text-[#accfb6]"
-				: "border-[#424843] bg-[#191c1b] text-[#8c928c]"
-			}`}
+				: "border-[#424843] bg-[#191c1b] text-[#8c928c]"}`
+				}
 			>
 				{isCompleted ? "✓" : step.number}
 			</div>

@@ -81,15 +81,31 @@
 
 services:
 
+  # frontend:
+  #   build:
+  #     context: ./frontend
+  #   container_name: frontend
+  #   restart: unless-stopped
+  #   env_file:
+  #     - .env
+  #   ports:
+  #     - "2000:4173"
+  #   networks:
+  #     - trip_network
+
   frontend:
     build:
       context: ./frontend
+      dockerfile: Dockerfile.dev
     container_name: frontend
     restart: unless-stopped
     env_file:
       - .env
     ports:
-      - "2000:4173"
+      - "2000:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
     networks:
       - trip_network
 
