@@ -18,7 +18,7 @@ const categories = [
 
 export default function Searchbar({ search, setSearch, selectedCategory, setSelectedCategory, resultCount }: SearchSectionProps) {
     return (
-        <section className="space-y-4">
+        <section className="space-y-4 overflow-hidden">
             <div className="bg-[#141817] border border-[#1F2624] rounded-2xl p-4 md:p-6">
                 <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
                     <div className="relative w-full md:max-w-md">

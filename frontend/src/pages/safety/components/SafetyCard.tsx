@@ -6,17 +6,17 @@ interface GuideCardProps {
 }
 export default function GuideCard({ guide, onClick }: GuideCardProps) {
     return (
-        <div className=" rounded-lg p-5 border border-white/15  bg-white/10 px-6 py-4 
+        <div className=" overflow-hidden rounded-lg p-5 border border-white/15  bg-white/10 px-6 py-4 
              backdrop-blur-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#50775A] ">
             <div className="flex items-start justify-between gap-3">
                 <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-2 py-1 text-xs font-medium uppercase 
-                 font-semibold text-orange-300">
+                 font-semibold text-orange-300 overflow-hidden">
                     <p>
                         {guide.category}
                     </p>
                 </div>
             <span className=" w-full md:w-auto justify-between md:justify-end font-mono font-semibold 
-            px-2 py-1 text-[#2D6E10] text-xs rounded-lg border border-[#50775A]/30">
+            px-2 py-1 text-[#2D6E10] text-xs rounded-lg border border-[#50775A]/30 overflow-hidden">
                 {guide.step_num} steps
             </span>
             </div>
