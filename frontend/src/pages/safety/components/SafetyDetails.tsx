@@ -20,15 +20,15 @@ export default function GuideDetails({guide, onClose}: GuideDetailsProps) {
                               Instructions
                         </h3>
                         <ul className="space-y-3">
-                              {guide.steps.map((step, index) => (
-                                    <li key={index} className="text-gray-300 text-sm">
+                              {guide.steps.map((step) => (
+                                    <li  className="text-gray-300 text-sm">
                                           {step}
                                     </li>
                               ))}
                         </ul>
                         <button onClick={onClose}
-                              className="mt-6 bg-emerald-600 px-4 py-2
-                              rounded text-white">
+                              className="mt-6 bg-emerald-900/9 px-4 
+                              rounded text-[#18381b]">
                               Close
                         </button>
                   </div>
