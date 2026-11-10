@@ -16,7 +16,6 @@ function headsection() {
                 <h1 className="text-6xl font-semibold font-serif lg:text-6xl">
                     Safety & First Aid.
                 </h1>
-
                 <h2 className="mt-3 block text-2xl font-serif italic text-orange-200">
                     Adventure starts with preparation.
                 </h2>
@@ -26,8 +25,8 @@ function headsection() {
                     and more enjoyable. Certified protocols for high altitudes, 
                     deep Sahara corridors, and rugged trail emergencies.
                 </p>
-                <div className=" inline-flex items-center gap-2 mt-7 text-lime-800 text-sm sm:text-base font-semibold">
-                    <BookOpenText size={15} className="text-lime-900" />
+                <div className=" inline-flex items-center gap-2 mt-7 text-[#2D6E10] text-xs font-semibold uppercase  tracking-widest">
+                    <BookOpenText size={15} className="text-[#2D6E10]" />
                     19 Field Operational Manuals Loaded
                 </div>
             </div>

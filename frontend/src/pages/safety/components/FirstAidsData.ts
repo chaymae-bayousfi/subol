@@ -1,4 +1,6 @@
 export interface SafetyGuide {
+   
+   category: string;
    id: string;
    title: string;
    summary: string;
@@ -7,6 +9,7 @@ export interface SafetyGuide {
 
 export const safetyGuides: SafetyGuide[] = [
    {
+      category: 'Wounds & Injuries',
       id: 'cuts-scrapes',
       title: 'Cuts and Scrapes',
       summary: 'How to clean and bandage minor outdoor wounds.',
@@ -18,17 +21,7 @@ export const safetyGuides: SafetyGuide[] = [
       ],
    },
    {
-      id: 'dehydration-heat-exhaustion',
-      title: 'Dehydration & Heat Exhaustion',
-      summary: 'Recognizing and treating fluid loss during camping trips.',
-      steps: [
-         '1-Move the affected person to a shaded or cool area immediately.',
-         '2-Loosen tight clothing and apply cool, wet cloths to the skin.',
-         '3-Encourage small, frequent sips of water or an electrolyte drink.',
-         '4-Seek emergency medical help if symptoms do not improve rapidly.',
-      ],
-   },
-   {
+      category: 'Environmental & Weather Emergencies',
       id: 'insect-bites',
       title: 'Insect Bites and Stings',
       summary: 'Managing pain, swelling, and preventing allergic complications.',
@@ -40,6 +33,7 @@ export const safetyGuides: SafetyGuide[] = [
       ],
    },
    {
+      category: 'Wounds & Injuries',
       id: 'minor-burns',
       title: 'Minor Burns',
       summary: 'Cooling burns, protecting damaged skin, and reducing further injury.',
@@ -52,6 +46,7 @@ export const safetyGuides: SafetyGuide[] = [
       ],
    },
    {
+      category: 'Medical Emergencies',
       id: 'nosebleeds',
       title: 'Nosebleeds',
       summary: 'Stopping nasal bleeding safely and knowing when to seek help.',
@@ -64,6 +59,7 @@ export const safetyGuides: SafetyGuide[] = [
       ],
    },
    {
+      category: 'Wounds & Injuries',
       id: 'sprains',
       title: 'Sprains and Strains',
       summary: 'Reducing pain and swelling after an injury to a joint or muscle.',
@@ -76,6 +72,7 @@ export const safetyGuides: SafetyGuide[] = [
       ],
    },
    {
+      category: 'Environmental & Weather Emergencies',
       id: 'heat-exhaustion',
       title: 'Heat Exhaustion',
       summary: 'Recognizing overheating and cooling the body safely.',
@@ -85,10 +82,11 @@ export const safetyGuides: SafetyGuide[] = [
          '3-Cool the skin with cool water, wet cloths, and ventilation.',
          '4-If fully alert and able to swallow, offer cool water in small, frequent sips.',
          '5-Get medical help if symptoms worsen or do not improve within 30 minutes.',
-         '6-If confusion, seizures, or loss of consciousness occur, suspect heatstroke and call emergency services immediately.',
+         '6-If confusion, seizures, or loss of consciousness ocur, suspect heatstroke and call emergency services immediately.',
       ],
    },
    {
+      category: 'Environmental & Weather Emergencies',
       id: 'hypothermia',
       title: 'Hypothermia',
       summary: 'Responding to dangerous body cooling caused by cold exposure.',
@@ -102,6 +100,7 @@ export const safetyGuides: SafetyGuide[] = [
       ],
    },
    {
+      category: 'Medical Emergencies',
       id: 'choking',
       title: 'Choking',
       summary: 'Helping someone whose airway is blocked by food or another object.',
@@ -111,10 +110,11 @@ export const safetyGuides: SafetyGuide[] = [
          '3-If an adult or child over one year has severe choking, give up to five back blows.',
          '4-If the blockage remains, give up to five abdominal thrusts, then alternate five back blows and five thrusts.',
          '5-For infants under one year, use five back blows followed by five chest thrusts; never use abdominal thrusts.',
-         '6-Call emergency services if the blockage does not clear. If the person becomes unresponsive, begin CPR according to your training and follow the emergency dispatcher’s instructions.',
+         '6-Call emergency services if the blockage does not clear. If the person becomes unresponsive, begin CPR acording to your training and follow the emergency dispatcher’s instructions.',
       ],
    },
    {
+      category: 'Medical Emergencies',
       id: 'fainting',
       title: 'Fainting',
       summary: 'Helping someone who briefly loses consciousness.',
@@ -128,6 +128,7 @@ export const safetyGuides: SafetyGuide[] = [
       ],
    },
    {
+      category: 'Medical Emergencies',
       id: 'seizures',
       title: 'Seizures',
       summary: 'Protecting someone during a seizure and supporting recovery.',
@@ -137,10 +138,11 @@ export const safetyGuides: SafetyGuide[] = [
          '3-Time the seizure and do not restrain their movements.',
          '4-Never put fingers, food, water, or objects into their mouth.',
          '5-When the seizure ends, check breathing and place them on their side if they are breathing normally.',
-         '6-Call emergency services if the seizure lasts five minutes or longer, repeats without recovery, occurs in water, causes serious injury, or is the person’s first known seizure.',
+         '6-Call emergency services if the seizure lasts five minutes or longer, repeats without recovery, ocurs in water, causes serious injury, or is the person’s first known seizure.',
       ],
    },
    {
+      category: 'Wounds & Injuries',
       id: 'fractures',
       title: 'Suspected Fractures',
       summary: 'Protecting a potentially broken bone and preventing further injury.',
@@ -154,6 +156,7 @@ export const safetyGuides: SafetyGuide[] = [
       ],
    },
    {
+      category: 'Animal & Special Injuries',
       id: 'snake-bites',
       title: 'Snake Bites',
       summary: 'Reducing movement and obtaining emergency treatment after a possible snakebite.',
@@ -167,6 +170,7 @@ export const safetyGuides: SafetyGuide[] = [
       ],
    },
    {
+      category: 'Animal & Special Injuries',
       id: 'animal-bites',
       title: 'Animal Bites',
       summary: 'Cleaning bite wounds and reducing infection and rabies risks.',
@@ -175,11 +179,12 @@ export const safetyGuides: SafetyGuide[] = [
          '2-Wash and flush the wound thoroughly with soap and running water for about 15 minutes.',
          '3-Control bleeding with firm pressure using clean gauze, unless an object is embedded.',
          '4-Cover the wound with a clean dressing.',
-         '5-Seek prompt medical assessment for rabies prevention and tetanus vaccination, particularly after bites from unknown or unvaccinated animals.',
+         '5-Seek prompt medical assessment for rabies prevention and tetanus vacination, particularly after bites from unknown or unvacinated animals.',
          '6-Seek urgent care for deep wounds, severe bleeding, or bites to the face, hands, or joints.',
       ],
    },
    {
+      category: 'Animal & Special Injuries',
       id: 'eye-injury',
       title: 'Eye Injuries',
       summary: 'Protecting the eye from further damage and responding to foreign objects or chemicals.',
@@ -192,6 +197,7 @@ export const safetyGuides: SafetyGuide[] = [
       ],
    },
    {
+      category: 'Environmental & Weather Emergencies',
       id: 'dehydration',
       title: 'Dehydration',
       summary: 'Replacing lost fluids and recognizing signs of serious dehydration.',
@@ -204,6 +210,7 @@ export const safetyGuides: SafetyGuide[] = [
       ],
    },
    {
+      category: 'Critical & Life-Threatening Emergencies',
       id: 'electric-shock',
       title: 'Electric Shock',
       summary: 'Responding safely to electrical injuries and possible cardiac emergencies.',
@@ -217,6 +224,7 @@ export const safetyGuides: SafetyGuide[] = [
       ],
    },
    {
+      category: 'Critical & Life-Threatening Emergencies',
       id: 'poisoning',
       title: 'Poisoning',
       summary: 'Responding to suspected ingestion, inhalation, or exposure to toxic substances.',
@@ -230,6 +238,7 @@ export const safetyGuides: SafetyGuide[] = [
       ],
    },
    {
+      category: 'Critical & Life-Threatening Emergencies',
       id: 'cardiac-arrest',
       title: 'Cardiac Arrest',
       summary: 'Recognizing cardiac arrest and responding with CPR and an AED.',

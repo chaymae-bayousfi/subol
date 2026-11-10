@@ -8,7 +8,7 @@ export default function GuideCard({ guide, onClick }: GuideCardProps) {
     return (
         <div 
             className=" rounded-lg p-5 border border-white/15  bg-white/10 px-6 py-4 
-             backdrop-blur-sm">
+             backdrop-blur-sm transition-all duration-300 ease-out hover:-translate-y-1  hover:border-[#50775A]">
             <h3 className="text-white font-semibold text-sm sm:text-lg mb-2">
                 {guide.title}
             </h3>
