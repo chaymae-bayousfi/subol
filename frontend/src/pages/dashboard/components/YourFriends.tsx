@@ -1,5 +1,5 @@
 import FriendPreviewCard from "./FriendPreviewCard"
-import type { FriendPreview } from "../data/friends"
+import type { FriendPreview } from "../DashboardPage"
 import { Link } from "react-router-dom";
 import { ArrowUpRight, UserRoundPlus, Users } from "lucide-react";
 
@@ -8,11 +8,6 @@ type YourFriendsProps = {
 };
 
 export default function YourFriends({friends}: YourFriendsProps){
-    const displayedFriends = friends.filter((friend) => 
-        friend.friendshipStatus === "ACCEPTED"
-    ).sort((a, b) => 
-        Number(b.isOnline) - Number(a.isOnline)
-    ).slice(0, 4);
 
     return (
         <section className="rounded-2xl border border-white/10 bg-[#171C1A] p-5 mt-4">
@@ -34,9 +29,9 @@ export default function YourFriends({friends}: YourFriendsProps){
                 </Link>
             </div>
 
-            {displayedFriends.length > 0 ? (
+            {friends.length > 0 ? (
                 <div className="space-y-3">
-                    {displayedFriends.map((friend) => (
+                    {friends.map((friend) => (
                         <FriendPreviewCard key={friend.id} friend={friend} />
                     ))}
                 </div>
