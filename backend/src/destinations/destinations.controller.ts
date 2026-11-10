@@ -1,5 +1,5 @@
 import {
-	Controller,Get, Post,Param,Delete,Patch,
+	Controller,Get, Query, Post,Param,Delete,Patch,
 	UseInterceptors, UploadedFile, BadRequestException, UseGuards
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -15,9 +15,9 @@ export class DestinationsController {
 	constructor (private readonly destinationService : DestinationsService) {}
 
 	@Get()
-     findAll(){
-         return this.destinationService.findAll();
-     }
+     findAll(@Query('search') search?: string){
+         return this.destinationService.findAll(search);
+    }
 	@Get(':id')
 	findOne(@Param('id') id: string){
 		return this.destinationService.findOne(id);

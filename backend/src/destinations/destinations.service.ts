@@ -9,8 +9,27 @@ export class DestinationsService {
 
 	constructor(private readonly prisma : PrismaService){}
 
-	async findAll(){
+	async findAll(search?: string){
 		const destinations = await this.prisma.destination.findMany({
+			where :search
+			?{
+				OR :[
+					{name : {contains : search, mode : 'insensitive'}},
+					{location : {contains : search, mode : 'insensitive'}},
+					{region : {contains : search, mode : 'insensitive'}},
+					{category : {contains : search, mode : 'insensitive'}},
+					{
+						activities :{
+							some : {
+								activity : {
+									name :{contains : search, mode : 'insensitive'},
+								},
+							},
+						},
+					},
+				],
+			}
+			: {},
 			include:{
 				activities:{
 					include:{
