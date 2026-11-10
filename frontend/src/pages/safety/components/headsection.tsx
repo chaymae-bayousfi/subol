@@ -3,12 +3,12 @@ import safetyimage from "@/images/first-aidImage.jpg";
 
 function headsection() {
     return (
-        <section id="home" className="relative isolate flex min-h-[200px] items-center overflow-hidden rounded-2xl bg-cover bg-center"
+        <section id="home" className="relative isolate items-center overflow-hidden rounded-2xl bg-cover bg-[center_60%]"
                 style={{ backgroundImage: `url(${safetyimage})` }}>
         <div className="absolute inset-0 -z-10 bg-black/65" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/80 via-black/40 to-black/10" />
         <div className="mx-auto w-full max-w-1xl">
-            <div className="p-15">
+            <div className="lg:px-15 lg:py-4">
                 <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-xs font-medium uppercase tracking-[0.18em] text-orange-200 backdrop-blur-sm">
                     <HeartPulse size={15} className="text-orange-200" />
                     Be prepared for the unexpected.
@@ -31,7 +31,6 @@ function headsection() {
                 </div>
             </div>
         </div>
-
         </section>
     );
 }
