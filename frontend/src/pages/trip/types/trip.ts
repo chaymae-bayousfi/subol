@@ -7,7 +7,7 @@ export interface Trip {
 	id: string;
 	title: string;
 	coverImageUrl?: string | null;
-	mainDestinationId: string;
+	mainDestinationId: string | null;
 
 	description?: string | null;
 
@@ -77,7 +77,19 @@ export interface CreateItineraryItemDto{
 }
 
 
-export interface CreateTripFormData extends CreateTripDto {
-	itineraryItem : CreateItineraryItemDto[],
-	coverImgae : File | null;
+export interface CreateTripFormData extends Omit<CreateTripDto, "mainDestinationId"> {
+
+	mainDestinationId : string | null;
+	itineraryItems: CreateItineraryItemDto[],
+	coverImage : File | null;
 }
+
+
+export type TripInfoField =
+	| "title"
+	| "description"
+	| "mainDestinationId"
+	| "startDate"
+	| "endDate"
+	| "maxParticipants"
+	| "difficulty";

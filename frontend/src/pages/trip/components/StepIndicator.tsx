@@ -33,7 +33,7 @@ export default function		StepIndicator(props : StepIndicatorProps)
 				: isActive
 				? "border-[#accfb6] bg-[#1f3d2d] text-[#accfb6]"
 				: "border-[#424843] bg-[#191c1b] text-[#8c928c]"}`
-				}
+							}
 			>
 				{isCompleted ? "✓" : step.number}
 			</div>

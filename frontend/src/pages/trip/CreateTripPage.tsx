@@ -1,19 +1,19 @@
 import { useState } from "react";
 import CreateTripForm from "./components/CreateTripForm";
-//import type { CreateTripFormData } from "./types/trip";
+import type { CreateTripFormData, TripInfoField } from "./types/trip";
 
 
-// const initialFormData : CreateTripFormData = {
-// 	title : "",
-// 	description : "",
-// 	mainDestinationId: "",
-// 	startDate : "",
-// 	endDate : "",
-// 	maxParticipants : 15,
-// 	difficulty : "BEGINNER",
-// 	itineraryItem : [],
-// 	coverImgae : null,
-// };
+const initialFormData : CreateTripFormData = {
+	title : "",
+	description : "",
+	mainDestinationId: null,
+	startDate : "",
+	endDate : "",
+	maxParticipants : 15,
+	difficulty : "BEGINNER",
+	itineraryItems : [],
+	coverImage : null,
+};
 
 
 
@@ -21,7 +21,7 @@ export default function CreateTripPage()
 {
 	const [currentStep, setCurrentStep] = useState(1);
 
-	//const [formData, setFormData] =  useState<CreateTripFormData>(initialFormData);
+	const [formData, setFormData] =  useState<CreateTripFormData>(initialFormData);
 
 	const handleNext = () =>{
 		if(currentStep < 3)
@@ -29,7 +29,7 @@ export default function CreateTripPage()
 			setCurrentStep((previousStep) => previousStep + 1);
 		}
 		else {
-			console.log("Trip form data");
+			console.log("Trip form data", formData);
 		}
 	};
 
@@ -38,6 +38,15 @@ export default function CreateTripPage()
 		{
 			setCurrentStep((previousStep) => previousStep- 1);
 		}
+	};
+
+	const handleChange = (
+		field :TripInfoField,
+		value : string | number | null) => {
+			setFormData((previousData) => ({
+				...previousData,
+				[field] : value,
+			}));
 	};
 
 
@@ -58,10 +67,13 @@ export default function CreateTripPage()
 					</p>
 				</div>
 
-			<CreateTripForm currentSteps={currentStep} onNext={handleNext} onBack={handleBack} />
+			<CreateTripForm currentSteps={currentStep}  formData={formData}
+				onChange={handleChange}
+				onNext={handleNext} onBack={handleBack} />
 			</div>
 		</main>
 	)
+
 
 }
 
