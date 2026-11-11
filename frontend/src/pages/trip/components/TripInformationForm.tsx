@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import type { CreateTripFormData, TripInfoField } from "../types/trip";
+import type { CreateTripFormData } from "../types/trip";
 import { useAuth } from "@/context/useAuth";
-
+import { useFormContext } from "react-hook-form";
 
 interface Destination{
 	id : string;
@@ -10,13 +10,7 @@ interface Destination{
 }
 
 
-interface TripInformationStepProps{
-	formData : CreateTripFormData;
-	onChange : (
-		field: TripInfoField,
-		value : string  | number | null
-		) =>  void;
-	}
+
 
 const  API_URL = 'http://localhost:3000';
 
@@ -28,7 +22,12 @@ const labelClass =
 const inputClass =
   "w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-4 py-3.5 text-sm text-[#e1e3e1] outline-none transition-all duration-200 placeholder:text-[#737a73] hover:border-[#69766b] focus:border-[#accfb6] focus:ring-2 focus:ring-[#accfb6]/10";
 
-export default function ({formData, onChange,}: TripInformationStepProps) {
+export default function () {
+
+	const {register,
+		watch,
+		formState : {errors},
+	} = useFormContext<CreateTripFormData>();
 
 	const {accessToken, isInitializing} = useAuth();
 
@@ -36,7 +35,8 @@ export default function ({formData, onChange,}: TripInformationStepProps) {
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState("");
 
-	
+	const startDate = watch("startDate");
+
 	useEffect(() => {
 		if (isInitializing) return;
 
@@ -107,6 +107,9 @@ export default function ({formData, onChange,}: TripInformationStepProps) {
 			};
 		}, [accessToken, isInitializing]);
 
+		const minDate = startDate ? new Date(
+			new Date(startDate).getTime() + 86400000
+		).toISOString().split("T")[0] : undefined;
 
 		return (
 			<div className="space-y-8">
@@ -117,11 +120,14 @@ export default function ({formData, onChange,}: TripInformationStepProps) {
 						className={labelClass} >
 							Trip title
 						</label>
-					<input id="title" type="text" value={formData.title}
-					onChange= {(element) => onChange("title", element.target.value)}
+					<input id="title" type="text"
 					placeholder="e.g Akchour Mountain Escape"
 					className={inputClass}
+					{...register("title")}
 					/>
+					{errors.title && (
+						<p className="mt-2 text-sm text-red-400">{errors.title.message}</p>
+					)}
 				</div>
 
 				{/*Description*/}
@@ -133,11 +139,15 @@ export default function ({formData, onChange,}: TripInformationStepProps) {
 					</label>
 					<textarea id="description"
 							  rows={4}
-							  value={formData.description ?? ""}
-							  onChange={(e)=> onChange("description", e.target.value)}
+
 							  placeholder="Describe your adventure..."
 							  className={`${inputClass} min-h-32 resize-none leading-6 `}
+							{...register("description")}
+
 					/>
+					{errors.description && (
+						<p className="mt-2 text-sm text-red-400">{errors.description.message}</p>
+					)}
 				</div>
 				{/*Main Destination*/}
 				<div>
@@ -145,10 +155,10 @@ export default function ({formData, onChange,}: TripInformationStepProps) {
 					>
 						Main Destination
 					</label>
-					<select id="destination" value={formData.mainDestinationId ?? ""}
-					onChange={(e) => onChange("mainDestinationId", e.target.value || null)}
-					disabled={loading || !!error}
-					className="w-full rounded-lg border border-[#424843] bg-[#111413] px-4 py-3 text-[#e1e3e1] outline-none focus:border-[#accfb6] disabled:opacity-50" >
+					<select id="mainDestinationId"
+					disabled={loading || !!error || destination.length === 0}
+					className="w-full rounded-lg border border-[#424843] bg-[#111413] px-4 py-3 text-[#e1e3e1] outline-none focus:border-[#accfb6] disabled:opacity-50"
+					{...register("mainDestinationId")}>
 						<option value="">
 							{loading ? "Loading destination..." : "Choose a destination"}
 						</option>
@@ -160,7 +170,11 @@ export default function ({formData, onChange,}: TripInformationStepProps) {
 							))}
 					</select>
 
-					{error &&  (
+					{errors.mainDestinationId &&  (
+						<p className="mt-2 text-sm text-red-400">{errors.mainDestinationId.message}</p>
+					)}
+
+					{error && (
 						<p className="mt-2 text-sm text-red-400">{error}</p>
 					)}
 
@@ -169,6 +183,7 @@ export default function ({formData, onChange,}: TripInformationStepProps) {
 							No destinations are currently availabale.
 						</p>
 					)}
+
 				</div>
 
 				{/*Date*/}
@@ -178,9 +193,13 @@ export default function ({formData, onChange,}: TripInformationStepProps) {
 						Start Date
 					</label>
 
-					<input id="startDate" type="date" value={formData.startDate}
-						onChange={(e) => onChange("startDate", e.target.value)}
-						className={inputClass} />
+					<input id="startDate" type="date"
+						className={inputClass}
+						{...register("startDate")}
+					/>
+					{errors.startDate && (
+						<p className="mt-2 text-sm text-red-400" >{errors.startDate.message}</p>
+					)}
 					</div>
 					<div>
 						<label htmlFor="endDate"
@@ -188,10 +207,13 @@ export default function ({formData, onChange,}: TripInformationStepProps) {
 								End Date
 						</label>
 
-						<input id="endDate" type="date" min={formData.startDate || undefined}
-							value={formData.endDate}
-							onChange={(e) => onChange("endDate", e.target.value)}
-							className={inputClass}/>
+						<input id="endDate" type="date" min = {minDate}
+							className={inputClass}
+							{...register("endDate")}/>
+
+						{errors.endDate && (
+						<p className="mt-2 text-sm text-red-400" >{errors.endDate.message}</p>
+					)}
 					</div>
 				</div>
 				{/*Maximum participant and difficulty*/}
@@ -203,24 +225,29 @@ export default function ({formData, onChange,}: TripInformationStepProps) {
 						</label>
 						<input id="maxParticipants"
 								type="number" min={1} max={100}
-								value={formData.maxParticipants}
-								onChange={(e) => onChange("maxParticipants", Number(e.target.value))}
 								className={inputClass}
+								{...register("maxParticipants", {valueAsNumber : true})}
 						/>
+						{errors.maxParticipants && (
+							<p className="mt-2 text-sm text-red-400">{errors.maxParticipants.message}</p>
+						)}
 					</div>
 					<div>
 						<label id="difficulty" className={labelClass}>
 							Difficulty
 						</label>
 
-						<select id="difficulty" value={formData.difficulty}
-							onChange={(e) => onChange("difficulty", e.target.value)}
+						<select id="difficulty"
 							className="w-full rounded-lg border border-[#424843] bg-[#111413] px-4 py-3 text-[#e1e3e1] outline-none focus:border-[#accfb6]"
+							{...register("difficulty")}
 							>
 								<option value="BEGINNER">Beginner</option>
 								<option value="INTERMEDIATE">Intermediate</option>
 								<option value="EXPERT">Expert</option>
 							</select>
+						{errors.difficulty && (
+							<p className="mt-2 text-sm text-red-400">{errors.difficulty.message}</p>
+						)}
 					</div>
 				</div>
 			</div>

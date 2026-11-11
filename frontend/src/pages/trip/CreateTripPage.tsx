@@ -1,7 +1,9 @@
 import { useState } from "react";
 import CreateTripForm from "./components/CreateTripForm";
-import type { CreateTripFormData, TripInfoField } from "./types/trip";
-
+import type { CreateTripFormData } from "./types/trip";
+import {useForm, FormProvider} from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { tripSchema } from "./validations/tripSchema";
 
 const initialFormData : CreateTripFormData = {
 	title : "",
@@ -21,15 +23,33 @@ export default function CreateTripPage()
 {
 	const [currentStep, setCurrentStep] = useState(1);
 
-	const [formData, setFormData] =  useState<CreateTripFormData>(initialFormData);
+	const methods = useForm<CreateTripFormData>({
+			resolver : yupResolver(tripSchema),
+			defaultValues : initialFormData,
+			mode : "onTouched",
+		});
 
-	const handleNext = () =>{
+
+	const handleNext = async () =>{
+		if (currentStep == 1)
+		{
+			const isValid = await methods.trigger([
+				"title",
+				"description",
+				"mainDestinationId",
+				"startDate",
+				"endDate",
+				"maxParticipants",
+				"difficulty",
+			]);
+			if (!isValid) return;
+		}
 		if(currentStep < 3)
 		{
 			setCurrentStep((previousStep) => previousStep + 1);
 		}
 		else {
-			console.log("Trip form data", formData);
+			console.log("Trip form data", methods.getValues());
 		}
 	};
 
@@ -39,17 +59,6 @@ export default function CreateTripPage()
 			setCurrentStep((previousStep) => previousStep- 1);
 		}
 	};
-
-	const handleChange = (
-		field :TripInfoField,
-		value : string | number | null) => {
-			setFormData((previousData) => ({
-				...previousData,
-				[field] : value,
-			}));
-	};
-
-
 
 	return (
 		<main className="min-h-screen bg-[#111413] px-4 py-10 text-[#e1e3e1] sm:px-8" >
@@ -66,14 +75,13 @@ export default function CreateTripPage()
 						organize your itinerary, and invite to others to join you.
 					</p>
 				</div>
-
-			<CreateTripForm currentSteps={currentStep}  formData={formData}
-				onChange={handleChange}
-				onNext={handleNext} onBack={handleBack} />
+			<FormProvider {...methods} >
+			<CreateTripForm currentSteps={currentStep}
+				onNext={handleNext} onBack={handleBack } />
+			</FormProvider>
 			</div>
 		</main>
-	)
-
+	);
 
 }
 
