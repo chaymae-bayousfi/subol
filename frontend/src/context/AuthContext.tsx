@@ -18,59 +18,134 @@ type AuthContextType = {
     accessToken: string | null;
     user: User | null;
     isInitializing: boolean;
-    login: (token: string) => void;
+    login: (token: string) => Promise<void>;
     logout: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextType | null>(null);
+
+let refreshPromise: Promise<string> | null = null;
+
+function refreshAccessToken(): Promise<string> {
+    if (!refreshPromise) {
+        refreshPromise = (async () => {
+            const response = await fetch(
+                "http://localhost:3000/auth/refresh",
+                {
+                    method: "POST",
+                    credentials: "include",
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || "Session refresh failed"
+                );
+            }
+
+            if (!data.access_token) {
+                throw new Error("No access token returned");
+            }
+
+            return data.access_token;
+        })().finally(() => {
+            refreshPromise = null;
+        });
+    }
+
+    return refreshPromise;
+}
 
 export function AuthProvider({children} : {children: ReactNode}){
     const [accessToken, setAccessToken] = useState<string | null>(null);
     const [isInitializing, setIsInitializing] = useState(true);
     const [user, setUser] = useState<User | null>(null);
 
-    useEffect(()=>{
-        let cancelled = false;
+    // useEffect(()=>{
+    //     let cancelled = false;
 
-        async function restorSession() {
-            try {
-                const response = await fetch("http://localhost:3000/auth/refresh",
-                    {
-                        method: "POST",
-                        credentials: "include",
-                    }
-                );
-                if(!response.ok)
-                    return;
-    
-                const data = await response.json();
+    //     async function restorSession() {
+    //         try {
+    //             const response = await fetch("http://localhost:3000/auth/refresh",
+    //                 {
+    //                     method: "POST",
+    //                     credentials: "include",
+    //                 }
+    //             );
+    //             if (!response.ok) {
+    //                 if (!cancelled) {
+    //                     setAccessToken(null);
+    //                     setUser(null);
+    //                 }
+    //                 return;
+    //             }
 
-                if(!cancelled)
-                {
-                    setAccessToken(data.access_token);
-                    await fetchUser(data.access_token);
-                }
+    //             const data = await response.json();
 
-            } catch (error){
-                console.error("Session restoration failed:", error);
+    //             if(!cancelled)
+    //             {
+    //                 setAccessToken(data.access_token);
+    //                 await fetchUser(data.access_token);
+    //             }
 
-                if(!cancelled){
-                    setAccessToken(null);
-                    setUser(null);
-                }
-            } finally {
-                if(!cancelled)
-                    setIsInitializing(false);
+    //         } catch (error){
+    //             console.error("Session restoration failed:", error);
+
+    //             if(!cancelled){
+    //                 setAccessToken(null);
+    //                 setUser(null);
+    //             }
+    //         } finally {
+    //             if(!cancelled)
+    //                 setIsInitializing(false);
+    //         }
+    //     }
+
+    //     void restorSession();
+
+    //     return () => {
+    //         cancelled = true;
+    //     };
+    //}, []);
+
+    useEffect(() => {
+    let cancelled = false;
+
+    async function restoreSession() {
+        try {
+            const token = await refreshAccessToken();
+
+            if (cancelled) return;
+
+            await fetchUser(token);
+
+            if (!cancelled) {
+                setAccessToken(token);
+            }
+        } catch (error) {
+            console.error("Session restoration failed:", error);
+
+            if (!cancelled) {
+                setAccessToken(null);
+                setUser(null);
+            }
+        } finally {
+            if (!cancelled) {
+                setIsInitializing(false);
             }
         }
+    }
 
-        void restorSession();
+    void restoreSession();
 
-        return () => {
-            cancelled = true;
-        };
-    }, []);
-    
+    return () => {
+        cancelled = true;
+    };
+}, []);
+
+
     async function fetchUser(token: string){
         const response = await fetch("http://localhost:3000/auth/me", {
             method: "GET",

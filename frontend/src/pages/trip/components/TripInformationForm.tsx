@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { CreateTripFormData, TripInfoField } from "../types/trip";
+import { useAuth } from "@/context/useAuth";
 
 
 interface Destination{
@@ -17,7 +18,9 @@ interface TripInformationStepProps{
 		) =>  void;
 	}
 
-const  API_URL = "http://localhost:3000";
+const  API_URL = 'http://localhost:3000';
+
+
 
 const labelClass =
   "mb-3 block text-xs font-semibold uppercase tracking-[0.12em] text-[#c2c8c1]";
@@ -27,24 +30,45 @@ const inputClass =
 
 export default function ({formData, onChange,}: TripInformationStepProps) {
 
+	const {accessToken, isInitializing} = useAuth();
+
 	const [destination, setDestination] = useState<Destination[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState("");
 
+	
 	useEffect(() => {
+		if (isInitializing) return;
+
+			if (!accessToken)
+			{
+				setLoading(false);
+				setError("Please Log in to load destinations.");
+				return;
+			}
+
+			let cancelled = false;
+
+
 		const fetchDestination = async() => {
 			try{
 				setLoading(true);
 				setError("");
 
-				const response = await fetch (`${API_URL}/destinations`);
+				const response = await fetch (`${API_URL}/destinations`, {
+					method : "GET",
+					headers: {
+						Authorization : `Bearer ${accessToken}`,
+					},
+				});
 
 				if (!response.ok)
 				{
-					throw new Error("Failled to load destinations");
+					throw new Error(`Request failed: ${response.status}`);
 				}
 
 				const data = await response.json();
+
 
 				const destinationList = Array.isArray(data) ? data : data.data;
 
@@ -52,19 +76,36 @@ export default function ({formData, onChange,}: TripInformationStepProps) {
 				{
 					throw new Error("Undexpected destination response");
 				}
-				setDestination(destinationList);
+
+				if (!cancelled)
+				{
+					setDestination(destinationList);
+				}
+
 			}
 			catch(err)
 			{
-				setError(
-					err instanceof Error ? err.message : "Something went wrong."
-				);
+				console.error("Failed to fetch destinations:", err);
+
+				if (!cancelled)
+				{
+					setError(
+						err instanceof Error ? err.message : "Something went wrong."
+					);
+				}
 			} finally {
-				setLoading(false);
+				if (!cancelled)
+				{
+					setLoading(false);
+				}
 			}
 		};
 			fetchDestination();
-		}, []);
+
+			return ()=> {
+				cancelled = true;
+			};
+		}, [accessToken, isInitializing]);
 
 
 		return (
