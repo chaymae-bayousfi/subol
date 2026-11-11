@@ -60,9 +60,13 @@ export default function DashboardPage(){
     const [trips, setTrips] = useState<TripPreview[]>([]);
     const [friends, setFriends] = useState<FriendPreview[]>([]);
 
+    console.log("Dashboard render - has token:", Boolean(accessToken));
     useEffect(() => {
         if(!accessToken)
+        {
+            console.log('no acces token');
             return;
+        }
 
         const controller = new AbortController();
         async function fetchStats(){
