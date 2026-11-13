@@ -166,34 +166,56 @@ export default function ChatPage() {
   async function handleSendMessage(content: string) {
   if (!selectedId) return;
 
-  const response = await fetch(
-    `${API_URL}/conversations/${selectedId}/messages`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({
-        content: content,
-      }),
-    }
-  );
+  if(!socket || !socket.connected)
+  {
+    throw new Error("Not connected to chat server")
+  }
+
+  const response = await socket.timeout(5000).emitWithAck("message:send",{conversationId:selectedId,content:content})
 
   if (!response.ok) {
     throw new Error("Failed to send message");
   }
 
-  const newMessage: ApiMessage = await response.json();
-
-  setMessages((prevMessages) => [
-    ...prevMessages,
-    newMessage,
-  ]);
 }
 
 
+function handleNewMessages(data:{conversationId:string,message:ApiMessage})
+{
+    if(data.conversationId === selectedId)
+    {
+      setMessages((prevMessages) => [
+      ...prevMessages,
+      data.message,
+      ]);
+    }
+  
 
+  // Update the conversation preview in the sidebar
+      setConversations((prevConversations) => {
+        const current = prevConversations.find(
+          (c) => c.id === data.conversationId
+        );
+
+        // Conversation is not in the current list
+        if (!current) return prevConversations;
+
+        const updated: Conversation = {
+          ...current,
+          lastMessage: data.message.content,
+          lastMessageTime: formatTime(data.message.sentAt),
+        };
+
+        // Move the updated conversation to the top
+        return [
+          updated,
+          ...prevConversations.filter(
+            (c) => c.id !== data.conversationId
+          ),
+        ];
+      });
+
+}
 
 
   useEffect(()=>{
@@ -223,6 +245,18 @@ export default function ChatPage() {
   },[accessToken])
 
 
+  useEffect(()=>{
+
+    if(!socket)
+      return
+
+    socket.on("message:new",handleNewMessages)
+
+    return ()=>{
+      socket.off("message:new",handleNewMessages)
+    }
+
+  },[socket,selectedId])
 
 
 

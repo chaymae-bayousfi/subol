@@ -75,7 +75,7 @@ export class ChatGateway implements OnGatewayConnection,OnGatewayDisconnect{
 
       for(const memberId of members_ids)
       {
-        this.server.to(`user:${memberId}`).emit('message:new',{conversationid: payload.conversationId,msg})
+        this.server.to(`user:${memberId}`).emit('message:new',{conversationId: payload.conversationId,message:msg})
       }
 
 
