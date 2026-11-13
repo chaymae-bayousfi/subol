@@ -1,0 +1,84 @@
+import { useState, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
+import { ChevronDown, LogOut } from "lucide-react";
+import { useAuth } from "@/context/useAuth";
+import { Button } from "../../../components/ui/button";
+import { Avatar, AvatarImage, AvatarFallback } from "../../../components/ui/avatar";
+
+
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "../../../components/ui/dropdown-menu";
+import Dark_white from "./Dark_white";
+
+export default function Navebar(){
+
+    const navigate = useNavigate();
+    const {user, logout} = useAuth();
+
+    const [search, setSearch] = useState("");
+    const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+    const firstName = user?.profile?.firstName || "Admin";
+    const lastName = user?.profile?.lastName || "";
+    const avatarUrl = user?.profile?.avatarUrl || undefined;
+
+    const initials = `${firstName[0] ?? ""}${lastName[0] ?? ""}`.toUpperCase();
+
+    const handleSearch = (e:FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+
+        const query = search.trim();
+        if(!query)
+            return;
+
+        navigate(`/explore?q=${encodeURIComponent(query)}`);
+    };
+
+    const handleLogout = async () => {
+        if(isLoggingOut) return;
+
+        setIsLoggingOut(true);
+
+        try{
+            await logout();
+            navigate("/login", {replace: true});
+        }
+        finally{
+
+            setIsLoggingOut(false);
+        }
+    };
+
+    return (
+        <div className="flex h-full items-center justify-between gap-4 bg-[#0c100e] px-6">
+            <form onSubmit={handleSearch} className="relative w-full max-w-[480px]" />
+            <div className="flex shrink-0 items-center gap-3">
+                <Dark_white />
+                <DropdownMenu>
+                    <DropdownMenuTrigger
+                        render={ <Button variant="ghost" className="flex h-11 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-2 text-gray-200 hover:bg-white/10" />} >
+                        <Avatar className="h-8 w-8">
+                            <AvatarImage src={avatarUrl} alt={firstName} />
+                            <AvatarFallback className="bg-[#294633] text-xs text-green-200">
+                                {initials || "U"}
+                            </AvatarFallback>
+                        </Avatar>
+                        <span className="hidden text-sm font-medium sm:block">
+                            {firstName}
+                        </span>
+                        <ChevronDown size={15} />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent 
+                        align="end"
+                        className="w-48 border-white/10 bg-[#1a211d] text-gray-200">
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem disabled={isLoggingOut} onClick={handleLogout} className="cursor-pointer text-red-500" >
+                            <LogOut size={17} />
+                            {isLoggingOut ? "Logging out..." : "Logout"}
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div>
+        </div>
+    );
+}
+
