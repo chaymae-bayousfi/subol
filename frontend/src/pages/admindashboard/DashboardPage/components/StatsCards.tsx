@@ -1,4 +1,4 @@
-import { TentTree, CalendarDays, UsersRound, Images} from "lucide-react";
+import { UsersRound, MapPinned, Flag, TentTree} from "lucide-react";
 
 type DashboardStats = {
     TotalUsers: number;
@@ -18,29 +18,29 @@ export default function StatsCards({stats}: StatsCardsProps ) {
             title: "Total Users",
             value: stats.TotalUsers,
             icon: UsersRound,
-            iconColor: "text-[#A8B89A]",
-            iconBg: "bg-[#315C45]/40",
+            iconColor: "text-[#19D98B]",
+            iconBg: "bg-[#123B2A]/40",
         },
         {
             title: "Destinations",
             value: stats.Destinations,
-            icon: TentTree,
-            iconColor: "text-[#A8B89A]",
-            iconBg: "bg-[#315C45]/40",
+            icon: MapPinned,
+            iconColor: "text-[#4DAAFF]",
+            iconBg: "bg-[#102B40]/40",
         },
         {
             title: "Reports",
             value: stats.Reports,
-            icon: Images,
-            iconColor: "text-[#D9A477]",
-            iconBg: "bg-[#70513E]/40",
+            icon: Flag,
+            iconColor: "text-[#FF6262]",
+            iconBg: "bg-[#3A211D]/40",
         },
         {
             title: "Active Trips",
             value: stats.ActiveTrips,
-            icon: CalendarDays,
-            iconColor: "text-[#D9A477]",
-            iconBg: "bg-[#70513E]/40",
+            icon: TentTree,
+            iconColor: "text-[#39DC8B]",
+            iconBg: "bg-[#103A27]/40",
         },
     ];
 
@@ -51,7 +51,7 @@ export default function StatsCards({stats}: StatsCardsProps ) {
 
                 return (
                     <div key={card.title}
-                        className="flex items-center gap-4 rounded-xl border border-white/5 bg-[#1D2220] p-5 transition-all duration-300 ease-out hover:-translate-y-1  hover:border-[#D9A477]"
+                        className="flex items-center gap-4 rounded-xl overflow-hidden border border-white/5 bg-[#1D2220] p-5 transition-all duration-300 ease-out hover:-translate-y-1  hover:border-emerald-900"
                     >
                         <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg ${card.iconBg}`}>
                             <Icon size={23} className={card.iconColor}/>
