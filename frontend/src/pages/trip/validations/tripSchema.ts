@@ -4,40 +4,62 @@ import type { CreateTripFormData, TripDifficulty, CreateItineraryItemDto } from 
 
 
 const itineraryItemSchema: yup.ObjectSchema<CreateItineraryItemDto> =
-  yup.object({
+yup.object({
 
 	title: yup
-	.string()
-	.trim()
-	.required("Activity title is required"),
+		.string()
+		.trim()
+		.required("Activity title is required.")
+		.max(100, "Activity title cannot exceed 100 characters."),
 
 	description: yup
-	.string()
-	.optional(),
+		.string()
+		.max(500, "Description cannot exceed 500 characters.")
+		.optional(),
 
 	startAt: yup
-	.string()
-	.required("Start time is required"),
+		.string()
+		.required("Start time is required.")
+		.test(
+			"valid-start-time",
+			"Please enter a valid start date and time.",
+			(value) => !value || !Number.isNaN(Date.parse(value))
+		),
 
 	endAt: yup
-	.string()
-	.required("End time is required"),
+		.string()
+		.required("End time is required.")
+		.test(
+			"valid-end-time",
+			"Please enter a valid end date and time.",
+			(value) => !value || !Number.isNaN(Date.parse(value))
+		)
+		.test(
+			"end-after-start",
+			"End time must be after start time.",
+			function (value) {
+				const { startAt } = this.parent;
+
+				if (!startAt || !value) return true;
+
+				return Date.parse(value) > Date.parse(startAt);
+			}
+		),
 
 	order: yup
-	.number()
-	.integer()
-	.min(0)
-	.required(),
+		.number()
+		.integer("Order must be a whole number.")
+		.min(0, "Invalid itinerary order.")
+		.required(),
 
 	destinationId: yup
-	.string()
-	.required("Destination is required"),
+		.string()
+		.required("Please choose a destination."),
 
 	activityId: yup
-	.string()
-	.required("Activity is required"),
-	});
-
+		.string()
+		.required("Please choose an activity."),
+});
 
 export const tripSchema: yup.ObjectSchema<CreateTripFormData> = yup.object({
 
@@ -88,7 +110,7 @@ export const tripSchema: yup.ObjectSchema<CreateTripFormData> = yup.object({
 
 			if (!startDate || !value) return true;
 
-			return value > startDate;
+			return value >= startDate;
 		}
 	),
 
@@ -109,7 +131,41 @@ export const tripSchema: yup.ObjectSchema<CreateTripFormData> = yup.object({
 	.array()
 	.of(itineraryItemSchema)
 	.defined()
-	.default([]),
+	.default([])
+	.min(1,"Please add at least one itinerary item")
+	.required("please add at least one itinerary item")
+	.test(
+		 "itinerary-dates-within-trip",
+		 "Itinerary dates must be within the trip dates.",
+		 function (items) {
+		 const { startDate, endDate } = this.parent;
+
+			if (!startDate || !endDate || !items?.length) {
+			 return true;
+			}
+
+			const invalidIndex = items.findIndex((item) => {
+				if (!item.startAt || !item.endAt) return false;
+
+				   const activityStartDate = item.startAt.slice(0, 10);
+				   const activityEndDate = item.endAt.slice(0, 10);
+
+				return (
+				   activityStartDate < startDate ||
+				   activityStartDate > endDate ||
+				   activityEndDate < startDate ||
+				   activityEndDate > endDate
+				);
+			});
+
+		   if (invalidIndex === -1) return true;
+
+			return this.createError({
+			path: `itineraryItems[${invalidIndex}].startAt`,
+			message: "Activity must take place within the trip dates.",
+			});
+		}
+	),
 
 	coverImage : yup
 	.mixed<File>()

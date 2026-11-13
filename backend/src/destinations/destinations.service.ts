@@ -1,5 +1,6 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { Injectable, ForbiddenException, NotFoundException, BadRequestException} from '@nestjs/common';
+import { Description } from 'effect/http-api/OpenApi';
 import { unlink } from 'fs/promises';
 import { basename, extname, join } from 'path';
 
@@ -22,8 +23,13 @@ export class DestinationsService {
 		return destinations.map((destination) => {
 			return {
 				...destination,
-				activities: destination.activities.map((item) => item.activity.name
-			),
+				activities: destination.activities.map((item) => ( {
+					id : item.activity.id,
+					name : item.activity.name,
+					description : item.activity.description,
+					imageUrl : item.activity.imageUrl,
+					difficulty : item.activity.difficulty,
+				})),
 		};
 	});
 }
@@ -45,12 +51,16 @@ export class DestinationsService {
 		}
 		return {
 			...destination,
-			activities: destination.activities.map(
-				(item) => item.activity.name
-			),
+			activities: destination.activities.map((item) => ( {
+					id : item.activity.id,
+					name : item.activity.name,
+					description : item.activity.description,
+					imageUrl : item.activity.imageUrl,
+					difficulty : item.activity.difficulty,
+				})),
 		};
 	}
-		///
+	
 	private async removeFile(filePath : string)
 	{
 		try{

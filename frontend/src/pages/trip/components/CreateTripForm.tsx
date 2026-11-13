@@ -1,6 +1,7 @@
 import StepIndicator from "./StepIndicator";
 import TripInformationForm from "./TripInformationForm";
 import backgroundForm from "../../../images/backgroundForm.jpeg";
+import ItineraryForm from "./ItineraryForm";
 //import camping from "../../../images/camping.jpeg"
 
 
@@ -39,14 +40,16 @@ export default function CreateTripForm(
 				);
 			case 2 :
 				return (
-					<div>
+					<>
 						<h2 className="font-serif text-2xl text-[#c5c7c5]">
 							Plan your itinerary
 						</h2>
 						<p className="mt-2 text-sm text-[#e4f0e4]">
 							Organize your destination and activities.
 						</p>
-					</div>
+						<br></br>
+						<ItineraryForm />
+					</>
 				);
 			case 3 :
 				return (

@@ -1,33 +1,31 @@
 
 import dotenv from 'dotenv';
-import path from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import * as bcrypt from 'bcrypt';
 
-// Load environment variables
-dotenv.config({
-  path: path.resolve(process.cwd(), '../.env'),
-});
+// Load .env from the backend project root.
+// If your .env is one directory above the backend, change this to:
+// dotenv.config({ path: path.resolve(process.cwd(), '../.env') });
+dotenv.config();
 
-// Initialize Prisma
-const adapter = new PrismaPg({
-  connectionString: process.env.DATABASE_URL!,
-});
+const databaseUrl = process.env.DATABASE_URL;
 
+if (!databaseUrl) {
+  throw new Error('DATABASE_URL is not defined. Check your .env file.');
+}
+
+const adapter = new PrismaPg({ connectionString: databaseUrl });
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
   console.log('Starting database seed...');
 
-  // ==========================================
-  // 1. CREATE OR GET USER ROLE
-  // ==========================================
-
+  // --------------------------------------------------
+  // 1. USER ROLE
+  // --------------------------------------------------
   const userRole = await prisma.role.upsert({
-    where: {
-      name: 'USER',
-    },
+    where: { name: 'USER' },
     update: {},
     create: {
       name: 'USER',
@@ -35,14 +33,9 @@ async function main() {
     },
   });
 
-  console.log('USER role ready.');
-
-  // ==========================================
-  // 2. CREATE TEST USERS DATA
-  // ==========================================
-
-  // All test users will share this password.
-  // This is only for local development.
+  // --------------------------------------------------
+  // 2. TEST USERS AND PROFILES
+  // --------------------------------------------------
   const passwordHash = await bcrypt.hash('Test1234!', 10);
 
   const usersData = [
@@ -80,17 +73,11 @@ async function main() {
     },
   ];
 
-  // ==========================================
-  // 3. CREATE OR GET USERS AND PROFILES
-  // ==========================================
-
   const users = [];
 
   for (const userData of usersData) {
     const user = await prisma.user.upsert({
-      where: {
-        email: userData.email,
-      },
+      where: { email: userData.email },
       update: {},
       create: {
         email: userData.email,
@@ -99,11 +86,8 @@ async function main() {
       },
     });
 
-    // Create or reuse the user's profile.
     await prisma.profile.upsert({
-      where: {
-        userId: user.id,
-      },
+      where: { userId: user.id },
       update: {},
       create: {
         userId: user.id,
@@ -116,16 +100,12 @@ async function main() {
     });
 
     users.push(user);
-
-    console.log(
-      `User ready: ${userData.email} | ${userData.userName} | ${user.id}`,
-    );
+    console.log(`User ready: ${userData.email}`);
   }
 
-  // ==========================================
-  // 4. CREATE DESTINATIONS DATA
-  // ==========================================
-
+  // --------------------------------------------------
+  // 3. DESTINATIONS
+  // --------------------------------------------------
   const destinationsData = [
     {
       name: 'Agadir',
@@ -170,7 +150,7 @@ async function main() {
     {
       name: 'Chefchaouen',
       description:
-        'Mountain town famous for its blue streets and hiking trails.',
+        'Mountain town famous for its blue streets and nearby hiking trails.',
       region: 'Tangier-Tetouan-Al Hoceima',
       latitude: 35.1688,
       longitude: -5.2636,
@@ -193,13 +173,11 @@ async function main() {
     },
   ];
 
-  // ==========================================
-  // 5. CREATE OR REUSE DESTINATIONS
-  // ==========================================
-
   const destinations = [];
 
   for (const destinationData of destinationsData) {
+    // Destination.name is not unique in the schema, so findFirst is used.
+    // Reusing existing destinations makes this seed safe to run repeatedly.
     const existingDestination = await prisma.destination.findFirst({
       where: {
         name: destinationData.name,
@@ -207,39 +185,272 @@ async function main() {
       },
     });
 
-    let destination;
-
-    if (existingDestination) {
-      destination = existingDestination;
-      console.log(`Destination already exists: ${destination.name}`);
-    } else {
-      destination = await prisma.destination.create({
-        data: destinationData,
-      });
-
-      console.log(`Destination created: ${destination.name}`);
-    }
+    const destination =
+      existingDestination ??
+      (await prisma.destination.create({ data: destinationData }));
 
     destinations.push(destination);
+    console.log(`Destination ready: ${destination.name}`);
   }
 
-  // ==========================================
-  // 6. CREATE TRIPS DATA
-  // ==========================================
-
-  const tripsData = [
+  // --------------------------------------------------
+  // 4. ACTIVITIES AND DESTINATION-ACTIVITY RELATIONS
+  // --------------------------------------------------
+  const activitiesData = [
     {
-      title: 'Agadir Coastal Adventure',
-      description:
-        'Enjoy a relaxing coastal adventure with beach activities and exploration.',
-      creatorEmail: 'test@example.com',
       destinationName: 'Agadir',
-      startDate: '2026-11-10',
-      endDate: '2026-11-12',
-      maxParticipants: 12,
-      status: 'DRAFT',
-      difficulty: 'BEGINNER',
+      activities: [
+        {
+          name: 'Beach Swimming',
+          description: 'Enjoy swimming and relaxing along Agadir beach.',
+          difficulty: 'BEGINNER',
+        },
+        {
+          name: 'Surfing',
+          description: 'Experience surfing along the Atlantic coast.',
+          difficulty: 'INTERMEDIATE',
+        },
+        {
+          name: 'Coastal Hiking',
+          description: 'Explore scenic coastal paths and ocean views.',
+          difficulty: 'BEGINNER',
+        },
+        {
+          name: 'Sandboarding',
+          description: 'Try sandboarding on nearby sandy slopes.',
+          difficulty: 'INTERMEDIATE',
+        },
+      ],
     },
+    {
+      destinationName: 'Akchour',
+      activities: [
+        {
+          name: 'Waterfall Hiking',
+          description:
+            'Hike through mountain trails to discover the Akchour waterfalls.',
+          difficulty: 'INTERMEDIATE',
+        },
+        {
+          name: 'Swimming in Natural Pools',
+          description: 'Cool off in natural pools surrounded by mountains.',
+          difficulty: 'BEGINNER',
+        },
+        {
+          name: 'Mountain Photography',
+          description: 'Capture waterfalls, forests and mountain scenery.',
+          difficulty: 'BEGINNER',
+        },
+        {
+          name: 'Camping',
+          description: 'Spend a night surrounded by the nature of the Rif Mountains.',
+          difficulty: 'INTERMEDIATE',
+        },
+      ],
+    },
+    {
+      destinationName: 'Toubkal',
+      activities: [
+        {
+          name: 'Mountain Trekking',
+          description: 'Explore the High Atlas mountain trails.',
+          difficulty: 'INTERMEDIATE',
+        },
+        {
+          name: 'Summit Climbing',
+          description: 'Attempt the challenging ascent to Mount Toubkal summit.',
+          difficulty: 'EXPERT',
+        },
+        {
+          name: 'Mountain Camping',
+          description: 'Experience overnight camping in the High Atlas.',
+          difficulty: 'INTERMEDIATE',
+        },
+        {
+          name: 'Sunrise Hiking',
+          description: 'Enjoy an early morning hike with mountain views.',
+          difficulty: 'EXPERT',
+        },
+      ],
+    },
+    {
+      destinationName: 'Ourika Valley',
+      activities: [
+        {
+          name: 'Valley Hiking',
+          description: 'Discover scenic trails through the Ourika Valley.',
+          difficulty: 'BEGINNER',
+        },
+        {
+          name: 'Waterfall Exploration',
+          description: 'Explore the Setti Fatma waterfalls.',
+          difficulty: 'INTERMEDIATE',
+        },
+        {
+          name: 'Nature Photography',
+          description: 'Capture landscapes, rivers and traditional villages.',
+          difficulty: 'BEGINNER',
+        },
+        {
+          name: 'Riverside Picnic',
+          description: 'Enjoy a relaxing picnic beside the Ourika River.',
+          difficulty: 'BEGINNER',
+        },
+      ],
+    },
+    {
+      destinationName: 'Ifrane',
+      activities: [
+        {
+          name: 'Forest Hiking',
+          description: 'Explore cedar forests and mountain trails.',
+          difficulty: 'BEGINNER',
+        },
+        {
+          name: 'Wildlife Observation',
+          description: 'Discover local wildlife in the surrounding forests.',
+          difficulty: 'BEGINNER',
+        },
+        {
+          name: 'Mountain Biking',
+          description: 'Ride through scenic forest and mountain paths.',
+          difficulty: 'INTERMEDIATE',
+        },
+        {
+          name: 'Lake Photography',
+          description: 'Photograph forests, lakes and natural landscapes.',
+          difficulty: 'BEGINNER',
+        },
+      ],
+    },
+    {
+      destinationName: 'Chefchaouen',
+      activities: [
+        {
+          name: 'Mountain Hiking',
+          description: 'Explore hiking trails around the Rif Mountains.',
+          difficulty: 'INTERMEDIATE',
+        },
+        {
+          name: 'City Walking Tour',
+          description: 'Discover the famous blue streets and old medina.',
+          difficulty: 'BEGINNER',
+        },
+        {
+          name: 'Spanish Mosque Sunset Hike',
+          description: 'Walk to the Spanish Mosque and enjoy sunset views.',
+          difficulty: 'BEGINNER',
+        },
+        {
+          name: 'Talassemtane National Park Trek',
+          description: 'Explore the landscapes and trails of the national park.',
+          difficulty: 'EXPERT',
+        },
+      ],
+    },
+    {
+      destinationName: 'Rabat',
+      activities: [
+        {
+          name: 'Beach Walking',
+          description: 'Enjoy a relaxing walk along the Atlantic coastline.',
+          difficulty: 'BEGINNER',
+        },
+        {
+          name: 'Rabat Surfing',
+          description: 'Try surfing at coastal spots around Rabat.',
+          difficulty: 'INTERMEDIATE',
+        },
+        {
+          name: 'Coastal Cycling',
+          description: 'Explore the coastline by bicycle.',
+          difficulty: 'BEGINNER',
+        },
+        {
+          name: 'Historical City Tour',
+          description: 'Discover Rabat historical landmarks and cultural sites.',
+          difficulty: 'BEGINNER',
+        },
+      ],
+    },
+    {
+      destinationName: 'Dades Valley',
+      activities: [
+        {
+          name: 'Valley Trekking',
+          description: 'Explore the dramatic landscapes of the Dades Valley.',
+          difficulty: 'INTERMEDIATE',
+        },
+        {
+          name: 'Rock Climbing',
+          description: 'Experience climbing among impressive rock formations.',
+          difficulty: 'EXPERT',
+        },
+        {
+          name: 'Dades Landscape Photography',
+          description: 'Capture the cliffs and mountain scenery.',
+          difficulty: 'BEGINNER',
+        },
+        {
+          name: 'Scenic Road Exploration',
+          description: 'Discover the winding roads and viewpoints of the valley.',
+          difficulty: 'BEGINNER',
+        },
+      ],
+    },
+  ] as const;
+
+  for (const destinationData of activitiesData) {
+    const destination = destinations.find(
+      (item) => item.name === destinationData.destinationName,
+    );
+
+    if (!destination) {
+      console.warn(`Destination not found: ${destinationData.destinationName}`);
+      continue;
+    }
+
+    for (const activityData of destinationData.activities) {
+      // Activity.name is not unique in the schema, so findFirst is used.
+      const existingActivity = await prisma.activity.findFirst({
+        where: { name: activityData.name },
+      });
+
+      const activity =
+        existingActivity ??
+        (await prisma.activity.create({
+          data: {
+            name: activityData.name,
+            description: activityData.description,
+            difficulty: activityData.difficulty,
+          },
+        }));
+
+      await prisma.destinationActivity.upsert({
+        where: {
+          destinationId_activityId: {
+            destinationId: destination.id,
+            activityId: activity.id,
+          },
+        },
+        update: {},
+        create: {
+          destinationId: destination.id,
+          activityId: activity.id,
+        },
+      });
+
+      console.log(
+        `Activity ready: ${activity.name} -> ${destination.name}`,
+      );
+    }
+  }
+
+  // --------------------------------------------------
+  // 5. SAMPLE TRIPS
+  // --------------------------------------------------
+  // Dates are in the future relative to November 2026.
+  const tripsData = [
     {
       title: 'Akchour Hiking Weekend',
       description:
@@ -253,9 +464,33 @@ async function main() {
       difficulty: 'INTERMEDIATE',
     },
     {
+      title: 'Ourika Valley Escape',
+      description:
+        'Explore the beautiful landscapes and nature of Ourika Valley.',
+      creatorEmail: 'youssef@example.com',
+      destinationName: 'Ourika Valley',
+      startDate: '2026-11-25',
+      endDate: '2026-11-26',
+      maxParticipants: 15,
+      status: 'DRAFT',
+      difficulty: 'BEGINNER',
+    },
+    {
+      title: 'Rabat Beach Adventure',
+      description:
+        'Enjoy a coastal experience with beach walks and city exploration.',
+      creatorEmail: 'omar@example.com',
+      destinationName: 'Rabat',
+      startDate: '2026-12-01',
+      endDate: '2026-12-02',
+      maxParticipants: 20,
+      status: 'DRAFT',
+      difficulty: 'BEGINNER',
+    },
+    {
       title: 'Toubkal Mountain Trek',
       description:
-        'Challenge yourself with an exciting mountain trekking experience.',
+        'Challenge yourself with a mountain trekking experience in the High Atlas.',
       creatorEmail: 'youssef@example.com',
       destinationName: 'Toubkal',
       startDate: '2026-12-05',
@@ -265,25 +500,13 @@ async function main() {
       difficulty: 'EXPERT',
     },
     {
-      title: 'Ourika Valley Escape',
+      title: 'Ifrane Nature Weekend',
       description:
-        'Explore the beautiful landscapes and nature of Ourika Valley.',
-      creatorEmail: 'youssef@example.com',
-      destinationName: 'Ourika Valley',
-      startDate: '2026-11-15',
-      endDate: '2026-11-16',
-      maxParticipants: 15,
-      status: 'DRAFT',
-      difficulty: 'BEGINNER',
-    },
-    {
-      title: 'Ifrane Nature Photography',
-      description:
-        'Spend a weekend exploring forests and capturing beautiful nature photos.',
+        'Explore cedar forests, mountain trails and peaceful natural landscapes.',
       creatorEmail: 'lina@example.com',
       destinationName: 'Ifrane',
-      startDate: '2026-11-25',
-      endDate: '2026-11-26',
+      startDate: '2026-12-12',
+      endDate: '2026-12-13',
       maxParticipants: 6,
       status: 'DRAFT',
       difficulty: 'BEGINNER',
@@ -294,21 +517,21 @@ async function main() {
         'Discover the mountain trails and natural beauty around Chefchaouen.',
       creatorEmail: 'lina@example.com',
       destinationName: 'Chefchaouen',
-      startDate: '2026-12-10',
-      endDate: '2026-12-12',
+      startDate: '2026-12-18',
+      endDate: '2026-12-20',
       maxParticipants: 10,
       status: 'DRAFT',
       difficulty: 'INTERMEDIATE',
     },
     {
-      title: 'Rabat Beach Camping',
+      title: 'Agadir Coastal Adventure',
       description:
-        'Enjoy a coastal camping experience with friends near Rabat.',
-      creatorEmail: 'omar@example.com',
-      destinationName: 'Rabat',
-      startDate: '2026-11-18',
-      endDate: '2026-11-19',
-      maxParticipants: 20,
+        'Enjoy a relaxing coastal adventure with beach activities and exploration.',
+      creatorEmail: 'test@example.com',
+      destinationName: 'Agadir',
+      startDate: '2026-12-22',
+      endDate: '2026-12-24',
+      maxParticipants: 12,
       status: 'DRAFT',
       difficulty: 'BEGINNER',
     },
@@ -318,78 +541,56 @@ async function main() {
         'Explore the impressive landscapes and mountains of Dades Valley.',
       creatorEmail: 'omar@example.com',
       destinationName: 'Dades Valley',
-      startDate: '2026-12-15',
-      endDate: '2026-12-17',
+      startDate: '2027-01-08',
+      endDate: '2027-01-10',
       maxParticipants: 8,
       status: 'DRAFT',
       difficulty: 'EXPERT',
     },
   ] as const;
 
-  // ==========================================
-  // 7. CREATE TRIPS AND CONNECT DESTINATIONS
-  // ==========================================
-
   for (const tripData of tripsData) {
-    const {
-      creatorEmail,
-      destinationName,
-      startDate,
-      endDate,
-      ...tripFields
-    } = tripData;
-
-    // Find the trip creator.
     const creator = users.find(
-      (user) => user.email === creatorEmail,
+      (user) => user.email === tripData.creatorEmail,
     );
 
     if (!creator) {
-      console.log(`Creator not found: ${creatorEmail}`);
+      console.warn(`Creator not found: ${tripData.creatorEmail}`);
       continue;
     }
 
-    // Check whether this trip already exists.
+    const destination = destinations.find(
+      (item) => item.name === tripData.destinationName,
+    );
+
+    if (!destination) {
+      console.warn(`Destination not found: ${tripData.destinationName}`);
+      continue;
+    }
+
     const existingTrip = await prisma.trip.findFirst({
       where: {
-        title: tripFields.title,
+        title: tripData.title,
         creatorId: creator.id,
       },
     });
 
     if (existingTrip) {
-      console.log(`Trip already exists: ${tripFields.title}`);
+      console.log(`Trip already exists: ${tripData.title}`);
       continue;
     }
 
-    // Find the destination associated with this trip.
-    const destination = destinations.find(
-      (item) => item.name === destinationName,
-    );
-
-    if (!destination) {
-      console.log(`Destination not found: ${destinationName}`);
-      continue;
-    }
-
-    // Create the trip and connect its required relations.
     const trip = await prisma.trip.create({
       data: {
-        ...tripFields,
-        startDate: new Date(startDate),
-        endDate: new Date(endDate),
-
-        creator: {
-          connect: {
-            id: creator.id,
-          },
-        },
-
-        mainDestination: {
-          connect: {
-            id: destination.id,
-          },
-        },
+        title: tripData.title,
+        description: tripData.description,
+        startDate: new Date(`${tripData.startDate}T09:00:00.000Z`),
+        endDate: new Date(`${tripData.endDate}T18:00:00.000Z`),
+        maxParticipants: tripData.maxParticipants,
+        status: tripData.status,
+        difficulty: tripData.difficulty,
+        creator: { connect: { id: creator.id } },
+        mainDestination: { connect: { id: destination.id } },
       },
     });
 
@@ -398,10 +599,6 @@ async function main() {
 
   console.log('Database seed completed successfully!');
 }
-
-// ==========================================
-// 8. RUN SEED AND DISCONNECT
-// ==========================================
 
 main()
   .catch((error) => {

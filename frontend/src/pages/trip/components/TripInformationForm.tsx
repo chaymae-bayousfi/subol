@@ -2,11 +2,25 @@ import { useEffect, useState } from "react";
 import type { CreateTripFormData } from "../types/trip";
 import { useAuth } from "@/context/useAuth";
 import { useFormContext } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
 
-interface Destination{
+
+export interface Activity {
+	id : string;
+	name : string;
+	description? : string | null;
+	imageUrl ?: string | null;
+	difficulty ?: string | null;
+}
+
+export interface Destination{
 	id : string;
 	name: string;
 	region:string;
+	description?: string | null;
+	mainImageUrl?: string | null;
+	difficulty?: string | null;
+	activities : Activity[];
 }
 
 
@@ -24,9 +38,11 @@ const inputClass =
 
 export default function () {
 
-	const {register,
+	const {
+		register,
 		watch,
 		formState : {errors},
+		setValue,
 	} = useFormContext<CreateTripFormData>();
 
 	const {accessToken, isInitializing} = useAuth();
@@ -35,7 +51,16 @@ export default function () {
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState("");
 
+	const [expandedDestination, setExpandedDestination] = useState<string | null>(null);
+
 	const startDate = watch("startDate");
+
+	const selectedDestinationId = watch("mainDestinationId");
+
+	const selectedDestination = destination.find(
+		(dest) => dest.id === selectedDestinationId);
+
+	const navigate = useNavigate();
 
 	useEffect(() => {
 		if (isInitializing) return;
@@ -183,8 +208,46 @@ export default function () {
 							No destinations are currently availabale.
 						</p>
 					)}
-
 				</div>
+				{/* <button
+					type="button"
+					onClick={() => navigate("/explore", {
+						state: { fromTripCreation: true }
+					})}
+					className="rounded-xl border border-[#accfb6]/40 bg-[#1f3d2b]/40 px-5 py-3 text-sm
+							font-semibold text-[#accfb6] transition hover:bg-[#1f3d2b]/70"
+					>
+					{selectedDestination ? "Change destination " : "choose Destination"}
+					</button>
+
+					{selectedDestination && (
+						<div className="mt-4 flex items-center gap-4 rounded-xl border border-[#424843] bg-[#191c1b] p-4">
+
+							{selectedDestination.mainImageUrl && (
+								<img
+									src={selectedDestination.mainImageUrl}
+									alt={selectedDestination.name}
+									className="h-20 w-24 rounded-lg object-cover"
+								/>
+							)}
+
+							<div>
+								<p className="text-xs uppercase tracking-wider text-[#8c928c]">
+									Selected destination
+								</p>
+
+								<h3 className="mt-1 font-semibold text-[#e1e3e1]">
+									{selectedDestination.name}
+								</h3>
+
+								<p className="mt-1 text-sm text-[#accfb6]">
+									{selectedDestination.region}
+								</p>
+							</div>
+						</div>
+					)}
+
+				</div> */}
 
 				{/*Date*/}
 				<div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
