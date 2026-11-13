@@ -123,6 +123,9 @@ model User {
 
   createdCommunities   Community[]       @relation("CommunityCreator")
   communityMemberships CommunityMember[]
+
+    reportsSent     Report[] @relation("UserReportsSent")
+  reportsReceived Report[] @relation("UserReportsReceived")
 }
 
 model Profile {

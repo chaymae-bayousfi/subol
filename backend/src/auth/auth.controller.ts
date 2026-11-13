@@ -6,11 +6,20 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from './authenticated-request.interface';
 import type { Request, Response } from "express";
 
+import { AdminGuard } from './guards/admin.guard';
 
 @Controller('auth')
 export class AuthController {
 
     constructor(private readonly authservice: AuthService){}
+
+    //testiiiiing
+    @Get('test-admin')
+    @UseGuards(JwtAuthGuard, AdminGuard)
+    testAdmin() {
+        return { message: 'You are an admin!' };
+    }
+
 
     @Post('register')
     register(@Body() data:RegisterDto) {
