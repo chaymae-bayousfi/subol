@@ -8,6 +8,7 @@ import ExplorePage from "./pages/explore/ExplorePage";
 //import ProtectedRoute from "./pages/auth/ProtectedRoute";
 import FirstAidsPage from "./pages/safety/FirstAidsPage";
 import AdminDashboard from "./pages/admindashboard/AdminDashboardLayout";
+import AdminDashboardPage from "./pages/admindashboard/DashboardPage/AdminDashboardPage";
 import DashboardLayout from "./components/layout/DashboardLayout";
 
 function App() {
@@ -27,7 +28,7 @@ function App() {
           </Route>
         {/* </Route> */}
           <Route element={<AdminDashboard />} >
-            <Route path="/admindashboard" element={<DashboardPage />} />
+            <Route path="/admin-dashboard" element={<AdminDashboardPage />} />
           </Route>
       </Routes>
     </BrowserRouter>
