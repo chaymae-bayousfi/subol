@@ -24,7 +24,6 @@ export default function ProfilePage(){
                 profile={demoProfile}
                 stats={demoStats}
             />
-
         </div>
     )
 }

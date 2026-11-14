@@ -1,9 +1,6 @@
 import WelcomeBanner from "./components/WelcomeBanner";
 import StatsCards from "./components/StatsCards";
 import FeatureDestination from "./components/FeaturedDestinations";
-import { fakeTrips } from "./data/trips";
-import { fakeFriends } from "./data/friends";
-
 import UpcomingTrips from "./components/UpcomingTrips";
 import { useAuth } from "@/context/useAuth";
 import YourFriends from "./components/YourFriends";
@@ -27,6 +24,29 @@ export type DestinationPreview = {
     category: string;
 };
 
+export type TripPreview = {
+    id: string;
+    creatorId: string;
+    title: string;
+    location: string;
+    startDate: string;
+    endDate: string;
+    status: "DRAFT" | "PLANNED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+
+    participants: {
+      userId: string;
+      status: "PENDING" | "ACCEPTED" | "REJECTED";
+    }[];
+};
+
+export type FriendPreview = {
+    id: string;
+    name: string;
+    avatarUrl: string | null;
+    isOnline: boolean;
+    friendshipStatus: "PENDING" | "ACCEPTED" | "REJECTED" | "BLOCKED";
+};
+
 export default function DashboardPage(){
     const {accessToken} = useAuth();
     const [stats, setStats] = useState<DashboardStats>({
@@ -37,9 +57,15 @@ export default function DashboardPage(){
     });
 
     const [destinations, setDestinations] = useState<DestinationPreview[]>([]);
+    const [trips, setTrips] = useState<TripPreview[]>([]);
+    const [friends, setFriends] = useState<FriendPreview[]>([]);
+
     useEffect(() => {
         if(!accessToken)
+        {
+            console.log('no acces token');
             return;
+        }
 
         const controller = new AbortController();
         async function fetchStats(){
@@ -103,6 +129,72 @@ export default function DashboardPage(){
         return () => controller.abort();
     },[accessToken]);
 
+    useEffect(()=>{
+        if(!accessToken)
+            return;
+
+        const controller = new AbortController();
+
+        async function fetchTrips(){
+            try{
+                const response = await fetch(
+                    "http://localhost:3000/api/dashboard/upcoming-trips",
+                    {
+                        headers: {
+                            Authorization: `Bearer ${accessToken}`,
+                        },
+                        signal: controller.signal,
+                    }
+                );
+    
+                if(!response.ok)
+                    throw new Error('Failed to fetch dashboard trips');
+    
+                const data: TripPreview[] = await response.json();
+                setTrips(data);
+            }catch(error){
+                if(!controller.signal.aborted)
+                    console.error(error);
+            }
+        }
+
+        fetchTrips();
+        return ()=> controller.abort();
+    },[accessToken]);
+
+    useEffect(()=>{
+        if(!accessToken)
+            return;
+
+        const controller = new AbortController();
+
+        async function fetchFriends(){
+            try{
+                const response= await fetch(
+                    "http://localhost:3000/api/dashboard/friends",
+                    {
+                        headers: {
+                            Authorization: `Bearer ${accessToken}`,
+                        },
+                        signal: controller.signal
+                    }
+                );
+
+                if(!response.ok)
+                    throw new Error('Failed to fetch dashboard friends');
+
+                const data:FriendPreview[] = await response.json();
+                setFriends(data);
+            }catch(error){
+                if(!controller.signal.aborted)
+                    console.error(error);
+            }
+        }
+
+        fetchFriends();
+
+        return ()=>controller.abort();
+    },[accessToken]);
 
     return (
         <div>
@@ -114,10 +206,10 @@ export default function DashboardPage(){
             <FeatureDestination destinations={destinations}/>
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
                 <div className="xl:col-span-3">
-                    <UpcomingTrips trips={fakeTrips} currentUserId="user-1" />
+                    <UpcomingTrips trips={trips} />
                 </div>
                 <div className="xl:col-span-2">
-                    <YourFriends friends={fakeFriends} />
+                    <YourFriends friends={friends} />
                 </div>
             </div>
 

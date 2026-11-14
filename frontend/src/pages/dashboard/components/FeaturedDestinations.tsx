@@ -33,7 +33,7 @@ export default function FeatureDestination({destinations}: FeatureDestinationPro
             </div>
 
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-                {destinations.slice(0,3).map((destination) =>(
+                {destinations.map((destination) =>(
                     <DestinationCard 
                         key={destination.id}
                         destination={destination}

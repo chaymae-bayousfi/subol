@@ -18,11 +18,44 @@ type AuthContextType = {
     accessToken: string | null;
     user: User | null;
     isInitializing: boolean;
-    login: (token: string) => void;
+    login: (token: string) =>  Promise<void>;
     logout: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextType | null>(null);
+
+// Partager un seul refresh entre les appels simultanés
+let refreshPromise: Promise<string> | null = null;
+
+function refreshAccessToken(): Promise<string> {
+    if (!refreshPromise) {
+        refreshPromise = (async () => {
+            const response = await fetch(
+                "http://localhost:3000/auth/refresh",
+                {
+                    method: "POST",
+                    credentials: "include",
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Session refresh failed");
+            }
+
+            const data = await response.json();
+
+            if (!data.access_token) {
+                throw new Error("No access token returned");
+            }
+
+            return data.access_token as string;
+        })().finally(() => {
+            refreshPromise = null;
+        });
+    }
+
+    return refreshPromise;
+}
 
 export function AuthProvider({children} : {children: ReactNode}){
     const [accessToken, setAccessToken] = useState<string | null>(null);
@@ -34,21 +67,14 @@ export function AuthProvider({children} : {children: ReactNode}){
 
         async function restorSession() {
             try {
-                const response = await fetch("http://localhost:3000/auth/refresh",
-                    {
-                        method: "POST",
-                        credentials: "include",
-                    }
-                );
-                if(!response.ok)
-                    return;
-    
-                const data = await response.json();
+                const token = await refreshAccessToken();
 
-                if(!cancelled)
-                {
-                    setAccessToken(data.access_token);
-                    await fetchUser(data.access_token);
+                if (cancelled) return;
+
+                await fetchUser(token);
+
+                if (!cancelled) {
+                    setAccessToken(token);
                 }
 
             } catch (error){

@@ -1,24 +1,20 @@
 import { CalendarDays, ChevronRight, MapPin, Mountain } from "lucide-react";
-import type { TripPreview } from "../data/trips"
 import { Link } from "react-router-dom";
-
+import type { TripPreview } from "../DashboardPage";
 type TripPreviewCardProps = {
     trip: TripPreview;
 };
 
 export default function TripPreviewCard({trip}: TripPreviewCardProps){
     
-    const parseDate = (date: string) => {
-        const [year, month, day] = date.split("-").map(Number);
-        return new Date(year, month-1, day);//in Date month start by 0 
-    };
+    const parseDate = (date: string) => new Date(date);
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
     const startDate = parseDate(trip.startDate);
 
-    const daysLeft = Math.max(0, Math.round((startDate.getTime() - today.getTime())/86400000));
+    const daysLeft = Math.max(0, Math.ceil((startDate.getTime() - today.getTime())/86400000));
     //86400000 millisecondes -> jour
     //round for precision and int nbr
 
