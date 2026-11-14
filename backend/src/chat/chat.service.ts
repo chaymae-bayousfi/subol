@@ -229,6 +229,45 @@ export class ChatService{
 
     return members.map((member) => member.userId);
     }
+    
+    async MarkConvAsRead(me:string,conversationid:string)
+    {
+        const conversation = await this.prisma.conversation.findUnique({
+            where: { id: conversationid },
+            select: { id: true },
+        });
+
+        if (!conversation) {
+            throw new NotFoundException('Conversation not found');
+        }
+
+        const membership = await this.prisma.conversationMember.findUnique({
+            where: {
+            conversationId_userId: {
+                conversationId: conversationid,
+                userId: me,
+            },
+            },
+        });
+
+        if (!membership) {
+            throw new ForbiddenException(
+            'You are not a member of this conversation',
+            );
+        }
+
+        return this.prisma.conversationMember.update({
+            where: {
+            conversationId_userId: {
+                conversationId: conversationid,
+                userId: me,
+            },
+            },
+            data:{
+                lastRead : new Date()
+            }
+        })
+    }
 }
 
 

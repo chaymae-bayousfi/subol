@@ -90,6 +90,30 @@ export class ChatGateway implements OnGatewayConnection,OnGatewayDisconnect{
     }
   }
 
+  @SubscribeMessage("conversation:mark-read")
+  async handleMarkConvRead(@ConnectedSocket() client:Socket,@MessageBody() conversationId: string)
+  {
+
+    try
+    {
+      const userid = client.data.userId
+      if(!userid)
+      {
+        return{ok:false, error:'Unauthorized'}
+      }
+
+      await this.chatService.MarkConvAsRead(userid,conversationId)
+      this.server.to(`user:${userid}`).emit('conversation:read',conversationId)
+
+      return {ok:true}
+    }
+    catch (error)
+    {
+      console.error('Error: marking conversation as read',error)
+      return{ok:false,error: error instanceof Error ? error.message : "Failed to mark conversation as read"}
+    }
+    
+  }
 
 
   handleDisconnect(client:Socket)
@@ -97,6 +121,7 @@ export class ChatGateway implements OnGatewayConnection,OnGatewayDisconnect{
     console.log(`disconnected ${client.id}`)
   }
 }
+
 
 
 
