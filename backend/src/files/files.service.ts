@@ -11,13 +11,13 @@ export class FilesService {
 	constructor(private readonly prisma : PrismaService) {}
 
 		private getFullPath(storagePath : string) : string {
-			if (!storagePath.startsWith('/uploads/destinations/'))
+			if (!storagePath.startsWith('/uploads/posts/'))
 			{
 				throw new BadRequestException('Invalid destination path');
 			}
 			const filename = basename(storagePath);
 
-			return join(process.cwd(), 'uploads', 'destinations', filename);
+			return join(process.cwd(), 'uploads', 'posts', filename);
 		}
 	private async removeFile(filePath : string)
 	{
@@ -136,6 +136,7 @@ export class FilesService {
 					fileSize : file.size,
 					uploaderId : requesterId,
 					postId : postId,
+
 				},
 				select :{
 					id : true,
@@ -307,4 +308,5 @@ export class FilesService {
 			message : 'file removed successfully',
 		});
 	}
+
 }

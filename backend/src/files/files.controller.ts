@@ -2,10 +2,11 @@ import { FilesService } from './files.service';
 import type { AuthenticatedRequest } from './../auth/authenticated-request.interface';
 import {
 	Controller, Param, Post, Req, Body, Delete, Patch,
-	UseInterceptors, UploadedFile, BadRequestException, UseGuards
+	UseInterceptors, UploadedFile, BadRequestException, UseGuards,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { createFileInterceptor } from './file-upload.interceptor';
+import { file } from 'effect/http/HttpBody';
 
 
 
@@ -24,7 +25,7 @@ export class FilesController {
 			'image/png',
 			'image/webp',
 			'application/pdf',
-			 'text/plain',]),
+			'text/plain',]),
 		)
 	addFile(@Param('postId') postId: string,@UploadedFile() file : Express.Multer.File,
 	@Req() request: AuthenticatedRequest) {

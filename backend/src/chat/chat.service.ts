@@ -1,5 +1,7 @@
+import { unlink } from 'fs/promises';
 import { BadRequestException, Injectable, NotFoundException,ForbiddenException} from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
+import { extname,basename, join} from "path";
 
 
 @Injectable()
@@ -165,6 +167,14 @@ export class ChatService{
                     },
                 },
                 },
+				files : {
+					select : {
+						id : true,
+						mimeType : true,
+						storagePath : true,
+						originalName: true,
+					},
+				},
             },
             }),
 
@@ -184,17 +194,190 @@ export class ChatService{
         };
     }
 
-    async sendMsg(me: string,conversationId: string,msg:string){
+    async sendMsg(me: string,conversationId: string, msg? :string,  file?: Express.Multer.File){
+
+		const content = msg?.trim() || null;
+
+		if (!content || !file)
+		{
+			throw new BadRequestException('Messaga must contain text or an image');
+		}
+
+
+		let createdMessage ;
+
+		try {
+					const conversation = await this.prisma.conversation.findUnique({
+						where: { id: conversationId },
+						select: { id: true },
+					});
+
+					if (!conversation) {
+						throw new NotFoundException('Conversation not found');
+					}
+
+					const membership = await this.prisma.conversationMember.findUnique({
+						where: {
+						conversationId_userId: {
+							conversationId,
+							userId: me,
+						},
+						},
+					});
+
+					if (!membership) {
+						throw new ForbiddenException(
+						'You are not a member of this conversation',
+						);
+					}
+					let verifiedMimeType : string;
+					if (file)
+					{
+						verifiedMimeType = await this.validateFileSignature(file);
+					}
+
+					createdMessage = await this.prisma.$transaction(async (tx) => {
+					const created_msg = await tx.message.create({
+					data: {
+						conversationId,
+						senderId: me,
+						content: content,
+
+					files : file ?
+								{
+									create : {
+										uploaderId : me,
+										originalName : file.originalname,
+										storedName : file.filename,
+										storagePath: `/uploads/chat/messages${file.filename}`,
+										mimeType: verifiedMimeType,
+										fileSize: file.size,
+									},
+							} : undefined,
+				},
+
+				include : {
+					sender :{
+						select : {
+							id : true,
+							profile :  {
+								select : {
+									userName : true,
+									avatarUrl : true,
+								},
+							},
+						},
+					},
+					files : true,
+				},
+				});
+
+				await tx.conversation.update({
+					where : {id : conversationId},
+					data : {
+						updatedAt : new Date(),
+					},
+				});
+
+				return created_msg;
+			});
+
+			return (
+				{
+					message : 'message created successfully',
+					createdMessage,
+				}
+			);
+		}
+		catch(error)
+		{
+			if (file?.path)
+			{
+				await this.removeFile(file.path);
+			}
+			throw error;
+		}
+
+}
+
+
+
+
+    private async removeFile(filePath : string)
+        {
+            try{
+                await unlink(filePath);
+            }
+            catch(error)
+            {
+                if ((error as NodeJS.ErrnoException).code !== 'ENOENT')
+                {
+                    throw error;
+                }
+            }
+        }
+
+        private getFullPath(storagePath : string) : string {
+            if (!storagePath.startsWith('/uploads/groupsIcons/'))
+            {
+                throw new BadRequestException('Invalid group icon path');
+            }
+                const filename = basename(storagePath);
+
+                return join(process.cwd(), 'uploads', 'groupsIcons', filename);
+
+            }
+        private async validateFileSignature(file  : Express.Multer.File)
+            {
+                if (!file.path) {
+                    throw new BadRequestException('Invalid uploaded file');
+                }
+
+                const extension = extname(file.originalname).toLowerCase();
+
+                const {fileTypeFromFile} = await import('file-type');
+
+                const detectedType = await fileTypeFromFile(file.path);
+
+                const allowedTypes: Record<string, string[]> = {
+                    'image/jpeg' : ['.jpg', '.jpeg'],
+                    'image/png' : ['.png'],
+                    'image/webp': ['.webp'],
+                };
+
+                if (!detectedType)
+                {
+                    throw new BadRequestException('Unsupported or invalid image format');
+                }
+
+                const allowedExtensions = allowedTypes[detectedType.mime];
+
+                if (!allowedExtensions || !allowedExtensions.includes(extension)) {
+                    throw new BadRequestException('Invalid image format');
+                }
+
+                return detectedType.mime;
+
+            }
+
+    async uploadGroupIcon(me :string ,conversationId: string, file : Express.Multer.File)
+    {
+
         const conversation = await this.prisma.conversation.findUnique({
             where: { id: conversationId },
-            select: { id: true },
         });
 
         if (!conversation) {
             throw new NotFoundException('Conversation not found');
         }
 
-        const membership = await this.prisma.conversationMember.findUnique({
+
+        if (conversation.type !== 'GROUP')
+        {
+            throw new BadRequestException('You can only upload icon for a group conversation.');
+        }
+
+         const membership = await this.prisma.conversationMember.findUnique({
             where: {
             conversationId_userId: {
                 conversationId,
@@ -204,17 +387,226 @@ export class ChatService{
         });
 
         if (!membership) {
-            throw new ForbiddenException(
-            'You are not a member of this conversation',
-            );
+            throw new ForbiddenException('You are not a member of this conversation',);
         }
-        return this.prisma.message.create({
-            data: {
+
+        if (membership.role !== 'ADMIN')
+        {
+            throw new ForbiddenException('Only the admins can change the group icon',);
+        }
+
+		try{
+			await this.validateFileSignature(file);
+		}
+		catch(error)
+		{
+			await this.removeFile(file.path);
+			throw error;
+		}
+
+        const old_icon = conversation.iconUrl;
+        const imageUrl = `/uploads/groupsIcons/${file.filename}`;
+
+        let updatedIcon ;
+        try{
+
+            updatedIcon = await this.prisma.conversation.update(
+                {
+                    where :{
+                        id : conversationId,
+                    },
+                    data : {
+                        iconUrl : imageUrl,
+                    },
+                    select : {
+                        iconUrl : true,
+                    },
+                });
+        }
+        catch(error)
+        {
+            await this.removeFile(file.path);
+            throw error;
+        }
+
+        if (old_icon)
+        {
+            try{
+                const oldIconPath = this.getFullPath(old_icon);
+                await this.removeFile(oldIconPath);
+            }
+            catch(error)
+            {
+                console.error("Could not delete the previous icon");
+            }
+        }
+        return({
+            message : 'Icon uploaded successfully',
+            updatedIcon ,
+        });
+    }
+
+     async removeGroupIcon(me :string ,conversationId: string){
+          const conversation = await this.prisma.conversation.findUnique({
+            where: { id: conversationId },
+            select : {
+                iconUrl : true,
+                type : true,
+            }
+        });
+
+        if (!conversation) {
+            throw new NotFoundException('Conversation not found');
+        }
+
+
+        if (conversation.type !== 'GROUP')
+        {
+            throw new BadRequestException('You can only upload icon for a group conversation.');
+        }
+
+         const membership = await this.prisma.conversationMember.findUnique({
+            where: {
+            conversationId_userId: {
                 conversationId,
-                senderId: me,
-                content: msg,
+                userId: me,
             },
-        })
+            },
+        });
+
+        if (!membership) {
+            throw new ForbiddenException('You are not a member of this conversation',);
+        }
+
+        if (membership.role !== 'ADMIN')
+        {
+            throw new ForbiddenException('Only the admins can remove the group icon',);
+        }
+
+        if (!conversation.iconUrl)
+        {
+            throw new BadRequestException('This group does not have an icon');
+        }
+        const iconPath = this.getFullPath(conversation.iconUrl);
+
+        const updated = await this.prisma.conversation.update({
+            where : {id : conversationId},
+            data : {
+                iconUrl : null,
+            },
+        });
+
+        try{
+            await this.removeFile(iconPath);
+        }
+        catch(error)
+        {
+            console.error('Failed to delete group icon from storage:', error);
+        }
+
+        return ( {
+            message : 'icon removed successfully',
+            updated,
+        });
+
+     }
+
+
+     async removeMessageFile(me : string, conversationId: string, msgId : string,fileId : string){
+
+        const file = await this.prisma.file.findFirst({
+            where : {
+                id : fileId,
+                messageId: msgId,
+                message :{
+                    select : {
+                        id: msgId,
+                        ConversationId :conversationId,
+                        senderId : me,
+                    },
+                },
+            },
+        });
+
+        if (!file)
+        {
+            throw new NotFoundException('File not found or your not allowed to delete it',);
+        }
+
+        await this.prisma.file.delete({
+            where : {id : fileId},
+        });
+
+        const filePath = this.getFullPath(file.storagePath);
+
+        try{
+            await this.removeFile(filePath);
+        }
+        catch(error)
+        {
+            console.error('Failed to delete chat image from storage:', error);
+        }
+
+        return (
+            {
+                message : 'Image deleted successfully',
+            });
+    }
+
+    async GetMessageFile(me : string, conversationId: string, msgId : string,fileId : string){
+
+         const conversation = await this.prisma.conversation.findUnique({
+            where: { id: conversationId },
+            select : {
+                iconUrl : true,
+                type : true,
+            }
+        });
+
+        if (!conversation) {
+            throw new NotFoundException('Conversation not found');
+        }
+
+
+         const membership = await this.prisma.conversationMember.findUnique({
+            where: {
+            conversationId_userId: {
+                conversationId,
+                userId: me,
+            },
+            },
+        });
+
+        if (!membership) {
+            throw new ForbiddenException('You are not a member of this conversation',);
+        }
+
+        const message = await this.prisma.message.findFirst({
+            where : {
+                id : msgId,
+                conversationId,
+            },
+        });
+
+        if (!message)
+        {
+            throw new NotFoundException('Message Not found');
+        }
+
+        const file = await this.prisma.file.findFirst({
+            where : {
+                id : fileId,
+                messageId : msgId,
+                postId : null,
+            },
+        });
+
+        if (!file)
+        {
+            throw new NotFoundException('Image not found');
+        }
+
+        return file;
     }
 }
 

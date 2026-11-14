@@ -199,7 +199,7 @@ model Message {
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender       User         @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
 
-  Files   File[]
+  files   File[]
 
   @@index([conversationId, sentAt])
 }

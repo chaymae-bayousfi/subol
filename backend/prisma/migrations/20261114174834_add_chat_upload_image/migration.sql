@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "File" ALTER COLUMN "postId" DROP NOT NULL,
+ALTER COLUMN "messageId" DROP NOT NULL;

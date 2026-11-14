@@ -177,7 +177,7 @@ export class ProfileService {
 			throw new BadRequestException('This user has no avatar');
 		}
 
-		const avatarPath = user.profile.avatarUrl;
+		const avatarPath = this.getFullPath(user.profile.avatarUrl);
 
 		if (user.id !== requesterId)
 		{
@@ -194,7 +194,14 @@ export class ProfileService {
 				},
 		);
 
-		await this.removeFile(avatarPath);
+		try{
+
+			await this.removeFile(avatarPath);
+		}
+		catch(error)
+		{
+			console.error('Could not remove the avatar image from the storage:', error);
+		}
 
 		return ({
 			message : 'image removed successfully',

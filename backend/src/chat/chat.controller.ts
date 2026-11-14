@@ -1,8 +1,10 @@
-import { Body, Controller, Post, Get, Param,ParseUUIDPipe, Query } from '@nestjs/common';
+import { Body,Controller, Post, Get, Param,ParseUUIDPipe, Query , BadRequestException, UseInterceptors, UploadedFile,Delete} from '@nestjs/common';
 import { ChatService } from './chat.service';
 import { CreateConversationDto } from './dto/create-conversation.dto';
 import { SendMessageDto } from './dto/SendMessageDto.dto';
 import { CurrentUser } from '../common/current-user.decorator';
+import { createFileInterceptor } from '../files/file-upload.interceptor';
+
 
 @Controller('conversations')
 export class ChatController {
@@ -22,14 +24,58 @@ export class ChatController {
     return this.chatService.getMessages(me,id,Number(page),Number(limit));
   }
   @Post(':id/messages')
-  update_messages(@CurrentUser() me: string, @Param('id',ParseUUIDPipe) id:string,@Body() dto: SendMessageDto)
+   @UseInterceptors(
+      createFileInterceptor('chatImages',
+        ['image/jpeg',
+        'image/png',
+        'image/webp'],)
+      )
+  update_messages(@CurrentUser() me: string, @Param('id',ParseUUIDPipe) id:string,@Body() dto: SendMessageDto, @UploadedFile() file? : Express.Multer.File)
   {
-    return this.chatService.sendMsg(me,id,dto.content);
+    return this.chatService.sendMsg(me,id,dto.content,file);
   }
 
-  // @Post('/:id/icon')
-  // uploadeGroupIcon()
+  @Post('/:id/icon')
+  @UseInterceptors(
+      createFileInterceptor('groupsIcons',
+        ['image/jpeg',
+        'image/png',
+        'image/webp'],)
+      )
+  uploadGroupIcon(@CurrentUser() me: string, @Param('id',ParseUUIDPipe) id:string, @UploadedFile() file? : Express.Multer.File)
+  {
+     if (!file)
+      {
+        throw new BadRequestException('Please select an image');
+      }
+      return this.chatService.uploadGroupIcon(me, id , file);
+    }
+
+  @Delete('/:id/icon')
+  removeGroupIcon(@CurrentUser() me: string, @Param('id',ParseUUIDPipe) id:string)
+  {
+    return this.chatService.removeGroupIcon(me, id);
+  }
+
+  @Delete('/:id/messages/:messageId/files/:fileId')
+  removeMessageFile(@CurrentUser() me: string, @Param('id',ParseUUIDPipe) id:string,
+    @Param('messageId', ParseUUIDPipe) msgId : string, @Param('fileId', ParseUUIDPipe) fileId : string)
+    {
+
+      return this.chatService.removeMessageFile(me, id, msgId,fileId);
+    }
+
+    @Get('/:id/messages/:messageId/files/:fileId')
+       GetMessageFile(@CurrentUser() me: string, @Param('id',ParseUUIDPipe) id:string,
+        @Param('messageId', ParseUUIDPipe) msgId : string, @Param('fileId', ParseUUIDPipe) fileId : string)
+    {
+
+      return this.chatService.GetMessageFile(me, id, msgId,fileId);
+    }
+
 }
+
+
 
 
 

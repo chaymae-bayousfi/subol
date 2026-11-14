@@ -447,16 +447,16 @@ export class PostsService {
 			}
 		}
 		// check if the post is in community
-		if (post.community)
+		if (post.communityId)
 		{
-			if (requesterId !== post.community.creatorId)
+			if (requesterId !== post.community!.creatorId)
 			{
 				const member = await this.prisma.communityMember.findUnique(
 					{
 						where :{
 							userId_communityId : {
 								userId : requesterId,
-								communityId  : post.community.id,
+								communityId  : post.community!.id,
 							},
 						},
 					});
