@@ -162,7 +162,8 @@ export const ConversationScalarFieldEnum = {
   name: 'name',
   directKey: 'directKey',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  iconUrl: 'iconUrl'
 } as const
 
 export type ConversationScalarFieldEnum = (typeof ConversationScalarFieldEnum)[keyof typeof ConversationScalarFieldEnum]
@@ -320,6 +321,7 @@ export const FileScalarFieldEnum = {
   id: 'id',
   uploaderId: 'uploaderId',
   postId: 'postId',
+  messageId: 'messageId',
   originalName: 'originalName',
   storedName: 'storedName',
   storagePath: 'storagePath',

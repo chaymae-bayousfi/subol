@@ -26,6 +26,9 @@ export class ChatController {
   {
     return this.chatService.sendMsg(me,id,dto.content);
   }
+
+  // @Post('/:id/icon')
+  // uploadeGroupIcon()
 }
 
 

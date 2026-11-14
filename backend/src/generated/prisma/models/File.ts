@@ -38,6 +38,7 @@ export type FileMinAggregateOutputType = {
   id: string | null
   uploaderId: string | null
   postId: string | null
+  messageId: string | null
   originalName: string | null
   storedName: string | null
   storagePath: string | null
@@ -52,6 +53,7 @@ export type FileMaxAggregateOutputType = {
   id: string | null
   uploaderId: string | null
   postId: string | null
+  messageId: string | null
   originalName: string | null
   storedName: string | null
   storagePath: string | null
@@ -66,6 +68,7 @@ export type FileCountAggregateOutputType = {
   id: number
   uploaderId: number
   postId: number
+  messageId: number
   originalName: number
   storedName: number
   storagePath: number
@@ -90,6 +93,7 @@ export type FileMinAggregateInputType = {
   id?: true
   uploaderId?: true
   postId?: true
+  messageId?: true
   originalName?: true
   storedName?: true
   storagePath?: true
@@ -104,6 +108,7 @@ export type FileMaxAggregateInputType = {
   id?: true
   uploaderId?: true
   postId?: true
+  messageId?: true
   originalName?: true
   storedName?: true
   storagePath?: true
@@ -118,6 +123,7 @@ export type FileCountAggregateInputType = {
   id?: true
   uploaderId?: true
   postId?: true
+  messageId?: true
   originalName?: true
   storedName?: true
   storagePath?: true
@@ -219,6 +225,7 @@ export type FileGroupByOutputType = {
   id: string
   uploaderId: string
   postId: string
+  messageId: string
   originalName: string
   storedName: string
   storagePath: string
@@ -256,6 +263,7 @@ export type FileWhereInput = {
   id?: Prisma.UuidFilter<"File"> | string
   uploaderId?: Prisma.UuidFilter<"File"> | string
   postId?: Prisma.UuidFilter<"File"> | string
+  messageId?: Prisma.UuidFilter<"File"> | string
   originalName?: Prisma.StringFilter<"File"> | string
   storedName?: Prisma.StringFilter<"File"> | string
   storagePath?: Prisma.StringFilter<"File"> | string
@@ -266,12 +274,14 @@ export type FileWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"File"> | Date | string
   uploader?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   post?: Prisma.XOR<Prisma.PostScalarRelationFilter, Prisma.PostWhereInput>
+  message?: Prisma.XOR<Prisma.MessageNullableScalarRelationFilter, Prisma.MessageWhereInput> | null
 }
 
 export type FileOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   uploaderId?: Prisma.SortOrder
   postId?: Prisma.SortOrder
+  messageId?: Prisma.SortOrder
   originalName?: Prisma.SortOrder
   storedName?: Prisma.SortOrder
   storagePath?: Prisma.SortOrder
@@ -282,6 +292,7 @@ export type FileOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   uploader?: Prisma.UserOrderByWithRelationInput
   post?: Prisma.PostOrderByWithRelationInput
+  message?: Prisma.MessageOrderByWithRelationInput
 }
 
 export type FileWhereUniqueInput = Prisma.AtLeast<{
@@ -292,6 +303,7 @@ export type FileWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.FileWhereInput | Prisma.FileWhereInput[]
   uploaderId?: Prisma.UuidFilter<"File"> | string
   postId?: Prisma.UuidFilter<"File"> | string
+  messageId?: Prisma.UuidFilter<"File"> | string
   originalName?: Prisma.StringFilter<"File"> | string
   storagePath?: Prisma.StringFilter<"File"> | string
   mimeType?: Prisma.StringFilter<"File"> | string
@@ -301,12 +313,14 @@ export type FileWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"File"> | Date | string
   uploader?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   post?: Prisma.XOR<Prisma.PostScalarRelationFilter, Prisma.PostWhereInput>
+  message?: Prisma.XOR<Prisma.MessageNullableScalarRelationFilter, Prisma.MessageWhereInput> | null
 }, "id" | "storedName">
 
 export type FileOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   uploaderId?: Prisma.SortOrder
   postId?: Prisma.SortOrder
+  messageId?: Prisma.SortOrder
   originalName?: Prisma.SortOrder
   storedName?: Prisma.SortOrder
   storagePath?: Prisma.SortOrder
@@ -329,6 +343,7 @@ export type FileScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"File"> | string
   uploaderId?: Prisma.UuidWithAggregatesFilter<"File"> | string
   postId?: Prisma.UuidWithAggregatesFilter<"File"> | string
+  messageId?: Prisma.UuidWithAggregatesFilter<"File"> | string
   originalName?: Prisma.StringWithAggregatesFilter<"File"> | string
   storedName?: Prisma.StringWithAggregatesFilter<"File"> | string
   storagePath?: Prisma.StringWithAggregatesFilter<"File"> | string
@@ -351,12 +366,14 @@ export type FileCreateInput = {
   updatedAt?: Date | string
   uploader: Prisma.UserCreateNestedOneWithoutUploadedFilesInput
   post: Prisma.PostCreateNestedOneWithoutFilesInput
+  message?: Prisma.MessageCreateNestedOneWithoutFilesInput
 }
 
 export type FileUncheckedCreateInput = {
   id?: string
   uploaderId: string
   postId: string
+  messageId: string
   originalName: string
   storedName: string
   storagePath: string
@@ -379,12 +396,14 @@ export type FileUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   uploader?: Prisma.UserUpdateOneRequiredWithoutUploadedFilesNestedInput
   post?: Prisma.PostUpdateOneRequiredWithoutFilesNestedInput
+  message?: Prisma.MessageUpdateOneWithoutFilesNestedInput
 }
 
 export type FileUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   uploaderId?: Prisma.StringFieldUpdateOperationsInput | string
   postId?: Prisma.StringFieldUpdateOperationsInput | string
+  messageId?: Prisma.StringFieldUpdateOperationsInput | string
   originalName?: Prisma.StringFieldUpdateOperationsInput | string
   storedName?: Prisma.StringFieldUpdateOperationsInput | string
   storagePath?: Prisma.StringFieldUpdateOperationsInput | string
@@ -399,6 +418,7 @@ export type FileCreateManyInput = {
   id?: string
   uploaderId: string
   postId: string
+  messageId: string
   originalName: string
   storedName: string
   storagePath: string
@@ -425,6 +445,7 @@ export type FileUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   uploaderId?: Prisma.StringFieldUpdateOperationsInput | string
   postId?: Prisma.StringFieldUpdateOperationsInput | string
+  messageId?: Prisma.StringFieldUpdateOperationsInput | string
   originalName?: Prisma.StringFieldUpdateOperationsInput | string
   storedName?: Prisma.StringFieldUpdateOperationsInput | string
   storagePath?: Prisma.StringFieldUpdateOperationsInput | string
@@ -449,6 +470,7 @@ export type FileCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   uploaderId?: Prisma.SortOrder
   postId?: Prisma.SortOrder
+  messageId?: Prisma.SortOrder
   originalName?: Prisma.SortOrder
   storedName?: Prisma.SortOrder
   storagePath?: Prisma.SortOrder
@@ -467,6 +489,7 @@ export type FileMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   uploaderId?: Prisma.SortOrder
   postId?: Prisma.SortOrder
+  messageId?: Prisma.SortOrder
   originalName?: Prisma.SortOrder
   storedName?: Prisma.SortOrder
   storagePath?: Prisma.SortOrder
@@ -481,6 +504,7 @@ export type FileMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   uploaderId?: Prisma.SortOrder
   postId?: Prisma.SortOrder
+  messageId?: Prisma.SortOrder
   originalName?: Prisma.SortOrder
   storedName?: Prisma.SortOrder
   storagePath?: Prisma.SortOrder
@@ -534,6 +558,48 @@ export type FileUncheckedUpdateManyWithoutUploaderNestedInput = {
   connect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
   update?: Prisma.FileUpdateWithWhereUniqueWithoutUploaderInput | Prisma.FileUpdateWithWhereUniqueWithoutUploaderInput[]
   updateMany?: Prisma.FileUpdateManyWithWhereWithoutUploaderInput | Prisma.FileUpdateManyWithWhereWithoutUploaderInput[]
+  deleteMany?: Prisma.FileScalarWhereInput | Prisma.FileScalarWhereInput[]
+}
+
+export type FileCreateNestedManyWithoutMessageInput = {
+  create?: Prisma.XOR<Prisma.FileCreateWithoutMessageInput, Prisma.FileUncheckedCreateWithoutMessageInput> | Prisma.FileCreateWithoutMessageInput[] | Prisma.FileUncheckedCreateWithoutMessageInput[]
+  connectOrCreate?: Prisma.FileCreateOrConnectWithoutMessageInput | Prisma.FileCreateOrConnectWithoutMessageInput[]
+  createMany?: Prisma.FileCreateManyMessageInputEnvelope
+  connect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
+}
+
+export type FileUncheckedCreateNestedManyWithoutMessageInput = {
+  create?: Prisma.XOR<Prisma.FileCreateWithoutMessageInput, Prisma.FileUncheckedCreateWithoutMessageInput> | Prisma.FileCreateWithoutMessageInput[] | Prisma.FileUncheckedCreateWithoutMessageInput[]
+  connectOrCreate?: Prisma.FileCreateOrConnectWithoutMessageInput | Prisma.FileCreateOrConnectWithoutMessageInput[]
+  createMany?: Prisma.FileCreateManyMessageInputEnvelope
+  connect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
+}
+
+export type FileUpdateManyWithoutMessageNestedInput = {
+  create?: Prisma.XOR<Prisma.FileCreateWithoutMessageInput, Prisma.FileUncheckedCreateWithoutMessageInput> | Prisma.FileCreateWithoutMessageInput[] | Prisma.FileUncheckedCreateWithoutMessageInput[]
+  connectOrCreate?: Prisma.FileCreateOrConnectWithoutMessageInput | Prisma.FileCreateOrConnectWithoutMessageInput[]
+  upsert?: Prisma.FileUpsertWithWhereUniqueWithoutMessageInput | Prisma.FileUpsertWithWhereUniqueWithoutMessageInput[]
+  createMany?: Prisma.FileCreateManyMessageInputEnvelope
+  set?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
+  disconnect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
+  delete?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
+  connect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
+  update?: Prisma.FileUpdateWithWhereUniqueWithoutMessageInput | Prisma.FileUpdateWithWhereUniqueWithoutMessageInput[]
+  updateMany?: Prisma.FileUpdateManyWithWhereWithoutMessageInput | Prisma.FileUpdateManyWithWhereWithoutMessageInput[]
+  deleteMany?: Prisma.FileScalarWhereInput | Prisma.FileScalarWhereInput[]
+}
+
+export type FileUncheckedUpdateManyWithoutMessageNestedInput = {
+  create?: Prisma.XOR<Prisma.FileCreateWithoutMessageInput, Prisma.FileUncheckedCreateWithoutMessageInput> | Prisma.FileCreateWithoutMessageInput[] | Prisma.FileUncheckedCreateWithoutMessageInput[]
+  connectOrCreate?: Prisma.FileCreateOrConnectWithoutMessageInput | Prisma.FileCreateOrConnectWithoutMessageInput[]
+  upsert?: Prisma.FileUpsertWithWhereUniqueWithoutMessageInput | Prisma.FileUpsertWithWhereUniqueWithoutMessageInput[]
+  createMany?: Prisma.FileCreateManyMessageInputEnvelope
+  set?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
+  disconnect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
+  delete?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
+  connect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
+  update?: Prisma.FileUpdateWithWhereUniqueWithoutMessageInput | Prisma.FileUpdateWithWhereUniqueWithoutMessageInput[]
+  updateMany?: Prisma.FileUpdateManyWithWhereWithoutMessageInput | Prisma.FileUpdateManyWithWhereWithoutMessageInput[]
   deleteMany?: Prisma.FileScalarWhereInput | Prisma.FileScalarWhereInput[]
 }
 
@@ -594,11 +660,13 @@ export type FileCreateWithoutUploaderInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   post: Prisma.PostCreateNestedOneWithoutFilesInput
+  message?: Prisma.MessageCreateNestedOneWithoutFilesInput
 }
 
 export type FileUncheckedCreateWithoutUploaderInput = {
   id?: string
   postId: string
+  messageId: string
   originalName: string
   storedName: string
   storagePath: string
@@ -642,6 +710,7 @@ export type FileScalarWhereInput = {
   id?: Prisma.UuidFilter<"File"> | string
   uploaderId?: Prisma.UuidFilter<"File"> | string
   postId?: Prisma.UuidFilter<"File"> | string
+  messageId?: Prisma.UuidFilter<"File"> | string
   originalName?: Prisma.StringFilter<"File"> | string
   storedName?: Prisma.StringFilter<"File"> | string
   storagePath?: Prisma.StringFilter<"File"> | string
@@ -650,6 +719,60 @@ export type FileScalarWhereInput = {
   category?: Prisma.EnumFileCategoryFilter<"File"> | $Enums.FileCategory
   createdAt?: Prisma.DateTimeFilter<"File"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"File"> | Date | string
+}
+
+export type FileCreateWithoutMessageInput = {
+  id?: string
+  originalName: string
+  storedName: string
+  storagePath: string
+  mimeType: string
+  fileSize: number
+  category?: $Enums.FileCategory
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  uploader: Prisma.UserCreateNestedOneWithoutUploadedFilesInput
+  post: Prisma.PostCreateNestedOneWithoutFilesInput
+}
+
+export type FileUncheckedCreateWithoutMessageInput = {
+  id?: string
+  uploaderId: string
+  postId: string
+  originalName: string
+  storedName: string
+  storagePath: string
+  mimeType: string
+  fileSize: number
+  category?: $Enums.FileCategory
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type FileCreateOrConnectWithoutMessageInput = {
+  where: Prisma.FileWhereUniqueInput
+  create: Prisma.XOR<Prisma.FileCreateWithoutMessageInput, Prisma.FileUncheckedCreateWithoutMessageInput>
+}
+
+export type FileCreateManyMessageInputEnvelope = {
+  data: Prisma.FileCreateManyMessageInput | Prisma.FileCreateManyMessageInput[]
+  skipDuplicates?: boolean
+}
+
+export type FileUpsertWithWhereUniqueWithoutMessageInput = {
+  where: Prisma.FileWhereUniqueInput
+  update: Prisma.XOR<Prisma.FileUpdateWithoutMessageInput, Prisma.FileUncheckedUpdateWithoutMessageInput>
+  create: Prisma.XOR<Prisma.FileCreateWithoutMessageInput, Prisma.FileUncheckedCreateWithoutMessageInput>
+}
+
+export type FileUpdateWithWhereUniqueWithoutMessageInput = {
+  where: Prisma.FileWhereUniqueInput
+  data: Prisma.XOR<Prisma.FileUpdateWithoutMessageInput, Prisma.FileUncheckedUpdateWithoutMessageInput>
+}
+
+export type FileUpdateManyWithWhereWithoutMessageInput = {
+  where: Prisma.FileScalarWhereInput
+  data: Prisma.XOR<Prisma.FileUpdateManyMutationInput, Prisma.FileUncheckedUpdateManyWithoutMessageInput>
 }
 
 export type FileCreateWithoutPostInput = {
@@ -663,11 +786,13 @@ export type FileCreateWithoutPostInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   uploader: Prisma.UserCreateNestedOneWithoutUploadedFilesInput
+  message?: Prisma.MessageCreateNestedOneWithoutFilesInput
 }
 
 export type FileUncheckedCreateWithoutPostInput = {
   id?: string
   uploaderId: string
+  messageId: string
   originalName: string
   storedName: string
   storagePath: string
@@ -707,6 +832,7 @@ export type FileUpdateManyWithWhereWithoutPostInput = {
 export type FileCreateManyUploaderInput = {
   id?: string
   postId: string
+  messageId: string
   originalName: string
   storedName: string
   storagePath: string
@@ -728,11 +854,13 @@ export type FileUpdateWithoutUploaderInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   post?: Prisma.PostUpdateOneRequiredWithoutFilesNestedInput
+  message?: Prisma.MessageUpdateOneWithoutFilesNestedInput
 }
 
 export type FileUncheckedUpdateWithoutUploaderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   postId?: Prisma.StringFieldUpdateOperationsInput | string
+  messageId?: Prisma.StringFieldUpdateOperationsInput | string
   originalName?: Prisma.StringFieldUpdateOperationsInput | string
   storedName?: Prisma.StringFieldUpdateOperationsInput | string
   storagePath?: Prisma.StringFieldUpdateOperationsInput | string
@@ -745,6 +873,63 @@ export type FileUncheckedUpdateWithoutUploaderInput = {
 
 export type FileUncheckedUpdateManyWithoutUploaderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  postId?: Prisma.StringFieldUpdateOperationsInput | string
+  messageId?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  storedName?: Prisma.StringFieldUpdateOperationsInput | string
+  storagePath?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  fileSize?: Prisma.IntFieldUpdateOperationsInput | number
+  category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type FileCreateManyMessageInput = {
+  id?: string
+  uploaderId: string
+  postId: string
+  originalName: string
+  storedName: string
+  storagePath: string
+  mimeType: string
+  fileSize: number
+  category?: $Enums.FileCategory
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type FileUpdateWithoutMessageInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  storedName?: Prisma.StringFieldUpdateOperationsInput | string
+  storagePath?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  fileSize?: Prisma.IntFieldUpdateOperationsInput | number
+  category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  uploader?: Prisma.UserUpdateOneRequiredWithoutUploadedFilesNestedInput
+  post?: Prisma.PostUpdateOneRequiredWithoutFilesNestedInput
+}
+
+export type FileUncheckedUpdateWithoutMessageInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  uploaderId?: Prisma.StringFieldUpdateOperationsInput | string
+  postId?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  storedName?: Prisma.StringFieldUpdateOperationsInput | string
+  storagePath?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  fileSize?: Prisma.IntFieldUpdateOperationsInput | number
+  category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type FileUncheckedUpdateManyWithoutMessageInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  uploaderId?: Prisma.StringFieldUpdateOperationsInput | string
   postId?: Prisma.StringFieldUpdateOperationsInput | string
   originalName?: Prisma.StringFieldUpdateOperationsInput | string
   storedName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -759,6 +944,7 @@ export type FileUncheckedUpdateManyWithoutUploaderInput = {
 export type FileCreateManyPostInput = {
   id?: string
   uploaderId: string
+  messageId: string
   originalName: string
   storedName: string
   storagePath: string
@@ -780,11 +966,13 @@ export type FileUpdateWithoutPostInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   uploader?: Prisma.UserUpdateOneRequiredWithoutUploadedFilesNestedInput
+  message?: Prisma.MessageUpdateOneWithoutFilesNestedInput
 }
 
 export type FileUncheckedUpdateWithoutPostInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   uploaderId?: Prisma.StringFieldUpdateOperationsInput | string
+  messageId?: Prisma.StringFieldUpdateOperationsInput | string
   originalName?: Prisma.StringFieldUpdateOperationsInput | string
   storedName?: Prisma.StringFieldUpdateOperationsInput | string
   storagePath?: Prisma.StringFieldUpdateOperationsInput | string
@@ -798,6 +986,7 @@ export type FileUncheckedUpdateWithoutPostInput = {
 export type FileUncheckedUpdateManyWithoutPostInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   uploaderId?: Prisma.StringFieldUpdateOperationsInput | string
+  messageId?: Prisma.StringFieldUpdateOperationsInput | string
   originalName?: Prisma.StringFieldUpdateOperationsInput | string
   storedName?: Prisma.StringFieldUpdateOperationsInput | string
   storagePath?: Prisma.StringFieldUpdateOperationsInput | string
@@ -814,6 +1003,7 @@ export type FileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   id?: boolean
   uploaderId?: boolean
   postId?: boolean
+  messageId?: boolean
   originalName?: boolean
   storedName?: boolean
   storagePath?: boolean
@@ -824,12 +1014,14 @@ export type FileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   updatedAt?: boolean
   uploader?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
+  message?: boolean | Prisma.File$messageArgs<ExtArgs>
 }, ExtArgs["result"]["file"]>
 
 export type FileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   uploaderId?: boolean
   postId?: boolean
+  messageId?: boolean
   originalName?: boolean
   storedName?: boolean
   storagePath?: boolean
@@ -840,12 +1032,14 @@ export type FileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   updatedAt?: boolean
   uploader?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
+  message?: boolean | Prisma.File$messageArgs<ExtArgs>
 }, ExtArgs["result"]["file"]>
 
 export type FileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   uploaderId?: boolean
   postId?: boolean
+  messageId?: boolean
   originalName?: boolean
   storedName?: boolean
   storagePath?: boolean
@@ -856,12 +1050,14 @@ export type FileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   updatedAt?: boolean
   uploader?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
+  message?: boolean | Prisma.File$messageArgs<ExtArgs>
 }, ExtArgs["result"]["file"]>
 
 export type FileSelectScalar = {
   id?: boolean
   uploaderId?: boolean
   postId?: boolean
+  messageId?: boolean
   originalName?: boolean
   storedName?: boolean
   storagePath?: boolean
@@ -872,18 +1068,21 @@ export type FileSelectScalar = {
   updatedAt?: boolean
 }
 
-export type FileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "uploaderId" | "postId" | "originalName" | "storedName" | "storagePath" | "mimeType" | "fileSize" | "category" | "createdAt" | "updatedAt", ExtArgs["result"]["file"]>
+export type FileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "uploaderId" | "postId" | "messageId" | "originalName" | "storedName" | "storagePath" | "mimeType" | "fileSize" | "category" | "createdAt" | "updatedAt", ExtArgs["result"]["file"]>
 export type FileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   uploader?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
+  message?: boolean | Prisma.File$messageArgs<ExtArgs>
 }
 export type FileIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   uploader?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
+  message?: boolean | Prisma.File$messageArgs<ExtArgs>
 }
 export type FileIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   uploader?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
+  message?: boolean | Prisma.File$messageArgs<ExtArgs>
 }
 
 export type $FilePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -891,11 +1090,13 @@ export type $FilePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     uploader: Prisma.$UserPayload<ExtArgs>
     post: Prisma.$PostPayload<ExtArgs>
+    message: Prisma.$MessagePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     uploaderId: string
     postId: string
+    messageId: string
     originalName: string
     storedName: string
     storagePath: string
@@ -1300,6 +1501,7 @@ export interface Prisma__FileClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   uploader<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   post<T extends Prisma.PostDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PostDefaultArgs<ExtArgs>>): Prisma.Prisma__PostClient<runtime.Types.Result.GetResult<Prisma.$PostPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  message<T extends Prisma.File$messageArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.File$messageArgs<ExtArgs>>): Prisma.Prisma__MessageClient<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1332,6 +1534,7 @@ export interface FileFieldRefs {
   readonly id: Prisma.FieldRef<"File", 'String'>
   readonly uploaderId: Prisma.FieldRef<"File", 'String'>
   readonly postId: Prisma.FieldRef<"File", 'String'>
+  readonly messageId: Prisma.FieldRef<"File", 'String'>
   readonly originalName: Prisma.FieldRef<"File", 'String'>
   readonly storedName: Prisma.FieldRef<"File", 'String'>
   readonly storagePath: Prisma.FieldRef<"File", 'String'>
@@ -1738,6 +1941,25 @@ export type FileDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Limit how many Files to delete.
    */
   limit?: number
+}
+
+/**
+ * File.message
+ */
+export type File$messageArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Message
+   */
+  select?: Prisma.MessageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Message
+   */
+  omit?: Prisma.MessageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MessageInclude<ExtArgs> | null
+  where?: Prisma.MessageWhereInput
 }
 
 /**
