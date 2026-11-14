@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState} from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronDown, LogOut } from "lucide-react";
 import { useAuth } from "@/context/useAuth";
@@ -14,7 +14,6 @@ export default function Navebar(){
     const navigate = useNavigate();
     const {user, logout} = useAuth();
 
-    const [search, setSearch] = useState("");
     const [isLoggingOut, setIsLoggingOut] = useState(false);
 
     const firstName = user?.profile?.firstName || "Admin";
@@ -22,17 +21,6 @@ export default function Navebar(){
     const avatarUrl = user?.profile?.avatarUrl || undefined;
 
     const initials = `${firstName[0] ?? ""}${lastName[0] ?? ""}`.toUpperCase();
-
-    const handleSearch = (e:FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-
-        const query = search.trim();
-        if(!query)
-            return;
-
-        navigate(`/explore?q=${encodeURIComponent(query)}`);
-    };
-
     const handleLogout = async () => {
         if(isLoggingOut) return;
 
@@ -50,7 +38,7 @@ export default function Navebar(){
 
     return (
         <div className="flex h-full items-center justify-between gap-4 bg-[#0c100e] px-6">
-            <form onSubmit={handleSearch} className="relative w-full max-w-[480px]" />
+            <form className="relative w-full max-w-[480px]" />
             <div className="flex shrink-0 items-center gap-3">
                 <Dark_white />
                 <DropdownMenu>
