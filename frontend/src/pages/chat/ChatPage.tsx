@@ -22,6 +22,7 @@ const API_URL = "http://localhost:3000";
 
 interface ApiConversation {
   id: string;
+  unreadCount: number;
 
   members: {
     user: {
@@ -182,12 +183,18 @@ export default function ChatPage() {
 
 function handleNewMessages(data:{conversationId:string,message:ApiMessage})
 {
-    if(data.conversationId === selectedId)
-    {
-      setMessages((prevMessages) => [
-      ...prevMessages,
-      data.message,
-      ]);
+    const isSelected = data.conversationId === selectedId;
+    const isFromMe = data.message.senderId === MY_ID;
+
+    // If a new message arrives in the conversation we're viewing,
+    // mark it as read on the backend.
+    if (isSelected && !isFromMe) {
+      markConversationAsRead(data.conversationId);
+    }
+
+    // Display the message if this conversation is currently open.
+    if (isSelected) {
+      setMessages((prevMessages) => [...prevMessages, data.message]);
     }
   
 
@@ -204,6 +211,11 @@ function handleNewMessages(data:{conversationId:string,message:ApiMessage})
           ...current,
           lastMessage: data.message.content,
           lastMessageTime: formatTime(data.message.sentAt),
+          unreadCount: isSelected
+        ? 0
+        : !isFromMe
+          ? current.unreadCount + 1
+          : current.unreadCount,
         };
 
         // Move the updated conversation to the top
@@ -217,6 +229,32 @@ function handleNewMessages(data:{conversationId:string,message:ApiMessage})
 
 }
 
+
+
+async function markConversationAsRead(conversationId: string) {
+  if (!socket || !socket.connected) return;
+
+  try {
+    const response = await socket
+      .timeout(5000)
+      .emitWithAck("conversation:mark-read", conversationId);
+
+    if (!response.ok) {
+      console.error("Failed to mark conversation as read:", response.error);
+      return;
+    }
+
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === conversationId
+          ? { ...c, unreadCount: 0 }
+          : c
+      )
+    );
+  } catch (error) {
+    console.error("Mark as read failed:", error);
+  }
+}
 
   useEffect(()=>{
     if(!accessToken)
@@ -252,8 +290,19 @@ function handleNewMessages(data:{conversationId:string,message:ApiMessage})
 
     socket.on("message:new",handleNewMessages)
 
+    socket.on("conversation:read", (conversationId: string) => {
+    setConversations((prevConversations) =>
+      prevConversations.map((conversation) =>
+        conversation.id === conversationId
+          ? { ...conversation, unreadCount: 0 }
+          : conversation
+      )
+    );
+  });
+
     return ()=>{
       socket.off("message:new",handleNewMessages)
+      socket.off("conversation:read")
     }
 
   },[socket,selectedId])
@@ -292,7 +341,7 @@ function handleNewMessages(data:{conversationId:string,message:ApiMessage})
             avatar: other?.avatarUrl ?? undefined,
             lastMessage: lastMessage?.content ?? "",
             lastMessageTime: lastMessage ? formatTime(lastMessage.sentAt) : "",
-            unreadCount: 0,
+            unreadCount: conversation.unreadCount ?? 0,
             isOnline: false,
           };
         });
@@ -356,6 +405,26 @@ function handleNewMessages(data:{conversationId:string,message:ApiMessage})
     }
     loadMessages();
   }, [selectedId,accessToken]);
+
+  useEffect(() => {
+  if (!selectedId || !socket) return;
+
+  const conversationId = selectedId;
+
+  function markRead() {
+    markConversationAsRead(conversationId);
+  }
+
+  if (socket.connected) {
+    markRead();
+  }
+
+  socket.on("connect", markRead);
+
+  return () => {
+    socket.off("connect", markRead);
+  };
+}, [selectedId, socket]);
 
   // Select a conversation
   function handleSelect(id: string) {

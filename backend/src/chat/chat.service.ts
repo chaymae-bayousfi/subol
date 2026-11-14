@@ -49,8 +49,8 @@ export class ChatService{
         });
     }
 
-    get_convs(me: string) {
-        return this.prisma.conversation.findMany({
+    async get_convs(me: string) {
+        const conversations = await this.prisma.conversation.findMany({
             where: {
             type: 'DIRECT',
             members: {
@@ -103,6 +103,35 @@ export class ChatService{
             updatedAt: 'desc',
             },
         });
+            const result = await Promise.all(
+            conversations.map(async (conversation) => {
+            const membership = await this.prisma.conversationMember.findUnique({
+                where: {
+                conversationId_userId: {
+                    conversationId: conversation.id,
+                    userId: me,
+                },
+                },
+            });
+
+            const unreadCount = await this.prisma.message.count({
+                where: {
+                conversationId: conversation.id,
+                senderId: { not: me },
+                sentAt: {
+                    gt: membership?.lastReadAt ?? new Date(0),
+                },
+                },
+            });
+
+            return {
+                ...conversation,
+                unreadCount,
+            };
+            }),
+        );
+
+        return result;
     }
 
 
@@ -208,13 +237,24 @@ export class ChatService{
             'You are not a member of this conversation',
             );
         }
-        return this.prisma.message.create({
+        return this.prisma.$transaction(async (tx) => {
+            const message = await tx.message.create({
             data: {
                 conversationId,
                 senderId: me,
                 content: msg,
             },
-        })
+            });
+
+            await tx.conversation.update({
+            where: { id: conversationId },
+            data: {
+                updatedAt: new Date(),
+            },
+            });
+
+            return message;
+        });
     }
 
     async getMemberIds(conversationId: string): Promise<string[]> {
@@ -264,7 +304,7 @@ export class ChatService{
             },
             },
             data:{
-                lastRead : new Date()
+                lastReadAt : new Date()
             }
         })
     }
