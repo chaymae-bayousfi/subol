@@ -1,24 +1,65 @@
 import { PrismaService } from '../prisma/prisma.service';
-import { Injectable, ForbiddenException, NotFoundException, BadRequestException} from '@nestjs/common';
+import { Injectable, ForbiddenException, NotFoundException, BadRequestException, StreamableFile} from '@nestjs/common';
 import { unlink } from 'fs/promises';
 import {readFile } from 'fs/promises';
 import {basename, extname, join } from 'path';
+import {createReadStream} from 'node:fs';
+import {access, constants} from 'node:fs/promises';
+import { PostsService } from './../posts/posts.service';
 
 
 @Injectable()
 export class FilesService {
 
-	constructor(private readonly prisma : PrismaService) {}
+
+
+
+	constructor(private readonly prisma : PrismaService,
+				private readonly postsService : PostsService) {}
 
 		private getFullPath(storagePath : string) : string {
-			if (!storagePath.startsWith('/uploads/posts/'))
+
+			const allowedReps = ["/uploads/private/posts/","/uploads/private/chatImages/"];
+
+			const directory = allowedReps.find((path) => storagePath.startsWith(path));
+
+			if (!directory)
 			{
-				throw new BadRequestException('Invalid destination path');
+				throw new BadRequestException('Invalid file path');
 			}
+
+			const fileName = storagePath.slice(directory.length);
+
+			if (!fileName || fileName !== basename(storagePath) || fileName === '.' || fileName === '..')
+			{
+				throw new BadRequestException('Invalid filename');
+			}
+
 			const filename = basename(storagePath);
 
-			return join(process.cwd(), 'uploads', 'posts', filename);
+			return join(process.cwd(), 'uploads',directory.replace('/uploads/', '').replace(/\$/, ''), filename);
 		}
+
+
+		async streamFile(storagePath : string, mimeType : string)
+		{
+			const filePath = this.getFullPath(storagePath);
+
+			try{
+				await access(filePath, constants.R_OK);
+			}
+			catch{
+				throw new NotFoundException('File not found');
+			}
+
+
+			return new StreamableFile(createReadStream(filePath), {
+				type : mimeType,
+				disposition: 'inline'
+			});
+
+		}
+
 	private async removeFile(filePath : string)
 	{
 		try{
@@ -131,7 +172,7 @@ export class FilesService {
 				data : {
 					originalName : file.originalname,
 					storedName : file.filename,
-					storagePath : `/uploads/posts/${file.filename}`,
+					storagePath : `/uploads/private/posts/${file.filename}`,
 					mimeType : verifiedMimeType,
 					fileSize : file.size,
 					uploaderId : requesterId,
@@ -215,7 +256,7 @@ export class FilesService {
 					data :{
 						originalName : file.originalname,
 						storedName : file.filename,
-						storagePath : `/uploads/posts/${file.filename}`,
+						storagePath : `/uploads/private/posts/${file.filename}`,
 						mimeType : verifiedMimeType,
 						fileSize : file.size,
 						uploaderId : requesterId,
@@ -307,6 +348,28 @@ export class FilesService {
 		return ({
 			message : 'file removed successfully',
 		});
+	}
+
+
+
+	async getPostFile(postId: string, fileId : string, requesterId : string)
+	{
+
+		await this.postsService.getPost(postId, requesterId);
+
+		const file = await this.prisma.file.findFirst({
+			where : {
+				id : fileId,
+				postId,
+				messageId : null,
+			},
+		});
+		if (!file)
+		{
+			throw new NotFoundException('File not Found');
+		}
+
+		return file;
 	}
 
 }

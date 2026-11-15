@@ -24,13 +24,13 @@ export class ActivityService {
 
 
 	private getFullPath(storagePath : string) : string {
-		if (!storagePath.startsWith('/uploads/activities/'))
+		if (!storagePath.startsWith('/uploads/public/activities/'))
 		{
 			throw new BadRequestException('Invalid activity path');
 		}
 		const filename = basename(storagePath);
 
-		return join(process.cwd(), 'uploads', 'activities', filename);
+		return join(process.cwd(), 'uploads', 'public', 'activities', filename);
 	}
 
 
@@ -90,7 +90,7 @@ export class ActivityService {
 		}
 
 		const oldImage = activity.imageUrl;
-		const imageUrl = `/uploads/activities/${file.filename}`;
+		const imageUrl = `/uploads/public/activities/${file.filename}`;
 
 		let updatedImage;
 		try{

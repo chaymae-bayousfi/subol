@@ -1,4 +1,5 @@
-import { Body,Controller, Post, Get, Param,ParseUUIDPipe, Query , BadRequestException, UseInterceptors, UploadedFile,Delete} from '@nestjs/common';
+import { FilesService } from './../files/files.service';
+import { Body,Controller, Post, Get, Param,ParseUUIDPipe, Query , BadRequestException, UseInterceptors, UploadedFile,Delete, StreamableFile} from '@nestjs/common';
 import { ChatService } from './chat.service';
 import { CreateConversationDto } from './dto/create-conversation.dto';
 import { SendMessageDto } from './dto/SendMessageDto.dto';
@@ -8,7 +9,10 @@ import { createFileInterceptor } from '../files/file-upload.interceptor';
 
 @Controller('conversations')
 export class ChatController {
-  constructor(private readonly chatService: ChatService) {}
+  constructor(private readonly chatService: ChatService,
+              private readonly filesService: FilesService) {}
+
+
 
   @Post()
   create_conv(@CurrentUser() me: string, @Body() dto: CreateConversationDto) {
@@ -25,7 +29,7 @@ export class ChatController {
   }
   @Post(':id/messages')
    @UseInterceptors(
-      createFileInterceptor('chatImages',
+      createFileInterceptor('private/chatImages',
         ['image/jpeg',
         'image/png',
         'image/webp'],)
@@ -37,7 +41,7 @@ export class ChatController {
 
   @Post('/:id/icon')
   @UseInterceptors(
-      createFileInterceptor('groupsIcons',
+      createFileInterceptor('public/groupsIcons',
         ['image/jpeg',
         'image/png',
         'image/webp'],)
@@ -66,11 +70,13 @@ export class ChatController {
     }
 
     @Get('/:id/messages/:messageId/files/:fileId')
-       GetMessageFile(@CurrentUser() me: string, @Param('id',ParseUUIDPipe) id:string,
-        @Param('messageId', ParseUUIDPipe) msgId : string, @Param('fileId', ParseUUIDPipe) fileId : string)
+      async getMessageFile(@CurrentUser() me: string, @Param('id',ParseUUIDPipe) id:string,
+        @Param('messageId', ParseUUIDPipe) msgId : string, @Param('fileId', ParseUUIDPipe) fileId : string) : Promise<StreamableFile>
     {
 
-      return this.chatService.GetMessageFile(me, id, msgId,fileId);
+      const file = await this.chatService.getMessageFile(me, id, msgId,fileId);
+
+      return this.filesService.streamFile(file.storagePath, file.mimeType);
     }
 
 }

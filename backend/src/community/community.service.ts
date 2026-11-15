@@ -57,13 +57,13 @@ export class CommunityService {
 			}
 	}
 	private getFullPath(storagePath : string) : string {
-			if (!storagePath.startsWith('/uploads/community/'))
+			if (!storagePath.startsWith('/uploads/public/community'))
 				{
 					throw new BadRequestException('Invalid cover path');
 				}
 					const filename = basename(storagePath);
 
-					return join(process.cwd(), 'uploads', 'community', filename);
+					return join(process.cwd(), 'uploads', 'public','community', filename);
 
 	}
 	private async validateFileSignature(file  : Express.Multer.File)
@@ -130,7 +130,7 @@ export class CommunityService {
 		}
 
 		const oldCover = community.coverImageUrl;
-		const coverUrl = `/uploads/community/${file.filename}`;
+		const coverUrl = `/uploads/public/community/${file.filename}`;
 
 		let updatedcover;
 		try {

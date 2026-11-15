@@ -25,7 +25,7 @@ export class TripsController {
 
 	@Post(':id/cover')
 	@UseInterceptors(
-			createFileInterceptor('trip',
+			createFileInterceptor('public/trip',
 				['image/jpeg', 'image/png', 'image/webp',]
 			)
 		)

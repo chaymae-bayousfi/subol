@@ -17,7 +17,7 @@ export class ActivityController {
 
 	@Post('/:activityId/image')
 	@UseInterceptors(
-		createFileInterceptor('activities',
+		createFileInterceptor('public/activities',
 			['image/jpeg',
 			'image/png',
 			'image/webp',])

@@ -28,13 +28,13 @@ export class ProfileService {
 	}
 
 	private getFullPath(storagePath : string) : string {
-		if (!storagePath.startsWith('/uploads/avatars/'))
+		if (!storagePath.startsWith('/uploads/public/avatars/'))
 		{
 			throw new BadRequestException('Invalid avatar path');
 		}
 			const filename = basename(storagePath);
 
-			return join(process.cwd(), 'uploads', 'avatars', filename);
+			return join(process.cwd(), 'uploads', 'public','avatars', filename);
 
 		}
 	private async validateFileSignature(file  : Express.Multer.File)
@@ -108,7 +108,7 @@ export class ProfileService {
 		}
 
 		const old_avatar = user.profile.avatarUrl;
-		const imageUrl = `/uploads/avatars/${file.filename}`;
+		const imageUrl = `/uploads/public/avatars/${file.filename}`;
 		let updateAvatar;
 		try {
 			 	updateAvatar = await this.prisma.profile.update(

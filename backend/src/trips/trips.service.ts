@@ -82,13 +82,13 @@ export class TripsService {
 		}
 
 		private getFullPath(storagePath : string) : string {
-			if (!storagePath.startsWith('/uploads/trip/'))
+			if (!storagePath.startsWith('/uploads/public/trip/'))
 			{
 				throw new BadRequestException('Invalid trip cover path');
 			}
 				const filename = basename(storagePath);
 
-				return join(process.cwd(), 'uploads', 'trip', filename);
+				return join(process.cwd(), 'uploads', 'public','trip', filename);
 
 			}
 		private async validateFileSignature(file  : Express.Multer.File)
@@ -157,7 +157,7 @@ export class TripsService {
 		}
 
 		const oldCover = trip.coverImageUrl;
-		const coverUrl = `/uploads/trip/${file.filename}`;
+		const coverUrl = `/uploads/public/trip/${file.filename}`;
 
 		let updatedcover;
 		try {

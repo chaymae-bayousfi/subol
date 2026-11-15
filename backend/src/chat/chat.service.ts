@@ -171,7 +171,6 @@ export class ChatService{
 					select : {
 						id : true,
 						mimeType : true,
-						storagePath : true,
 						originalName: true,
 					},
 				},
@@ -198,9 +197,9 @@ export class ChatService{
 
 		const content = msg?.trim() || null;
 
-		if (!content || !file)
+		if (!content && !file)
 		{
-			throw new BadRequestException('Messaga must contain text or an image');
+			throw new BadRequestException('Message must contain text or an image');
 		}
 
 
@@ -249,7 +248,7 @@ export class ChatService{
 										uploaderId : me,
 										originalName : file.originalname,
 										storedName : file.filename,
-										storagePath: `/uploads/chat/messages${file.filename}`,
+										storagePath: `/uploads/private/chatImages/${file.filename}`,
 										mimeType: verifiedMimeType,
 										fileSize: file.size,
 									},
@@ -318,13 +317,15 @@ export class ChatService{
         }
 
         private getFullPath(storagePath : string) : string {
-            if (!storagePath.startsWith('/uploads/groupsIcons/'))
+
+            const allowedRepos = ["/uploads/public/groupsIcons/",]
+            if (!storagePath.startsWith('/uploads/public/groupsIcons/'))
             {
                 throw new BadRequestException('Invalid group icon path');
             }
                 const filename = basename(storagePath);
 
-                return join(process.cwd(), 'uploads', 'groupsIcons', filename);
+                return join(process.cwd(), 'uploads', 'public','groupsIcons', filename);
 
             }
         private async validateFileSignature(file  : Express.Multer.File)
@@ -405,7 +406,7 @@ export class ChatService{
 		}
 
         const old_icon = conversation.iconUrl;
-        const imageUrl = `/uploads/groupsIcons/${file.filename}`;
+        const imageUrl = `/uploads/public/groupsIcons/${file.filename}`;
 
         let updatedIcon ;
         try{
@@ -518,8 +519,9 @@ export class ChatService{
             where : {
                 id : fileId,
                 messageId: msgId,
+                postId : null,
                 message :{
-                    select : {
+                    is : {
                         id: msgId,
                         ConversationId :conversationId,
                         senderId : me,
@@ -537,7 +539,7 @@ export class ChatService{
             where : {id : fileId},
         });
 
-        const filePath = this.getFullPath(file.storagePath);
+        const filePath = this.getFullFilePath(file.storagePath);
 
         try{
             await this.removeFile(filePath);
@@ -553,7 +555,20 @@ export class ChatService{
             });
     }
 
-    async GetMessageFile(me : string, conversationId: string, msgId : string,fileId : string){
+     private getFullFilePath(storagePath : string) : string {
+
+
+            if (!storagePath.startsWith('/uploads/private/chatImages/'))
+            {
+                throw new BadRequestException('Invalid file path');
+            }
+                const filename = basename(storagePath);
+
+                return join(process.cwd(), 'uploads', 'private','chatImages', filename);
+
+            }
+
+    async getMessageFile(me : string, conversationId: string, msgId : string,fileId : string){
 
          const conversation = await this.prisma.conversation.findUnique({
             where: { id: conversationId },
