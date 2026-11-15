@@ -13,14 +13,6 @@ export class AuthController {
 
     constructor(private readonly authservice: AuthService){}
 
-    //testiiiiing
-    @Get('test-admin')
-    @UseGuards(JwtAuthGuard, AdminGuard)
-    testAdmin() {
-        return { message: 'You are an admin!' };
-    }
-
-
     @Post('register')
     register(@Body() data:RegisterDto) {
         return this.authservice.register(data);
