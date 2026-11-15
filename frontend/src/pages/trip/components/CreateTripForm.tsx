@@ -2,13 +2,15 @@ import StepIndicator from "./StepIndicator";
 import TripInformationForm from "./TripInformationForm";
 import backgroundForm from "../../../images/backgroundForm.jpeg";
 import ItineraryForm from "./ItineraryForm";
+import TripCoverPreviewForm from "./TripCoverPreviewForm"
+// import PreviewTrip from "./PreviewTrip";
 //import camping from "../../../images/camping.jpeg"
 
 
 
 
 interface CreateTripFormProps{
-	currentSteps : number;
+	currentStep : number;
 	onNext : () => void;
 	onBack : ()=> void;
 }
@@ -17,7 +19,7 @@ interface CreateTripFormProps{
 
 export default function CreateTripForm(
 	{
-	currentSteps,
+	currentStep,
 	onNext,
 	onBack,
 	}: CreateTripFormProps)
@@ -26,7 +28,7 @@ export default function CreateTripForm(
 
 	const renderStep = () =>{
 
-		switch(currentSteps)
+		switch(currentStep)
 		{
 			case 1 :
 				return (
@@ -36,6 +38,7 @@ export default function CreateTripForm(
 					</h2>
 					<br></br>
 					<TripInformationForm />
+					{/* <TripReviewForm /> */}
 				</>
 				);
 			case 2 :
@@ -53,14 +56,21 @@ export default function CreateTripForm(
 				);
 			case 3 :
 				return (
-					<div>
+					<>
 						<h2 className="font-serif text-2xl text-[#e1e3e1]">
-							Your trip cover
+							Review your trip
 						</h2>
-						<p className="mt-2 text-sm text-[#8c928c">
-							Add a beautiful cover image and review your trip.
+
+						<p className="mt-2 text-sm text-[#c2c8c1]">
+							Add a beautiful cover image and review your itinerary.
 						</p>
-					</div>
+
+						<div className="mt-6">
+
+							<TripCoverPreviewForm />
+							{/* <PreviewTrip /> */}
+						</div>
+					</>
 				);
 			default:
 				return null;
@@ -69,7 +79,7 @@ export default function CreateTripForm(
 
 	return (
 		<div>
-			<StepIndicator currentStep={currentSteps} />
+			<StepIndicator currentStep={currentStep} />
 
 			<div
 			className="relative isolate min-h-64 overflow-hidden rounded-2xl border border-[#424843]/70 p-6 shadow-2xl shadow-black/30 sm:p-10"
@@ -85,7 +95,7 @@ export default function CreateTripForm(
 			<div className="mt-8 flex items-center justify-between">
 				<button type="button"
 						onClick={onBack}
-						disabled={currentSteps == 1}
+						disabled={currentStep == 1}
 						className="rounded-lg border border-[#424843] px-5 py-3 text-sm font-medium
 									text-[#e1e3e1] transition hover:bg-[#282b29] disabled:cursor-not-allowed disabled:opacity-30">
 									Back
@@ -94,7 +104,7 @@ export default function CreateTripForm(
 						onClick={onNext }
 						className="rounded-lg bg-[#accfb6] px-6 py-3 text-sm font-semibold
 						text-[#183625] transition hover:bg-[#c0dfc8]">
-							{currentSteps === 3 ? "Finished" : "Next"}
+							{currentStep === 3 ? "Finished" : "Next"}
 				</button>
 			</div>
 		</div>

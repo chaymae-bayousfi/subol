@@ -6,6 +6,11 @@ import { useForm, FormProvider } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { tripSchema } from "./validations/tripSchema";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "@/context/useAuth";
+import type { Destination } from "./components/TripInformationForm";
+import { DestinationContext } from "./context/DestinationContext";
+
+
 
 const initialFormData: CreateTripFormData = {
 	title: "",
@@ -15,7 +20,7 @@ const initialFormData: CreateTripFormData = {
 	endDate: "",
 	maxParticipants: 15,
 	difficulty: "BEGINNER",
-	itineraryItems: [],
+	itineraryDays: [],
 	coverImage: null,
 };
 
@@ -23,25 +28,37 @@ const initialFormData: CreateTripFormData = {
 const TRIP_DRAFT_KEY = "trip-creation-draft";
 
 // Read previously saved form data
-function getSavedDraft(): {
+
+function getSavedDraft():
+| {
 	formData: CreateTripFormData;
 	currentStep: number;
-	} | null {
-	try {
-		const savedDraft = sessionStorage.getItem(TRIP_DRAFT_KEY);
+	}
+	| null {
+		try {
+			const savedDraft = sessionStorage.getItem(TRIP_DRAFT_KEY);
 
-		if (!savedDraft) return null;
+			if (!savedDraft) return null;
 
-		const parsedDraft = JSON.parse(savedDraft);
+			const parsedDraft = JSON.parse(savedDraft);
 
-		return {
+			return {
 			formData: {
 				...initialFormData,
 				...parsedDraft.formData,
-				// A File cannot be restored from JSON
+				itineraryDays: Array.isArray(
+				parsedDraft.formData?.itineraryDays
+				)
+				? parsedDraft.formData.itineraryDays
+				: [],
 				coverImage: null,
 			},
-			currentStep: parsedDraft.currentStep ?? 1,
+			currentStep:
+				typeof parsedDraft.currentStep === "number" &&
+				parsedDraft.currentStep >= 1 &&
+				parsedDraft.currentStep <= 3
+				? parsedDraft.currentStep
+				: 1,
 		};
 	} catch {
 		return null;
@@ -65,6 +82,61 @@ export default function CreateTripPage() {
 	const location = useLocation();
 	const navigate = useNavigate();
 
+
+
+
+
+	const { accessToken } = useAuth();
+
+const [destinations, setDestinations] = useState<Destination[]>([]);
+const [loadingDestinations, setLoadingDestinations] = useState(true);
+const [destinationError, setDestinationError] = useState<string | null>(null);
+
+useEffect(() => {
+  const fetchDestinations = async () => {
+    if (!accessToken) {
+      setDestinationError("You must be logged in to load destinations.");
+      setLoadingDestinations(false);
+      return;
+    }
+
+    try {
+      setLoadingDestinations(true);
+      setDestinationError(null);
+
+      const response = await fetch("http://localhost:3000/destinations", {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to load destinations.");
+      }
+
+      const data = await response.json();
+
+      const destinationList = Array.isArray(data) ? data : data.data;
+
+      if (!Array.isArray(destinationList)) {
+        throw new Error("Unexpected destination response.");
+      }
+
+      setDestinations(destinationList);
+    } catch (error) {
+      setDestinationError(
+        error instanceof Error
+          ? error.message
+          : "Unable to load destinations."
+      );
+    } finally {
+      setLoadingDestinations(false);
+    }
+  };
+
+  fetchDestinations();
+}, [accessToken]);
 
 	const {setValue} = methods;
 
@@ -137,9 +209,9 @@ export default function CreateTripPage() {
 
 			if (!isValid) return;
 		}
-		if (currentStep == 2)
+		if (currentStep === 2)
 		{
-			const isValid = await methods.trigger("itineraryItems");
+			const isValid = await methods.trigger("itineraryDays");
 
 			if(!isValid) return;
 		}
@@ -174,14 +246,21 @@ export default function CreateTripPage() {
 						organize your itinerary, and invite others to join you.
 					</p>
 				</div>
-
-				<FormProvider {...methods}>
+			<FormProvider {...methods}>
+				<DestinationContext.Provider
+					value={{
+					destinations,
+					loadingDestinations,
+					destinationError,
+					}}
+				>
 					<CreateTripForm
-						currentSteps={currentStep}
-						onNext={handleNext}
-						onBack={handleBack}
+					currentStep={currentStep}
+					onNext={handleNext}
+					onBack={handleBack}
 					/>
-				</FormProvider>
+				</DestinationContext.Provider>
+			</FormProvider>
 			</div>
 		</main>
 	);

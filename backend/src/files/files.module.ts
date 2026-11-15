@@ -4,10 +4,11 @@ import { FilesController } from './files.controller';
 import { PrismaModule } from '../prisma/prisma.module';
 import { AuthModule } from '../auth/auth.module';
 import { PostsService } from '../posts/posts.service';
+import { PostsModule } from '../posts/posts.module';
 
 
 @Module({
-  imports : [PrismaModule, AuthModule, PostsService],
+  imports : [PrismaModule, AuthModule, PostsModule],
   providers: [FilesService],
   controllers: [FilesController],
   exports : [FilesService],

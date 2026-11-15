@@ -3,6 +3,8 @@ export type TripStatus = "DRAFT" | "PUBLISHED" | "CANCELLED";
 
 export type TripDifficulty =  "BEGINNER" | "INTERMEDIATE" | "EXPERT";
 
+
+
 export interface Trip {
 	id: string;
 	title: string;
@@ -77,12 +79,30 @@ export interface CreateItineraryItemDto{
 }
 
 
-export interface CreateTripFormData extends Omit<CreateTripDto, "mainDestinationId"> {
+// one activity inside the itinerry day
 
-	mainDestinationId : string | null;
-	itineraryItems: CreateItineraryItemDto[],
-	coverImage : File | null;
+export interface ItineraryActivityFormData {
+	title: string;
+	description: string;
+	activityId: string;
+	startTime: string;
+	endTime: string;
 }
+
+//one itinerary day
+export interface ItineraryDayFormData {
+	date: string;
+	destinationId: string;
+	activities: ItineraryActivityFormData[];
+}
+
+
+export interface CreateTripFormData extends Omit<CreateTripDto, "mainDestinationId"> {
+	mainDestinationId: string | null;
+	itineraryDays: ItineraryDayFormData[];
+	coverImage: File | null;
+}
+
 
 
 export type TripInfoField =
