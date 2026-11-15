@@ -13,7 +13,22 @@ export class ProfileService {
 	{}
 
 
-	async getMe()
+	async getMe(userId: string){
+		const user = this.prisma.profile.findUnique({
+			where: {
+				userId,
+			},
+			select: {
+					firstName: true,
+					lastName: true,
+					userName: true,
+					bio: true,
+					avatarUrl: true,
+					location: true,
+			},
+		});
+		return user;
+	}
 	private async removeFile(filePath : string)
 	{
 		try{

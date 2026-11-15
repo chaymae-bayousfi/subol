@@ -61,7 +61,9 @@ async function main() {
         lastName: 'Amrani',
         userName: 'salma_test',
         location: 'Agadir, Morocco',
-      },
+        bio: 'Travel enthusiast | Exploring Morocco, one destination at a time. Passionate about hiking, nature and discovering new places.',
+        avatarUrl: '',
+    },
       {
         email: 'youssef@example.com',
         firstName: 'Youssef',
@@ -120,14 +122,16 @@ async function main() {
         where: {
           userId: user.id,
         },
-        update: {},
+        update: {
+           bio: account.bio,
+          avatarUrl: account.avatarUrl,
+        },
         create: {
           userId: user.id,
           firstName: account.firstName,
           lastName: account.lastName,
           userName: account.userName,
           location: account.location,
-          bio: 'Subol dashboard demo account',
         },
       });
 

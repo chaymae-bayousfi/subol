@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import ProfileHeader from "./components/ProfileHeader";
 import { useAuth } from "@/context/useAuth";
+import EditProfileDialog from "./components/EditProfileDialog";
+
 export type ProfileData = {
     firstName: string;
     lastName: string;
@@ -17,25 +19,28 @@ export type ProfileStats = {
     sharedMemories: number;
 };
 
-const demoProfile: ProfileData = {
-    firstName: "Salma",
-    lastName: "Amrani",
-    userName: "salma_test",
-    bio: "Subol dashboard demo account",
-    avatarUrl: null,
-    location: "agadir, morroco",
-};
 
 
 export default function ProfilePage(){
     const {accessToken}=useAuth();
-    const [profile, setProfile]=useState<ProfileData>();
+
+    const [profile, setProfile]=useState<ProfileData>({
+        firstName: "",
+        lastName: "",
+        userName: "",
+        bio: "",
+        avatarUrl: null,
+        location: "",
+    });
+
     const [stats, setStats] = useState<ProfileStats>({
         myTrips: 0,
         upcomingTrips: 0,
         myFriends: 0,
         sharedMemories: 0,
     });
+
+    const [isEditOpen, setIsEditOpen] = useState(false);
 
     useEffect(()=>{
         if(!accessToken)
@@ -70,12 +75,52 @@ export default function ProfilePage(){
         return ()=> controller.abort();
     },[accessToken]);
 
+    useEffect(()=> {
+        if(!accessToken)
+            return;
+
+        const controller = new  AbortController();
+
+        async function fetchProfile(){
+            try{
+                const response = await fetch(
+                    "http://localhost:3000/profile/me",
+                    {
+                        headers: {
+                            Authorization: `Bearer ${accessToken}`,
+                        },
+                        signal: controller.signal,
+                    }
+                );
     
+                if(!response.ok)
+                    throw new Error("faild to fetch profile data");
+    
+                const data: ProfileData = await response.json();
+                setProfile(data);
+            } catch(error){
+                if(!controller.signal.aborted)
+                    console.error(error);
+            }
+        }
+
+        fetchProfile();
+
+        return ()=> controller.abort();
+    }, [accessToken]);
+
+
     return (
         <div className="min-h-screen">
             <ProfileHeader 
-                profile={demoProfile}
+                profile={profile}
                 stats={stats}
+                onEditProfile={() => setIsEditOpen(true)}
+            />
+            <EditProfileDialog 
+                open={isEditOpen} 
+                onClose={()=> setIsEditOpen(false)}
+                profile={profile}    
             />
         </div>
     )

@@ -6,8 +6,9 @@ import { MapPin, Pencil, Plus, Settings, UserRound } from "lucide-react";
 type ProfileHeaderProps = {
     profile: ProfileData;
     stats: ProfileStats;
+    onEditProfile: () => void
 }
-export default function ProfileHeader({profile, stats}: ProfileHeaderProps ) {
+export default function ProfileHeader({profile, stats, onEditProfile}: ProfileHeaderProps ) {
 
     const fullName = `${profile.firstName} ${profile.lastName}`.trim();
     
@@ -50,12 +51,12 @@ const statistics = [
                         </h1>
 
                         <div className="flex flex-wrap items-center gap-3">
-                            <Link to="/profile/edit"
-                                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#202523] px-4 py-3 text-sm font-medium text-white transition hover:bg-[#2B322E]"
+                            <button type="button" onClick={onEditProfile}
+                                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#202523] px-4 py-3 text-sm font-medium text-white transition hover:border-[#D9A477]/40 hover:bg-[#2B322E]"
                             >
                                 <Pencil size={17} />
                                 Edit Profile
-                            </Link>
+                            </button>
 
                             <Link to="/postes/create" className="inline-flex items-center gap-2 rounded-xl bg-[#A8CBB4] px-4 py-3 text-sm font-semibold text-[#193526] transition hover:bg-[#C1DCC8]">
                                 <Plus size={18} />
