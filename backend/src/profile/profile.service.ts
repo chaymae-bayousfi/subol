@@ -13,6 +13,7 @@ export class ProfileService {
 	{}
 
 
+	async getMe()
 	private async removeFile(filePath : string)
 	{
 		try{

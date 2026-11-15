@@ -1,5 +1,5 @@
 import { Label } from "@/components/ui/label";
-import type { ProfileData, ProfileStats } from "../types";
+import type { ProfileData, ProfileStats } from "../ProfilePage";
 import { Link } from "react-router-dom";
 import { MapPin, Pencil, Plus, Settings, UserRound } from "lucide-react";
 

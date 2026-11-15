@@ -1,6 +1,6 @@
 import type { AuthenticatedRequest } from './../auth/authenticated-request.interface';
 import {
-	Controller, Post, Req,
+	Controller, Post, Get, Req,
 	UseInterceptors, UploadedFile, BadRequestException, UseGuards,
 	Delete
 } from '@nestjs/common';
@@ -17,6 +17,10 @@ export class ProfileController {
 
 	constructor(private readonly profileService : ProfileService){}
 
+	@Get('me')
+	async getMe(@Req() request: AuthenticatedRequest){
+		return this.profileService.getMe(request.user.id);
+	}
 
 	@Post('me/avatar')
 	@UseInterceptors(
