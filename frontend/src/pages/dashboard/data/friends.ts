@@ -50,3 +50,61 @@ export const fakeFriends: FriendPreview[] = [
     friendshipStatus: "PENDING",
   },
 ];
+
+
+export const fakeRequests: FriendPreview[] = [
+    {
+        id: "request-1",
+        name: "Nadia",
+        avatarUrl: null,
+        isOnline: true,
+        friendshipStatus: "PENDING",
+    },
+    {
+        id: "request-2",
+        name: "Mehdi",
+        avatarUrl: null,
+        isOnline: false,
+        friendshipStatus: "PENDING",
+    },
+    {
+        id: "request-3",
+        name: "Salma",
+        avatarUrl: null,
+        isOnline: true,
+        friendshipStatus: "PENDING",
+    },
+];
+
+export const fakeSuggestions: FriendPreview[] = [
+    {
+        id: "suggestion-1",
+        name: "Adam",
+        avatarUrl: null,
+        isOnline: true,
+        friendshipStatus: "REJECTED",
+    },
+    {
+        id: "suggestion-2",
+        name: "Meryem",
+        avatarUrl: null,
+        isOnline: false,
+        friendshipStatus: "REJECTED",
+    },
+    {
+        id: "suggestion-3",
+        name: "Anas",
+        avatarUrl: null,
+        isOnline: true,
+        friendshipStatus: "REJECTED",
+    },
+    {
+        id: "suggestion-4",
+        name: "Aya",
+        avatarUrl: null,
+        isOnline: false,
+        friendshipStatus: "REJECTED",
+    },
+];
+
+

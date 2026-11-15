@@ -71,56 +71,56 @@ import dotenv from 'dotenv';
 
      // Create 2 direct conversations for chat testing
 
- const testConversations = [
-   {
-     user1: '772bc882-bfdc-48e6-a851-4eb6555298f5',
-     user2: '8bb65d57-d771-4246-9c01-998925ee5a13',
-     firstMessage: 'Hey! How are you?',
-   },
-   {
-     user1: '772bc882-bfdc-48e6-a851-4eb6555298f5',
-     user2: 'a6ba5709-e47d-4583-b572-e2794ff3ad78',
-     firstMessage: 'Hey! Want to plan a camping trip?',
-   },
- ];
+//  const testConversations = [
+//    {
+//      user1: '772bc882-bfdc-48e6-a851-4eb6555298f5',
+//      user2: '8bb65d57-d771-4246-9c01-998925ee5a13',
+//      firstMessage: 'Hey! How are you?',
+//    },
+//    {
+//      user1: '772bc882-bfdc-48e6-a851-4eb6555298f5',
+//      user2: 'a6ba5709-e47d-4583-b572-e2794ff3ad78',
+//      firstMessage: 'Hey! Want to plan a camping trip?',
+//    },
+//  ];
 
- for (const conv of testConversations) {
-   const [userA, userB] = [conv.user1, conv.user2].sort();
+//  for (const conv of testConversations) {
+//    const [userA, userB] = [conv.user1, conv.user2].sort();
 
-   const directKey = `${userA}:${userB}`;
-   await prisma.conversation.upsert({
-     where: {
-       directKey: directKey,
-     },
-     update: {},
-     create: {
-       type: 'DIRECT',
-       directKey: directKey,
+//    const directKey = `${userA}:${userB}`;
+//    await prisma.conversation.upsert({
+//      where: {
+//        directKey: directKey,
+//      },
+//      update: {},
+//      create: {
+//        type: 'DIRECT',
+//        directKey: directKey,
 
-       members: {
-         create: [
-           {
-             userId: conv.user1,
-             role: 'MEMBER',
-           },
-           {
-             userId: conv.user2,
-             role: 'MEMBER',
-           },
-         ],
-       },
+//        members: {
+//          create: [
+//            {
+//              userId: conv.user1,
+//              role: 'MEMBER',
+//            },
+//            {
+//              userId: conv.user2,
+//              role: 'MEMBER',
+//            },
+//          ],
+//        },
 
-       messages: {
-         create: {
-           senderId: conv.user1,
-           content: conv.firstMessage,
-         },
-       },
-     },
-   });
+//        messages: {
+//          create: {
+//            senderId: conv.user1,
+//            content: conv.firstMessage,
+//          },
+//        },
+//      },
+//    });
 
-  console.log(`Conversation created: ${conv.user1} <-> ${conv.user2}`);
-}
+//   console.log(`Conversation created: ${conv.user1} <-> ${conv.user2}`);
+// }
 
      // Seed destinations and related activities.
      const destinations=[

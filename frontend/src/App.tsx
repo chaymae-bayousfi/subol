@@ -8,6 +8,7 @@ import ExplorePage from "./pages/explore/ExplorePage";
 //import ProtectedRoute from "./pages/auth/ProtectedRoute";
 import FirstAidsPage from "./pages/safety/FirstAidsPage";
 import DashboardLayout from "./components/layout/DashboardLayout";
+import FriendsPage from "./pages/friends/FriendsPage";
 
 function App() {
   return (
@@ -23,6 +24,7 @@ function App() {
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/explore" element={<ExplorePage />} />
             <Route path="/safety" element={<FirstAidsPage />} />
+            <Route path="/friends" element={<FriendsPage />} />
           </Route>
         {/* </Route> */}
 
