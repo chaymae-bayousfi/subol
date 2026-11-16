@@ -2,12 +2,14 @@ import type { AuthenticatedRequest } from './../auth/authenticated-request.inter
 import {
 	Controller, Post, Get, Req,
 	UseInterceptors, UploadedFile, BadRequestException, UseGuards,
-	Delete
+	Delete,
+	Patch,
+	Body
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ProfileService } from './profile.service';
 import { createFileInterceptor } from '../files/file-upload.interceptor';
-
+import { UpdateProfileDto } from './dto/update-profile.dto';
 
 
 
@@ -22,6 +24,10 @@ export class ProfileController {
 		return this.profileService.getMe(request.user.id);
 	}
 
+	@Patch('me')
+	updateMe(@Req() request: AuthenticatedRequest, @Body() dto: UpdateProfileDto){
+		return this.profileService.updateMe(request.user.id, dto);
+	}
 	@Post('me/avatar')
 	@UseInterceptors(
 			createFileInterceptor('avatars',

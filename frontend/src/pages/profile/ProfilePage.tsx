@@ -44,8 +44,10 @@ export default function ProfilePage(){
 
     useEffect(()=>{
         if(!accessToken)
+        {
+            console.log('no access token');
             return;
-
+        }
         const controller = new AbortController();
         async function fetchStats(){
             try{
@@ -120,7 +122,10 @@ export default function ProfilePage(){
             <EditProfileDialog 
                 open={isEditOpen} 
                 onClose={()=> setIsEditOpen(false)}
-                profile={profile}    
+                profile={profile}
+                onProfileUpdated={(updatedProfile) => {
+                    setProfile(updatedProfile);
+                }} 
             />
         </div>
     )

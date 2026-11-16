@@ -2,6 +2,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { Injectable,NotFoundException, BadRequestException, ForbiddenException} from '@nestjs/common';
 import { unlink } from 'fs/promises';
 import { basename,extname, join } from 'path';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 
 
 
@@ -41,6 +42,34 @@ export class ProfileService {
 				throw error;
 			}
 		}
+	}
+
+	async updateMe(userId: string, dto: UpdateProfileDto){
+		const profile = await this.prisma.profile.findUnique({
+			where: {
+				userId
+			},
+		});
+		if(!profile)
+			throw new NotFoundException('Profile not found');
+
+		return this.prisma.profile.update({
+			where: {userId},
+			data: {
+				firstName: dto.firstName,
+				lastName: dto.lastName,
+				userName: dto.userName,
+				location: dto.location,
+				bio: dto.bio,
+			},
+			select: {
+				firstName: true,
+				lastName: true,
+				userName: true,
+				location: true,
+				bio: true,
+			},
+		});
 	}
 
 	private getFullPath(storagePath : string) : string {
@@ -145,15 +174,12 @@ export class ProfileService {
 			throw error;
 		}
 
-		if (old_avatar)
-		{
-			try{
-				const old_avatar_path = this.getFullPath(old_avatar);
-				await this.removeFile(old_avatar_path);
-			}
-			catch(error)
-			{
-				console.error("Could not delete the previous avatar");
+		
+		if (old_avatar?.startsWith('/uploads/avatars/')) {
+			try {
+				await this.removeFile(this.getFullPath(old_avatar));
+			} catch (error) {
+				console.error('Could not delete previous avatar', error);
 			}
 		}
 		return {
@@ -210,7 +236,9 @@ export class ProfileService {
 				},
 		);
 
-		await this.removeFile(avatarPath);
+		if (avatarPath.startsWith('/uploads/avatars/')) {
+			await this.removeFile(this.getFullPath(avatarPath));
+		}
 
 		return ({
 			message : 'image removed successfully',

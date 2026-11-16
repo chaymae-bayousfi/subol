@@ -29,16 +29,22 @@ const statistics = [
         <section className="border-b border-white/10 px-4 py-10 md:px-8">
             <div className="flex flex-col gap-10 lg:flex-row lg:items-start">
                 
-                <div className="flex shrink-0 justify-center lg-w-56">
-                    <div className="flex h-48 w-48 items-center justify-center overflow-hidden rounded-full border-4 border-[#A8CBB4] bg-[#203B2C] p-1">
-                        {avatarUrl ? (
-                            <img src={avatarUrl}
-                                alt={fullName}
-                                className="h-full w-full rounded-full object-cover"
-                            />
-                        ): (
-                            <UserRound size={70} className="text-[#A8CBB4]"/>
-                        )}
+                <div className="flex shrink-0 justify-center lg:w-56">
+                    <div className="flex h-48 w-48 items-center justify-center rounded-full bg-[conic-gradient(from_45deg,#A8CBB4_0%,#A8CBB4_55%,#D9A477_78%,#A8CBB4_100%)] p-[3px] shadow-[0_0_20px_rgba(168,203,180,0.18)]">
+                        <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-[4px] border-[#151A17] bg-[#203B2C]">
+                            {avatarUrl ? (
+                                <img
+                                    src={avatarUrl}
+                                    alt={fullName}
+                                    className="h-full w-full rounded-full object-cover"
+                                />
+                            ) : (
+                                <UserRound
+                                    size={70}
+                                    className="text-[#A8CBB4]"
+                                />
+                            )}
+                        </div>
                     </div>
                 </div>
 
@@ -98,7 +104,7 @@ const statistics = [
                         </div>
 
                         {profile.bio && (
-                            <p className="max-w-3xl whitespace-pre-line text-sm leading-6 text-white/70 ">
+                           <p className="min-w-0 max-w-full line-clamp-3 whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm leading-relaxed text-white/60">
                                 {profile.bio}
                             </p>
                         )}
