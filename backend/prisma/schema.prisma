@@ -498,6 +498,7 @@ model Report {
   id             String       @id @default(uuid()) @db.Uuid
   reporterId     String       @db.Uuid
   reportedUserId String       @db.Uuid
+  type           String       @db.Text
   reason         String       @db.Text
   details        String?      @db.Text
   status         ReportStatus @default(PENDING)
