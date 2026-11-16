@@ -12,8 +12,8 @@ const MAX_ACTIVITIES = 30;
 const labelClass =
   "mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-[#c2c8c1]";
 
-const inputClass =
-  "w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-4 py-3 text-sm text-[#e1e3e1] outline-none transition focus:border-[#accfb6] focus:ring-2 focus:ring-[#accfb6]/10 disabled:opacity-50";
+const inputClass =   "w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-4 py-3 text-sm text-[#e1e3e1] outline-none transition focus:border-[#accfb6] focus:ring-2 focus:ring-[#accfb6]/10 disabled:opacity-50";
+  //"w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-4 py-3 text-sm text-[#e1e3e1] outline-none transition focus:border-[#accfb6] focus:ring-2 focus:ring-[#accfb6]/10 disabled:opacity-50";
 
 // --------------------------------------------------
 // One itinerary day
@@ -515,7 +515,6 @@ export default function ItineraryForm() {
         />
       ))}
 
-      {/* Activity counter */}
       <div className="flex justify-end">
         <p className="text-xs text-[#8c928c]">
           {totalActivities}/{MAX_ACTIVITIES} activities
@@ -531,7 +530,8 @@ export default function ItineraryForm() {
           !!destinationError ||
           destinations.length === 0
         }
-        className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#accfb6]/60 bg-[#accfb6]/5 px-4 py-4 text-sm font-semibold text-[#accfb6] transition hover:border-[#accfb6] hover:bg-[#accfb6]/10 disabled:cursor-not-allowed disabled:opacity-40"
+         className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#e1e2e3]/50 bg-[#191c1b] px-4 py-4 text-sm font-semibold text-[#D9A477] transition hover:border-[#e1e2e3] hover:bg-[#282b29] disabled:cursor-not-allowed disabled:opacity-40"
+        // className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#accfb6]/60 bg-[#accfb]/5 px-4 py-4 text-sm font-semibold text-[rgba(79,51,18,0.83)] transition hover:border-[#accfb6] hover:bg-[#accfb6]/10 disabled:cursor-not-allowed disabled:opacity-40"
       >
         <Plus size={18} />
         Add another day

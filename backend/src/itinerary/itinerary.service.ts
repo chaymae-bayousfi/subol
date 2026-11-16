@@ -29,6 +29,9 @@ export class ItineraryService {
 		{
 			throw new BadRequestException('End time should be after start time',);
 		}
+		// Allow activities until the end of the trip's final day
+		const tripEndOfDay = new Date(tripEnd);
+		tripEndOfDay.setHours(23, 59, 59, 999);
 
 		if (itineraryStart < tripsStart || itineraryEnd > tripEnd)
 		{

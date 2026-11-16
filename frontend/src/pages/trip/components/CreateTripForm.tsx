@@ -3,8 +3,7 @@ import TripInformationForm from "./TripInformationForm";
 import backgroundForm from "../../../images/backgroundForm.jpeg";
 import ItineraryForm from "./ItineraryForm";
 import TripCoverPreviewForm from "./TripCoverPreviewForm"
-// import PreviewTrip from "./PreviewTrip";
-//import camping from "../../../images/camping.jpeg"
+
 
 
 
@@ -13,6 +12,8 @@ interface CreateTripFormProps{
 	currentStep : number;
 	onNext : () => void;
 	onBack : ()=> void;
+	isSubmitting: boolean;
+	submissionError: string | null;
 }
 
 
@@ -22,6 +23,8 @@ export default function CreateTripForm(
 	currentStep,
 	onNext,
 	onBack,
+	isSubmitting,
+	submissionError,
 	}: CreateTripFormProps)
 	{
 
@@ -91,6 +94,11 @@ export default function CreateTripForm(
 			>
 			{renderStep()}
 			</div>
+			{submissionError && (
+				<p className="mt-4 rounded-lg border border-red-500/30 bg-red-950/30 p-3 text-sm text-red-300">
+					{submissionError}
+				</p>
+			)}
 
 			<div className="mt-8 flex items-center justify-between">
 				<button type="button"
@@ -101,10 +109,10 @@ export default function CreateTripForm(
 									Back
 									</button>
 				<button type="button"
-						onClick={onNext }
+						onClick={onNext } disabled={isSubmitting}
 						className="rounded-lg bg-[#accfb6] px-6 py-3 text-sm font-semibold
 						text-[#183625] transition hover:bg-[#c0dfc8]">
-							{currentStep === 3 ? "Finished" : "Next"}
+							{currentStep === 3 ? isSubmitting ? "Creating..." : "Create trip" : "Next"}
 				</button>
 			</div>
 		</div>

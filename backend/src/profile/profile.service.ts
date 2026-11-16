@@ -102,10 +102,6 @@ export class ProfileService {
 			await this.removeFile(file.path);
 			throw new NotFoundException('profile Not Found');
 		}
-		if (user.id !== requesterId)
-		{
-			throw new ForbiddenException('You cannot add this user avatar');
-		}
 
 		const old_avatar = user.profile.avatarUrl;
 		const imageUrl = `/uploads/public/avatars/${file.filename}`;

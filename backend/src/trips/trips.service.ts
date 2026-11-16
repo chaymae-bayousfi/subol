@@ -28,7 +28,7 @@ export class TripsService {
 		{
 			throw new NotFoundException('Destination not found');
 		}
-		if (!createTripDto.communityId)
+		if (createTripDto.communityId)
 		{
 			const community = await this.prisma.community.findUnique(
 				{
@@ -201,30 +201,23 @@ export class TripsService {
 
 	async findAll() {
 		return this.prisma.trip.findMany({
-			// where : {
-			// 	status: 'COMPLETED',
+			where : {
+				status: 'PLANNED',
 
-			// },
-
-			// include : {
-			// 	creator: {
-			// 		select: {
-			// 			id : true,
-			// 			profile: {
-			// 				select: {
-			// 					userName: true,
-			// 					firstName: true,
-			// 					lastName: true,
-			// 					avatarUrl: true,
-			// 				},
-			// 			},
-			// 		},
-			// 	},
-			// },
+			},
+			orderBy : {
+				createdAt : 'asc',
+			}
+			,
 			select : {
+				id : true,
 				title : true,
 				coverImageUrl : true,
 				description :true,
+				startDate : true,
+				endDate : true,
+				maxParticipants  : true,
+				difficulty : true,
 				mainDestination : {
 					select : {
 						id : true,
@@ -244,6 +237,14 @@ export class TripsService {
 								avatarUrl: true,
 							},
 						},
+					},
+				},
+				participants : {
+					where : {
+						status : 'ACCEPTED',
+					},
+					select : {
+						userId : true,
 					},
 				},
 			},
@@ -385,6 +386,7 @@ export class TripsService {
 			}
 		}
 
+
 		const updated_trip = await this.prisma.trip.update({
 			where: { id },
 			data: {
@@ -417,6 +419,23 @@ export class TripsService {
 		{
 			throw new ForbiddenException('Your are not allowed to remove this trip');
 		}
+
+		if (trip.coverImageUrl)
+		{
+			const coverPath = this.getFullPath(trip.coverImageUrl);
+
+			await this.prisma.trip.update(
+			{
+				where : {
+					id : id},
+					data : {
+						coverImageUrl : null,
+					},
+				},
+		);
+			await this.removeFile(coverPath);
+		}
+
 
 		await this.prisma.trip.delete({where : {id : id}});
 
@@ -465,6 +484,43 @@ export class TripsService {
 		return ({
 			message : 'Cover removed successfully',
 			apdated,
+		});
+	}
+
+	async publishTrip(tripId : string, requesterId : string)
+	{
+		const trip = await this.prisma.trip.findUnique({
+			where : {id : tripId},
+			include : {
+				itineraryItems : true,
+			},
+		});
+
+		if (!trip)
+		{
+			throw new NotFoundException("Trip not found");
+		}
+
+		if (trip.creatorId !== requesterId)
+		{
+			throw new ForbiddenException('You cannot publish this trip');
+		}
+
+		if (trip.status !== 'DRAFT')
+		{
+			throw new BadRequestException('only draft trips can be published');
+		}
+
+		if (trip.itineraryItems.length === 0)
+		{
+			throw new BadRequestException('A trip must have an itinerary before publishing,');
+		}
+
+		return  this.prisma.trip.update({
+			where : {id : tripId},
+			data : {
+				status : 'PLANNED',
+			},
 		});
 	}
 }
