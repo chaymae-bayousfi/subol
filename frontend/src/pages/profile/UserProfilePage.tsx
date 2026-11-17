@@ -2,26 +2,115 @@ import { Link, useParams } from "react-router-dom";
 import type { ProfileData, ProfileStats } from "./ProfilePage";
 import ProfileHeader from "./components/ProfileHeader";
 import { MessageCircle, UserPlus } from "lucide-react";
+import { useAuth } from "@/context/useAuth";
+import { useEffect, useState } from "react";
 
 export default function UserProfilePage(){
     const {userId} = useParams<{userId: string}>();
+    const {accessToken} = useAuth();
 
-    const profile: ProfileData = {
-        firstName: "Sara",
-        lastName: "Bennani",
-        userName: "sara_travels",
-        bio: "Exploring new places, discovering cultures and sharing adventures.",
-        avatarUrl: null,
-        location: "Marrakech, Morocco",
-    };
+    const [profile, setProfile] = useState<ProfileData | null>(null);
+    const [stats, setStats] = useState<ProfileStats | null>(null);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
+   
+    useEffect(()=> {
+        const controller = new AbortController();
 
-    const stats: ProfileStats = {
-        myTrips: 12,
-        upcomingTrips: 3,
-        myFriends: 86,
-        sharedMemories: 24,
-    };
+        async function fetchUserProfile(){
+            setLoading(true);
+            setError("");
+            setProfile(null);
+            setStats(null);
 
+            if (!userId) {
+                setError("User ID is missing.");
+                setLoading(false);
+                return;
+            }
+
+            if (!accessToken) {
+                setError("You must be logged in.");
+                setLoading(false);
+                return;
+            }
+
+            try{
+                const headers = {
+                    Authorization: `Bearer ${accessToken}`,
+                };
+
+                const [profileResponse, statsResponse] = await Promise.all([
+                    fetch(`http://localhost:3000/profile/${userId}`,
+                        {
+                            headers,
+                            signal: controller.signal
+                        }
+                    ),
+
+                    fetch(`http://localhost:3000/profile/${userId}/stats`,
+                        {
+                            headers,
+                            signal: controller.signal,
+                        }
+                    ),
+                ]);
+
+                if (profileResponse.status === 404) {
+                    throw new Error("User profile not found.");
+                }
+
+                if (
+                    profileResponse.status === 401 ||
+                    statsResponse.status === 401
+                ) {
+                    throw new Error("Session expired. Please log in again.");
+                }
+
+                if (!profileResponse.ok || !statsResponse.ok) {
+                    throw new Error("Failed to load user profile.");
+                }
+
+                const profileData: ProfileData = await profileResponse.json();
+
+                const statsData: ProfileStats = await statsResponse.json();
+
+                if(controller.signal.aborted)
+                    return;
+
+                setProfile(profileData);
+                setStats(statsData);
+            }catch(error) {
+                if(controller.signal.aborted)
+                    return;
+
+                setError(error instanceof Error ? error.message : "Something went wrong.");
+            } finally {
+                if(!controller.signal.aborted)
+                    setLoading(false);
+            }
+        }
+
+        fetchUserProfile();
+
+        return ()=> controller.abort();
+    }, [userId, accessToken]);
+
+    if (loading) {
+        return (
+            <div className="py-20 text-center text-white/60">
+                Loading user profile...
+            </div>
+        );
+    }
+
+    if (error || !profile || !stats) {
+        return (
+            <div className="py-20 text-center text-[#D9A477]">
+                {error || "Unable to load profile."}
+            </div>
+        );
+    }
 
     return (
         <div>
@@ -39,7 +128,7 @@ export default function UserProfilePage(){
                         </Link>
 
                         <Link
-                            to=""
+                            to={`/chat?userId=${userId}`}
                             className="inline-flex items-center gap-2 rounded-xl bg-[#A8CBB4] px-4 py-3 text-sm font-semibold text-[#193526] transition hover:bg-[#C1DCC8]"
                         >
                             <MessageCircle size={18} />

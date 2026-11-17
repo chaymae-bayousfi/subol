@@ -19,7 +19,8 @@ import { UpdateProfileDto } from './dto/update-profile.dto';
 @UseGuards(JwtAuthGuard)
 export class ProfileController {
 
-	constructor(private readonly profileService : ProfileService){}
+	constructor(private readonly profileService : ProfileService
+	){}
 
 	@Get('me')
 	async getMe(@Req() request: AuthenticatedRequest){
@@ -32,9 +33,15 @@ export class ProfileController {
 	}
 
 	@Get(':userId')
-	getUserProfile(@Param('userId') userId: string){
+	getUserProfile(@Param('userId', ParseUUIDPipe) userId: string){
 		return this.profileService.getUserProfile(userId);
 	}
+	
+	@Get(':userId/stats')
+	getUserProfileStats(@Param('userId', ParseUUIDPipe) userId: string){
+		return this.profileService.getUserProfileStats(userId);
+	}
+
 	@Post('me/avatar')
 	@UseInterceptors(
 			createFileInterceptor('avatars',

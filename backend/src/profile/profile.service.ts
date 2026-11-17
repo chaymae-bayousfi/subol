@@ -3,6 +3,7 @@ import { Injectable,NotFoundException, BadRequestException, ForbiddenException} 
 import { unlink } from 'fs/promises';
 import { basename,extname, join } from 'path';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { DashboardService } from '../ dashboard/dashboard.service';
 
 
 
@@ -10,7 +11,9 @@ import { UpdateProfileDto } from './dto/update-profile.dto';
 
 export class ProfileService {
 
-	constructor(private readonly prisma : PrismaService)
+	constructor(private readonly prisma : PrismaService,
+				private readonly dashboardService: DashboardService
+	)
 	{}
 
 
@@ -81,6 +84,7 @@ export class ProfileService {
 			},
 		});
 
+		
 		if(!user || !user.isActive || !user.profile)
 			throw new NotFoundException('Profile not found');
 		return{
@@ -90,6 +94,11 @@ export class ProfileService {
 		
 	}
 
+	async getUserProfileStats(userId: string){
+		await this.getUserProfile(userId);
+		
+		return this.dashboardService.getStats(userId);
+	}
 	private async removeFile(filePath : string)
 	{
 		try{
