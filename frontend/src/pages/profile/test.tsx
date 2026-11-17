@@ -1,98 +1,73 @@
 
-async function handelSaveChanges() {
-    if (isSaving) return;
+import { Link, useParams } from "react-router-dom";
+import { UserPlus, MessageCircle } from "lucide-react";
 
-    setIsSaving(true);
-    setSaveError("");
+import ProfileHeader from "./components/ProfileHeader";
+import type { ProfileData, ProfileStats } from "@/types/profile";
 
-    try {
-        if (!accessToken) {
-            throw new Error("You are not authenticated.");
-        }
+export default function UserProfilePage() {
+    const { userId } = useParams<{ userId: string }>();
 
-        // 1. Save profile text fields
-        const response = await fetch("http://localhost:3000/profile/me", {
-            method: "PATCH",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${accessToken}`,
-            },
-            body: JSON.stringify({
-                firstName: form.firstName.trim(),
-                lastName: form.lastName.trim(),
-                userName: form.userName.trim(),
-                location: form.location,
-                bio: form.bio,
-            }),
-        });
+    // Temporary data - replace with backend API later
+    const profile: ProfileData = {
+        firstName: "Sara",
+        lastName: "Bennani",
+        userName: "sara_travels",
+        bio: "Exploring new places, discovering cultures and sharing adventures.",
+        avatarUrl: null,
+        location: "Marrakech, Morocco",
+    };
 
-        if (!response.ok) {
-            throw new Error("Failed to update profile.");
-        }
+    const stats: ProfileStats = {
+        myTrips: 12,
+        upcomingTrips: 3,
+        myFriends: 86,
+        sharedMemories: 24,
+    };
 
-        let updatedProfile: ProfileData = await response.json();
+    return (
+        <div className="min-h-screen">
+            <ProfileHeader
+                profile={profile}
+                stats={stats}
+                actions={
+                    <>
+                        <button
+                            type="button"
+                            className="inline-flex items-center gap-2 rounded-xl bg-[#A8CBB4] px-4 py-3 text-sm font-semibold text-[#193526] transition hover:bg-[#C1DCC8]"
+                            disabled
+                            title="Friend requests coming soon"
+                        >
+                            <UserPlus size={18} />
+                            Add Friend
+                        </button>
 
-        // 2. Upload new avatar
-        if (avatarFile) {
-            const formData = new FormData();
-            formData.append("file", avatarFile);
-
-            const avatarResponse = await fetch(
-                "http://localhost:3000/profile/me/avatar",
-                {
-                    method: "POST",
-                    headers: {
-                        Authorization: `Bearer ${accessToken}`,
-                    },
-                    body: formData,
+                        <button
+                            type="button"
+                            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#202523] px-4 py-3 text-sm font-medium text-white transition hover:border-[#D9A477]/40 hover:bg-[#2B322E]"
+                            disabled
+                            title="Messaging integration coming soon"
+                        >
+                            <MessageCircle size={18} />
+                            Message
+                        </button>
+                    </>
                 }
-            );
+            />
 
-            if (!avatarResponse.ok) {
-                throw new Error("Failed to upload profile photo.");
-            }
+            <section className="px-4 py-8 md:px-8">
+                <div className="flex items-center justify-between">
+                    <h2 className="text-xl font-semibold text-white">
+                        Posts
+                    </h2>
+                </div>
 
-            const avatarResult = await avatarResponse.json();
-
-            updatedProfile = {
-                ...updatedProfile,
-                avatarUrl: avatarResult.updateAvatar.avatarUrl,
-            };
-        }
-
-        // 3. Remove avatar
-        else if (removeAvatar && profile.avatarUrl) {
-            const deleteResponse = await fetch(
-                "http://localhost:3000/profile/me/avatar",
-                {
-                    method: "DELETE",
-                    headers: {
-                        Authorization: `Bearer ${accessToken}`,
-                    },
-                }
-            );
-
-            if (!deleteResponse.ok) {
-                throw new Error("Failed to remove profile photo.");
-            }
-
-            updatedProfile = {
-                ...updatedProfile,
-                avatarUrl: null,
-            };
-        }
-
-        // 4. Update React UI
-        onProfileUpdated(updatedProfile);
-        onClose();
-
-    } catch (error) {
-        setSaveError(
-            error instanceof Error
-                ? error.message
-                : "Something went wrong."
-        );
-    } finally {
-        setIsSaving(false);
-    }
+                <div className="mt-6 rounded-2xl border border-white/10 bg-[#202523] p-10 text-center">
+                    <p className="text-sm text-white/60">
+                        No public posts to display yet.
+                    </p>
+                </div>
+            </section>
+        </div>
+    );
 }

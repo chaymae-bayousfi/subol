@@ -4,7 +4,9 @@ import {
 	UseInterceptors, UploadedFile, BadRequestException, UseGuards,
 	Delete,
 	Patch,
-	Body
+	Body,
+	Param,
+	ParseUUIDPipe
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ProfileService } from './profile.service';
@@ -27,6 +29,11 @@ export class ProfileController {
 	@Patch('me')
 	updateMe(@Req() request: AuthenticatedRequest, @Body() dto: UpdateProfileDto){
 		return this.profileService.updateMe(request.user.id, dto);
+	}
+
+	@Get(':userId')
+	getUserProfile(@Param('userId') userId: string){
+		return this.profileService.getUserProfile(userId);
 	}
 	@Post('me/avatar')
 	@UseInterceptors(

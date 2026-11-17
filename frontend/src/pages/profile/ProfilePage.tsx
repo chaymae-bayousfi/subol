@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import ProfileHeader from "./components/ProfileHeader";
 import { useAuth } from "@/context/useAuth";
 import EditProfileDialog from "./components/EditProfileDialog";
+import { Link } from "react-router-dom";
+import { Pencil, Plus, Settings } from "lucide-react";
 
 export type ProfileData = {
     firstName: string;
@@ -113,11 +115,38 @@ export default function ProfilePage(){
 
 
     return (
-        <div className="min-h-screen">
+        <div className="w-full">
             <ProfileHeader 
                 profile={profile}
                 stats={stats}
-                onEditProfile={() => setIsEditOpen(true)}
+                actions={
+                     <div className="flex flex-wrap items-center gap-3">
+                         <button
+                            type="button"
+                            onClick={() => setIsEditOpen(true)}
+                            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#202523] px-4 py-3 text-sm font-medium text-white transition hover:border-[#D9A477]/40 hover:bg-[#2B322E]"
+                        >
+                            <Pencil size={17} />
+                            Edit Profile
+                        </button>
+
+                        <Link
+                            to="/postes/create"
+                            className="inline-flex items-center gap-2 rounded-xl bg-[#A8CBB4] px-4 py-3 text-sm font-semibold text-[#193526] transition hover:bg-[#C1DCC8]"
+                        >
+                            <Plus size={18} />
+                            Create Post
+                        </Link>
+
+                        <Link
+                            to="/settings"
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-[#202523] text-white transition hover:bg-[#2B322E]"
+                        >
+                            <Settings size={19} />
+                        </Link>
+
+                    </div>
+                }
             />
             <EditProfileDialog 
                 open={isEditOpen} 
@@ -127,6 +156,19 @@ export default function ProfilePage(){
                     setProfile(updatedProfile);
                 }} 
             />
+            <section className="px-4 py-8 md:px-8">
+                <div className="flex items-center justify-between">
+                    <h2 className="text-xl font-semibold text-white">
+                        Posts
+                    </h2>
+                </div>
+
+                <div className="mt-6 rounded-2xl border border-white/10 bg-[#202523] p-10 text-center">
+                    <p className="text-sm text-white/60">
+                        No Public post to desplay yet
+                    </p>
+                </div>
+            </section>
         </div>
     )
 }

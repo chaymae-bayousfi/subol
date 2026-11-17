@@ -9,7 +9,7 @@ import ProtectedRoute from "./pages/auth/ProtectedRoute";
 import FirstAidsPage from "./pages/safety/FirstAidsPage";
 import DashboardLayout from "./components/layout/DashboardLayout";
 import ProfilePage from "./pages/profile/ProfilePage";
-
+import UserProfilePage from "./pages/profile/UserProfilePage";
 function App() {
   return (
     <BrowserRouter>
@@ -25,6 +25,7 @@ function App() {
             <Route path="/safety" element={<FirstAidsPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/chat" element={<ChatPage />} />
+            <Route path="/users/:userId" element={<UserProfilePage />} />
           </Route>
         </Route>
 

@@ -20,30 +20,17 @@ export class ProfileService {
 				userId,
 			},
 			select: {
-					firstName: true,
-					lastName: true,
-					userName: true,
-					bio: true,
-					avatarUrl: true,
-					location: true,
+				firstName: true,
+				lastName: true,
+				userName: true,
+				bio: true,
+				avatarUrl: true,
+				location: true,
 			},
 		});
 		return user;
 	}
-	private async removeFile(filePath : string)
-	{
-		try{
-			await unlink(filePath);
-		}
-		catch(error)
-		{
-			if ((error as NodeJS.ErrnoException).code !== 'ENOENT')
-			{
-				throw error;
-			}
-		}
-	}
-
+	
 	async updateMe(userId: string, dto: UpdateProfileDto){
 		const profile = await this.prisma.profile.findUnique({
 			where: {
@@ -52,7 +39,7 @@ export class ProfileService {
 		});
 		if(!profile)
 			throw new NotFoundException('Profile not found');
-
+		
 		return this.prisma.profile.update({
 			where: {userId},
 			data: {
@@ -71,7 +58,51 @@ export class ProfileService {
 			},
 		});
 	}
+	
+	async getUserProfile(userId: string){
+		
+		const user = await this.prisma.user.findUnique({
+			where: {
+				id: userId,
+			},
+			select: {
+				id: true,
+				isActive: true,
+				profile: {
+					select: {
+						firstName: true,
+						lastName: true,
+						userName: true,
+						bio: true,
+						avatarUrl: true,
+						location: true,
+					},
+				},
+			},
+		});
 
+		if(!user || !user.isActive || !user.profile)
+			throw new NotFoundException('Profile not found');
+		return{
+			id: user.id,
+			...user.profile,
+		};
+		
+	}
+
+	private async removeFile(filePath : string)
+	{
+		try{
+			await unlink(filePath);
+		}
+		catch(error)
+		{
+			if ((error as NodeJS.ErrnoException).code !== 'ENOENT')
+			{
+				throw error;
+			}
+		}
+	}
 	private getFullPath(storagePath : string) : string {
 		if (!storagePath.startsWith('/uploads/avatars/'))
 		{

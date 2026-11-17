@@ -68,7 +68,7 @@ async function main() {
         email: 'youssef@example.com',
         firstName: 'Youssef',
         lastName: 'Alaoui',
-        userName: 'youssef_test',
+        userName: 'alaou',
         location: 'Marrakech, Morocco',
       },
       {
