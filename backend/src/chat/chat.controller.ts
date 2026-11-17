@@ -2,7 +2,6 @@ import { Body, Controller, Post, Get, Param,ParseUUIDPipe, Query,UseGuards,Req }
 import { ChatService } from './chat.service';
 import { CreateConversationDto } from './dto/create-conversation.dto';
 import { SendMessageDto } from './dto/SendMessageDto.dto';
-import { CurrentUser } from '../common/current-user.decorator';
 import type { AuthenticatedRequest } from '../auth/authenticated-request.interface';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 

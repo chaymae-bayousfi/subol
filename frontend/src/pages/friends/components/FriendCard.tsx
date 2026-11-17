@@ -1,5 +1,5 @@
 
-import { MessageSquare, MoreHorizontal, UserMinus } from "lucide-react";
+import { MessageSquare, UserMinus } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { FriendPreview } from "../../dashboard/data/friends";
 
