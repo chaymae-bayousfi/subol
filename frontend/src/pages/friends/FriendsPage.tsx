@@ -5,10 +5,43 @@ import FriendRequests from "./components/FriendRequests"
 import { fakeFriends } from "../dashboard/data/friends"
 import { fakeSuggestions } from "../dashboard/data/friends"
 import { fakeRequests } from "../dashboard/data/friends"
+import { useAuth } from "@/context/useAuth";
+import { useState } from "react"
+
+const API_URL = 'http://localhost:3000';
+
+interface Friend {
+  friendshipId: string;
+  userId: string;
+  userName: string;
+  firstName: string | null;
+  lastName: string | null;
+  avatarUrl: string | null;
+  isOnline: boolean;
+}
+
+interface FriendRequest {
+  friendshipId: string;
+  fromUserId: string;
+  userName: string;
+  firstName: string | null;
+  lastName: string | null;
+  avatarUrl: string | null;
+  createdAt: string;
+}
+
 
 export default function FriendsPage(){
 
-     function handleAccept() {
+    const { accessToken, user } = useAuth();
+    const [friends,setFriends] = useState<Friend[]>([])
+    const [requests,setRequests] = useState<FriendRequest[]>([])
+
+    const MY_ID = user?.id
+
+    
+
+    function handleAccept() {
         
     }
 
