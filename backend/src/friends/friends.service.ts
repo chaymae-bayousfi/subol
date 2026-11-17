@@ -51,20 +51,77 @@ export class FriendsService {
 
 
     }
+
     async listSuggestions(me:string){
 
+
     }
+
     async sendRequest(me:string,receiver:string){
-        
-    }
-    async acceptRequest(me:string,id:string){
+        if (me === receiver) {
+          throw new BadRequestException("You can't befriend yourself");
+        }
+
+        const other = await this.prisma.user.findUnique({ where: { id: receiver } });
+        if (!other) {
+          throw new NotFoundException("User not found");
+        }
+
+        const fs = await this.prisma.friendship.create({
+        data: { senderId: me, receiverId: receiver, status: "PENDING" },
+        });
+
+        //add notif l3ibat
+        return fs
 
     }
-    async declineRequest(me:string,id:string){
 
+    async acceptRequest(me:string,friendshipId:string){
+      const fs = await this.prisma.friendship.findUnique({
+        where:{id:friendshipId}
+      })
+      if(!fs || fs.receiverId !== me)
+        throw new NotFoundException("Request not found")
+      if(fs.status !== "PENDING")
+        throw new BadRequestException("Request already handled")
+
+      const updated = await this.prisma.friendship.update({
+        where:{id:friendshipId},
+        data:{status:"ACCEPTED"}
+      })
+      //i have to add notifications things here also
+      return updated
     }
-    async removeFriend(me:string,id:string){
 
+    async declineRequest(me:string,friendshipId:string){
+      const fs = await this.prisma.friendship.findUnique({
+        where:{id:friendshipId}
+      })
+      if(!fs || fs.receiverId !== me)
+        throw new NotFoundException("Request not found")
+      if(fs.status !== "PENDING")
+        throw new BadRequestException("Request already handled")
+
+      this.prisma.friendship.delete({
+        where:{id:friendshipId}
+      })
+      return{ok:true}
+    }
+
+    async removeFriend(me:string,friendshipId:string){
+       const fs = await this.prisma.friendship.findUnique({
+        where:{id:friendshipId}
+      })
+      if(!fs)
+        throw new NotFoundException("friendship not found")
+      if(fs.senderId !== me && fs.receiverId !==me)
+        throw new BadRequestException("Not ur friendship")
+
+      this.prisma.friendship.delete({
+        where:{id:friendshipId}
+      })
+      //i have to add notifications things here also
+      return{ok:true}
     }
 }
 
