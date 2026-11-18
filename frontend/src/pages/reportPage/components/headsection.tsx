@@ -16,7 +16,7 @@ export default function HeadSection() {
                     </p>
                 </div>
             </div>
-            <div className="mt-5 flex items-center gap-2 rounded-lg border border-[#315C45]/30 bg-[#123B2A]/30 px-4 py-3">
+            <div className="mt-5 flex items-center gap-2 rounded-lg border border-[#315C45]/30 bg-[#123B2A]/30 px-4 py-2">
                 <ShieldCheck size={18} className="text-[#19D98B]" />
                 <p className="text-xs text-stone-300">
                     Keep Subol safe by reviewing reported content and user activity.

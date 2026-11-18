@@ -8,6 +8,7 @@ import ExplorePage from "./pages/explore/ExplorePage";
 //import ProtectedRoute from "./pages/auth/ProtectedRoute";
 import FirstAidsPage from "./pages/safety/FirstAidsPage";
 import ReportsPage from "./pages/reportPage/ReportsPage";
+import UsermanagentPage from "./pages/usermanagementPage/UserManagementpage";
 import AdminDashboard from "./pages/admindashboard/AdminDashboardLayout";
 import AdminDashboardPage from "./pages/admindashboard/DashboardPage/AdminDashboardPage";
 import DashboardLayout from "./components/layout/DashboardLayout";
@@ -30,6 +31,7 @@ function App() {
         {/* </Route> */}
           <Route element={<AdminDashboard />} >
             <Route path="/admin-dashboard" element={<AdminDashboardPage />} />
+            <Route path="/User-Management" element={<UsermanagentPage />} />
             <Route path="/reports" element={<ReportsPage />} />
           </Route>
       </Routes>
