@@ -13,7 +13,7 @@ export default function WelcomeBanner() {
             <div className="relative z-10 max-w-2xl">
                 <h1 className="font-serif text-3xl text-white md:text-4xl">
                     Welcome back, {" "}
-                    <span className="italic text-orange-200">
+                    <span className="italic text-orange-300">
                         Admin
                     </span>
                 </h1>

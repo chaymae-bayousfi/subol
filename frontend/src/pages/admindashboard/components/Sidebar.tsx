@@ -1,5 +1,6 @@
 import {Map, LayoutDashboard, ShieldCheck, Users, LogOut } from "lucide-react";
 import Logo from "./logo";
+import { GiHiking } from "react-icons/gi";
 import { NavLink } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/useAuth";
@@ -10,6 +11,7 @@ const navigationItems = [
     { label: "Admin Dashboard", path: "/admin-dashboard", icon: LayoutDashboard },
     { label: "User Management", path: "/user-management", icon: Users },
     { label: "Destinations", path: "/destinations", icon: Map },
+    { label: "Activity", path: "/activity", icon: GiHiking },
     { label: "Reports", path: "/reports", icon: ShieldCheck },
 ];
 
