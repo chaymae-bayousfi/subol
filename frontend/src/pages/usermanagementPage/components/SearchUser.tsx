@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search , X , ChevronDown} from "lucide-react";
+import { Search , X } from "lucide-react";
 
 export default function SearchUser() {
     const [search, setSearch] = useState("");
