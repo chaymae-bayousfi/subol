@@ -1,13 +1,19 @@
 
 import { MessageSquare, UserMinus } from "lucide-react";
 import { Link } from "react-router-dom";
-import type { FriendPreview } from "../../dashboard/data/friends";
+import type { Friend } from "../types/friends_type";
 
 type FriendCardProps = {
-    friend: FriendPreview;
+    friend: Friend;
+    onRemove: (userId: string) => void;
 };
 
-export default function FriendCard({ friend }: FriendCardProps) {
+
+
+export default function FriendCard({ friend ,onRemove}: FriendCardProps) {
+     const displayName = friend.firstName
+        ? `${friend.firstName} ${friend.lastName ?? ""}`.trim()
+        : friend.userName;
     return (
         <article className="flex items-center gap-3 rounded-xl border border-white/5 bg-[#1B201E] p-3 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-[#D9A477]/30">
 
@@ -16,12 +22,12 @@ export default function FriendCard({ friend }: FriendCardProps) {
                 {friend.avatarUrl ? (
                     <img
                         src={friend.avatarUrl}
-                        alt={friend.name}
+                        alt={displayName}
                         className="h-11 w-11 rounded-full object-cover"
                     />
                 ) : (
                     <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#354439] text-sm font-semibold text-white">
-                        {friend.name.charAt(0).toUpperCase()}
+                        {displayName.charAt(0).toUpperCase()}
                     </div>
                 )}
 
@@ -33,7 +39,7 @@ export default function FriendCard({ friend }: FriendCardProps) {
             {/* Friend information */}
             <div className="min-w-0 flex-1">
                 <h3 className="truncate text-sm font-semibold text-white">
-                    {friend.name}
+                    {displayName}
                 </h3>
 
                 <p className={`mt-1 text-[10px] font-medium uppercase ${
@@ -45,8 +51,8 @@ export default function FriendCard({ friend }: FriendCardProps) {
 
             {/* Actions */}
             <Link
-                to={`/chat?userId=${friend.id}`}
-                title={`Message ${friend.name}`}
+                to={`/chat?userId=${friend.userId}`}
+                title={`Message ${displayName}`}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/5 bg-white/5 text-white/70 transition hover:bg-white/20"
             >
                 <MessageSquare size={17} />
@@ -55,6 +61,7 @@ export default function FriendCard({ friend }: FriendCardProps) {
             <button
                 title="Remove friend"
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/5 bg-white/5 text-white/70 transition hover:border-red-400/30 hover:bg-red-500/10 hover:text-red-400"
+                onClick={()=>onRemove(friend.friendshipId)}
             >
                 <UserMinus size={17} />
             </button>
@@ -62,3 +69,4 @@ export default function FriendCard({ friend }: FriendCardProps) {
         </article>
     );
 }
+

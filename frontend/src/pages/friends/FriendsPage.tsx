@@ -2,15 +2,12 @@ import Desc from "./components/Desc"
 import FriendsList from "./components/FriendsList"
 import SuggestedFriends from "./components/FriendSuggestions"
 import FriendRequests from "./components/FriendRequests"
-import { fakeFriends } from "../dashboard/data/friends"
-import { fakeSuggestions } from "../dashboard/data/friends"
-import { fakeRequests } from "../dashboard/data/friends"
 import { useAuth } from "@/context/useAuth";
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 const API_URL = 'http://localhost:3000';
 
-interface Friend {
+export interface Friend {
   friendshipId: string;
   userId: string;
   userName: string;
@@ -20,7 +17,7 @@ interface Friend {
   isOnline: boolean;
 }
 
-interface FriendRequest {
+export interface FriendRequest {
   friendshipId: string;
   fromUserId: string;
   userName: string;
@@ -30,28 +27,175 @@ interface FriendRequest {
   createdAt: string;
 }
 
+export interface Suggestion {
+  userId: string;
+  userName: string;
+  firstName: string | null;
+  lastName: string | null;
+  avatarUrl: string | null;
+}
 
 export default function FriendsPage(){
 
-    const { accessToken, user } = useAuth();
+    const { accessToken } = useAuth();
     const [friends,setFriends] = useState<Friend[]>([])
     const [requests,setRequests] = useState<FriendRequest[]>([])
+    const [suggestions,setSuggestions] = useState<Suggestion[]>([])
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState("");
 
-    const MY_ID = user?.id
+    //const MY_ID = user?.id
+
+    useEffect(()=>{
+        if(!accessToken)
+        {
+            setIsLoading(false)
+            return
+        }
+        setIsLoading(true)
+        async function load_all()
+        {
+            try
+            {
+                const headers = { Authorization: `Bearer ${accessToken}` };
+
+            
+                const [friendsRes, requestsRes, suggestionsRes] = await Promise.all([
+                fetch(`${API_URL}/friends`, { headers }),
+                fetch(`${API_URL}/friends/requests`, { headers }),
+                fetch(`${API_URL}/friends/suggestions`, { headers }),
+                ]);
+
+                if (!friendsRes.ok || !requestsRes.ok || !suggestionsRes.ok)
+                    throw new Error("Failed to load data");
+                const [friendsData, requestsData, suggestionsData] = await Promise.all([
+                friendsRes.json(),
+                requestsRes.json(),
+                suggestionsRes.json(),
+                ]);
+                setFriends(friendsData)
+                setRequests(requestsData)
+                setSuggestions(suggestionsData)
+                
+            }
+            catch(error)
+            {
+                setError(error instanceof Error ? error.message:"Unable to load data")
+            }
+            finally
+            {
+                setIsLoading(false)
+            }
+        }
+        load_all()
+    },[accessToken])
+
 
     
 
-    function handleAccept() {
-        
+    async function handleAdd(userId: string) {
+    const previous = suggestions;
+    setSuggestions((prev) => prev.filter((s) => s.userId !== userId));
+
+    try {
+      const res = await fetch(`${API_URL}/friends/request`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ receiverId: userId }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.message || "Failed to send request");
+      }
+    } catch (err) {
+      setSuggestions(previous);
+      console.error("Failed to send friend request:", err);
+    }
+  }
+
+  async function handleAccept(friendshipId: string) {
+    const previous = requests;
+    setRequests((prev) => prev.filter((r) => r.friendshipId !== friendshipId));
+
+    try {
+      const res = await fetch(`${API_URL}/friends/${friendshipId}/accept`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.message || "Failed to accept request");
+      }
+    } catch (err) {
+      setRequests(previous);
+      console.error("Failed to accept friend request:", err);
+    }
+  }
+
+  async function handleDecline(friendshipId: string) {
+    const previous = requests;
+    setRequests((prev) => prev.filter((r) => r.friendshipId !== friendshipId));
+
+    try {
+      const res = await fetch(`${API_URL}/friends/${friendshipId}/decline`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.message || "Failed to decline request");
+      }
+    } catch (err) {
+      setRequests(previous);
+      console.error("Failed to decline friend request:", err);
+    }
+  }
+    
+
+  async function handleRemove(friendshipId: string) {
+    const previous = friends;
+    setFriends((prev) => prev.filter((f) => f.friendshipId !== friendshipId));
+
+    try {
+      const res = await fetch(`${API_URL}/friends/${friendshipId}/remove`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.message || "Failed to decline request");
+      }
+    } catch (err) {
+      setFriends(previous);
+      console.error("Failed to decline friend request:", err);
+    }
+  }
+    
+    if (isLoading) {
+    return (
+      <>
+        <Desc />
+        <div className="p-8 text-center text-muted-foreground">
+          Loading your friends...
+        </div>
+      </>
+    );
+  }
+
+    if (error) {
+        return (
+        <>
+            <Desc />
+            <div className="p-8 text-center text-red-400">
+            {error}
+            </div>
+        </>
+        );
     }
 
-    function handleDecline() {
-        
-    }
-
-    function handleAdd() {
-        
-    }
     return (
         <>
         
@@ -63,13 +207,13 @@ export default function FriendsPage(){
 
             {/* Left column */}
             <div className="flex flex-col gap-7">
-                <FriendsList friends={fakeFriends}/>
-                <SuggestedFriends suggestions={fakeSuggestions} onAdd={handleAdd}/>
+                <FriendsList friends={friends} onRemove={handleRemove}/>
+                <SuggestedFriends suggestions={suggestions} onAdd={handleAdd}/>
             </div>
 
             {/* Right column */}
             <div>
-                <FriendRequests requests={fakeRequests} onAccept={handleAccept} onDecline={handleDecline}/>
+                <FriendRequests requests={requests} onAccept={handleAccept} onDecline={handleDecline}/>
             </div>
 
         </div>

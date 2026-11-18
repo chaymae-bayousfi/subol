@@ -20,24 +20,29 @@ export class FriendsController {
     {
         return this.friends.listPendingRequests(request.user?.id!)
     }
+    @Get('suggestions')
+    suggestions(@Req() request: AuthenticatedRequest) 
+    {
+        return this.friends.listSuggestions(request.user?.id!);
+    }
     @Post('request')
     request(@Req() request: AuthenticatedRequest,@Body() dto: SendRequestDto)
     {
         return this.friends.sendRequest(request.user?.id!,dto.receiverId)
     }
     @Post(':id/accept')
-    accept(@Req() request: AuthenticatedRequest,id:string)
+    accept(@Req() request: AuthenticatedRequest, @Param('id') id: string)
     {
         return this.friends.acceptRequest(request.user?.id!,id)
     }
     @Post(':id/decline')
-    decline(@Req() request: AuthenticatedRequest,id:string)
+    decline(@Req() request: AuthenticatedRequest, @Param('id') id: string)
     {
         return this.friends.declineRequest(request.user?.id!,id)
     }
 
     @Post(':id/remove')
-    remove(@Req() request:AuthenticatedRequest,id:string)
+    remove(@Req() request:AuthenticatedRequest, @Param('id') id: string)
     {
         return this.friends.removeFriend(request.user?.id!,id)
     }

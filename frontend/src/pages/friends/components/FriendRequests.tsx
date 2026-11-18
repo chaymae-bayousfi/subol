@@ -1,16 +1,12 @@
 
-
-
-
-
 import { UserRoundPlus } from "lucide-react";
 import FriendRequestCard from "./FriendRequestCard";
-import type { FriendPreview } from "../../dashboard/data/friends";
+import type { FriendRequest } from "../types/friends_type";
 
 type FriendRequestsProps = {
-    requests: FriendPreview[];
-    onAccept: (userId: string) => void;
-    onDecline: (userId: string) => void;
+    requests: FriendRequest[];
+    onAccept: (friendshipId: string) => void;
+    onDecline: (friendshipId: string) => void;
 };
 
 export default function FriendRequests({
@@ -34,7 +30,7 @@ export default function FriendRequests({
                 <div className="space-y-3">
                     {requests.map((request) => (
                         <FriendRequestCard
-                            key={request.id}
+                            key={request.friendshipId}
                             request={request}
                             onAccept={onAccept}
                             onDecline={onDecline}

@@ -1,17 +1,14 @@
 import FriendCard from "./FriendCard";
-import type { FriendPreview } from "../../dashboard/data/friends";
 import { Users, UsersRound } from "lucide-react";
-
+import type { Friend } from "../types/friends_type";
 
 type FriendsListProps = {
-    friends: FriendPreview[];
+    friends: Friend[];
+    onRemove: (userId: string) => void;
 };
 
-export default function FriendsList({ friends }: FriendsListProps) {
+export default function FriendsList({ friends ,onRemove}: FriendsListProps) {
 
-    const displayedFriends = friends.filter((friend) =>
-        friend.friendshipStatus === "ACCEPTED"
-    );
 
     return (
         <section className="rounded-2xl border border-white/10 bg-[#171C1A] p-5">
@@ -27,15 +24,15 @@ export default function FriendsList({ friends }: FriendsListProps) {
                 </div>
 
                 <span className="rounded-full bg-[#315C45]/40 px-3 py-1 text-xs font-semibold text-[#A8B89A]">
-                    {displayedFriends.length} Friends
+                    {friends.length} Friends
                 </span>
             </div>
 
             {/* Friends */}
-            {displayedFriends.length > 0 ? (
+            {friends.length > 0 ? (
                 <div className="space-y-3">
-                    {displayedFriends.map((friend) => (
-                        <FriendCard key={friend.id} friend={friend} />
+                    {friends.map((friend) => (
+                        <FriendCard key={friend.friendshipId} friend={friend} onRemove={onRemove}/>
                     ))}
                 </div>
             ) : (

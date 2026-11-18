@@ -53,7 +53,49 @@ export class FriendsService {
     }
 
     async listSuggestions(me:string){
+      // 1. Get all friendships involving the current user
+    const friendships = await this.prisma.friendship.findMany({
+        where: {
+            OR: [
+                { senderId: me },
+                { receiverId: me }
+            ]
+        },
+        select: {
+            senderId: true,
+            receiverId: true
+        }
+    });
 
+    // 2. Exclude the current user and everyone
+    // who already has a friendship record with them
+    const excludedIds = new Set<string>([me]);
+
+    friendships.forEach((fs) => {
+        excludedIds.add(fs.senderId);
+        excludedIds.add(fs.receiverId);
+    });
+
+    // 3. Get the remaining users
+    const users = await this.prisma.user.findMany({
+        where: {
+            id: {
+                notIn: Array.from(excludedIds)
+            }
+        },
+        include: {
+            profile: true
+        }
+    });
+
+    // 4. Return the data needed by the frontend
+    return users.map((user) => ({
+        userId: user.id,
+        userName: user.profile?.userName,
+        firstName: user.profile?.firstName,
+        lastName: user.profile?.lastName,
+        avatarUrl: user.profile?.avatarUrl
+    }));
 
     }
 
@@ -102,7 +144,7 @@ export class FriendsService {
       if(fs.status !== "PENDING")
         throw new BadRequestException("Request already handled")
 
-      this.prisma.friendship.delete({
+      await this.prisma.friendship.delete({
         where:{id:friendshipId}
       })
       return{ok:true}
@@ -117,7 +159,7 @@ export class FriendsService {
       if(fs.senderId !== me && fs.receiverId !==me)
         throw new BadRequestException("Not ur friendship")
 
-      this.prisma.friendship.delete({
+      await this.prisma.friendship.delete({
         where:{id:friendshipId}
       })
       //i have to add notifications things here also

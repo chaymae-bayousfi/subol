@@ -3,10 +3,10 @@
 
 import { UserSearch } from "lucide-react";
 import FriendSuggestionCard from "./FriendSuggestionCard";
-import type { FriendPreview } from "../../dashboard/data/friends";
+import type { Suggestion } from "../types/friends_type";
 
 type SuggestedFriendsProps = {
-    suggestions: FriendPreview[];
+    suggestions: Suggestion[];
     onAdd: (userId: string) => void;
 };
 
@@ -30,7 +30,7 @@ export default function SuggestedFriends({
                 <div className="space-y-3">
                     {suggestions.map((suggestion) => (
                         <FriendSuggestionCard
-                            key={suggestion.id}
+                            key={suggestion.userId}
                             suggestion={suggestion}
                             onAdd={onAdd}
                         />

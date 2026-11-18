@@ -1,11 +1,11 @@
 
 import { Check, X } from "lucide-react";
-import type { FriendPreview } from "../../dashboard/data/friends";
+import type { FriendRequest } from "../types/friends_type";
 
 type FriendRequestCardProps = {
-    request: FriendPreview;
-    onAccept: (userId: string) => void;
-    onDecline: (userId: string) => void;
+    request: FriendRequest;
+    onAccept: (friendshipId: string) => void;
+    onDecline: (friendshipId: string) => void;
 };
 
 export default function FriendRequestCard({
@@ -13,15 +13,20 @@ export default function FriendRequestCard({
     onAccept,
     onDecline,
 }: FriendRequestCardProps) {
+
+    const displayName = request.firstName
+        ? `${request.firstName} ${request.lastName ?? ""}`.trim()
+        : request.userName;
+
     return (
         <article className="flex items-center gap-3 rounded-xl border border-white/5 bg-[#1B201E] p-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#354439] text-sm font-semibold text-white">
-                {request.name.charAt(0).toUpperCase()}
+                {displayName.charAt(0).toUpperCase()}
             </div>
 
             <div className="min-w-0 flex-1">
                 <h3 className="truncate text-sm font-semibold text-white">
-                    {request.name}
+                    {displayName}
                 </h3>
                 <p className="mt-1 text-xs text-white/40">
                     Wants to connect with you
@@ -30,7 +35,7 @@ export default function FriendRequestCard({
 
             <div className="flex shrink-0 gap-2">
                 <button
-                    onClick={() => onAccept(request.id)}
+                    onClick={() => onAccept(request.friendshipId)}
                     title="Accept request"
                     className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#315C45]/40 text-[#A5CFB2] transition hover:bg-[#315C45]/70"
                 >
@@ -38,7 +43,7 @@ export default function FriendRequestCard({
                 </button>
 
                 <button
-                    onClick={() => onDecline(request.id)}
+                    onClick={() => onDecline(request.friendshipId)}
                     title="Decline request"
                     className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-500/10 text-red-400 transition hover:bg-red-500/20"
                 >
