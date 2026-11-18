@@ -8,7 +8,10 @@ import ExplorePage from "./pages/explore/ExplorePage";
 import ProtectedRoute from "./pages/auth/ProtectedRoute";
 import FirstAidsPage from "./pages/safety/FirstAidsPage";
 import DashboardLayout from "./components/layout/DashboardLayout";
-import CreateTripPage from "./pages/trip/CreateTripPage";
+import CreateTripPage from "./pages/trip/pages/CreateTripPage";
+import TripPage from "./pages/trip/pages/TripPage"
+import TripDetailsPage from "./pages/trip/pages/TripDetailsPage";
+
 
 function App() {
   return (
@@ -24,7 +27,10 @@ function App() {
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/explore" element={<ExplorePage />} />
             <Route path="/safety" element={<FirstAidsPage />} />
-            <Route path="/trips" element= {<CreateTripPage />} />
+            <Route path="/trips/create" element= {<CreateTripPage />} />
+            <Route path="/trips" element={< TripPage />} />
+            <Route path="/trips/:id" element={<TripDetailsPage />} />
+
           </Route>
         </Route>
 

@@ -77,7 +77,7 @@ export class DestinationsService {
 
 
 	private getFullPath(storagePath : string) : string {
-		if (!storagePath.startsWith('/uploads/public/destinations/'))
+		if (!storagePath.startsWith('/uploads/destinations/'))
 		{
 			throw new BadRequestException('Invalid destination path');
 		}
@@ -142,7 +142,7 @@ export class DestinationsService {
 		}
 
 		const oldImage = destination.mainImageUrl;
-		const imageUrl = `/uploads/public/destinations/${file.filename}`;
+		const imageUrl = `/uploads/destinations/${file.filename}`;
 
 		let updatedImage;
 		try{
@@ -223,7 +223,7 @@ export class DestinationsService {
 		}
 		try{
 
-			const imageUrl = `/uploads/public/destinations/${file.filename}`;
+			const imageUrl = `/uploads/destinations/${file.filename}`;
 
 			const image = await this.prisma.$transaction(async (tx) => {
 				const createdImage = await tx.destinationImage.create(
@@ -298,7 +298,7 @@ export class DestinationsService {
 			throw new BadRequestException('Image not found on the gallery of the destination');
 		}
 
-		const newImageUrl = `/uploads/public/destinations/${file.filename}`;
+		const newImageUrl = `/uploads/destinations/${file.filename}`;
 
 		let updatedImage;
 		try {

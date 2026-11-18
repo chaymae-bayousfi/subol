@@ -317,9 +317,8 @@ export class ChatService{
         }
 
         private getFullPath(storagePath : string) : string {
-
-            const allowedRepos = ["/uploads/public/groupsIcons/",]
-            if (!storagePath.startsWith('/uploads/public/groupsIcons/'))
+            
+            if (!storagePath.startsWith('/uploads/groupsIcons/'))
             {
                 throw new BadRequestException('Invalid group icon path');
             }
@@ -406,7 +405,7 @@ export class ChatService{
 		}
 
         const old_icon = conversation.iconUrl;
-        const imageUrl = `/uploads/public/groupsIcons/${file.filename}`;
+        const imageUrl = `/uploads//groupsIcons/${file.filename}`;
 
         let updatedIcon ;
         try{

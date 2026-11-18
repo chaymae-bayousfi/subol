@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { CreateTripFormData } from "../types/trip";
 import { useAuth } from "@/context/useAuth";
 import { useFormContext } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 
 
 export interface Activity {
@@ -42,7 +42,7 @@ export default function () {
 		register,
 		watch,
 		formState : {errors},
-		setValue,
+		///setValue,
 	} = useFormContext<CreateTripFormData>();
 
 	const {accessToken, isInitializing} = useAuth();
@@ -51,16 +51,16 @@ export default function () {
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState("");
 
-	const [expandedDestination, setExpandedDestination] = useState<string | null>(null);
+	//const [expandedDestination, setExpandedDestination] = useState<string | null>(null);
 
 	const startDate = watch("startDate");
 
-	const selectedDestinationId = watch("mainDestinationId");
+	//const selectedDestinationId = watch("mainDestinationId");
 
-	const selectedDestination = destination.find(
-		(dest) => dest.id === selectedDestinationId);
+	// const selectedDestination = destination.find(
+	// 	(dest) => dest.id === selectedDestinationId);
 
-	const navigate = useNavigate();
+	// const navigate = useNavigate();
 
 	useEffect(() => {
 		if (isInitializing) return;

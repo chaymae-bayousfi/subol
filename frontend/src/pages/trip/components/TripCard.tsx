@@ -6,14 +6,35 @@ import {
 
 import TripCardActions from "@/components/ui/TripCardActions";
 
+import type {trip} from "../pages/TripPage";
+
+interface TripCardProps {
+	trip: trip;
+	userId?: string;
+	onJoin?: (tripId: string) => void;
+}
 
 
-function TripCard({ trip, onJoin, showJoinButton = true }) {
+
+function TripCard({ userId, trip, onJoin} : TripCardProps) {
 
 
-	const participantCount = trip.participants?.length ?? 0;
 
 
+	const isCreator = trip.creator.id === userId;
+
+
+
+
+
+	const myParticipation = trip?.participants?.find( (participant) => participant.id === userId);
+
+	const isMember = myParticipation?.status === 'ACCEPTED';
+
+	const isPending = myParticipation?.status === 'PENDING';
+
+
+	const participantCount = trip.participants?.filter((participant)=> participant.status === 'ACCEPTED').length ?? 0;
 
 	const isFull = participantCount >= trip.maxParticipants;
 
@@ -28,6 +49,9 @@ function TripCard({ trip, onJoin, showJoinButton = true }) {
 				src={`http://localhost:3000${trip.coverImageUrl}`}
 				alt={trip.title}
 				className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+				 onError={(event) => {
+					console.error("Failed to load trip cover:", event.currentTarget.src);
+				}}
 			/>
 		) : (
 			<div className="flex h-full items-center justify-center">
@@ -65,11 +89,12 @@ function TripCard({ trip, onJoin, showJoinButton = true }) {
 			{trip.description || "No description provided."}
 		</p>
 
-		  {/* Actions */}
 
-		<TripCardActions tripId={trip.id}
-			showJoinButton={showJoinButton}
-			isFull={isFull} onJoin={onJoin} />
+		<TripCardActions
+			tripId={trip.id}
+			isFull={isFull} isCreator={isCreator}
+			isMember={isMember} isPending={isPending}
+			onJoin={onJoin} />
 		</div>
 	</article>
 	);

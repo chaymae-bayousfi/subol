@@ -1,7 +1,8 @@
-import { ArrowUpRight, CalendarPlus, Compass } from "lucide-react";
+import { ArrowUpRight, Compass } from "lucide-react";
 import { Link } from "react-router-dom";
 import TripPreviewCard from "./TripPreviewCard";
 import type { TripPreview } from "../data/trips";
+import CreateButton from "@/components/ui/CreationButton";
 
 type UpcomingTripsProps = {
     trips: TripPreview[];
@@ -23,11 +24,11 @@ export default function UpcomingTrips({trips, currentUserId} : UpcomingTripsProp
         );
 
         return (
-            (isCreator || isParticipant) && 
+            (isCreator || isParticipant) &&
             trip.status === "PLANNED" &&
             startDate >= today
         );
-    }).sort((a, b) => 
+    }).sort((a, b) =>
         new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
     ).slice(0, 3);
 
@@ -69,13 +70,13 @@ export default function UpcomingTrips({trips, currentUserId} : UpcomingTripsProp
                         Your next adventure starts here. Create a trip
                         and start planning your journey.
                     </p>
-
-                    <Link to="/trips/create" 
+                    <CreateButton to="/trips/create"  label="Create a Trip" />
+                    {/* <Link to=
                         className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#D9A477] px-4 py-2.5 text-sm font-semibold text-[#171C1A] transition hover:bg-[#EAC39E]"
                     >
                         <CalendarPlus size={16} />
                         Create a Trip
-                    </Link>
+                    </Link> */}
                 </div>
             )}
         </section>

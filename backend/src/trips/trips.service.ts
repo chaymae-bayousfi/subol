@@ -82,13 +82,13 @@ export class TripsService {
 		}
 
 		private getFullPath(storagePath : string) : string {
-			if (!storagePath.startsWith('/uploads/public/trip/'))
+			if (!storagePath.startsWith('/uploads/trip/'))
 			{
 				throw new BadRequestException('Invalid trip cover path');
 			}
 				const filename = basename(storagePath);
 
-				return join(process.cwd(), 'uploads', 'public','trip', filename);
+				return join(process.cwd(), 'uploads','public','trip', filename);
 
 			}
 		private async validateFileSignature(file  : Express.Multer.File)
@@ -157,7 +157,7 @@ export class TripsService {
 		}
 
 		const oldCover = trip.coverImageUrl;
-		const coverUrl = `/uploads/public/trip/${file.filename}`;
+		const coverUrl = `/uploads/trip/${file.filename}`;
 
 		let updatedcover;
 		try {
@@ -240,11 +240,10 @@ export class TripsService {
 					},
 				},
 				participants : {
-					where : {
-						status : 'ACCEPTED',
-					},
 					select : {
 						userId : true,
+						status : true,
+
 					},
 				},
 			},
@@ -290,9 +289,15 @@ export class TripsService {
 		const trip = await this.prisma.trip.findUnique({
 			where : { id },
 			select : {
+				id : true,
 				title : true,
 				coverImageUrl : true,
 				description :true,
+				difficulty : true,
+				startDate : true,
+				endDate : true,
+				maxParticipants : true,
+				status : true,
 				mainDestination : {
 					select : {
 						id : true,
@@ -344,6 +349,12 @@ export class TripsService {
 					orderBy : {
 						createdAt : 'asc',
 					}
+				},
+				participants : {
+					select : {
+						userId : true,
+						status : true,
+					},
 				},
 			},
 	});

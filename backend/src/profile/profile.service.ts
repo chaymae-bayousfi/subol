@@ -28,7 +28,7 @@ export class ProfileService {
 	}
 
 	private getFullPath(storagePath : string) : string {
-		if (!storagePath.startsWith('/uploads/public/avatars/'))
+		if (!storagePath.startsWith('/uploads/avatars/'))
 		{
 			throw new BadRequestException('Invalid avatar path');
 		}
@@ -104,7 +104,7 @@ export class ProfileService {
 		}
 
 		const old_avatar = user.profile.avatarUrl;
-		const imageUrl = `/uploads/public/avatars/${file.filename}`;
+		const imageUrl = `/uploads/avatars/${file.filename}`;
 		let updateAvatar;
 		try {
 			 	updateAvatar = await this.prisma.profile.update(

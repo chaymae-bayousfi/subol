@@ -57,7 +57,7 @@ export class CommunityService {
 			}
 	}
 	private getFullPath(storagePath : string) : string {
-			if (!storagePath.startsWith('/uploads/public/community'))
+			if (!storagePath.startsWith('/uploads/community'))
 				{
 					throw new BadRequestException('Invalid cover path');
 				}
@@ -130,7 +130,7 @@ export class CommunityService {
 		}
 
 		const oldCover = community.coverImageUrl;
-		const coverUrl = `/uploads/public/community/${file.filename}`;
+		const coverUrl = `/uploads/community/${file.filename}`;
 
 		let updatedcover;
 		try {

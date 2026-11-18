@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  Search,
   Bell,
   ChevronDown,
   UserRound,
@@ -11,7 +10,7 @@ import {
 
 import { useAuth } from "@/context/useAuth";
 
-import { Input } from "./ui/input";
+
 import { Button } from "./ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
 
@@ -23,6 +22,7 @@ import {
   DropdownMenuSeparator,
 } from "./ui/dropdown-menu";
 import Dark_white from "./Dark_white";
+import SearchBar from "./ui/SearchBar";
 
 export default function Navebar(){
 
@@ -69,16 +69,9 @@ export default function Navebar(){
                 onSubmit={handleSearch}
                 className="relative w-full max-w-[480px]"
             >
-                <Search
-                    size={17}
-                    className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-                />
-                <Input
-                    type="search"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search routes, destinations, bivouacs..."
-                    className="h-11 rounded-xl border-white/10 bg-white/5 pl-11 text-sm text-white placeholder:text-gray-500"
+                <SearchBar placeHolder="Search routes, destinations, bivouacs..."
+                        searchedValue={search}
+                        setSearch={setSearch}
                 />
             </form>
 
