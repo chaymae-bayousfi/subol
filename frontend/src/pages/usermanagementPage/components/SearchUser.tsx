@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search , X} from "lucide-react";
+import { Search , X , ChevronDown} from "lucide-react";
 
 export default function SearchUser() {
     const [search, setSearch] = useState("");
@@ -12,6 +12,21 @@ export default function SearchUser() {
                         {search && (<button type="button" onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white" aria-label="Clear search"> <X size={16} />
                             </button> )}
                     </div>
-                    </div>
+            <div className="relative flex w-40 items-center ">
+            <select className=" w-full bg-[#101612] border border-[#1F2624] text-white rounded-xl py-2.5 outline-none "> 
+                    <option value="">All Roles</option>
+                    <option value="North">Admin</option>
+                    <option value="South">User</option>
+            </select>
+            </div>
+            <div className="relative flex w-40 items-center ">
+            <select className=" w-full bg-[#101612] border border-[#1F2624] text-white rounded-xl py-2.5 outline-none"> 
+                    <option value="">All Status</option>
+                    <option value="North">Active</option>
+                    <option value="South">Offline</option>
+                    <option value="South">Banned</option>
+            </select>
+            </div>
+            </div>
     </section>);
 }
