@@ -4,6 +4,7 @@ import { unlink } from 'fs/promises';
 import { basename,extname, join } from 'path';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { DashboardService } from '../ dashboard/dashboard.service';
+import { FriendshipStatus } from '../generated/prisma/enums';
 
 
 
@@ -62,7 +63,7 @@ export class ProfileService {
 		});
 	}
 	
-	async getUserProfile(userId: string){
+	async getUserProfile(userId: string, currentUserId: string){
 		
 		const user = await this.prisma.user.findUnique({
 			where: {
@@ -87,15 +88,50 @@ export class ProfileService {
 		
 		if(!user || !user.isActive || !user.profile)
 			throw new NotFoundException('Profile not found');
+		if(userId === currentUserId){
+			return {
+				id: user.id,
+				...user.profile,
+				friendship: {
+					status: "SELF",
+					direction: "NONE",
+				},
+			};
+		}
+
+		const friendship = await this.prisma.friendship.findFirst({
+			where: {
+				OR: [
+					{
+						senderId: currentUserId,
+						receiverId: userId,
+					},
+					{
+						senderId: userId,
+						receiverId: currentUserId,
+					},
+				],
+			},
+			select: {
+				status: true,
+				senderId: true,
+			},
+		});
+
+
 		return{
 			id: user.id,
 			...user.profile,
+			friendship: {
+				status: friendship?.status ?? "NONE",
+				direction: !friendship ? "NONE" : friendship.senderId==currentUserId ? "SENT" : "RECEIVED",
+			},
 		};
 		
 	}
 
-	async getUserProfileStats(userId: string){
-		await this.getUserProfile(userId);
+	async getUserProfileStats(userId: string, currentUserId: string){
+		await this.getUserProfile(userId, currentUserId);
 		
 		return this.dashboardService.getStats(userId);
 	}

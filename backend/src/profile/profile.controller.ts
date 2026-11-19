@@ -33,13 +33,17 @@ export class ProfileController {
 	}
 
 	@Get(':userId')
-	getUserProfile(@Param('userId', ParseUUIDPipe) userId: string){
-		return this.profileService.getUserProfile(userId);
+	getUserProfile(@Param('userId', ParseUUIDPipe) userId: string,
+				@Req() req: AuthenticatedRequest,
+	){
+		return this.profileService.getUserProfile(userId, req.user.id);
 	}
 	
 	@Get(':userId/stats')
-	getUserProfileStats(@Param('userId', ParseUUIDPipe) userId: string){
-		return this.profileService.getUserProfileStats(userId);
+	getUserProfileStats(@Param('userId', ParseUUIDPipe) userId: string,
+						@Req() req: AuthenticatedRequest,
+	){
+		return this.profileService.getUserProfileStats(userId, req.user.id);
 	}
 
 	@Post('me/avatar')

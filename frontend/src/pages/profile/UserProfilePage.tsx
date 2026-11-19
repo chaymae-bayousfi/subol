@@ -1,15 +1,36 @@
-import { Link, useParams } from "react-router-dom";
+import {  useParams } from "react-router-dom";
 import type { ProfileData, ProfileStats } from "./ProfilePage";
 import ProfileHeader from "./components/ProfileHeader";
-import { MessageCircle, UserPlus } from "lucide-react";
 import { useAuth } from "@/context/useAuth";
 import { useEffect, useState } from "react";
+import {
+    MessageCircle,
+    UserPlus,
+    UserMinus,
+    Clock3,
+    Check,
+    X,
+} from "lucide-react";
 
+type FriendshipInfo = {
+    status:
+        | "SELF"
+        | "NONE"
+        | "PENDING"
+        | "ACCEPTED"
+        | "REJECTED"
+        | "BLOCKED";
+    direction: "NONE" | "SENT" | "RECEIVED";
+};
+type UserProfileData = ProfileData & {
+    id: string;
+    friendship: FriendshipInfo;
+};
 export default function UserProfilePage(){
     const {userId} = useParams<{userId: string}>();
     const {accessToken} = useAuth();
 
-    const [profile, setProfile] = useState<ProfileData | null>(null);
+    const [profile, setProfile] = useState<UserProfileData | null>(null);
     const [stats, setStats] = useState<ProfileStats | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
@@ -71,13 +92,16 @@ export default function UserProfilePage(){
                     throw new Error("Failed to load user profile.");
                 }
 
-                const profileData: ProfileData = await profileResponse.json();
-
+                const profileData: UserProfileData = await profileResponse.json();
+                if (!profileData.friendship) {
+                    throw new Error("Friendship information is missing from the API.");
+                }
                 const statsData: ProfileStats = await statsResponse.json();
 
                 if(controller.signal.aborted)
                     return;
 
+            
                 setProfile(profileData);
                 setStats(statsData);
             }catch(error) {
@@ -117,25 +141,92 @@ export default function UserProfilePage(){
             <ProfileHeader 
                 profile={profile}
                 stats={stats}
+                
                 actions={
-                     <div className="flex flex-wrap items-center gap-3">
-                         <Link
-                            to=""
-                            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#202523] px-4 py-3 text-sm font-medium text-white transition hover:border-[#D9A477]/40 hover:bg-[#2B322E]"
-                        >
-                            <UserPlus size={18} />
-                            Add Friend
-                        </Link>
+                    <div className="flex flex-wrap items-center gap-3">
+                        {profile.friendship.status === "NONE" && (
+                            <button
+                                type="button"
+                                disabled
+                                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#202523] px-4 py-3 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                <UserPlus size={18} />
+                                Add Friend
+                            </button>
+                        )}
 
-                        <Link
-                            to={`/chat?userId=${userId}`}
-                            className="inline-flex items-center gap-2 rounded-xl bg-[#A8CBB4] px-4 py-3 text-sm font-semibold text-[#193526] transition hover:bg-[#C1DCC8]"
-                        >
-                            <MessageCircle size={18} />
-                            Message
-                        </Link>
+                        {profile.friendship.status === "ACCEPTED" && (
+                            <button
+                                type="button"
+                                disabled
+                                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#202523] px-4 py-3 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                <UserMinus size={18} />
+                                Remove Friend
+                            </button>
+                        )}
+
+                        {profile.friendship.status === "PENDING" &&
+                            profile.friendship.direction === "RECEIVED" && (
+                                <>
+                                    <button
+                                        type="button"
+                                        disabled
+                                        className="inline-flex items-center gap-2 rounded-xl bg-[#A8CBB4] px-4 py-3 text-sm font-semibold text-[#193526] disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
+                                        <Check size={18} />
+                                        Accept Request
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        disabled
+                                        className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#202523] px-4 py-3 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
+                                        <X size={18} />
+                                        Decline
+                                    </button>
+                                </>
+                            )}
+
+                        {profile.friendship.status === "PENDING" &&
+                            profile.friendship.direction === "SENT" && (
+                                <button
+                                    type="button"
+                                    disabled
+                                    className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#202523] px-4 py-3 text-sm font-medium text-white/70 disabled:cursor-not-allowed"
+                                >
+                                    <Clock3 size={18} />
+                                    Request Sent
+                                </button>
+                            )}
+
+                        {profile.friendship.status === "REJECTED" && (
+                            <span className="text-sm text-white/60">
+                                Request declined
+                            </span>
+                        )}
+
+                        {profile.friendship.status === "BLOCKED" && (
+                            <span className="text-sm text-white/60">
+                                Friendship unavailable
+                            </span>
+                        )}
+
+                        {profile.friendship.status !== "SELF" &&
+                            profile.friendship.status !== "BLOCKED" && (
+                                <button
+                                    type="button"
+                                    disabled
+                                    className="inline-flex items-center gap-2 rounded-xl bg-[#A8CBB4] px-4 py-3 text-sm font-semibold text-[#193526] disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    <MessageCircle size={18} />
+                                    Message
+                                </button>
+                            )}
                     </div>
                 }
+
             />
 
             <section className="px-4 py-8 md:px-8">
