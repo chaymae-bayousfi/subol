@@ -35,7 +35,7 @@ export type TripPreview = {
 
     participants: {
       userId: string;
-      status: "PENDING" | "ACCEPTED" | "REJECTED";
+      status: "PENDING" | "ACCEPTED" ;
     }[];
 };
 
@@ -44,7 +44,7 @@ export type FriendPreview = {
     name: string;
     avatarUrl: string | null;
     isOnline: boolean;
-    friendshipStatus: "PENDING" | "ACCEPTED" | "REJECTED" | "BLOCKED";
+    friendshipStatus: "PENDING" | "ACCEPTED";
 };
 
 export default function DashboardPage(){

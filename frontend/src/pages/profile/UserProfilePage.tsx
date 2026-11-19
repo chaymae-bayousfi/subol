@@ -10,6 +10,7 @@ import {
     Clock3,
     Check,
     X,
+    Flag,
 } from "lucide-react";
 
 type FriendshipInfo = {
@@ -17,15 +18,15 @@ type FriendshipInfo = {
         | "SELF"
         | "NONE"
         | "PENDING"
-        | "ACCEPTED"
-        | "REJECTED"
-        | "BLOCKED";
+        | "ACCEPTED";
     direction: "NONE" | "SENT" | "RECEIVED";
 };
 type UserProfileData = ProfileData & {
     id: string;
     friendship: FriendshipInfo;
+    isOnline: boolean;
 };
+
 export default function UserProfilePage(){
     const {userId} = useParams<{userId: string}>();
     const {accessToken} = useAuth();
@@ -92,9 +93,13 @@ export default function UserProfilePage(){
                     throw new Error("Failed to load user profile.");
                 }
 
-                const profileData: UserProfileData = await profileResponse.json();
+                const profileData = await profileResponse.json();
                 if (!profileData.friendship) {
                     throw new Error("Friendship information is missing from the API.");
+                }
+                const userProfileData: UserProfileData = {
+                    ...profileData,
+                    isOnline: true, ///Temporary until WebSocket integration
                 }
                 const statsData: ProfileStats = await statsResponse.json();
 
@@ -102,7 +107,7 @@ export default function UserProfilePage(){
                     return;
 
             
-                setProfile(profileData);
+                setProfile(userProfileData);
                 setStats(statsData);
             }catch(error) {
                 if(controller.signal.aborted)
@@ -141,7 +146,7 @@ export default function UserProfilePage(){
             <ProfileHeader 
                 profile={profile}
                 stats={stats}
-                
+                isOnline={profile.isOnline}
                 actions={
                     <div className="flex flex-wrap items-center gap-3">
                         {profile.friendship.status === "NONE" && (
@@ -201,20 +206,7 @@ export default function UserProfilePage(){
                                 </button>
                             )}
 
-                        {profile.friendship.status === "REJECTED" && (
-                            <span className="text-sm text-white/60">
-                                Request declined
-                            </span>
-                        )}
-
-                        {profile.friendship.status === "BLOCKED" && (
-                            <span className="text-sm text-white/60">
-                                Friendship unavailable
-                            </span>
-                        )}
-
-                        {profile.friendship.status !== "SELF" &&
-                            profile.friendship.status !== "BLOCKED" && (
+                        {profile.friendship.status !== "SELF" && (
                                 <button
                                     type="button"
                                     disabled
@@ -224,9 +216,18 @@ export default function UserProfilePage(){
                                     Message
                                 </button>
                             )}
+                        {profile.friendship.status !== "SELF" && (
+                            <button type="button"
+                                    disabled
+                                    title="Report this user"
+                                    className="inline-flex items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-3 text-sm font-medium text-red-400 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                <Flag size={18} />
+                                Report
+                            </button>
+                        )}
                     </div>
                 }
-
             />
 
             <section className="px-4 py-8 md:px-8">
