@@ -1,4 +1,6 @@
-import { IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength ,
+		IsArray,ArrayMaxSize,ArrayUnique
+} from "class-validator";
 
 
 export class CreatePostDto {
@@ -10,6 +12,14 @@ export class CreatePostDto {
 	content !: string;
 
 
+
+
+	@IsOptional()
+	@IsArray()
+	@ArrayMaxSize(5)
+	@ArrayUnique()
+	@IsUUID('4', { each: true })
+	fileIds?: string[];
 
 	@IsOptional()
 	@IsUUID()

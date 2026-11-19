@@ -3,8 +3,6 @@ import { BadRequestException, ForbiddenException, Injectable, NotFoundException 
 import { CreatePostDto } from './dto/create-post.dto';
 import { CommunityRequestStatus, ParticipantStatus } from '../generated/prisma/enums';
 import { UpdatePostDto } from './dto/update-post.dto';
-import { async } from 'rxjs';
-
 
 @Injectable()
 export class PostsService {
@@ -13,6 +11,7 @@ export class PostsService {
 
 	async create(data : CreatePostDto, requesterId : string)
 	{
+		const MAX_FILE_PER_POST = 5;
 
 		if (data.communityId  && data.tripId)
 		{
@@ -81,33 +80,75 @@ export class PostsService {
 			}
 		}
 
-		const post = await this.prisma.post.create(
-				{
-					data : {
-						content : data.content.trim(),
-						authorId : requesterId,
-						tripId : data.tripId ? data.tripId : null,
-						communityId : data.communityId ? data.communityId : null,
-					},
-					include : {
-						author : {
-							select : {
-							profile : {
-								select : {
-									userName : true,
-									avatarUrl : true,
+		const fileIds = data.fileIds ?? [];
+
+		if (fileIds.length >  MAX_FILE_PER_POST)
+		{
+			throw new BadRequestException(`A post can have a maximum of ${MAX_FILE_PER_POST} files`);
+		}
+
+		return this.prisma.$transaction(async (tx) => {
+			// create the post.
+			const post = await tx.post.create({
+				data: {
+					content: data.content,
+					authorId: requesterId,
+					tripId: data.tripId ?? null,
+					communityId: data.communityId ?? null,
+				},
+			});
+
+			// attach the uploaded files to this post.
+			if (fileIds.length > 0) {
+				const result = await tx.file.updateMany({
+				where: {
+					id: { in: fileIds },
+					uploaderId: requesterId,
+					postId: null,
+					messageId: null,
+				},
+				data: {
+					postId: post.id,
+				},
+				});
+
+				if (result.count !== fileIds.length) {
+				throw new BadRequestException(
+					'One or more files are invalid, already attached, or do not belong to you.',
+				);
+				}
+			}
+
+			return tx.post.findUniqueOrThrow({
+				where: {
+					id: post.id,
+				},
+				include: {
+					author: {
+						include: {
+							profile: {
+								select: {
+									userName: true,
+									avatarUrl: true,
 								},
 							},
 						},
 					},
-					trip : true,
-					community : true,
+					trip: true,
+					community: true,
+					files: {
+						select: {
+							id: true,
+							originalName: true,
+							mimeType: true,
+							fileSize: true,
+							category: true,
+							createdAt: true,
+						},
+					},
 				},
 			});
-		return ({
-			message : 'Post created successfully',
-			post,
-			});
+		});
 	}
 
 

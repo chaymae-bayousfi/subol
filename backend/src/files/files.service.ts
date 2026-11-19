@@ -124,7 +124,7 @@ export class FilesService {
 	}
 
 
-	async uploadFile(postId : string, requesterId : string, file : Express.Multer.File)
+	async uploadFile(requesterId : string, file : Express.Multer.File)
 	{
 		let verifiedMimeType : string;
 
@@ -137,35 +137,6 @@ export class FilesService {
 			throw error;
 		}
 
-		const post = await this.prisma.post.findUnique(
-		{
-			where : {id : postId},
-			select : {
-				id : true,
-				authorId : true,
-			},
-		});
-
-		if (!post)
-		{
-			await this.removeFile(file.path);
-			throw new NotFoundException('Post  not found');
-		}
-		if (post.authorId !== requesterId)
-		{
-			await this.removeFile(file.path);
-			throw new ForbiddenException('Only the post owner can upload files to a his post');
-		}
-
-		const  MAX_FILES_PER_POST = 5;
-
-		const count = await this.prisma.file.count({where : {postId: postId}});
-
-		if (count >= MAX_FILES_PER_POST)
-		{
-			await this.removeFile(file.path);
-			throw new BadRequestException(`You cannot have more than ${MAX_FILES_PER_POST} files`);
-		}
 
 		try {
 			const savedFile = await this.prisma.file.create({
@@ -176,20 +147,24 @@ export class FilesService {
 					mimeType : verifiedMimeType,
 					fileSize : file.size,
 					uploaderId : requesterId,
-					postId : postId,
+					postId : null,
+					messageId : null,
 
 				},
 				select :{
-					id : true,
-					originalName : true,
-					fileSize : true,
-					postId : true,
-					uploaderId : true,
+					id: true,
+					originalName: true,
+					storedName: true,
+					fileSize: true,
+					mimeType: true,
+					postId: true,
+					messageId: true,
+					uploaderId: true,
+					createdAt: true,
 				},
 			});
 
 			return ({
-				message : 'File uploaded successfully',
 				savedFile
 			});
 		}
@@ -202,7 +177,7 @@ export class FilesService {
 
 
 
-	async	updateFile(postId : string, fileId : string, file : Express.Multer.File, requesterId : string)
+	async	updateFile(fileId : string, file : Express.Multer.File, requesterId : string)
 	{
 		let verifiedMimeType : string;
 
@@ -217,29 +192,13 @@ export class FilesService {
 		let oldFilePath;
 		let updated;
 		try{
-			const post = await this.prisma.post.findUnique(
-			{
-				where : {id : postId},
-				select : {
-					id : true,
-					authorId : true,
-				},
-			});
-
-			if (!post)
-			{
-				throw new NotFoundException('Post  not found');
-			}
-			if (post.authorId !== requesterId)
-			{
-				throw new ForbiddenException('Only the post owner can update files to a his post');
-			}
-
 			const oldFile = await this.prisma.file.findFirst(
 				{
 					where : {
-						postId : postId,
+						uploaderId : requesterId,
 						id : fileId,
+						postId : null,
+						messageId : null,
 					},
 				});
 			if (!oldFile)
@@ -260,14 +219,18 @@ export class FilesService {
 						mimeType : verifiedMimeType,
 						fileSize : file.size,
 						uploaderId : requesterId,
-						postId : postId,
 					},
 					select :{
-						id : true,
-						originalName : true,
-						fileSize : true,
-						postId : true,
-						uploaderId : true,
+						id: true,
+						originalName: true,
+						storedName: true,
+						storagePath: true,
+						mimeType: true,
+						fileSize: true,
+						postId: true,
+						messageId: true,
+						uploaderId: true,
+						updatedAt: true
 					},
 			});
 		}
@@ -291,45 +254,19 @@ export class FilesService {
 	}
 
 
-	async removeFileOfPost(fileId : string , postId : string , requesterId : string)
+	async removeTempFile(fileId : string , requesterId : string)
 	{
-		const post = await this.prisma.post.findUnique(
+		const file = await this.prisma.file.findFirst(
 		{
-			where : {id : postId},
-			select : {
-				id : true,
-				authorId : true,
-				trip : {
-					select : {
-						id : true,
-						creatorId : true,
-					},
-				},
-				community : {
-					select : {
-						id : true,
-						creatorId : true,
-					},
-				},
+			where : {
+				id : fileId,
+				uploaderId : requesterId,
+				postId : null,
+				messageId : null,
 			},
 		});
 
-		if (!post)
-		{
-			throw new NotFoundException('Post  not found');
-		}
-		if (post.authorId !== requesterId)
-		{
-			throw new ForbiddenException('Only the post owner can upload files to a his post');
-		}
 
-		const file = await this.prisma.file.findFirst(
-			{
-				where : {
-					postId : postId,
-					id : fileId,
-				},
-			});
 		if (!file)
 		{
 			throw new NotFoundException('File not Found');
@@ -346,13 +283,13 @@ export class FilesService {
 		}
 
 		return ({
-			message : 'file removed successfully',
+			message : 'temp file removed successfully',
 		});
 	}
 
 
 
-	async getPostFile(postId: string, fileId : string, requesterId : string)
+	async getPostFile(postId : string,fileId : string, requesterId : string)
 	{
 
 		await this.postsService.getPost(postId, requesterId);
@@ -360,7 +297,7 @@ export class FilesService {
 		const file = await this.prisma.file.findFirst({
 			where : {
 				id : fileId,
-				postId,
+				postId : postId,
 				messageId : null,
 			},
 		});
