@@ -88,6 +88,8 @@ export class AuthService {
             throw new UnauthorizedException('Invalide credentials');
         }
 
+        if(!user || !user.passwordHash)
+            throw new UnauthorizedException('Invalide credentials');
         const isPasswordValid = await bcrypt.compare(data.password, user.passwordHash);
         if(!isPasswordValid){
             throw new UnauthorizedException('Invalide credentials');
