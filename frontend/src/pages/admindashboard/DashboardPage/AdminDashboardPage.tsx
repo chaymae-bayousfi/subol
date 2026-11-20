@@ -1,5 +1,6 @@
 import WelcomeBanner from "../../dashboard/components/WelcomeBanner";
 import StatsCards from "./components/StatsCards";
+import GrowthCharts from "./components/stats";
 
 
 export default function AdminDashboardPage(){
@@ -14,6 +15,7 @@ export default function AdminDashboardPage(){
                     ActiveTrips: 0,
                 }}
             />
+            <GrowthCharts />
         </div>
     );
 }
