@@ -9,8 +9,7 @@ import { ConversationsList } from "./components/ConversationList";
 import type { Conversation } from "./components/ConversationItem";
 import { formatTime } from "./utils";
 import { useAuth } from "@/context/useAuth";
-import {io,Socket} from "socket.io-client"
-
+import { useSocket } from "@/context/SocketProvider";
 
 
 const API_URL = "http://localhost:3000";
@@ -159,8 +158,7 @@ export default function ChatPage() {
   // Message loading and error
   const [isMessagesLoading, setIsMessagesLoading] = useState(false);
   const [messagesError, setMessagesError] = useState("");
-  const [socket,setsocket] = useState<Socket | null>(null)
-
+  const socket = useSocket();
 
 
 
@@ -256,32 +254,7 @@ async function markConversationAsRead(conversationId: string) {
   }
 }
 
-  useEffect(()=>{
-    if(!accessToken)
-      return
-    const newsocket = io(API_URL, {auth:{token : accessToken}})
-    setsocket(newsocket)
-
-    //built-in events in socket.io
-    newsocket.on('connect',()=>
-    {
-      console.log("socket connected: ",newsocket.id)
-    })
-
-    newsocket.on("connect_error", (err) => {
-      console.error("Socket connection error:", err.message);
-    });
-
-    newsocket.on("disconnect", (reason) => {
-      console.log("Socket disconnected:", reason);
-    });
-    //
-
-
-    return(()=>{newsocket.disconnect()})
-
-  },[accessToken])
-
+  
 
   useEffect(()=>{
 
