@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { PresenceGatewayGateway } from '../presence-user/presence-gateway.gateway';
+import { PresenceGatewayGateway } from './presence.gateway';
 
 describe('PresenceGatewayGateway', () => {
   let gateway: PresenceGatewayGateway;

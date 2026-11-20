@@ -17,39 +17,14 @@ interface PayloadMsg{
     methods: ['GET', 'POST'],
   },})
 
-export class ChatGateway implements OnGatewayConnection,OnGatewayDisconnect{
+export class ChatGateway{
 
   constructor(private readonly chatService: ChatService,private readonly jwt: JwtService){}
   
   @WebSocketServer()
   server:Server
 
-  @SubscribeMessage('message')
-  handleMessage(client: any, payload: any): string {
-    return 'Hello world!';
-  }
 
-  async handleConnection(client:Socket)
-  {
-    const token = client.handshake.auth?.token
-    if(!token)
-    {
-      client.disconnect()
-      return;
-    }
-
-    try
-    {
-        const payload = await this.jwt.verifyAsync<{sub: string}>(token)
-        client.data.userId = payload.sub
-        console.log(`connected ${client.id}`)
-        await client.join(`user:${client.data.userId}`)
-    }
-    catch
-    {
-      client.disconnect()
-    }
-  }
 
   @SubscribeMessage("message:send")
   async handeleSendMessage(@ConnectedSocket() client:Socket,@MessageBody() payload:PayloadMsg)
@@ -116,10 +91,7 @@ export class ChatGateway implements OnGatewayConnection,OnGatewayDisconnect{
   }
 
 
-  handleDisconnect(client:Socket)
-  {
-    console.log(`disconnected ${client.id}`)
-  }
+  
 }
 
 
