@@ -22,7 +22,6 @@ export type ProfileStats = {
 };
 
 
-
 export default function ProfilePage(){
     const {accessToken}=useAuth();
 
@@ -119,6 +118,7 @@ export default function ProfilePage(){
             <ProfileHeader 
                 profile={profile}
                 stats={stats}
+                isOnline={false}
                 actions={
                      <div className="flex flex-wrap items-center gap-3">
                          <button
