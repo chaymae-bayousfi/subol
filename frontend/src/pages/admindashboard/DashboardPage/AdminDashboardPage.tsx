@@ -1,4 +1,4 @@
-import WelcomeBanner from "./components/WelcomeBanner";
+import WelcomeBanner from "../../dashboard/components/WelcomeBanner";
 import StatsCards from "./components/StatsCards";
 
 

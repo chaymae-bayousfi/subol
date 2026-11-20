@@ -26,13 +26,17 @@ function App() {
           <Route element={<DashboardLayout />} >
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/explore" element={<ExplorePage />} />
+            {/* <Route path="/chat" element={<ChatPage />} /> */}
             <Route path="/safety" element={<FirstAidsPage />} />
           </Route>
         {/* </Route> */}
           <Route element={<AdminDashboard />} >
-            <Route path="/admin-dashboard" element={<AdminDashboardPage />} />
-            <Route path="/User-Management" element={<UsermanagentPage />} />
-            <Route path="/reports" element={<ReportsPage />} />
+            <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+            <Route path="/admin/explore" element={<ExplorePage />} />
+            <Route path="/admin/safety" element={<FirstAidsPage />} />
+            <Route path="/admin/User-Management" element={<UsermanagentPage />} />
+            {/* <Route path="/admin/chat" element={<ChatPage />} /> */}
+            <Route path="/admin/reports" element={<ReportsPage />} />
           </Route>
       </Routes>
     </BrowserRouter>
