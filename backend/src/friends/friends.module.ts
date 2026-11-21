@@ -5,11 +5,12 @@ import { AuthModule } from '../auth/auth.module';
 import { PrismaModule } from '../prisma/prisma.module';
 import { PresenceUserModule } from '../PresenceUser/presence-user/presence-user.module';
 import { PresenceGateway } from '../PresenceUser/presence-user/presence.gateway';
+import { FriendsGateway } from './friends.gateway';
 
 @Module({
   imports: [AuthModule,PrismaModule,PresenceUserModule],
   controllers: [FriendsController],
-  providers: [FriendsService,PresenceGateway],
+  providers: [FriendsService,PresenceGateway, FriendsGateway],
   exports: [FriendsService]
 })
 export class FriendsModule {}

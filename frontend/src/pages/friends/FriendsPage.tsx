@@ -115,12 +115,23 @@ export default function FriendsPage(){
         );
       };
 
+      const handleRequestSent = ({receiverId} : {receiverId:string}) =>{
+        setSuggestions((prev) => prev.filter((s) => s.userId !== receiverId));
+      }
+
+      // const handleRequestReceived = ({senderId} : {senderId:string}) =>{
+      //   setSuggestions((prev) => prev.filter((s) => s.userId !== senderId));
+      //   //setrequests heeereeeee
+      // }
+
       socket.on("friend:online", handleFriendOnline);
+      socket.on("request_sent",handleRequestSent);
       socket.on("friend:offline", handleFriendOffline);
 
       return () => {
         socket.off("friend:online", handleFriendOnline);
         socket.off("friend:offline", handleFriendOffline);
+        socket.off("request_sent", handleRequestSent);
       };
   }, [socket]);
 
@@ -129,26 +140,21 @@ export default function FriendsPage(){
     
 
     async function handleAdd(userId: string) {
-    const previous = suggestions;
-    setSuggestions((prev) => prev.filter((s) => s.userId !== userId));
+      if (!socket || !socket.connected) return;
 
-    try {
-      const res = await fetch(`${API_URL}/friends/request`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ receiverId: userId }),
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.message || "Failed to send request");
+      try {
+        const response = await socket
+        .timeout(5000)
+        .emitWithAck("request_friendship", {receiverId : userId});
+
+        if (!response.ok) {
+          console.error("Failed to send a request:", response.error);
+          return;
+        }
+        
+      } catch (err) {
+        console.error("Failed to send friend request:", err);
       }
-    } catch (err) {
-      setSuggestions(previous);
-      console.error("Failed to send friend request:", err);
-    }
   }
 
   async function handleAccept(friendshipId: string) {

@@ -19,7 +19,7 @@ interface PayloadMsg{
 
 export class ChatGateway{
 
-  constructor(private readonly chatService: ChatService,private readonly jwt: JwtService){}
+  constructor(private readonly chatService: ChatService){}
   
   @WebSocketServer()
   server:Server
