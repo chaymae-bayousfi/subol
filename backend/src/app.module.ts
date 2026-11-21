@@ -12,6 +12,7 @@ import { AuthModule } from './auth/auth.module';
 import { ItineraryModule } from './itinerary/itinerary.module';
 import { ChecklistModule } from './admin/checklist/checklist.module';
 import { AnalyticsModule } from './analytics/analytics.module';
+import { CardstatsModule } from './cardstats/cardstats.module';
 import { TripParticipantModule } from './trip-participant/trip-participant.module';
 import { CommunityModule } from './community/community.module';
 import { CommunityMemberModule } from './community-member/community-member.module';
@@ -54,7 +55,6 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ItineraryModule,
     TripParticipantModule,
     ChecklistModule,
-    AnalyticsModule,
     CommunityModule,
     CommunityMemberModule,
     PostsModule,
@@ -65,6 +65,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     DestinationsModule,
     ChatModule,
     ActivityModule,
+    AnalyticsModule,
+    CardstatsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

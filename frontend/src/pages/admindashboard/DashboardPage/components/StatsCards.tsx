@@ -1,43 +1,57 @@
 import { UsersRound, MapPinned, Flag, TentTree} from "lucide-react";
+import { useState, useEffect } from "react";
 
 type DashboardStats = {
     TotalUsers: number;
     Destinations: number;
     Reports: number;
-    ActiveTrips: number;
+    TotalTrips: number;
 };
 
-type StatsCardsProps = {
-    stats : DashboardStats;
-};
-
-export default function StatsCards({stats}: StatsCardsProps ) {
-
+export default function StatsCards() {
+    const [data , setData] = useState<DashboardStats>({
+        TotalUsers: 0,
+        Destinations: 0,
+        Reports: 0,
+        TotalTrips: 0,
+    });
+    useEffect(() => {
+        fetch("http://localhost:3000/admin/cardstats/getstats")
+        .then(res => {
+            if (!res.ok) throw new Error("Failed to fetch stats");
+            return res.json();
+        })
+        .then(result => {
+            console.log("Analytics data:", result);
+            setData(result);
+        })
+        .catch(console.error);
+        }, []);
     const cards = [
         {
             title: "Total Users",
-            value: stats.TotalUsers,
+            value: data.TotalUsers,
             icon: UsersRound,
             iconColor: "text-[#19D98B]",
             iconBg: "bg-[#123B2A]/40",
         },
         {
             title: "Destinations",
-            value: stats.Destinations,
+            value: data.Destinations,
             icon: MapPinned,
             iconColor: "text-[#4DAAFF]",
             iconBg: "bg-[#102B40]/40",
         },
         {
             title: "Reports",
-            value: stats.Reports,
+            value: data.Reports,
             icon: Flag,
             iconColor: "text-[#FF6262]",
             iconBg: "bg-[#3A211D]/40",
         },
         {
-            title: "Active Trips",
-            value: stats.ActiveTrips,
+            title: "Total Trips",
+            value: data.TotalTrips,
             icon: TentTree,
             iconColor: "text-[#39DC8B]",
             iconBg: "bg-[#103A27]/40",

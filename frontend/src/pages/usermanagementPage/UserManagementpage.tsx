@@ -6,12 +6,7 @@ export default function UsermanagentPage() {
     return (
         <div className="mx-auto max-w-9xl">
             <HeadSection />
-            <StatCards stats={{
-                TotalUsers: 0,
-                NewUsers: 0,
-                BannedUsers: 0,
-                ActiveUsers: 0,
-            }} />
+            <StatCards />
             <SearchUser />
         </div>
     );

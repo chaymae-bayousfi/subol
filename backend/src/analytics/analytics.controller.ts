@@ -1,9 +1,9 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get } from '@nestjs/common';
 import { AnalyticsService } from './analytics.service';
 
 @Controller('admin/analytics')
 export class AnalyticsController {
-  constructor(private analyticsService: AnalyticsService) {}
+    constructor(private analyticsService: AnalyticsService) {}
 
   @Get('growth')
   getGrowth() {

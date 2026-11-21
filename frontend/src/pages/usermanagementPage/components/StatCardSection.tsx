@@ -1,43 +1,59 @@
 import { UsersRound} from "lucide-react";
 import { AiOutlineUserAdd } from "react-icons/ai";
 import { FaBan , FaRegCheckCircle } from "react-icons/fa";
+import { useState, useEffect } from "react";
+
 type DashboardStats = {
     TotalUsers: number;
     NewUsers: number;
-    BannedUsers: number;
+    TotalAdminUsers: number;
     ActiveUsers: number;
 };
 
-type StatsCardsProps = {
-    stats : DashboardStats;
-};
-
-export default function StatCards({stats}: StatsCardsProps ){
+export default function StatCards(){
+    const [data , setData] = useState<DashboardStats>({
+            TotalUsers: 0,
+            NewUsers: 0,
+            TotalAdminUsers: 0,
+            ActiveUsers: 0,
+        });
+        useEffect(() => {
+            fetch("http://localhost:3000/admin/cardstats/usermanagementstats")
+            .then(res => {
+                if (!res.ok) throw new Error("Failed to fetch stats");
+                return res.json();
+            })
+            .then(result => {
+                console.log("Analytics data:", result);
+                setData(result);
+            })
+            .catch(console.error);
+            }, []);
         const cards = [
         {
             title: "Total Users",
-            value: stats.TotalUsers,
+            value: data.TotalUsers,
             icon: UsersRound,
             iconColor: "text-[#19D98B]",
             iconBg: "bg-[#123B2A]/40",
         },
         {
             title: "New Users",
-            value: stats.NewUsers,
+            value: data.NewUsers,
             icon: AiOutlineUserAdd,
             iconColor: "text-[#4DAAFF]",
             iconBg: "bg-[#102B40]/40",
         },
         {
             title: "Active Users",
-            value: stats.ActiveUsers,
+            value: data.ActiveUsers,
             icon: FaRegCheckCircle,
             iconColor: "text-[#39DC8B]",
             iconBg: "bg-[#103A27]/40",
         },
         {
-            title: "Banned Users",
-            value: stats.BannedUsers,
+            title: "Total Admin Users",
+            value: data.TotalAdminUsers,
             icon: FaBan,
             iconColor: "text-[#FF6262]",
             iconBg: "bg-[#3A211D]/40",

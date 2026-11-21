@@ -7,14 +7,7 @@ export default function AdminDashboardPage(){
     return (
         <div>
             <WelcomeBanner />
-            <StatsCards 
-                stats = {{
-                    TotalUsers: 0,
-                    Destinations: 0,
-                    Reports: 0,
-                    ActiveTrips: 0,
-                }}
-            />
+            <StatsCards />
             <GrowthCharts />
         </div>
     );
