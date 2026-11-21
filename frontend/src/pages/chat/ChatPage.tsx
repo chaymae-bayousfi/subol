@@ -14,10 +14,6 @@ import { useSocket } from "@/context/SocketProvider";
 
 const API_URL = "http://localhost:3000";
 
-// const { accessToken, user } = useAuth();
-// const MY_ID = user?.id ?? "";
-
-// const MY_ID = "390947e8-0fe3-4907-8bf8-dbd13201d46f";
 
 interface ApiConversation {
   id: string;

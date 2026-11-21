@@ -1,15 +1,15 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { PresenceGatewayGateway } from './presence.gateway';
+import { PresenceGateway } from './presence.gateway';
 
 describe('PresenceGatewayGateway', () => {
-  let gateway: PresenceGatewayGateway;
+  let gateway: PresenceGateway;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [PresenceGatewayGateway],
+      providers: [PresenceGateway],
     }).compile();
 
-    gateway = module.get<PresenceGatewayGateway>(PresenceGatewayGateway);
+    gateway = module.get<PresenceGateway>(PresenceGateway);
   });
 
   it('should be defined', () => {

@@ -2,11 +2,12 @@ import { SubscribeMessage, WebSocketGateway, WebSocketServer,OnGatewayConnection
 import { Server,Socket} from 'socket.io';
 import { JwtService } from '@nestjs/jwt';
 import { PresenceUserService } from './presence-user.service';
+import { FriendsService } from '../../friends/friends.service';
 
 
 @WebSocketGateway()
 export class PresenceGateway implements OnGatewayConnection,OnGatewayDisconnect {
-  constructor(private readonly presenceService: PresenceUserService,private readonly jwt: JwtService){}
+  constructor(private readonly presenceService: PresenceUserService,private readonly jwt: JwtService,private readonly friendsService: FriendsService){}
     
   @WebSocketServer()
   server:Server
@@ -27,7 +28,18 @@ export class PresenceGateway implements OnGatewayConnection,OnGatewayDisconnect 
           client.data.userId = payload.sub
           console.log(`connected ${client.id}`)
           await client.join(`user:${client.data.userId}`)
-          this.presenceService.addSocket(client.data.userId,client.id)
+          
+
+
+          const becameOnline = this.presenceService.addSocket(client.data.userId, client.id);
+
+          if (becameOnline) {
+              const friendIds = await this.friendsService.getAcceptedFriendIds(client.data.userId);
+
+              for (const friendId of friendIds) {
+                  this.server.to(`user:${friendId}`).emit("friend:online", {userId:client.data.userId});
+              }
+          }
 
       }
       catch
@@ -36,15 +48,23 @@ export class PresenceGateway implements OnGatewayConnection,OnGatewayDisconnect 
       }
     }
 
-    handleDisconnect(client:Socket)
+    async handleDisconnect(client:Socket)
     {
       const userId = client.data.userId;
 
       if (!userId)
         return;
 
-      this.presenceService.removeSocket(userId,client.id)
       console.log(`disconnected ${client.id}`)
+      const becameOffline = this.presenceService.removeSocket(userId, client.id);
+
+      if (becameOffline) {
+          const friendIds = await this.friendsService.getAcceptedFriendIds(userId);
+
+          for (const friendId of friendIds) {
+              this.server.to(`user:${friendId}`).emit("friend:offline", {userId});
+          }
+      }
 
     }
 }

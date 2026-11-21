@@ -33,8 +33,10 @@ export default function FriendCard({ friend ,onRemove}: FriendCardProps) {
 
                 <span className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-[#1B201E] ${
                     friend.isOnline ? "bg-[#A5CFB2]" : "bg-gray-500"
-                }`} />
+                    
+                }`}/>
             </div>
+
 
             {/* Friend information */}
             <div className="min-w-0 flex-1">
@@ -47,6 +49,7 @@ export default function FriendCard({ friend ,onRemove}: FriendCardProps) {
                 }`}>
                     {friend.isOnline ? "Online" : "Offline"}
                 </p>
+                
             </div>
 
             {/* Actions */}

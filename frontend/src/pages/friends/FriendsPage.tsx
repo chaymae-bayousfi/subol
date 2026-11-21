@@ -4,6 +4,7 @@ import SuggestedFriends from "./components/FriendSuggestions"
 import FriendRequests from "./components/FriendRequests"
 import { useAuth } from "@/context/useAuth";
 import { useEffect, useState } from "react"
+import { useSocket } from "@/context/SocketProvider";
 
 const API_URL = 'http://localhost:3000';
 
@@ -43,8 +44,8 @@ export default function FriendsPage(){
     const [suggestions,setSuggestions] = useState<Suggestion[]>([])
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
+    const socket = useSocket();
 
-    //const MY_ID = user?.id
 
     useEffect(()=>{
         if(!accessToken)
@@ -89,6 +90,40 @@ export default function FriendsPage(){
         }
         load_all()
     },[accessToken])
+
+
+    useEffect(() => {
+      if (!socket) return;
+
+      const handleFriendOnline = ({ userId }: { userId: string }) => {
+        setFriends(prev =>
+          prev.map(friend =>
+            friend.userId === userId
+              ? { ...friend, isOnline: true }
+              : friend
+          )
+        );
+      };
+
+      const handleFriendOffline = ({ userId }: { userId: string }) => {
+        setFriends(prev =>
+          prev.map(friend =>
+            friend.userId === userId
+              ? { ...friend, isOnline: false }
+              : friend
+          )
+        );
+      };
+
+      socket.on("friend:online", handleFriendOnline);
+      socket.on("friend:offline", handleFriendOffline);
+
+      return () => {
+        socket.off("friend:online", handleFriendOnline);
+        socket.off("friend:offline", handleFriendOffline);
+      };
+  }, [socket]);
+
 
 
     

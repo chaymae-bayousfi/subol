@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class PresenceUserService {
-    private readonly connectedUsers = new Map<string, Set<String>>
+    private readonly connectedUsers = new Map<string, Set<string>>
 
     addSocket(userId:string,socketId:string):boolean
     {

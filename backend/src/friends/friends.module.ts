@@ -3,10 +3,14 @@ import { FriendsController } from './friends.controller';
 import { FriendsService } from './friends.service';
 import { AuthModule } from '../auth/auth.module';
 import { PrismaModule } from '../prisma/prisma.module';
+import { PresenceUserModule } from '../PresenceUser/presence-user/presence-user.module';
+import { PresenceGateway } from '../PresenceUser/presence-user/presence.gateway';
 
 @Module({
-  imports: [AuthModule,PrismaModule],
+  imports: [AuthModule,PrismaModule,PresenceUserModule],
   controllers: [FriendsController],
-  providers: [FriendsService]
+  providers: [FriendsService,PresenceGateway],
+  exports: [FriendsService]
 })
 export class FriendsModule {}
+

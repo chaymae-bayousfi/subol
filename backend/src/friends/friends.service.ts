@@ -1,10 +1,11 @@
 import { BadRequestException, Injectable, NotFoundException,ForbiddenException} from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
+import { PresenceUserService } from "../PresenceUser/presence-user/presence-user.service";
 
 
 @Injectable()
 export class FriendsService {
-    constructor(private readonly prisma:PrismaService){}
+    constructor(private readonly prisma:PrismaService,private readonly presence:PresenceUserService){}
 
     async list_friends_acc(me:string){
         const rows = await this.prisma.friendship.findMany({
@@ -27,7 +28,7 @@ export class FriendsService {
         firstName: other.profile?.firstName,
         lastName: other.profile?.lastName,
         avatarUrl: other.profile?.avatarUrl,
-        //here i must add the presence of a user(online)
+        isOnline: this.presence.isOnline(other.id)
       };
     });
     }
@@ -53,7 +54,6 @@ export class FriendsService {
     }
 
     async listSuggestions(me:string){
-      // 1. Get all friendships involving the current user
     const friendships = await this.prisma.friendship.findMany({
         where: {
             OR: [
@@ -66,9 +66,6 @@ export class FriendsService {
             receiverId: true
         }
     });
-
-    // 2. Exclude the current user and everyone
-    // who already has a friendship record with them
     const excludedIds = new Set<string>([me]);
 
     friendships.forEach((fs) => {
@@ -76,7 +73,6 @@ export class FriendsService {
         excludedIds.add(fs.receiverId);
     });
 
-    // 3. Get the remaining users
     const users = await this.prisma.user.findMany({
         where: {
             id: {
@@ -88,7 +84,6 @@ export class FriendsService {
         }
     });
 
-    // 4. Return the data needed by the frontend
     return users.map((user) => ({
         userId: user.id,
         userName: user.profile?.userName,
@@ -165,6 +160,27 @@ export class FriendsService {
       //i have to add notifications things here also
       return{ok:true}
     }
+
+    async getAcceptedFriendIds(userId: string): Promise<string[]> {
+      const friendships = await this.prisma.friendship.findMany({
+          where: {
+              status: "ACCEPTED",
+              OR: [
+                  { senderId: userId },
+                  { receiverId: userId }
+              ]
+          },
+          select: {
+              senderId: true,
+              receiverId: true
+          }
+      });
+
+      return friendships.map(fs =>
+          fs.senderId === userId ? fs.receiverId : fs.senderId
+      );
+    }
+
 }
 
 

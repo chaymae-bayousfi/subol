@@ -26,3 +26,4 @@ export interface Suggestion {
     lastName: string | null;
     avatarUrl: string | null;
 }
+
