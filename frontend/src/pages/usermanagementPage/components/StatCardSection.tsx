@@ -1,7 +1,8 @@
 import { UsersRound} from "lucide-react";
 import { AiOutlineUserAdd } from "react-icons/ai";
-import { FaBan , FaRegCheckCircle } from "react-icons/fa";
+import { FaRegCheckCircle } from "react-icons/fa";
 import { useState, useEffect } from "react";
+import { RiAdminLine } from "react-icons/ri";
 
 type DashboardStats = {
     TotalUsers: number;
@@ -54,8 +55,8 @@ export default function StatCards(){
         {
             title: "Total Admin Users",
             value: data.TotalAdminUsers,
-            icon: FaBan,
-            iconColor: "text-[#FF6262]",
+            icon: RiAdminLine,
+            iconColor: "text-[#e7505a]",
             iconBg: "bg-[#3A211D]/40",
         },
     ];
