@@ -98,7 +98,7 @@ model Session {
 model User {
   id           String    @id @default(uuid()) @db.Uuid
   email        String    @unique
-  passwordHash String
+  passwordHash String?
   roleId       String    @db.Uuid
   isActive     Boolean   @default(true)
   lastLoginAt  DateTime?
@@ -128,6 +128,21 @@ model User {
 
   createdCommunities   Community[]       @relation("CommunityCreator")
   communityMemberships CommunityMember[]
+
+  oauthAccounts OAuthAccount[]
+}
+
+model OAuthAccount {
+  id                String   @id @default(uuid()) @db.Uuid
+  userId            String   @unique @db.Uuid
+  provider          String
+  providerAccountId String
+  createdAt         DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
 }
 
 model Profile {

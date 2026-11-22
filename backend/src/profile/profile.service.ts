@@ -2,6 +2,8 @@ import { PrismaService } from '../prisma/prisma.service';
 import { Injectable,NotFoundException, BadRequestException, ForbiddenException} from '@nestjs/common';
 import { unlink } from 'fs/promises';
 import { basename,extname, join } from 'path';
+import { UpdateProfileDto } from './dto/update-profile.dto';
+import { DashboardService } from '../ dashboard/dashboard.service';
 
 
 
@@ -9,10 +11,129 @@ import { basename,extname, join } from 'path';
 
 export class ProfileService {
 
-	constructor(private readonly prisma : PrismaService)
+	constructor(private readonly prisma : PrismaService,
+				private readonly dashboardService: DashboardService
+	)
 	{}
 
 
+	async getMe(userId: string){
+		const user = this.prisma.profile.findUnique({
+			where: {
+				userId,
+			},
+			select: {
+				firstName: true,
+				lastName: true,
+				userName: true,
+				bio: true,
+				avatarUrl: true,
+				location: true,
+			},
+		});
+		return user;
+	}
+
+	async updateMe(userId: string, dto: UpdateProfileDto){
+		const profile = await this.prisma.profile.findUnique({
+			where: {
+				userId
+			},
+		});
+		if(!profile)
+			throw new NotFoundException('Profile not found');
+
+		return this.prisma.profile.update({
+			where: {userId},
+			data: {
+				firstName: dto.firstName,
+				lastName: dto.lastName,
+				userName: dto.userName,
+				location: dto.location,
+				bio: dto.bio,
+			},
+			select: {
+				firstName: true,
+				lastName: true,
+				userName: true,
+				location: true,
+				bio: true,
+			},
+		});
+	}
+
+	async getUserProfile(userId: string, currentUserId: string){
+
+		const user = await this.prisma.user.findUnique({
+			where: {
+				id: userId,
+			},
+			select: {
+				id: true,
+				isActive: true,
+				profile: {
+					select: {
+						firstName: true,
+						lastName: true,
+						userName: true,
+						bio: true,
+						avatarUrl: true,
+						location: true,
+					},
+				},
+			},
+		});
+
+
+		if(!user || !user.isActive || !user.profile)
+			throw new NotFoundException('Profile not found');
+		if(userId === currentUserId){
+			return {
+				id: user.id,
+				...user.profile,
+				friendship: {
+					status: "SELF",
+					direction: "NONE",
+				},
+			};
+		}
+
+		const friendship = await this.prisma.friendship.findFirst({
+			where: {
+				OR: [
+					{
+						senderId: currentUserId,
+						receiverId: userId,
+					},
+					{
+						senderId: userId,
+						receiverId: currentUserId,
+					},
+				],
+			},
+			select: {
+				status: true,
+				senderId: true,
+			},
+		});
+
+
+		return{
+			id: user.id,
+			...user.profile,
+			friendship: {
+				status: friendship?.status ?? "NONE",
+				direction: !friendship ? "NONE" : friendship.senderId==currentUserId ? "SENT" : "RECEIVED",
+			},
+		};
+
+	}
+
+	async getUserProfileStats(userId: string, currentUserId: string){
+		await this.getUserProfile(userId, currentUserId);
+
+		return this.dashboardService.getStats(userId);
+	}
 	private async removeFile(filePath : string)
 	{
 		try{
@@ -26,7 +147,6 @@ export class ProfileService {
 			}
 		}
 	}
-
 	private getFullPath(storagePath : string) : string {
 		if (!storagePath.startsWith('/uploads/avatars/'))
 		{
@@ -125,15 +245,12 @@ export class ProfileService {
 			throw error;
 		}
 
-		if (old_avatar)
-		{
-			try{
-				const old_avatar_path = this.getFullPath(old_avatar);
-				await this.removeFile(old_avatar_path);
-			}
-			catch(error)
-			{
-				console.error("Could not delete the previous avatar");
+
+		if (old_avatar?.startsWith('/uploads/avatars/')) {
+			try {
+				await this.removeFile(this.getFullPath(old_avatar));
+			} catch (error) {
+				console.error('Could not delete previous avatar', error);
 			}
 		}
 		return {

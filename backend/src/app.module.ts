@@ -27,7 +27,7 @@ import { ChatModule } from './chat/chat.module';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 import { ActivityModule } from './activity/activity.module';
-
+import { DashboardModule } from './ dashboard/dashboard.module';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
@@ -63,6 +63,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     DestinationsModule,
     ChatModule,
     ActivityModule,
+    DashboardModule,
   ],
   controllers: [AppController],
   providers: [AppService],

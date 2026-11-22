@@ -212,7 +212,7 @@ type AuthContextType = {
 
 export const AuthContext = createContext<AuthContextType | null>(null);
 
-// Partager un seul refresh entre les appels simultanÃ©s
+// Partager un seul refresh entre les appels simultanés
 let refreshPromise: Promise<string> | null = null;
 
 function refreshAccessToken(): Promise<string> {

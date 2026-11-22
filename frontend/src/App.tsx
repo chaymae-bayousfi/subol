@@ -13,6 +13,9 @@ import TripPage from "./pages/trip/pages/TripPage"
 import TripDetailsPage from "./pages/trip/pages/TripDetailsPage";
 import TripPostsPage from "./pages/trip/pages/TripPostsPage";
 
+import ProfilePage from "./pages/profile/ProfilePage";
+import UserProfilePage from "./pages/profile/UserProfilePage";
+import SettingsPage from "./pages/settings/SettingsPage";
 
 function App() {
   return (
@@ -23,7 +26,8 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/chat" element={<ChatPage />} />
 
-        <Route element={<ProtectedRoute />} >
+
+        <Route element={<ProtectedRoute />}>
           <Route element={<DashboardLayout />} >
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/explore" element={<ExplorePage />} />
@@ -32,6 +36,10 @@ function App() {
             <Route path="/trips" element={< TripPage />} />
             <Route path="/trips/:id" element={<TripDetailsPage />} />
             <Route path="/trips/:id/posts" element={<TripPostsPage/>} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/chat" element={<ChatPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/users/:userId" element={<UserProfilePage />} />
           </Route>
         </Route>
 
