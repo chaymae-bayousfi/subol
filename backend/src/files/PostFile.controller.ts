@@ -1,7 +1,7 @@
 
 import type { AuthenticatedRequest } from './../auth/authenticated-request.interface';
 import {
-	Controller, Param, Req, Get,
+	Controller, Param, Req, Get,Delete,
 	 UseGuards,
 	StreamableFile,
 } from '@nestjs/common';
@@ -27,4 +27,9 @@ export class PostFilesController {
 			file.mimeType,
 		);
 	}
+	@Delete(':fileId')
+		removeFile(@Param('postId') postId: string, @Param('fileId') fileId : string,@Req() request: AuthenticatedRequest)
+		{
+			return this.filesService.removePostFile(postId,fileId, request.user!.id);
+		}
 }

@@ -6,15 +6,14 @@ import {
   MapPin,
   Users,
   Mountain,
-  Pencil,
   Clock,
   Compass,
 
 } from "lucide-react";
 
 import { useAuth } from "@/context/useAuth";
-// import PostsSection from "@/pages/posts/CreatePostForm";
-// import type { Post } from "@/pages/posts/postType";
+
+
 
 
 const API_URL = "http://localhost:3000";
@@ -90,15 +89,11 @@ export default function TripDetailsPage() {
 
 	const { id } = useParams<{ id: string }>();
 
-	const { accessToken, user, isInitializing } = useAuth();
+	const { accessToken, isInitializing } = useAuth();
 
 	const [trip, setTrip] = useState<TripDetails | null>(null);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
-
-
-	// const [posts, setPosts] = useState<Post[]>([]);
-	// const [isSubmittingPost, setIsSubmittingPost] = useState(false);
 
 	// Fetch trip information
 	useEffect(() => {
@@ -184,7 +179,7 @@ export default function TripDetailsPage() {
 	}
 
 
-	const isCreator = trip.creator.id === user?.id;
+
 
 	const acceptedParticipants = trip.participants.filter(
 		(participant) => participant.status === "ACCEPTED"
@@ -192,30 +187,8 @@ export default function TripDetailsPage() {
 
 	const coverImage = getImageUrl(trip.coverImageUrl);
 
-	// const creatorName = trip.creator.profile?.userName || `${trip.creator.profile?.firstName ?? ""} ${trip.creator.profile?.lastName ?? ""}`.trim() ||"Unknown creator";
-
-	// const creatorAvatar = getImageUrl(
-	//   trip.creator.profile?.avatarUrl ?? null
-	// );
 
 	const difficultyLabel = trip.difficulty.charAt(0) + trip.difficulty.slice(1).toLowerCase();
-
-	// const handleCreatePost = (content: string, images: File[]) => {
-	// 	console.log(`${content} ${images[0]}`)
-	// }
-
-
-	// const handleLikedPost= ()=>{
-
-	// }
-	// const handleCommentPost= ()=>{
-
-	// }
-	// const handleDeletePost= ()=>{
-
-	// }
-
-
 
 
 
@@ -415,8 +388,6 @@ export default function TripDetailsPage() {
 
 			  </section>
 
-			  {/* We'll add the post composer and feed here next */}
-
 			</div>
 
 			{/* Sidebar */}
@@ -477,13 +448,7 @@ export default function TripDetailsPage() {
 
 			</aside>
 		  </div>
-			{/* <PostsSection posts={posts}
-			 			onCreatePost={handleCreatePost}
-						isSubmitting={isSubmittingPost}
-						onLikePost={handleLikedPost}
-						onCommentPost={handleCommentPost}
-						onDeletePost={handleDeletePost}
-			/> */}
+
 		</div>
 
 	  </div>

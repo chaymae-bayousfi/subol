@@ -11,6 +11,7 @@ import DashboardLayout from "./components/layout/DashboardLayout";
 import CreateTripPage from "./pages/trip/pages/CreateTripPage";
 import TripPage from "./pages/trip/pages/TripPage"
 import TripDetailsPage from "./pages/trip/pages/TripDetailsPage";
+import TripPostsPage from "./pages/trip/pages/TripPostsPage";
 
 
 function App() {
@@ -30,7 +31,7 @@ function App() {
             <Route path="/trips/create" element= {<CreateTripPage />} />
             <Route path="/trips" element={< TripPage />} />
             <Route path="/trips/:id" element={<TripDetailsPage />} />
-
+            <Route path="/trips/:id/posts" element={<TripPostsPage/>} />
           </Route>
         </Route>
 

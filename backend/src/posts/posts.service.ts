@@ -3,6 +3,8 @@ import { BadRequestException, ForbiddenException, Injectable, NotFoundException 
 import { CreatePostDto } from './dto/create-post.dto';
 import { CommunityRequestStatus, ParticipantStatus } from '../generated/prisma/enums';
 import { UpdatePostDto } from './dto/update-post.dto';
+import { join, basename } from 'path';
+import { unlink } from 'fs/promises';
 
 @Injectable()
 export class PostsService {
@@ -154,7 +156,7 @@ export class PostsService {
 
 	async getPersonalPosts(requesterId : string)
 	{
-		return this.prisma.post.findMany({
+		const posts = await this.prisma.post.findMany({
 			where : {
 				authorId : requesterId,
 				tripId : null,
@@ -167,12 +169,26 @@ export class PostsService {
 					},
 				},
 				files : true,
+				likes : {
+					where : {
+						userId : requesterId,
+					},
+					select : {
+						userId : true,
+					},
+				},
+
 				_count : {
 					select : { likes : true, comments : true},
 				},
 			},
 			orderBy : {createdAt : 'desc'},
 		});
+
+		return posts.map(({likes, ...post}) => ({
+			...post,
+			likedByMe : likes.length > 0,
+		}));
 	}
 
 
@@ -203,24 +219,37 @@ export class PostsService {
 				}
 
 			}
-			return this.prisma.post.findMany({
-			where : {
-				tripId : null,
-				communityId : communityId,
-			},
-			include : {
-				author :{
-					include : {
-						profile : true,
+			const posts = await  this.prisma.post.findMany({
+				where : {
+					tripId : null,
+					communityId : communityId,
+				},
+				include : {
+					author :{
+						include : {
+							profile : true,
+						},
+					},
+					files : true,
+					likes : {
+						where : {
+							userId : requesterId,
+						},
+						select : {
+							userId : true,
+						},
+					},
+					_count : {
+						select : { likes : true, comments : true},
 					},
 				},
-				files : true,
-				_count : {
-					select : { likes : true, comments : true},
-				},
-			},
-			orderBy : {createdAt : 'desc'},
-		});
+				orderBy : {createdAt : 'desc'},
+			});
+
+		return posts.map(({likes, ...post}) => ({
+			...post,
+			likedByMe : likes.length > 0,
+		}));
 	}
 
 
@@ -251,7 +280,7 @@ export class PostsService {
 			}
 
 		}
-		return this.prisma.post.findMany({
+		const posts = await this.prisma.post.findMany({
 			where : {
 				tripId : tripId,
 				communityId : null,
@@ -263,12 +292,25 @@ export class PostsService {
 					},
 				},
 				files : true,
+				likes : {
+					where : {
+						userId : requesterId,
+					},
+					select : {
+						userId : true,
+					},
+				},
 				_count : {
 					select : { likes : true, comments : true},
 				},
 			},
 			orderBy : {createdAt : 'desc'},
 		});
+
+		return posts.map(({likes, ...post}) => ({
+			...post,
+			likedByMe : likes.length > 0,
+		}));
 	}
 
 	async getPostsOfUser(userId: string)
@@ -511,26 +553,71 @@ export class PostsService {
 	}
 
 
-	async updatePost(postId : string, requesterId : string, updatedData : UpdatePostDto)
+	private async removeFile(filePath : string)
 	{
-		const post = await this.prisma.post.findUnique(
-			{
-				where : {
-					id : postId,
-				},
-				select : {
-					id : true,
-					authorId : true
-			},
-			});
-
-		if (!post)
-		{
-			throw new NotFoundException('Post not found');
+		try{
+			await unlink(filePath);
 		}
-		if (!updatedData.content?.trim())
+		catch(error)
 		{
-			throw new BadRequestException('Post content can not be empty')
+			if ((error as NodeJS.ErrnoException).code !== 'ENOENT')
+			{
+				throw error;
+			}
+		}
+	}
+
+	private getFullPath(storagePath : string) : string
+	{
+		const allowedReps = ["/uploads/private/posts/","/uploads/private/chatImages/"];
+
+		const directory = allowedReps.find((path) => storagePath.startsWith(path));
+
+		if (!directory)
+		{
+			throw new BadRequestException('Invalid file path');
+		}
+
+		const fileName = storagePath.slice(directory.length);
+
+		if (!fileName || fileName !== basename(storagePath) || fileName === '.' || fileName === '..')
+		{
+			throw new BadRequestException('Invalid filename');
+		}
+
+		const filename = basename(storagePath);
+
+		return join(process.cwd(), 'uploads', directory.replace(/^\/uploads\//, '').replace(/\/$/, ''), filename);
+	}
+
+
+
+	async removeStoredFile(storagePath: string) {
+		try {
+			const filePath = this.getFullPath(storagePath);
+			await this.removeFile(filePath);
+		} catch (error) {
+			console.error('Could not delete the stored file:', error);
+		}
+	}
+
+
+
+	async updatePost(postId: string, requesterId: string, updatedData: UpdatePostDto)
+	{
+		const MAX_FILE_PER_POST = 5;
+
+
+		const post = await this.prisma.post.findUnique({
+		where: { id: postId },
+		select: {
+				id: true,
+				authorId: true,
+			},
+		});
+
+		if (!post) {
+			throw new NotFoundException('Post not found');
 		}
 
 		if (post.authorId !== requesterId)
@@ -538,18 +625,159 @@ export class PostsService {
 			throw new ForbiddenException('You cannot update this post');
 		}
 
-		const updated =  await this.prisma.post.update({
-			where : {id : postId},
-			data : {
-				content : updatedData.content,
+		if (updatedData.tripId !== undefined)
+		{
+			throw new BadRequestException(
+				'You cannot change the trip of an existing post',
+			);
+		}
+
+
+		if (updatedData.content !== undefined && (typeof updatedData.content !== 'string' || !updatedData.content.trim()))
+		{
+			throw new BadRequestException('Post content cannot be empty');
+		}
+
+
+		const fileIds = updatedData.fileIds ?? [];
+		const removeFileIds = updatedData.removeFileIds ?? [];
+
+
+		if (new Set(fileIds).size !== fileIds.length || new Set(removeFileIds).size !== removeFileIds.length)
+		{
+			throw new BadRequestException('Duplicate file IDs are not allowed');
+		}
+
+		//an attachment cannot be both added and removed.
+		if (fileIds.some((id) => removeFileIds.includes(id)))
+		{
+			throw new BadRequestException('The same file cannot be added and removed',);
+		}
+
+		const	hasContentUpdate = updatedData.content !== undefined;
+		const	hasNewFiles = fileIds.length > 0;
+		const	hasRemovedFiles = removeFileIds.length > 0;
+
+		if (!hasContentUpdate && !hasNewFiles && !hasRemovedFiles)
+		{
+			throw new BadRequestException('No changes provided');
+		}
+
+
+		const result = await this.prisma.$transaction(async (tx) => {
+
+
+		const existingFiles = await tx.file.findMany({
+			where: {
+				postId,
+				messageId: null,
+			},
+			select: {
+				id: true,
+				storagePath: true,
 			},
 		});
 
-		return ({
-			message : "Post updated successfully",
-			updated,
+
+		const filesToRemove = existingFiles.filter((file) =>
+			removeFileIds.includes(file.id),
+		);
+
+
+		if (filesToRemove.length !== removeFileIds.length) {
+			throw new BadRequestException('One or more files do not belong to this post',);
+		}
+
+
+		const finalFileCount =
+			existingFiles.length - filesToRemove.length + fileIds.length;
+
+		if (finalFileCount > MAX_FILE_PER_POST)
+		{
+			throw new BadRequestException(`A post can have a maximum of ${MAX_FILE_PER_POST} files`,);
+		}
+
+
+		if (hasRemovedFiles)
+		{
+			await tx.file.deleteMany({
+				where: {
+					id: { in: removeFileIds },
+					postId,
+					messageId: null,
+				},
+			});
+		}
+
+
+		if (hasNewFiles) {
+			const attachedFiles = await tx.file.updateMany({
+				where: {
+					id: { in: fileIds },
+					uploaderId: requesterId,
+					postId: null,
+					messageId: null,
+				},
+				data: {
+					postId,
+				},
+			});
+
+			if (attachedFiles.count !== fileIds.length)
+			{
+				throw new BadRequestException('One or more new files are invalid, already attached, or do not belong to you.',);
+			}
+		}
+
+
+		const updated = await tx.post.update({
+			where: { id: postId },
+			data: {
+			...(hasContentUpdate
+				? { content: updatedData.content!.trim() }
+				: {}),
+			},
+			include: {
+				author: {
+					include: {
+					profile: {
+						select: {
+						userName: true,
+						avatarUrl: true,
+						},
+					},
+					},
+				},
+				trip: true,
+				files: {
+					select: {
+						id: true,
+						originalName: true,
+						mimeType: true,
+						fileSize: true,
+						category: true,
+						createdAt: true,
+					},
+				},
+			},
 		});
-	}
+
+		return {
+				updated,
+				filesToRemove,
+			};
+		});
+
+
+		for (const file of result.filesToRemove) {
+			await this.removeStoredFile(file.storagePath);
+		}
+
+		return {
+			message: 'Post updated successfully',
+			updated: result.updated,
+		};
+}
 
 
 	async removePost(postId : string, requesterId : string)
@@ -566,8 +794,10 @@ export class PostsService {
 				trip : {
 					select : { creatorId : true},
 				},
-				community : {
-					select : { creatorId : true},
+				files : {
+					select : {
+						storagePath : true,
+					},
 				},
 			},
 		});
@@ -581,14 +811,16 @@ export class PostsService {
 
 		const isTripCreator = post.trip?.creatorId === requesterId;
 
-		const isCommunityCreator = post.community?.creatorId === requesterId;
 
-		if (!isAuthor && !isTripCreator && !isCommunityCreator)
+		if (!isAuthor && !isTripCreator)
 		{
 			throw new ForbiddenException('You cannot remove this post');
 		}
 
-		await this.prisma.post.delete({where : {id : postId}});
+		for (const file of post.files) {
+			await this.removeStoredFile(file.storagePath);
+		}
+
 		return ({
 			message : "Post removed successfully",
 		});

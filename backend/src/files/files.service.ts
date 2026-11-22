@@ -309,4 +309,49 @@ export class FilesService {
 		return file;
 	}
 
+
+
+	async removePostFile(postId : string, fileId : string , requesterId : string)
+	{
+		const post = await this.prisma.post.findUnique({
+			where : {id : postId},
+			select : {author : true},
+		});
+
+		if (!post)
+		{
+			throw new NotFoundException('Post not found');
+		}
+		
+		const file = await this.prisma.file.findFirst(
+		{
+			where : {
+				id : fileId,
+				uploaderId : requesterId,
+				postId : postId,
+				messageId : null,
+			},
+		});
+
+
+		if (!file)
+		{
+			throw new NotFoundException('File not Found');
+		}
+
+		const filePath = this.getFullPath(file.storagePath);
+		await this.prisma.file.delete({where : {id : fileId}});
+		try {
+			await this.removeFile(filePath);
+		}
+		catch(error)
+		{
+			console.error('Could not delete the old file: ', error);
+		}
+
+		return ({
+			message : 'post file removed successfully',
+		});
+	}
+
 }
