@@ -68,15 +68,19 @@ export class FriendsGateway {
     }
 
     @SubscribeMessage("decline_req")
-    async handleDeclineReq(@ConnectedSocket() client:Socket,@MessageBody() payload:payloadReq)
+    async handleDeclineReq(@ConnectedSocket() client:Socket,@MessageBody() friendshipid:string)
     {
       try
       {
-        const senderId = client.data.userId
-        if(!senderId)
+        const me = client.data.userId
+        if(!me)
         {
           return{ok:false, error:'Unauthorized'}
         }
+
+        await this.friendservice.declineRequest(me,friendshipid)
+
+        this.server.to(`user:${me}`).emit('req_declined',friendshipid)
 
         
       }
