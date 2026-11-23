@@ -313,7 +313,7 @@ export class PostsService {
 		}));
 	}
 
-	async getPostsOfUser(userId: string)
+	async getPostsOfUser(userId: string, requesterId : string)
 	{
 		//check if the user exist
 		const user = await this.prisma.user.findUnique(
@@ -327,7 +327,7 @@ export class PostsService {
 			throw new NotFoundException('User not Found');
 		}
 
-		return this.prisma.post.findMany({
+		const posts =  await this.prisma.post.findMany({
 			where : {
 				authorId : userId,
 				tripId : null,
@@ -340,12 +340,32 @@ export class PostsService {
 					},
 				},
 				files : true,
-				_count : {
-					select : { likes : true, comments : true},
+				likes: {
+				where: {
+					userId: requesterId,
+				},
+				select: {
+					userId: true,
 				},
 			},
-			orderBy : {createdAt : 'desc'},
+
+			_count: {
+				select: {
+					likes: true,
+					comments: true,
+				},
+			},
+		},
+
+			orderBy: {
+				createdAt: 'desc',
+			},
 		});
+
+	return posts.map(({ likes, ...post }) => ({
+		...post,
+		likedByMe: likes.length > 0,
+		}));
 	}
 
 	async getPostsOfUserInTrip(tripId : string, userId : string, requesterId : string)
@@ -825,4 +845,49 @@ export class PostsService {
 			message : "Post removed successfully",
 		});
 	}
+
+
+
+	async getFeedPosts(requesterId : string)
+	{
+		const posts =  await this.prisma.post.findMany(
+		{
+			where : {
+				trip : null,
+			},
+			include : {
+				author :{
+					include : {
+						profile : true,
+					},
+				},
+				files : true,
+				likes: {
+				where: {
+					userId: requesterId,
+				},
+				select: {
+					userId: true,
+				},
+			},
+
+			_count: {
+				select: {
+					likes: true,
+					comments: true,
+				},
+			},
+		},
+
+		orderBy: {
+			createdAt: 'desc',
+		},
+	});
+
+		return posts.map(({ likes, ...post }) => ({
+			...post,
+			likedByMe: likes.length > 0,
+		}));
+	}
+
 }

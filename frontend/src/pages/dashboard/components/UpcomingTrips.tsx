@@ -1,44 +1,14 @@
 import { ArrowUpRight, Compass } from "lucide-react";
 import { Link } from "react-router-dom";
 import TripPreviewCard from "./TripPreviewCard";
-<<<<<<< HEAD
-import type { TripPreview } from "../data/trips";
 import CreateButton from "@/components/ui/CreationButton";
-=======
 import type { TripPreview } from "../DashboardPage";
->>>>>>> feature/auth
 
 type UpcomingTripsProps = {
     trips: TripPreview[];
 };
 
-<<<<<<< HEAD
-export default function UpcomingTrips({trips, currentUserId} : UpcomingTripsProps) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const upcomingTrips = trips.filter((trip) => {
-        const startDate = new Date(`${trip.startDate}T00:00:00`);
-
-        const isCreator = trip.creatorId === currentUserId;
-
-        const isParticipant = trip.participants.some(
-            (participant) => participant.userId === currentUserId &&
-                                participant.status === "ACCEPTED"
-        );
-
-        return (
-            (isCreator || isParticipant) &&
-            trip.status === "PLANNED" &&
-            startDate >= today
-        );
-    }).sort((a, b) =>
-        new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
-    ).slice(0, 3);
-
-=======
 export default function UpcomingTrips({trips} : UpcomingTripsProps) {
->>>>>>> feature/auth
     return (
         <section className="rounded-2xl border border-white/10 bg-[#171C1A] p-5 mt-4">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -60,7 +30,7 @@ export default function UpcomingTrips({trips} : UpcomingTripsProps) {
             {trips.length > 0 ? (
                 <div className="space-y-3">
                     {trips.map((trip) => (
-                        <TripPreviewCard trip={trip} 
+                        <TripPreviewCard trip={trip}
                             key={trip.id}
                         />
                     ))}

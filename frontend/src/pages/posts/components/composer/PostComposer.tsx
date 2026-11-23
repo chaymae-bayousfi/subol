@@ -16,12 +16,14 @@ interface PostComposerProps {
 	context: PostContext;
 	accessToken: string;
 	onPostCreated?: (post: CreatedPost) => void;
+	initiallyExpanded?: boolean;
 }
 
 export default function PostComposer({
 	context,
 	accessToken,
 	onPostCreated,
+	initiallyExpanded = false,
 }: PostComposerProps) {
 	const {
 		content,
@@ -39,7 +41,7 @@ export default function PostComposer({
 	} = usePostComposer({ context, accessToken });
 
 	const [attachmentError, setAttachmentError] = useState<string | null>(null);
-	const [isExpanded, setIsExpanded] = useState(false);
+	const [isExpanded, setIsExpanded] = useState(initiallyExpanded);
 
 
 	async function handleSubmit(){
@@ -69,13 +71,9 @@ export default function PostComposer({
 				<button
 					type="button"
 					onClick={() => setIsExpanded(true)}
-					className="w-full flex items-center justify-between gap-4 rounded-xl border border-[#323534] bg-[#1d201f] p-4 text-left transition hover:bg-[#282b29]"
+					className="w-full flex items-center justify-between gap-4 rounded-full border border-[#323534] bg-[#1d201f] p-4 text-left transition hover:bg-[#282b29]"
 				>
 					<div>
-						<p className="text-sm font-medium text-[#e1e3e1]">
-							Create a post
-						</p>
-
 						<p className="mt-1 text-xs text-[#8c928c]">
 							Share something about this trip...
 						</p>

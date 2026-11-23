@@ -16,6 +16,7 @@ import TripPostsPage from "./pages/trip/pages/TripPostsPage";
 import ProfilePage from "./pages/profile/ProfilePage";
 import UserProfilePage from "./pages/profile/UserProfilePage";
 import SettingsPage from "./pages/settings/SettingsPage";
+import FeedPage from "./pages/posts/feed/FeedPage";
 
 function App() {
   return (
@@ -40,6 +41,7 @@ function App() {
             <Route path="/chat" element={<ChatPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/users/:userId" element={<UserProfilePage />} />
+            <Route path="/feed" element={<FeedPage />} />
           </Route>
         </Route>
 

@@ -2,12 +2,13 @@
 import { useCallback, useEffect, useState } from "react";
 import PostCard from "./PostCard";
 import {
+	getFeedPosts,
 	getPersonalPosts,
 	getTripPosts,
 } from "../services/post.service";
 import type { Post, PostContext } from "../types/post";
 
-interface PostFeedProps {
+export interface PostFeedProps {
 	context: PostContext;
 	accessToken: string;
 	refreshTrigger? : number;
@@ -27,7 +28,7 @@ export default function PostFeed({
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 
-	const contextId = context.type === "personal" ? "" : context.id;
+	const contextId = context.type === "trip" ? context.id : "";
 
 
 	const loadPosts = useCallback(async () => {
@@ -39,8 +40,12 @@ export default function PostFeed({
 
 			if (context.type === "personal") {
 				result = await getPersonalPosts(accessToken);
-			} else {
+			} else if (context.type === "trip")
+				{
 				result = await getTripPosts(context.id, accessToken);
+			}
+			else {
+				result = await getFeedPosts(accessToken);
 			}
 
 			setPosts(result);
@@ -56,7 +61,7 @@ export default function PostFeed({
 
 		loadPosts();
 
-	}, [loadPosts, context.type, context.type === "personal" ? "" : context.id, accessToken, refreshTrigger]);
+	}, [loadPosts, context.type, context.type === "trip" ? context.id : "", accessToken, refreshTrigger]);
 
 	if (loading) {
 		return (
@@ -68,8 +73,7 @@ export default function PostFeed({
 
 	if (error) {
 		return (
-				<p className="py-8 text
-				-center text-[#ffb68c]">
+				<p className="py-8 text-center text-[#ffb68c]">
 				{error}
 				</p>
 		);

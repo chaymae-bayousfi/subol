@@ -4,6 +4,8 @@ import { useAuth } from "@/context/useAuth";
 import EditProfileDialog from "./components/EditProfileDialog";
 import { Link } from "react-router-dom";
 import { Pencil, Plus, Settings } from "lucide-react";
+import ProfilePosts from "./ProfilePosts";
+import PostComposer from "../posts/components/composer/PostComposer";
 
 export type ProfileData = {
     firstName: string;
@@ -23,7 +25,7 @@ export type ProfileStats = {
 
 
 export default function ProfilePage(){
-    const {accessToken}=useAuth();
+    const {accessToken, user}=useAuth();
 
     const [profile, setProfile]=useState<ProfileData>({
         firstName: "",
@@ -42,6 +44,8 @@ export default function ProfilePage(){
     });
 
     const [isEditOpen, setIsEditOpen] = useState(false);
+    const [isComposing, setIsComposing] = useState(false);
+     const [refreshTrigger, setRefreshTrigger] = useState(0);
 
     useEffect(()=>{
         if(!accessToken)
@@ -95,10 +99,10 @@ export default function ProfilePage(){
                         signal: controller.signal,
                     }
                 );
-    
+
                 if(!response.ok)
                     throw new Error("faild to fetch profile data");
-    
+
                 const data: ProfileData = await response.json();
                 setProfile(data);
             } catch(error){
@@ -113,9 +117,53 @@ export default function ProfilePage(){
     }, [accessToken]);
 
 
+
+
+	if (!accessToken || !user?.id) {
+        return <p className="p-8 text-center text-[#ffb68c]">Please log in to view the feed.</p>;
+    }
+
+    if (isComposing) {
+        return (
+            <main className="min-h-screen w-full bg-[#0c0f0e] text-[#e1e3e1]">
+
+            <div className="px-6 py-8">
+                <button
+                type="button"
+                onClick={() => setIsComposing(false)}
+                className="text-sm text-[#8c928c] hover:text-[#accfb6]"
+                >
+                ← Back to profile
+                </button>
+            </div>
+
+            <div className="mx-auto w-full max-w-6xl px-6 pb-8">
+
+                <h1 className="mb-2 text-2xl font-semibold">
+                Create a post
+                </h1>
+
+                <p className="mb-8 text-sm text-[#8c928c]">
+                Share a moment from your journey with the community.
+                </p>
+
+                <PostComposer
+                    context={{ type: "personal" }}
+                    accessToken={accessToken}
+                    initiallyExpanded={true}
+                    onPostCreated={() => {
+                        setRefreshTrigger((previous) => previous + 1);
+                        setIsComposing(false);
+                }}
+                />
+
+            </div>
+            </main>
+        );
+    }
     return (
         <div className="w-full">
-            <ProfileHeader 
+            <ProfileHeader
                 profile={profile}
                 stats={stats}
                 isOnline={false}
@@ -130,13 +178,14 @@ export default function ProfilePage(){
                             Edit Profile
                         </button>
 
-                        <Link
-                            to="/postes/create"
+                         <button
+                            type="button"
+                            onClick={() => setIsComposing(true)}
                             className="inline-flex items-center gap-2 rounded-xl bg-[#A8CBB4] px-4 py-3 text-sm font-semibold text-[#193526] transition hover:bg-[#C1DCC8]"
-                        >
+                            >
                             <Plus size={18} />
                             Create Post
-                        </Link>
+                        </button>
 
                         <Link
                             to="/settings"
@@ -148,26 +197,28 @@ export default function ProfilePage(){
                     </div>
                 }
             />
-            <EditProfileDialog 
-                open={isEditOpen} 
+            <EditProfileDialog
+                open={isEditOpen}
                 onClose={()=> setIsEditOpen(false)}
                 profile={profile}
                 onProfileUpdated={(updatedProfile) => {
                     setProfile(updatedProfile);
-                }} 
+                }}
             />
             <section className="px-4 py-8 md:px-8">
                 <div className="flex items-center justify-between">
                     <h2 className="text-xl font-semibold text-white">
                         Posts
                     </h2>
+                    <ProfilePosts
+                        accessToken={accessToken}
+                        userId={user.id}
+                       profile={profile}
+                       setIsComposing={setIsComposing}
+                       refreshTrigger={refreshTrigger}
+                    />
                 </div>
 
-                <div className="mt-6 rounded-2xl border border-white/10 bg-[#202523] p-10 text-center">
-                    <p className="text-sm text-white/60">
-                        No Public post to desplay yet
-                    </p>
-                </div>
             </section>
         </div>
     )

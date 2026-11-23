@@ -27,7 +27,7 @@ export default function TripPostsPage() {
 
 	return (
 		<div className="min-h-screen bg-[#0c0f0e] text-[#e1e3e1]">
-			<div className="mx-auto max-w-4xl px-4 py-8">
+			 <div className="px-6 py-8">
 
 				<Link
 					to={`/trips/${id}`}
@@ -36,6 +36,10 @@ export default function TripPostsPage() {
 					<ArrowLeft size={16} />
 					Back to trip overview
 				</Link>
+
+			</div>
+			<div className="mx-auto w-full max-w-6xl px-6 pb-8">
+
 
 				<div className="mb-8">
 					<h1 className="text-3xl font-serif">

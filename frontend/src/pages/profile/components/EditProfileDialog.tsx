@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import type { ProfileData } from "../ProfilePage";
 import { Camera, Check, UserRound, X } from "lucide-react";
 import { useAuth } from "@/context/useAuth";
+import axios from "axios";
 type EditProfileDialogProps = {
     open: boolean,
     onClose: () => void,
@@ -26,8 +27,10 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
     const [removeAvatar, setRemoveAvatar] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [saveErroe, setSaveError] = useState("");
+    const [uploadProgress, setUploadProgress] = useState(0);
 
-    const currentAvatar = profile.avatarUrl 
+
+    const currentAvatar = profile.avatarUrl
         ? profile.avatarUrl.startsWith("http")
             ? profile.avatarUrl
             : `http://localhost:3000${profile.avatarUrl}`
@@ -103,7 +106,7 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
             if(!accessToken)
                 return;
 
-            const response = await fetch("http://localhost:3000/profile/me", 
+            const response = await fetch("http://localhost:3000/profile/me",
             {
                 method: "PATCH",
                 headers: {
@@ -124,27 +127,32 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
 
             let updatedProfile: ProfileData = await response.json();
 
-            if(avatarFile) {
+            if (avatarFile) {
                 const formData = new FormData();
                 formData.append("file", avatarFile);
-                const avatarResponse = await fetch("http://localhost:3000/profile/me/avatar",
+
+                const response = await axios.post(
+                    "http://localhost:3000/profile/me/avatar",
+                    formData,
                     {
-                        method: "POST",
                         headers: {
-                            Authorization: `Bearer ${accessToken}`
+                            Authorization: `Bearer ${accessToken}`,
                         },
-                        body: formData,
+                        onUploadProgress: (progressEvent) => {
+                            if (progressEvent.total) {
+                                const percentage = Math.round(
+                                    (progressEvent.loaded * 100) / progressEvent.total
+                                );
+
+                                setUploadProgress(percentage);
+                            }
+                        },
                     }
                 );
-                if(!avatarResponse.ok)
-                    throw new Error("Failed to upload profile photo.");
 
-                const avatarResult = await avatarResponse.json();
+                const avatarResult = response.data;
 
-                updatedProfile = {
-                    ...updatedProfile,
-                    avatarUrl: avatarResult.updateAvatar.avatarUrl,
-                };
+                updatedProfile.avatarUrl = avatarResult.updateAvatar.avatarUrl;
             }
             else if(removeAvatar && profile.avatarUrl) {
                 const deleteResponse = await fetch("http://localhost:3000/profile/me/avatar",
@@ -192,7 +200,7 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
                         </div>
 
                         <p className="mt-1 text-sm text-white/45">
-                           Update your personal details, public bio, and profile photo. 
+                           Update your personal details, public bio, and profile photo.
                         </p>
                     </div>
 
@@ -231,7 +239,7 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
                         </button>
                     </div>
 
-                    <input 
+                    <input
                         ref={fileInputRef}
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
@@ -314,7 +322,7 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
                                 <label htmlFor="edit-bio" className="mb-2 block text-sm text-white/70">
                                     Bio
                                 </label>
-                                
+
                                 <span className="text-sm text-white/40">
                                     {form.bio.length}/200 characters
                                 </span>
@@ -354,6 +362,11 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
                         <Check size={17} />
                         {isSaving ? "Saving..." : "Save Changes"}
                     </button>
+                    {avatarFile && uploadProgress > 0 && uploadProgress < 100 && (
+                        <p className="text-sm text-[#accfb6]">
+                            Uploading avatar: {uploadProgress}%
+                        </p>
+                    )}
                 </div>
             </div>
         </div>

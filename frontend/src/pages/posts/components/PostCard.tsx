@@ -8,6 +8,9 @@ import { MessageCircle , Pencil, MoreVertical, Trash2} from "lucide-react";
 import PostComments from "./PostComments/PostComment";
 import EditPostForm from "./EditPostForm";
 import  ConfirmDeleteModal from "../../../components/ui/DeleteConfirm";
+
+const API_URL = "http://localhost:3000";
+
 interface PostCardProps{
 	post: Post;
 	accessToken : string;
@@ -120,7 +123,7 @@ export default function PostCard({
 					<div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-[#323534]">
 						{post.author.profile?.avatarUrl ? (
 							<img
-								src={post.author.profile.avatarUrl}
+								src={`${API_URL}${post.author.profile.avatarUrl}`}
 								alt={`${post.author.profile.userName}'s avatar`}
 								className="h-full w-full object-cover"
 							/>

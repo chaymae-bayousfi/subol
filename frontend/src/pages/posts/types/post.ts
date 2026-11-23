@@ -2,7 +2,7 @@
 export type PostContext =
 | { type: "personal" }
 | { type: "trip"; id: string }
-| { type: "community"; id: string };
+| { type: "feed"};
 
 export interface CreatePostData {
 	content: string;

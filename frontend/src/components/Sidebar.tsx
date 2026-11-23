@@ -1,4 +1,4 @@
-import {Map, Compass, LayoutDashboard, MessageCircle, Settings, ShieldCheck, Users, CircleUserRound, Bell, LogOut } from "lucide-react";
+import {Map, Compass, LayoutDashboard, MessageCircle, Settings, ShieldCheck, Users, CircleUserRound, Bell, LogOut , HomeIcon} from "lucide-react";
 import Logo from "./logo";
 import { NavLink } from "react-router-dom";
 
@@ -8,6 +8,7 @@ import { useAuth } from "@/context/useAuth";
 
 
 const navigationItems = [
+    {label: "Home", path: "/feed", icon : HomeIcon},
     { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
     { label: "Trips", path: "/trips", icon: Map },
     { label: "Explore", path: "/explore", icon: Compass },
@@ -17,6 +18,7 @@ const navigationItems = [
     { label: "Safety", path: "/safety", icon: ShieldCheck },
     { label: "Profile", path: "/profile", icon: CircleUserRound },
     { label: "Settings", path: "/settings", icon: Settings },
+
 ];
 
 export default function Sidebar() {

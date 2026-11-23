@@ -306,3 +306,47 @@ export async function deletePost(postId : string, accessToken: string,)
 		}
 		return result;
 }
+
+
+export async function getFeedPosts(accessToken: string): Promise<Post[]> {
+
+	const response = await fetch(`${API_URL}/posts`,
+		{
+			method: "GET",
+			headers: {
+				Authorization: `Bearer ${accessToken}`,
+			},
+		}
+	);
+
+	const result = await response.json();
+
+	if (!response.ok)
+	{
+		throw new Error(
+			result.message || "Could not retrieve feed posts.");
+	}
+
+	return result;
+}
+
+
+export async function getUserPosts(userId: string, accessToken: string): Promise<Post[]>
+{
+	const response = await fetch(`${API_URL}/posts/user/${userId}`,
+		{
+			method: "GET",
+			headers: {
+			Authorization: `Bearer ${accessToken}`,
+			},
+		}
+	);
+
+	const result = await response.json();
+
+	if (!response.ok) {
+		throw new Error(result.message || "Could not retrieve user posts.");
+	}
+
+	return result;
+}
