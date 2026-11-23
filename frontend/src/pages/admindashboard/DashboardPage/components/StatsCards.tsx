@@ -16,7 +16,7 @@ export default function StatsCards() {
         TotalTrips: 0,
     });
     useEffect(() => {
-        fetch("http://localhost:3000/admin/cardstats/getstats")
+        fetch("http://localhost:3000/admin/users/getstats")
         .then(res => {
             if (!res.ok) throw new Error("Failed to fetch stats");
             return res.json();
@@ -57,7 +57,6 @@ export default function StatsCards() {
             iconBg: "bg-[#103A27]/40",
         },
     ];
-
     return (
         <section className="py-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 ">
             {cards.map((card)=>{
@@ -65,12 +64,11 @@ export default function StatsCards() {
 
                 return (
                     <div key={card.title}
-                        className="flex items-center gap-4 rounded-xl overflow-hidden border border-white/5 bg-[#1D2220] p-5 transition-all duration-300 ease-out hover:-translate-y-1  hover:border-emerald-900"
-                    >
+                        className="flex items-center gap-4 rounded-xl overflow-hidden border border-white/5 bg-[#1D2220] 
+                        p-5 transition-all duration-300 ease-out hover:-translate-y-1  hover:border-emerald-900">
                         <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg ${card.iconBg}`}>
                             <Icon size={23} className={card.iconColor}/>
                         </div>
-
                         <div>
                             <p className="font-serif text-3xl text-white">
                                 {card.value}

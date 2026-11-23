@@ -37,12 +37,6 @@ async function main() {
 
   console.log('Starting database seed...');
 
-  // --------------------------------------------------
-
-  // 1. USER ROLE
-
-  // --------------------------------------------------
-
   const userRole = await prisma.role.upsert({
 
     where: { name: 'USER' },
@@ -184,7 +178,6 @@ async function main() {
   // --------------------------------------------------
 
   // 3. DESTINATIONS
-
   // --------------------------------------------------
 
   const destinationsData = [

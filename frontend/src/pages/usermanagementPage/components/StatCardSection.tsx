@@ -19,7 +19,7 @@ export default function StatCards(){
             ActiveUsers: 0,
         });
         useEffect(() => {
-            fetch("http://localhost:3000/admin/cardstats/usermanagementstats")
+            fetch("http://localhost:3000/admin/users/usermanagementstats")
             .then(res => {
                 if (!res.ok) throw new Error("Failed to fetch stats");
                 return res.json();

@@ -1,11 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { promise } from 'effect/Effect';
 
 @Injectable()
-export class CardstatsService {
-    constructor(private prisma: PrismaService) {}
+export class UsersService {
 
+    constructor(private prisma: PrismaService) {}
+    
+    //should only get users and reports reddi lbal
     async getstats(){
         const [users, destinations, trips] = await Promise.all([
             this.prisma.user.count(),
@@ -20,11 +21,14 @@ export class CardstatsService {
             TotalTrips: trips,
         };
     }
+
     async userManagementstats(){
         const sevenDaysAgo = new Date();
         sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7 + 1);
         const [users, activeusers, newusers, adminusers] = await Promise.all([
-            this.prisma.user.count(),
+            this.prisma.user.count({
+                where:{role:{name: 'USER'}}
+            }),
             this.prisma.user.count({
             where: { isActive: true },
             }),
@@ -32,7 +36,7 @@ export class CardstatsService {
                 where:{ createdAt:{gte : sevenDaysAgo}}
             }),
             this.prisma.user.count({
-                where: {role:{name: 'Admin'}}
+                where: {role:{name:'ADMIN'}}
             }),
         ]);
         return{
@@ -42,17 +46,22 @@ export class CardstatsService {
             TotalAdminUsers: adminusers,
         };
     }
-    // async profilecontent(){
-    //     return await this.prisma.user.findMany({
-    //         select:{
-    //             id: true,
-    //             email:true,
-    //             role: true,
-    //             createdAt: true,
-    //         },
-    //         orderBy:{
-    //             createdAt: 'desc'
-    //         },
-    //     });
-    // }
+
+    async profilecontent(){
+        return await this.prisma.user.findMany({
+            select:{
+                id: true,
+                email:true,
+                role: {
+                   select: {
+                        name: true,
+                   },
+                },
+                createdAt: true,
+            },
+            orderBy:{
+                createdAt: 'desc'
+            },
+        });
+    }
 }
