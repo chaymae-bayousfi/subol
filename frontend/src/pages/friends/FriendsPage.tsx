@@ -124,9 +124,9 @@ export default function FriendsPage(){
          setRequests((prev) => [...prev, newRequest]);
        }
 
-       const handleAcceptReq = (newFriend: Friend,senderId: string) =>{
-        setRequests((prev) => prev.filter((s) => s.fromUserId !== senderId))
-        setFriends((prev) => [...prev,newFriend])
+       const handleAcceptReq = (data:{friendshipId:string,newFriend:Friend}) =>{
+        setRequests((prev) => prev.filter((s) => s.friendshipId !== data.friendshipId))
+        setFriends((prev) => [...prev,data.newFriend])
        }
 
        const handleReqAccepted = (newFriend: Friend) =>{
@@ -149,7 +149,8 @@ export default function FriendsPage(){
         socket.off("request_received", handleRequestReceived);
         socket.off("friend_added", handleAcceptReq);
         socket.off("reqest_accepted", handleReqAccepted);
-      };
+
+      }
   }, [socket]);
 
 
@@ -162,7 +163,7 @@ export default function FriendsPage(){
       try {
         const response = await socket
         .timeout(5000)
-        .emitWithAck("request_friendship", {receiverId : userId});
+        .emitWithAck("request_friendship", userId);
 
         if (!response.ok) {
           console.error("Failed to send a request:", response.error);
@@ -174,13 +175,13 @@ export default function FriendsPage(){
       }
   }
 
-  async function handleAccept(userId: string) {
+  async function handleAccept(friendshipId: string) {
     if (!socket || !socket.connected) return;
 
     try {
       const response = await socket
         .timeout(5000)
-        .emitWithAck("request_friendship", {receiverId : userId});
+        .emitWithAck("accept_req", friendshipId);
 
         if (!response.ok) {
           console.error("Failed to accept a request:", response.error);

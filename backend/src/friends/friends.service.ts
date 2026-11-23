@@ -130,13 +130,18 @@ export class FriendsService {
       }
     })
 
+    if (!fs.sender.profile)
+    {
+        throw new NotFoundException("User profile not found");
+    }
+
     return {
         friendshipId: fs.id,
         fromUserId: fs.senderId,
-        userName: fs.sender.profile?.userName ?? "",
-        firstName: fs.sender.profile?.firstName ?? null,
-        lastName: fs.sender.profile?.lastName ?? null,
-        avatarUrl: fs.sender.profile?.avatarUrl ?? null,
+        userName: fs.sender.profile?.userName,
+        firstName: fs.sender.profile?.firstName,
+        lastName: fs.sender.profile?.lastName,
+        avatarUrl: fs.sender.profile?.avatarUrl,
         createdAt: fs.createdAt.toISOString()
       }
     }
@@ -180,8 +185,37 @@ export class FriendsService {
           }
       }
       })
-      //i have to add notifications things here also
-      return updated
+
+      if (!updated.sender.profile || !updated.receiver.profile)
+      {
+        throw new NotFoundException("User profile not found");
+      }
+        const sender = {
+            friendshipId: updated.id,
+            userId: updated.sender.id,
+            userName: updated.sender.profile.userName,
+            firstName: updated.sender.profile.firstName,
+            lastName: updated.sender.profile.lastName,
+            avatarUrl: updated.sender.profile.avatarUrl,
+            isOnline: this.presence.isOnline(updated.sender.id)
+        };
+        const receiver = {
+            friendshipId: updated.id,
+            userId: updated.receiver.id,
+            userName: updated.receiver.profile.userName,
+            firstName: updated.receiver.profile.firstName,
+            lastName: updated.receiver.profile.lastName,
+            avatarUrl: updated.receiver.profile.avatarUrl,
+            isOnline: this.presence.isOnline(updated.receiver.id)
+        };
+
+        // Notifications will be added here later
+
+        return {
+            friendshipId: updated.id,
+            sender,
+            receiver
+        };
     }
 
     async declineRequest(me:string,friendshipId:string){

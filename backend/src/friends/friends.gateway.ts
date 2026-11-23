@@ -1,7 +1,7 @@
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway,WebSocketServer } from '@nestjs/websockets';
 import { FriendsService } from './friends.service';
 import { Server,Socket} from 'socket.io';
-import { update } from 'effect/MutableRef';
+
 
 
 
@@ -19,7 +19,7 @@ export class FriendsGateway {
     server:Server
   
     @SubscribeMessage("request_friendship")
-    async handleRequest(@ConnectedSocket() client:Socket,@MessageBody() payload:payloadReq)
+    async handleRequest(@ConnectedSocket() client:Socket,@MessageBody() receiverId:string)
     {
       try
       {
@@ -28,9 +28,9 @@ export class FriendsGateway {
         {
           return{ok:false, error:'Unauthorized'}
         }
-        const newRequest = await this.friendservice.sendRequest(senderId,payload.receiverId)
-        this.server.to(`user:${payload.receiverId}`).emit('request_received',newRequest)
-        this.server.to(`user:${senderId}`).emit('request_sent',{receiverId:payload.receiverId})
+        const newRequest = await this.friendservice.sendRequest(senderId,receiverId)
+        this.server.to(`user:${receiverId}`).emit('request_received',newRequest)
+        this.server.to(`user:${senderId}`).emit('request_sent',{receiverId:receiverId})
 
       }
       catch(error)
@@ -42,19 +42,21 @@ export class FriendsGateway {
     }
 
     @SubscribeMessage("accept_req")
-    async handleAcceptReq(@ConnectedSocket() client:Socket,@MessageBody() payload:payloadReq)
+    async handleAcceptReq(@ConnectedSocket() client:Socket,@MessageBody() friendshipid:string)
     {
       try
       {
-        const senderId = client.data.userId
-        if(!senderId)
+        const me = client.data.userId
+        if(!me)
         {
           return{ok:false, error:'Unauthorized'}
         }
 
-        const fs = await this.friendservice.acceptRequest(senderId,payload.receiverId)
-        this.server.to(`user:${payload.receiverId}`).emit('friend_added',{fs,senderId})
-        this.server.to(`user:${senderId}`).emit('reqest_accepted',{fs})
+        const fs = await this.friendservice.acceptRequest(me,friendshipid)
+        
+
+        this.server.to(`user:${fs.sender.userId}`).emit('reqest_accepted',fs.receiver)
+        this.server.to(`user:${me}`).emit('friend_added',{friendshipId:fs.friendshipId,newFriend:fs.sender})
 
       }
       catch(error)
