@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Delete, Param } from '@nestjs/common';
 import { UsersService } from './users.service';
 
 @Controller('admin/users')
@@ -18,5 +18,10 @@ export class UsersController {
     @Get('profilecontent')//add admin guard
     profilecontent(){
         return this.usersService.profilecontent();
+    }
+
+    @Delete(':id') 
+    removeUser(@Param('id') id: string) {
+        return this.usersService.removeUser(id);
     }
 }

@@ -1,12 +1,15 @@
 import { Crown, Eye, Mail, CalendarDays, UserRound, Trash2 } from "lucide-react";
 import { LiaUserEditSolid } from "react-icons/lia";
+import { useState } from "react";
+import DeleteConfirm from "./deleteconfirm"
 export interface User {
-  id: number;
+  id: string;
   email: string;
-  roleId: number;
+  role: {
+    name: string;
+  };
   createdAt: string;
   name?: string;
-  username?: string;
   avatar?: string;
 }
 
@@ -14,12 +17,12 @@ interface Props {
   user: User;
   onProfile?: (user: User) => void;
   onEdit?: (user: User) => void;
-  onDelete?: (user: User) => void;
 }
 
-export default function UserProfileCard({ user, onProfile, onEdit, onDelete }: Props) {
-  const admin = user.roleId === 1;
-  const roleLabel = admin ? "ADMIN" : "USER";
+export default function UserProfileCard({ user, onProfile, onEdit }: Props) {
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const admin = user.role.name === "ADMIN";
+  const roleLabel = user.role.name;
   const displayName = user.name || user.email.split("@")[0];
   const buttonStyle = "flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/5 px-2 py-2 text-sm text-white hover:bg-white/10";
   return (
@@ -56,12 +59,35 @@ export default function UserProfileCard({ user, onProfile, onEdit, onDelete }: P
         <button onClick={() => onEdit?.(user)} className={buttonStyle}>
           <LiaUserEditSolid size={16} /> edit
         </button>
-        <button
-          disabled={admin}
-          onClick={() => onDelete?.(user)}
-          className="rounded-lg border border-red-500/30 bg-red-500/10 p-2 text-red-400 hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-40">
-          <Trash2 size={17} />
+        <button disabled={admin}
+            onClick={() => setSelectedUser(user)}
+            className="rounded-lg border border-red-500/30 bg-red-500/10 p-2 text-red-400 hover:bg-red-500/20 
+            disabled:cursor-not-allowed disabled:opacity-40">
+            <Trash2 size={17} />
         </button>
+        {selectedUser && (<DeleteConfirm
+            username={selectedUser.name || selectedUser.email}
+            onCancel={() => setSelectedUser(null)}
+            onConfirm={async () => {
+              try {
+                const response = await fetch(
+                  `http://localhost:3000/admin/users/${selectedUser.id}`,
+                  {
+                    method: "DELETE",
+                  }
+                );
+                if (!response.ok) {
+                  const error = await response.text();
+                  throw new Error(error);
+                }
+                setSelectedUser(null);
+                window.location.reload();
+              } catch (error) {
+                console.error("Error deleting user:", error);
+              }
+            }}
+          />
+        )}
       </div>
     </div>
   );

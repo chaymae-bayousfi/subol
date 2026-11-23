@@ -64,4 +64,15 @@ export class UsersService {
             },
         });
     }
+
+    async removeUser(id: string) {
+      try {
+            return await this.prisma.user.delete({
+            where: { id },
+            });
+        } catch (error) {
+            console.error("DELETE USER ERROR:", error);
+            throw error;
+        }
+    }
 }
