@@ -16,7 +16,7 @@ export default function FriendRequestCard({
 
     const displayName = request.firstName
         ? `${request.firstName} ${request.lastName ?? ""}`.trim()
-        : request.userName;
+        : request.userName ?? "Unknown User";
 
     return (
         <article className="flex items-center gap-3 rounded-xl border border-white/5 bg-[#1B201E] p-3">

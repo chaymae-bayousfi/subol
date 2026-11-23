@@ -104,13 +104,41 @@ export class FriendsService {
           throw new NotFoundException("User not found");
         }
 
-        const fs = await this.prisma.friendship.create({
-        data: { senderId: me, receiverId: receiver, status: "PENDING" },
-        });
+        if (!other) {
+        throw new NotFoundException("User not found");
+    }
 
-        //add notif l3ibat
-        return fs
+    const fs = await this.prisma.friendship.create({
+      data: {
+          senderId: me,
+          receiverId: receiver,
+          status: "PENDING"
+      },
+      include: {
+          sender: {
+              include: {
+                  profile: {
+                      select: {
+                          userName: true,
+                          firstName: true,
+                          lastName: true,
+                          avatarUrl: true
+                      }
+                  }
+              }
+          }
+      }
+    })
 
+    return {
+        friendshipId: fs.id,
+        fromUserId: fs.senderId,
+        userName: fs.sender.profile?.userName ?? "",
+        firstName: fs.sender.profile?.firstName ?? null,
+        lastName: fs.sender.profile?.lastName ?? null,
+        avatarUrl: fs.sender.profile?.avatarUrl ?? null,
+        createdAt: fs.createdAt.toISOString()
+      }
     }
 
     async acceptRequest(me:string,friendshipId:string){
@@ -124,7 +152,33 @@ export class FriendsService {
 
       const updated = await this.prisma.friendship.update({
         where:{id:friendshipId},
-        data:{status:"ACCEPTED"}
+        data:{status:"ACCEPTED"},
+        include: {
+          sender: {
+              include: {
+                  profile: {
+                      select: {
+                          userName: true,
+                          firstName: true,
+                          lastName: true,
+                          avatarUrl: true
+                      }
+                  }
+              }
+          },
+          receiver: {
+              include: {
+                  profile: {
+                      select: {
+                          userName: true,
+                          firstName: true,
+                          lastName: true,
+                          avatarUrl: true
+                      }
+                  }
+              }
+          }
+      }
       })
       //i have to add notifications things here also
       return updated

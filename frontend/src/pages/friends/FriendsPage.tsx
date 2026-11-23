@@ -119,19 +119,36 @@ export default function FriendsPage(){
         setSuggestions((prev) => prev.filter((s) => s.userId !== receiverId));
       }
 
-      // const handleRequestReceived = ({senderId} : {senderId:string}) =>{
-      //   setSuggestions((prev) => prev.filter((s) => s.userId !== senderId));
-      //   //setrequests heeereeeee
-      // }
+       const handleRequestReceived = (newRequest: FriendRequest) =>{
+         setSuggestions((prev) => prev.filter((s) => s.userId !== newRequest.fromUserId));
+         setRequests((prev) => [...prev, newRequest]);
+       }
+
+       const handleAcceptReq = (newFriend: Friend,senderId: string) =>{
+        setRequests((prev) => prev.filter((s) => s.fromUserId !== senderId))
+        setFriends((prev) => [...prev,newFriend])
+       }
+
+       const handleReqAccepted = (newFriend: Friend) =>{
+        setFriends((prev)=>[...prev,newFriend])
+       }
+
 
       socket.on("friend:online", handleFriendOnline);
       socket.on("request_sent",handleRequestSent);
+      socket.on("request_received", handleRequestReceived);
+      socket.on("friend_added", handleAcceptReq);
+      socket.on("reqest_accepted", handleReqAccepted);
       socket.on("friend:offline", handleFriendOffline);
+
 
       return () => {
         socket.off("friend:online", handleFriendOnline);
         socket.off("friend:offline", handleFriendOffline);
         socket.off("request_sent", handleRequestSent);
+        socket.off("request_received", handleRequestReceived);
+        socket.off("friend_added", handleAcceptReq);
+        socket.off("reqest_accepted", handleReqAccepted);
       };
   }, [socket]);
 
@@ -157,21 +174,19 @@ export default function FriendsPage(){
       }
   }
 
-  async function handleAccept(friendshipId: string) {
-    const previous = requests;
-    setRequests((prev) => prev.filter((r) => r.friendshipId !== friendshipId));
+  async function handleAccept(userId: string) {
+    if (!socket || !socket.connected) return;
 
     try {
-      const res = await fetch(`${API_URL}/friends/${friendshipId}/accept`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.message || "Failed to accept request");
-      }
+      const response = await socket
+        .timeout(5000)
+        .emitWithAck("request_friendship", {receiverId : userId});
+
+        if (!response.ok) {
+          console.error("Failed to accept a request:", response.error);
+          return;
+        }
     } catch (err) {
-      setRequests(previous);
       console.error("Failed to accept friend request:", err);
     }
   }
