@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException,ForbiddenException} 
 import { PrismaService } from "../prisma/prisma.service";
 
 
+
 @Injectable()
 export class ChatService{
     constructor(private readonly prisma: PrismaService){}
@@ -211,6 +212,18 @@ export class ChatService{
             totalPages: Math.ceil(total / limit),
             },
         };
+    }
+
+    async assertNotBlocked(me: string, other: string) {
+        const blocked = await this.prisma.block.findFirst({
+            where: {
+            OR: [
+                { blockerId: me, blockedId: other },
+                { blockerId: other, blockedId: me },
+            ],
+            },
+        });
+        if (blocked) throw new ForbiddenException('Unable to send message');
     }
 
     async sendMsg(me: string,conversationId: string,msg:string){

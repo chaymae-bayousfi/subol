@@ -43,6 +43,11 @@ export type Session = Prisma.SessionModel
  */
 export type Friendship = Prisma.FriendshipModel
 /**
+ * Model Block
+ * 
+ */
+export type Block = Prisma.BlockModel
+/**
  * Model Conversation
  * 
  */
