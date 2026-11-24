@@ -1,10 +1,11 @@
-import { UsersRound, MapPinned, Flag, TentTree} from "lucide-react";
+import { UsersRound, MapPinned,  TentTree} from "lucide-react";
 import { useState, useEffect } from "react";
+import { GiHiking } from "react-icons/gi";
 
 type DashboardStats = {
     TotalUsers: number;
     Destinations: number;
-    Reports: number;
+    Activities: number;
     TotalTrips: number;
 };
 
@@ -12,7 +13,7 @@ export default function StatsCards() {
     const [data , setData] = useState<DashboardStats>({
         TotalUsers: 0,
         Destinations: 0,
-        Reports: 0,
+        Activities: 0,
         TotalTrips: 0,
     });
     useEffect(() => {
@@ -43,11 +44,11 @@ export default function StatsCards() {
             iconBg: "bg-[#102B40]/40",
         },
         {
-            title: "Reports",
-            value: data.Reports,
-            icon: Flag,
-            iconColor: "text-[#FF6262]",
-            iconBg: "bg-[#3A211D]/40",
+            title: "Activities",
+            value: data.Activities,
+            icon: GiHiking,
+            iconColor: "text-[#D99777]",
+            iconBg: "bg-[#D637]/20",
         },
         {
             title: "Total Trips",

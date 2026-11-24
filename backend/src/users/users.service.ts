@@ -1,23 +1,22 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-
+import { NotFoundException, InternalServerErrorException } from '@nestjs/common';
 @Injectable()
 export class UsersService {
 
     constructor(private prisma: PrismaService) {}
     
-    //should only get users and reports reddi lbal
     async getstats(){
-        const [users, destinations, trips] = await Promise.all([
+        const [users, destinations, activities, trips] = await Promise.all([
             this.prisma.user.count(),
             this.prisma.destination.count(),
-            // this.prisma.report.count(),
+            this.prisma.activity.count(),
             this.prisma.trip.count(),
         ]);
         return {
             TotalUsers: users,
             Destinations: destinations,
-            Reports: 0,
+            Activities: activities,
             TotalTrips: trips,
         };
     }
@@ -51,6 +50,15 @@ export class UsersService {
         return await this.prisma.user.findMany({
             select:{
                 id: true,
+                profile: {
+                    select: {
+                        id: true,
+                        firstName: true,
+                        lastName: true,
+                        userName: true,
+                        avatarUrl: true,
+                    }
+                },
                 email:true,
                 role: {
                    select: {
@@ -58,6 +66,7 @@ export class UsersService {
                    },
                 },
                 createdAt: true,
+                updatedAt: true,
             },
             orderBy:{
                 createdAt: 'desc'
@@ -65,14 +74,29 @@ export class UsersService {
         });
     }
 
+    
     async removeUser(id: string) {
-      try {
-            return await this.prisma.user.delete({
+        try {
+        const user = await this.prisma.user.findUnique({
             where: { id },
-            });
+        });
+        if (!user) {
+            throw new NotFoundException('User not found');
+        }
+        await this.prisma.user.delete({
+            where: { id },
+        });
+        return {
+            message: 'User deleted successfully',
+        };
         } catch (error) {
-            console.error("DELETE USER ERROR:", error);
+        console.error('DELETE USER ERROR:', error);
+        if (error instanceof NotFoundException) {
             throw error;
+        }
+        throw new InternalServerErrorException(
+            'Failed to delete user',
+        );
         }
     }
 }

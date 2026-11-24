@@ -123,9 +123,6 @@ model User {
 
   createdCommunities   Community[]       @relation("CommunityCreator")
   communityMemberships CommunityMember[]
-
-    reportsSent     Report[] @relation("UserReportsSent")
-  reportsReceived Report[] @relation("UserReportsReceived")
 }
 
 model Profile {
@@ -140,7 +137,7 @@ model Profile {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  user User @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Session {
@@ -492,23 +489,5 @@ model CommunityMember {
 
   @@id([userId, communityId])
   @@index([userId])
-}
-
-model Report {
-  id             String       @id @default(uuid()) @db.Uuid
-  reporterId     String       @db.Uuid
-  reportedUserId String       @db.Uuid
-  type           String       @db.Text
-  reason         String       @db.Text
-  details        String?      @db.Text
-  status         ReportStatus @default(PENDING)
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-
-  reporter     User @relation("UserReportsSent", fields: [reporterId], references: [id], onDelete: Cascade)
-  reportedUser User @relation("UserReportsReceived", fields: [reportedUserId], references: [id], onDelete: Cascade)
-
-  @@index([reporterId])
-  @@index([reportedUserId])
 }
 

@@ -13,7 +13,8 @@ export default function SearchUser() {
             .catch(console.error);
     }, []);
     const filteredUsers = users.filter(user =>
-        `${user.name}  ${user.email}`
+        `${user.profile.userName} ${user.profile.lastName} 
+        ${user.profile.firstName}  ${user.email.split("@")[0]}`
             .toLowerCase()
             .includes(search.toLowerCase()) );
     return (

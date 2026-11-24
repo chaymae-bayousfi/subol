@@ -1,16 +1,25 @@
 import { Crown, Eye, Mail, CalendarDays, UserRound, Trash2 } from "lucide-react";
 import { LiaUserEditSolid } from "react-icons/lia";
 import { useState } from "react";
-import DeleteConfirm from "./deleteconfirm"
+import DeleteConfirm from "./deleteconfirm";
+
+interface profile{
+  id: string;
+  firstName: string;
+  lastName: string;
+  userName: string;
+  avatarUrl: string;
+}
+
 export interface User {
   id: string;
+  profile: profile;
   email: string;
   role: {
     name: string;
   };
   createdAt: string;
-  name?: string;
-  avatar?: string;
+  updatedAt: string;
 }
 
 interface Props {
@@ -23,7 +32,8 @@ export default function UserProfileCard({ user, onProfile, onEdit }: Props) {
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const admin = user.role.name === "ADMIN";
   const roleLabel = user.role.name;
-  const displayName = user.name || user.email.split("@")[0];
+  const username = user.profile.userName;
+  const displayName = user.profile.firstName + ' ' + user.profile.lastName;
   const buttonStyle = "flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/5 px-2 py-2 text-sm text-white hover:bg-white/10";
   return (
     <div className={`relative rounded-2xl border p-5 ${
@@ -31,11 +41,12 @@ export default function UserProfileCard({ user, onProfile, onEdit }: Props) {
       }`} >
       <div className="flex items-center gap-4">
         <img
-          src={user.avatar || `https://ui-avatars.com{encodeURIComponent(displayName)}`}
+          src={user.profile.avatarUrl || `https://ui-avatars.com{encodeURIComponent(displayName)}`}
           alt={displayName}
           className="h-16 w-16 rounded-full object-cover" />
         <div className="min-w-0">
-          <h3 className="font-semibold text-white">{displayName}</h3>
+          <h3 className="font-semibold text-white">{username}</h3>
+          <p className="text-sm text-gray-400">{displayName}</p>
           <p className="mt-2 flex items-center gap-2 text-sm text-gray-300">
             <Mail size={14} />
             <span className="truncate">{user.email}</span>
@@ -66,7 +77,7 @@ export default function UserProfileCard({ user, onProfile, onEdit }: Props) {
             <Trash2 size={17} />
         </button>
         {selectedUser && (<DeleteConfirm
-            username={selectedUser.name || selectedUser.email}
+            username={selectedUser.profile.userName}
             onCancel={() => setSelectedUser(null)}
             onConfirm={async () => {
               try {
