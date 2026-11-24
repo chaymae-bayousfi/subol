@@ -229,7 +229,15 @@ export class ChatService{
     async sendMsg(me: string,conversationId: string,msg:string){
         const conversation = await this.prisma.conversation.findUnique({
             where: { id: conversationId },
-            select: { id: true },
+            select: {
+                id: true,
+                type: true,
+                members: {
+                    select: {
+                        userId: true,
+                    },
+                },
+            },
         });
 
         if (!conversation) {
@@ -250,6 +258,17 @@ export class ChatService{
             'You are not a member of this conversation',
             );
         }
+
+        if (conversation.type === 'DIRECT') {
+            const otherMember = conversation.members.find(
+                (member) => member.userId !== me
+            );
+
+            if (otherMember) {
+                await this.assertNotBlocked(me, otherMember.userId);
+            }
+        }
+
         return this.prisma.$transaction(async (tx) => {
             const message = await tx.message.create({
             data: {
