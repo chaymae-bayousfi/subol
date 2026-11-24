@@ -104,10 +104,6 @@ export class FriendsService {
           throw new NotFoundException("User not found");
         }
 
-        if (!other) {
-        throw new NotFoundException("User not found");
-    }
-
     const fs = await this.prisma.friendship.create({
       data: {
           senderId: me,
@@ -170,23 +166,11 @@ export class FriendsService {
                       }
                   }
               }
-          },
-          receiver: {
-              include: {
-                  profile: {
-                      select: {
-                          userName: true,
-                          firstName: true,
-                          lastName: true,
-                          avatarUrl: true
-                      }
-                  }
-              }
           }
       }
       })
 
-      if (!updated.sender.profile || !updated.receiver.profile)
+      if (!updated.sender.profile)
       {
         throw new NotFoundException("User profile not found");
       }
@@ -199,22 +183,12 @@ export class FriendsService {
             avatarUrl: updated.sender.profile.avatarUrl,
             isOnline: this.presence.isOnline(updated.sender.id)
         };
-        const receiver = {
-            friendshipId: updated.id,
-            userId: updated.receiver.id,
-            userName: updated.receiver.profile.userName,
-            firstName: updated.receiver.profile.firstName,
-            lastName: updated.receiver.profile.lastName,
-            avatarUrl: updated.receiver.profile.avatarUrl,
-            isOnline: this.presence.isOnline(updated.receiver.id)
-        };
+        
 
         // Notifications will be added here later
 
         return {
-            friendshipId: updated.id,
-            sender,
-            receiver
+            sender
         };
     }
 
