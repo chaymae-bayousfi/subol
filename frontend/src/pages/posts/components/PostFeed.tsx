@@ -5,8 +5,11 @@ import {
 	getFeedPosts,
 	getPersonalPosts,
 	getTripPosts,
+	getUserPosts,
 } from "../services/post.service";
 import type { Post, PostContext } from "../types/post";
+
+
 
 export interface PostFeedProps {
 	context: PostContext;
@@ -14,6 +17,8 @@ export interface PostFeedProps {
 	refreshTrigger? : number;
 	userId : string;
 	tripCreatorId? : string;
+	showFriendButton?: boolean;
+
 }
 
 export default function PostFeed({
@@ -22,6 +27,7 @@ export default function PostFeed({
 	refreshTrigger,
 	userId,
 	tripCreatorId,
+	showFriendButton= false,
 }: PostFeedProps)
 {
 	const [posts, setPosts] = useState<Post[]>([]);
@@ -44,6 +50,10 @@ export default function PostFeed({
 				{
 				result = await getTripPosts(context.id, accessToken);
 			}
+			else if (context.type ===  "otherUser")
+			{
+				result = await getUserPosts(userId, accessToken)
+			}
 			else {
 				result = await getFeedPosts(accessToken);
 			}
@@ -55,13 +65,13 @@ export default function PostFeed({
 		} finally {
 			setLoading(false);
 		}
-	}, [context.type, contextId, accessToken]);
+	}, [context.type, contextId, accessToken, userId]);
 
 	useEffect(() => {
 
 		loadPosts();
 
-	}, [loadPosts, context.type, context.type === "trip" ? context.id : "", accessToken, refreshTrigger]);
+	}, [loadPosts, refreshTrigger]);
 
 	if (loading) {
 		return (
@@ -97,6 +107,7 @@ export default function PostFeed({
 				userId={userId}
 				onPostUpdated={loadPosts}
 				tripCreatorId = {tripCreatorId}
+				showFriendButton={showFriendButton}
 			/>
 			))}
 		</div>

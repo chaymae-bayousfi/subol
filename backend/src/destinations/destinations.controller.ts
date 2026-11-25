@@ -23,7 +23,6 @@ export class DestinationsController {
 		return this.destinationService.findOne(id);
 	}
 
-	 ///
 @Post('/:destinationId/main-image')
 @UseInterceptors(
 		createFileInterceptor('public/destinations',

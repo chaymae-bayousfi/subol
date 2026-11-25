@@ -130,6 +130,8 @@ model User {
   communityMemberships CommunityMember[]
 
   oauthAccounts OAuthAccount[]
+  blocksMade     Block[] @relation("Blocker")
+  blocksReceived Block[] @relation("Blocked")
 }
 
 model OAuthAccount {
@@ -176,6 +178,20 @@ model Friendship {
   @@index([receiverId, status])
 }
 
+
+model Block {
+  id        String   @id @default(uuid()) @db.Uuid
+  blockerId String   @db.Uuid
+  blockedId String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  blocker User @relation("Blocker", fields: [blockerId], references: [id])
+  blocked User @relation("Blocked", fields: [blockedId], references: [id])
+
+  @@unique([blockerId, blockedId])
+}
+
+
 model Conversation {
   id        String           @id @default(uuid()) @db.Uuid
   type      ConversationType @default(DIRECT)
@@ -195,6 +211,7 @@ model ConversationMember {
   userId         String                 @db.Uuid
   role           ConversationMemberRole @default(MEMBER)
   joinedAt       DateTime               @default(now())
+  lastReadAt     DateTime?
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   user         User         @relation("UserConversations", fields: [userId], references: [id], onDelete: Cascade)

@@ -10,13 +10,18 @@ import FirstAidsPage from "./pages/safety/FirstAidsPage";
 import DashboardLayout from "./components/layout/DashboardLayout";
 import CreateTripPage from "./pages/trip/pages/CreateTripPage";
 import TripPage from "./pages/trip/pages/TripPage"
-import TripDetailsPage from "./pages/trip/pages/TripDetailsPage";
+import TripDetailsLayout from "./pages/trip/pages/TripDetailsLayout";
 import TripPostsPage from "./pages/trip/pages/TripPostsPage";
+import OverviewTrip from "./pages/trip/pages/OverviewTrip";
+import PostsTrip from "./pages/trip/pages/TripPostsPage";
+import ItineraryTrip from "./pages/trip/pages/ItineraryTrip";
+
 
 import ProfilePage from "./pages/profile/ProfilePage";
 import UserProfilePage from "./pages/profile/UserProfilePage";
 import SettingsPage from "./pages/settings/SettingsPage";
 import FeedPage from "./pages/posts/feed/FeedPage";
+import FriendsPage from "./pages/friends/FriendsPage";
 
 function App() {
   return (
@@ -35,13 +40,24 @@ function App() {
             <Route path="/safety" element={<FirstAidsPage />} />
             <Route path="/trips/create" element= {<CreateTripPage />} />
             <Route path="/trips" element={< TripPage />} />
-            <Route path="/trips/:id" element={<TripDetailsPage />} />
+
             <Route path="/trips/:id/posts" element={<TripPostsPage/>} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/chat" element={<ChatPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/users/:userId" element={<UserProfilePage />} />
             <Route path="/feed" element={<FeedPage />} />
+            <Route path="/friends" element={<FriendsPage />} />
+
+
+			<Route path="/trips/:id" element={<TripDetailsLayout />} >
+			<Route index element={<OverviewTrip />} />
+			/<Route path="itinerary" element={<ItineraryTrip />} />
+			{/* <Route path="participants" element={<ParticipantsTrip />} /> */}
+			<Route path="posts" element={<PostsTrip />} />
+			{/* <Route path="CheckList" element={<Checklist />} /> */}
+			</Route>
+
           </Route>
         </Route>
 

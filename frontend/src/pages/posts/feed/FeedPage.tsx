@@ -149,6 +149,7 @@ const API_URL = "http://localhost:3000";
 						accessToken={accessToken}
 						refreshTrigger={refreshTrigger}
 						userId={user.id}
+						showFriendButton={true}
 					/>
 				</section>
 

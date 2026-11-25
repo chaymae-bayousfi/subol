@@ -1,6 +1,8 @@
 import PostFeed from "../posts/components/PostFeed";
+import type { PostContext } from "../posts/types/post";
 
 import type { ProfileData } from "./ProfilePage";
+
 
 export interface postProps
 {
@@ -9,6 +11,9 @@ export interface postProps
 	profile :ProfileData;
 	refreshTrigger : number;
 	setIsComposing: (value: boolean) => void;
+	contex : PostContext;
+	showFriendButton?: boolean;
+
 }
 
 const API_URL = "http://localhost:3000";
@@ -21,11 +26,12 @@ export default function ProfilePosts(
 	profile,
 	setIsComposing,
 	refreshTrigger,
+	contex,
 } : postProps
 ) {
 
 
-	
+
 	return (
 		<main className="min-h-screen w-full bg-[#0c0f0e] text-[#e1e3e1]">
 			<div className="w-full px-6 py-8 lg:px-10">
@@ -61,10 +67,11 @@ export default function ProfilePosts(
 				{/* Existing posts */}
 				<section className="w-full">
 					<PostFeed
-						context={{ type: "personal" }}
+						context={contex}
 						accessToken={accessToken}
 						refreshTrigger={refreshTrigger}
 						userId={userId}
+						showFriendButton={false}
 					/>
 				</section>
 

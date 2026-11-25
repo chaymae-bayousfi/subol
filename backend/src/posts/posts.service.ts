@@ -335,7 +335,8 @@ export class PostsService {
 			},
 			include : {
 				author :{
-					include : {
+					select: {
+						id : true,
 						profile : true,
 					},
 				},
@@ -847,47 +848,193 @@ export class PostsService {
 	}
 
 
-
-	async getFeedPosts(requesterId : string)
+	private async getFriendshipInfo(currentUserId: string,otherUserId: string)
 	{
-		const posts =  await this.prisma.post.findMany(
-		{
-			where : {
-				trip : null,
-			},
-			include : {
-				author :{
-					include : {
-						profile : true,
-					},
-				},
-				files : true,
-				likes: {
-				where: {
-					userId: requesterId,
-				},
-				select: {
-					userId: true,
-				},
-			},
 
-			_count: {
-				select: {
-					likes: true,
-					comments: true,
-				},
+	if (currentUserId === otherUserId) {
+		return {
+		status: "SELF",
+		direction: "NONE",
+		};
+	}
+
+
+	const friendship = await this.prisma.friendship.findFirst({
+		where: {
+		OR: [
+			{
+			senderId: currentUserId,
+			receiverId: otherUserId,
 			},
+			{
+			senderId: otherUserId,
+			receiverId: currentUserId,
+			},
+		],
 		},
-
-		orderBy: {
-			createdAt: 'desc',
+		select: {
+		status: true,
+		senderId: true,
 		},
 	});
 
+	return {
+		status: friendship?.status ?? "NONE",
+		direction: !friendship
+		? "NONE"
+		: friendship.senderId === currentUserId
+			? "SENT"
+			: "RECEIVED",
+		};
+	}
+// 	async getFeedPosts(requesterId : string)
+// 	{
+// 		const posts =  await this.prisma.post.findMany(
+// 		{
+// 			where : {
+// 				trip : null,
+// 			},
+// 			include : {
+// 				author :{
+// 					include : {
+// 						profile : true,
+// 					},
+// 				},
+// 				files : true,
+// 				likes: {
+// 				where: {
+// 					userId: requesterId,
+// 				},
+// 				select: {
+// 					userId: true,
+// 				},
+// 			},
+
+// 			_count: {
+// 				select: {
+// 					likes: true,
+// 					comments: true,
+// 				},
+// 			},
+// 		},
+
+// 		orderBy: {
+// 			createdAt: 'desc',
+// 		},
+// 	});
+
+// 		return posts.map(({ likes, ...post }) => ({
+// 			...post,
+// 			likedByMe: likes.length > 0,
+// 		}));
+// 	}
+
+// }
+
+	async getFeedPosts(requesterId: string)
+	{
+		const posts = await this.prisma.post.findMany({
+			where: {
+			trip: null,
+			},
+			include: {
+			author: {
+				select: {
+				id: true,
+				profile: {
+					select: {
+					firstName: true,
+					lastName: true,
+					userName: true,
+					avatarUrl: true,
+					},
+				},
+				},
+			},
+			files: true,
+			likes: {
+				where: {
+				userId: requesterId,
+				},
+				select: {
+				userId: true,
+				},
+			},
+			_count: {
+				select: {
+				likes: true,
+				comments: true,
+				},
+			},
+			},
+			orderBy: {
+			createdAt: "desc",
+			},
+		});
+
+
+		const authorIds = [
+			...new Set(posts.map((post) => post.authorId)),
+		].filter((id) => id !== requesterId);
+
+
+		const friendships = authorIds.length
+			? await this.prisma.friendship.findMany({
+				where: {
+				OR: [
+						{
+							senderId: requesterId,
+							receiverId: { in: authorIds },
+						},
+						{
+							senderId: { in: authorIds },
+							receiverId: requesterId,
+						},
+					],
+				},
+				select: {
+					senderId: true,
+					receiverId: true,
+					status: true,
+				},
+			})
+			: [];
+
+
+		const friendshipMap = new Map();
+
+		for (const friendship of friendships)
+		{
+			const authorId = friendship.senderId === requesterId ? friendship.receiverId : friendship.senderId;
+
+			friendshipMap.set(authorId, {
+				status: friendship.status,
+				direction:
+					friendship.senderId === requesterId
+					? "SENT"
+					: "RECEIVED",
+			});
+		}
+
+
 		return posts.map(({ likes, ...post }) => ({
 			...post,
+
+			author: {
+			...post.author,
+			friendship:
+				post.authorId === requesterId
+				? {
+					status: "SELF",
+					direction: "NONE",
+					}
+				: friendshipMap.get(post.authorId) ?? {
+					status: "NONE",
+					direction: "NONE",
+					},
+			},
+
 			likedByMe: likes.length > 0,
 		}));
-	}
-
+}
 }

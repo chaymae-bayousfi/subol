@@ -113,3 +113,83 @@ export type TripInfoField =
 	| "endDate"
 	| "maxParticipants"
 	| "difficulty";
+
+
+export interface TripDetails {
+	id: string;
+	title: string;
+	coverImageUrl: string | null;
+	description: string | null;
+	startDate: string;
+	endDate: string;
+	difficulty: "BEGINNER" | "INTERMEDIATE" | "EXPERT";
+	maxParticipants: number;
+	status: string;
+
+	mainDestination: {
+		id: string;
+		name: string;
+		region: string | null;
+		mainImageUrl: string | null;
+	};
+
+	creator: {
+		id: string;
+		profile: {
+		userName: string;
+		firstName: string;
+		lastName: string;
+		avatarUrl: string | null;
+		} | null;
+	};
+
+	participants: {
+		userId: string;
+		status: string;
+	}[];
+
+	itineraryItems:ItineraryItemDetails[];
+}
+
+export interface ItineraryItemDetails {
+	id: string;
+	order: number;
+	title: string;
+	description: string | null;
+	destinationId: string;
+	activityId: string;
+	startAt: string;
+	endAt: string;
+	destination: DestinationOption;
+	activity: {
+		id: string;
+		name: string;
+		imageUrl: string | null;
+	};
+}
+
+
+export interface DestinationOption {
+	id: string;
+	name: string;
+	activities: {
+		id: string;
+		name: string;
+		imageUrl: string | null;
+	}[];
+}
+
+export interface UpdateItineraryItemDto {
+	title?: string;
+	destinationId?: string;
+	activityId?: string;
+	description?: string;
+	startAt?: string;
+	endAt?: string;
+	order?: number;
+}
+
+export interface TripOutletContext {
+	trip: TripDetails;
+	refreshTrip: () => Promise<void>;
+}

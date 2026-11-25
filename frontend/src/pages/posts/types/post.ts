@@ -2,7 +2,13 @@
 export type PostContext =
 | { type: "personal" }
 | { type: "trip"; id: string }
+| {type : "otherUser"}
 | { type: "feed"};
+
+export type FriendshipInfo = {
+	status: "SELF" | "NONE" | "PENDING" | "ACCEPTED";
+	direction: "NONE" | "SENT" | "RECEIVED";
+};
 
 export interface CreatePostData {
 	content: string;
@@ -72,6 +78,8 @@ export interface PostAuthor {
 		userName: string;
 		avatarUrl: string | null;
 	} | null;
+	
+	friendship ?: FriendshipInfo;
 }
 
 export interface PostAttachment {

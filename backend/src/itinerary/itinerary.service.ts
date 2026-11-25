@@ -33,7 +33,7 @@ export class ItineraryService {
 		const tripEndOfDay = new Date(tripEnd);
 		tripEndOfDay.setHours(23, 59, 59, 999);
 
-		if (itineraryStart < tripsStart || itineraryEnd > tripEnd)
+		if (itineraryStart < tripsStart || itineraryEnd > tripEndOfDay)
 		{
 			throw new BadRequestException('itinerary dates must be within the trip dates',);
 		}
@@ -106,6 +106,10 @@ export class ItineraryService {
 		 await this.findTrip(tripid);
 		return this.prisma.itineraryItem.findMany({
 			where : {tripId : tripid},
+			include : {
+				activity : true,
+				destination : true,
+			},
 			orderBy: {order : 'asc'},
 		});
 
@@ -117,6 +121,10 @@ export class ItineraryService {
 			where :{
 				tripId: tripid,
 				id : id,
+			},
+			include : {
+				activity : true,
+				destination : true,
 			},
 		});
 
@@ -188,20 +196,25 @@ export class ItineraryService {
 			{
 				throw new BadRequestException('This activity is not available at this destination');
 			}
-
-
+			const title = updateaData.title !== undefined ? updateaData.title : item.title;
+			const description = updateaData.description  !== undefined ? updateaData.description : item.description;
+			const order = updateaData.order  !== undefined ? updateaData.order : item.order;
 
 		const updatedItem =  await this.prisma.itineraryItem.update({
 			where : {id: item.id},
-			data : {
-				title : updateaData.title,
-				description : updateaData.description,
-				destinationId : destinationId,
-				activityId : activityId,
-				startAt : startDate,
-				endAt :endDate,
-				order : updateaData.order,
-			}
+			data: {
+				title,
+				description,
+				destinationId,
+				activityId,
+				startAt: startDate,
+				endAt: endDate,
+				order,
+			},
+			include: {
+				activity: true,
+				destination: true,
+			},
 		});
 
 		return ({

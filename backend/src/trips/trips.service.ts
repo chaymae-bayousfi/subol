@@ -321,7 +321,9 @@ export class TripsService {
 				},
 				itineraryItems: {
 					select : {
+						id  : true,
 						title : true,
+						order : true,
 						destination: {
 							select : {
 								name : true,

@@ -4,12 +4,17 @@ import PostAttachments from "./PostAttachments";
 import { useState } from "react";
 import { Heart } from "lucide-react";
 import { likePost, unlikePost, deletePost } from "../services/post.service";
-import { MessageCircle , Pencil, MoreVertical, Trash2} from "lucide-react";
+import { MessageCircle , Pencil, MoreVertical, Trash2, UserPlus} from "lucide-react";
 import PostComments from "./PostComments/PostComment";
 import EditPostForm from "./EditPostForm";
 import  ConfirmDeleteModal from "../../../components/ui/DeleteConfirm";
+import { Link } from "react-router-dom";
+import { useAuth } from "@/context/useAuth";
+import { sendFriendRequest } from "../services/friendRequests";
+
 
 const API_URL = "http://localhost:3000";
+
 
 interface PostCardProps{
 	post: Post;
@@ -17,6 +22,7 @@ interface PostCardProps{
 	userId : string;
 	onPostUpdated : () => void | Promise<void>;
 	tripCreatorId? : string;
+	showFriendButton?: boolean;
 }
 
 
@@ -27,7 +33,8 @@ export default function PostCard({
 	accessToken,
 	userId,
 	onPostUpdated,
-	tripCreatorId
+	tripCreatorId,
+	showFriendButton = false,
 	} : PostCardProps)
 {
 	const [isLiked, setIsLiked] = useState(post.likedByMe);
@@ -43,11 +50,20 @@ export default function PostCard({
 	const [showDeleteModal, setShowDeleteModal] = useState(false);
 	const [isDeleting, setIsDeleting] = useState(false);
 	const [deleteError, setDeleteError] = useState<string | null>(null);
+	const [friendshipStatus, setFriendshipStatus] = useState(
+	post.author.friendship?.status ?? "NONE");
 
+	const [isSendingRequest, setIsSendingRequest] = useState(false);
+	const [friendRequestError, setFriendRequestError] = useState<string | null>(null);
 
 	const isAuthor = userId === post.authorId;
 	const isTripCreator =  tripCreatorId !== undefined && userId === tripCreatorId;
 	const canDelete = isAuthor || isTripCreator;
+
+
+	const {user} = useAuth();
+
+
 	async function handleLike()
 	{
 		if (isLiking)
@@ -94,6 +110,27 @@ export default function PostCard({
 			}
 	}
 
+	async function handleAddFriend()
+	{
+		if (isSendingRequest) return;
+
+		setIsSendingRequest(true);
+		setFriendRequestError(null);
+
+		try {
+			await sendFriendRequest(post.author.id, accessToken);
+
+			setFriendshipStatus("PENDING");
+		} catch (error) {
+			setFriendRequestError(
+				error instanceof Error
+					? error.message
+					: "Could not send friend request."
+			);
+		} finally {
+			setIsSendingRequest(false);
+		}
+	}
 
 
 	return (
@@ -134,23 +171,75 @@ export default function PostCard({
 						)}
 					</div>
 
-					<div>
-						<p className="font-medium text-[#e1e3e1]">
-							{post.author.profile?.userName || "Unknown user"}
-						</p>
 
-						<p className="text-xs text-[#8c928c]">
-							{new Date(post.createdAt).toLocaleString()}
-						</p>
+					<div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+					{/* Username link */}
+					<Link
+						to={`/users/${post.author.id}`}
+						className="group inline-flex items-center
+							text-sm font-semibold tracking-wide
+							text-[#e1e3e1]
+							transition-colors duration-200
+							hover:text-[#accfb6]
+							focus-visible:outline-none
+							focus-visible:ring-2 focus-visible:ring-[#accfb6]/60
+							rounded-sm
+						"
+					>
+						<span className="relative">
+						{post.author.profile?.userName || "Unknown user"}
+						</span>
+
+
+					</Link>
+
+					{showFriendButton && user?.id !== post.author.id && friendshipStatus === "NONE" && (
+					<button
+						type="button"
+						onClick={handleAddFriend}
+						disabled={isSendingRequest}
+						className="inline-flex items-center gap-1.5 rounded-full
+							border border-[#accfb6]/30
+							bg-[#accfb6]/5
+							px-3 py-1.5
+							text-xs font-medium text-[#accfb6]
+							transition-colors
+							hover:bg-[#accfb6]/15
+							disabled:cursor-not-allowed disabled:opacity-50"
+					>
+						<UserPlus size={14} />
+						{isSendingRequest ? "Sending..." : "Add Friend"}
+					</button>
+				)}
+
+				{user?.id !== post.author.id && friendshipStatus === "PENDING" && (
+					<span className="rounded-full border border-[#323534]
+						bg-[#282b29] px-3 py-1.5 text-xs text-[#8c928c]">
+						Request Sent
+					</span>
+				)}
+
+				{friendRequestError && (
+					<p className="text-xs text-[#ffb68c]">
+						{friendRequestError}
+					</p>
+				)}
 					</div>
-				</div>
+
+
+					{/* Post date */}
+					<p className="mt-1 text-xs text-[#8c928c]">
+						{new Date(post.createdAt).toLocaleString()}
+					</p>
+					</div>
+
 
 				{canDelete && (
 					<div className="relative">
 						<button
 							type="button"
 							onClick={() => setShowMenu(previous => !previous)}
-							className="rounded-full p-2 text-[#8c928c] hover:bg-[#282b29] hover:text-[#e1e3e1]"
+							className="rounded-full p-2 text-[#8c928c] hover:bg-[#282b29] hover:text-[#87d587]"
 							aria-label="Post options"
 						>
 							<MoreVertical size={20} />
