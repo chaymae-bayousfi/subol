@@ -19,7 +19,6 @@ const navigationItems = [
     { label: "User Management", path: "/admin/user-management", icon: Users },
     { label: "Destinations", path: "/admin/destinations", icon: Map },
     { label: "Activity", path: "/admin/activity", icon: GiHiking },
-    { label: "Reports", path: "/admin/reports", icon: ShieldCheck },
     { label: "Settings", path: "/admin/settings", icon: Settings },
 ];
 

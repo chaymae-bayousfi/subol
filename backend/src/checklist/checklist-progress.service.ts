@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { ChecklistService } from './checklist.service';
 import { UpdateChecklistItemDto } from './dto/update-checklist-item.dto';
 import { ChecklistWithProgress } from './checklist.types';

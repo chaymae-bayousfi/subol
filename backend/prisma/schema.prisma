@@ -18,13 +18,6 @@ enum TripDifficulty {
   EXPERT
 }
 
-enum ReportStatus {
-  PENDING
-  REVIEWED
-  RESOLVED
-  DISMISSED
-}
-
 enum TripStatus {
   DRAFT
   PLANNED
@@ -490,4 +483,3 @@ model CommunityMember {
   @@id([userId, communityId])
   @@index([userId])
 }
-

@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { ChecklistController } from './checklist.controller';
 import { ChecklistService } from './checklist.service';
 import { ChecklistProgressService } from './checklist-progress.service';
-import { PrismaModule } from '../../prisma/prisma.module';
+import { PrismaModule } from '../prisma/prisma.module';
 
 @Module({
     imports: [PrismaModule],
