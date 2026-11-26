@@ -334,7 +334,7 @@ async function markConversationAsRead(conversationId: string) {
       socket.off("conversation:read")
     }
 
-  },[socket,selectedId])
+  },[socket,selectedId,draftPeer])
 
 
 
