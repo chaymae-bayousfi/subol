@@ -2,6 +2,8 @@ import { PrismaService } from '../prisma/prisma.service';
 import { Injectable, ForbiddenException, NotFoundException, BadRequestException} from '@nestjs/common';
 import { unlink } from 'fs/promises';
 import { basename, extname, join } from 'path';
+import { CreateDestinationDto } from './dto/create-destination.dto';
+import { UpdateDestinationDto } from './dto/update-destination.dto';
 
 
 @Injectable()
@@ -57,6 +59,7 @@ export class DestinationsService {
 						activity:true,
 					},
 				},
+				images: true,
 			},
 		});
 		if(!destination){
@@ -69,6 +72,100 @@ export class DestinationsService {
 			),
 		};
 	}
+	async createDestination(dto: CreateDestinationDto){
+		const activities = await this.prisma.activity.findMany({
+			where:{
+				name:{
+					in:dto.activities ?? [],
+				},
+			},
+			select: {
+				id: true,
+			},
+		});
+		return this.prisma.destination.create({
+			data: {
+				name: dto.name,
+				description: dto.description,
+				region: dto.region,
+				location: dto.location,
+				category: dto.category,
+				season: dto.season,
+				duration: dto.duration,
+				difficulty: dto.difficulty,
+				mainImageUrl: dto.mainImageUrl,
+				latitude: dto.latitude,
+				longitude: dto.longitude,
+			activities: {
+				create: activities.map((activity) => ({
+					activity: {
+						connect: { id: activity.id },
+					},
+				})),
+			},
+		},
+		});
+	}
+	async updateDestination(destinationid:string, dto: UpdateDestinationDto){
+		const destination = await this.prisma.destination.findUnique({
+			where:{ id: destinationid}
+		});
+			if(!destination){
+				throw new NotFoundException('Destination Not Found');
+			}
+			const { activities, ...destinationData } = dto;		
+			if(activities !== undefined){
+			const newActivities = await this.prisma.activity.findMany({
+				where:{
+					name: {
+						in: activities,
+					},
+				},
+				select:{ id: true},
+			});
+			if(activities.length !== newActivities.length){
+				throw new BadRequestException('one or more activities do not exist');
+			}
+			
+				await this.prisma.destinationActivity.deleteMany({
+					where: {
+						destinationId: destinationid
+						
+					}
+					
+			});
+			await this.prisma.destinationActivity.createMany({
+				data: newActivities.map((activity) => ({
+					destinationId: destinationid,
+					activityId: activity.id,
+
+				}
+			)),
+			});
+			}
+			return await this.prisma.destination.update({
+			where:{id:destinationid},
+			data:{
+				...destinationData
+			}		
+			});
+		}
+		async deleteDestination(destinationid: string){
+			const destination = await this.prisma.destination.findUnique({
+			where:{ id: destinationid}
+		});
+			if(!destination){
+				throw new NotFoundException('Destination Not Found');
+			}
+			await this.prisma.destinationActivity.deleteMany({
+				where: {
+					destinationId: destinationid
+				}
+			});
+			return this.prisma.destination.delete({
+				where: {id: destinationid}
+			});
+		}
 		///
 	private async removeFile(filePath : string)
 	{

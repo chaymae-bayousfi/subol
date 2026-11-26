@@ -8,6 +8,9 @@ import ExplorePage from "./pages/explore/ExplorePage";
 //import ProtectedRoute from "./pages/auth/ProtectedRoute";
 import FirstAidsPage from "./pages/safety/FirstAidsPage";
 import DashboardLayout from "./components/layout/DashboardLayout";
+import Destinationpage from "./pages/destination-card/DestinationPage";
+import ActivitiesPage from "./pages/activities-card/ActivitiesPage";
+//import DestinationDetailsPage from "./pages/destinations-details/DestinationDestailsPae";
 
 function App() {
   return (
@@ -22,6 +25,9 @@ function App() {
           <Route element={<DashboardLayout />} >
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/explore" element={<ExplorePage />} />
+            <Route path="/destinations" element={<Destinationpage />} />
+            {/*<Route path="/destinations/:id" element={<DestinationDetailsPage />} />*/}
+            <Route path="/activities" element={<ActivitiesPage />} />
             <Route path="/safety" element={<FirstAidsPage />} />
           </Route>
         {/* </Route> */}
