@@ -1,7 +1,9 @@
 
 /**
- * Dashboard-only development seed for Subol.
- * Run from backend/: npx tsx prisma/seed-dashboard.ts
+ * Development seed for Subol.
+ *
+ * Run from backend:
+ * npx tsx prisma/seed.ts
  *
  * Creates/updates demo users, destinations, trips,
  * friendships, participants and posts.
@@ -38,7 +40,7 @@ async function main() {
 
   try {
     // ==========================================
-    // 1. ROLE
+    // 1. ROLES
     // ==========================================
 
     const role = await prisma.role.upsert({
@@ -47,6 +49,15 @@ async function main() {
       create: {
         name: 'USER',
         description: 'Regular user',
+      },
+    });
+
+    await prisma.role.upsert({
+      where: { name: 'ADMIN' },
+      update: {},
+      create: {
+        name: 'ADMIN',
+        description: 'Platform administrator',
       },
     });
 
@@ -63,7 +74,7 @@ async function main() {
         location: 'Agadir, Morocco',
         bio: 'Travel enthusiast | Exploring Morocco, one destination at a time. Passionate about hiking, nature and discovering new places.',
         avatarUrl: '',
-    },
+      },
       {
         email: 'youssef@example.com',
         firstName: 'Youssef',
@@ -91,6 +102,7 @@ async function main() {
         lastName: 'Test',
         userName: 'fatima_test',
         location: 'Morocco',
+        bio: 'Test account for chat development',
       },
       {
         email: 'sara.test@example.com',
@@ -98,6 +110,7 @@ async function main() {
         lastName: 'Test',
         userName: 'sara_test',
         location: 'Morocco',
+        bio: 'Test account for chat development',
       },
     ];
 
@@ -123,7 +136,7 @@ async function main() {
           userId: user.id,
         },
         update: {
-           bio: account.bio,
+          bio: account.bio,
           avatarUrl: account.avatarUrl,
         },
         create: {
@@ -132,6 +145,8 @@ async function main() {
           lastName: account.lastName,
           userName: account.userName,
           location: account.location,
+          bio: account.bio,
+          avatarUrl: account.avatarUrl,
         },
       });
 
@@ -151,13 +166,8 @@ async function main() {
     };
 
     // ==========================================
-    // 3. DESTINATIONS + IMAGES
+    // 3. DESTINATIONS
     // ==========================================
-
-    // Images must exist in:
-    // frontend/public/images/destinations/
-    //
-    // Database stores public URLs, not local file paths.
 
     const destinationsData = [
       {
@@ -167,8 +177,7 @@ async function main() {
         category: 'Mountain Adventure',
         description:
           'Discover breathtaking mountain views and peaceful hiking trails.',
-        mainImageUrl:
-          '/images/destinations/atlas-mountains.png',
+        mainImageUrl: '/images/destinations/atlas-mountains.png',
       },
       {
         name: 'Sahara Desert',
@@ -177,8 +186,7 @@ async function main() {
         category: 'Desert Escape',
         description:
           'Explore golden dunes, beautiful sunsets, and unforgettable desert nights.',
-        mainImageUrl:
-          '/images/destinations/sahara.png',
+        mainImageUrl: '/images/destinations/sahara.png',
       },
       {
         name: 'Akchour',
@@ -187,8 +195,80 @@ async function main() {
         category: 'Nature Escape',
         description:
           'Enjoy crystal-clear rivers, green valleys, and stunning waterfalls.',
-        mainImageUrl:
-          '/images/destinations/akchour.png',
+        mainImageUrl: '/images/destinations/akchour.png',
+      },
+      {
+        name: 'Agadir',
+        region: 'Souss-Massa',
+        location: 'Agadir, Morocco',
+        category: 'Coastal Adventure',
+        description: 'Discover the coast and enjoy outdoor activities near Agadir.',
+      },
+      {
+        name: 'Toubkal',
+        region: 'Marrakech-Safi',
+        location: 'High Atlas, Morocco',
+        category: 'Mountain Adventure',
+        description: 'A challenging mountain trekking destination.',
+      },
+      {
+        name: 'Ourika Valley',
+        region: 'Marrakech-Safi',
+        location: 'Ourika, Morocco',
+        category: 'Nature Escape',
+        description: 'Enjoy mountain scenery and a beautiful valley.',
+      },
+      {
+        name: 'Ifrane',
+        region: 'Fes-Meknes',
+        location: 'Ifrane, Morocco',
+        category: 'Nature Escape',
+        description: 'Explore forest trails and discover nature.',
+      },
+      {
+        name: 'Chefchaouen',
+        region: 'Tanger-Tetouan-Al Hoceima',
+        location: 'Chefchaouen, Morocco',
+        category: 'Mountain Escape',
+        description: 'Discover the blue city and nearby hiking trails.',
+      },
+      {
+        name: 'Rabat',
+        region: 'Rabat-Sale-Kenitra',
+        location: 'Rabat, Morocco',
+        category: 'Coastal Adventure',
+        description: 'Enjoy a relaxing camping experience near the coast.',
+      },
+      {
+        name: 'Dades Valley',
+        region: 'Draa-Tafilalet',
+        location: 'Dades Valley, Morocco',
+        category: 'Mountain Adventure',
+        description: 'Explore the dramatic landscapes of Dades Valley.',
+      },
+      {
+        name: 'Beach Makram',
+        region: 'North',
+        location: 'Rouadi, Al Hoceima',
+        category: 'Beach Escape',
+        description:
+          'A peaceful coastal escape surrounded by the Rif Mountains and Mediterranean Sea.',
+      },
+      {
+        name: 'Fahss Lmahr',
+        region: 'North',
+        location: 'Tetouan, Village Sadina',
+        category: 'Mountain Escape',
+        description:
+          'Discover green hills, rocky landscapes and beautiful mountain views.',
+      },
+      {
+        name: 'Erg Chebbi',
+        region: 'South-East',
+        location: 'Merzouga, Erg Chebbi',
+        category: 'Desert Adventure',
+        description:
+          'Explore golden dunes, enjoy camel rides and discover the Sahara Desert.',
       },
     ];
 
@@ -207,8 +287,6 @@ async function main() {
               id: existing.id,
             },
             data: {
-              // Update only the image for existing destinations.
-              // Preserve teammates' other destination fields.
               mainImageUrl: data.mainImageUrl,
             },
           })
@@ -221,9 +299,7 @@ async function main() {
 
       destinations.set(data.name, destination.id);
 
-      console.log(
-        `Destination: ${destination.name} | ${data.mainImageUrl}`,
-      );
+      console.log(`Destination: ${destination.name}`);
     }
 
     const destId = (name: string): string => {
@@ -324,10 +400,6 @@ async function main() {
     // ==========================================
     // 5. TRIP PARTICIPANTS
     // ==========================================
-
-    // Salma joins Youssef's trip.
-    // This tests trips where user is a participant
-    // rather than the creator.
 
     const joinedTripId = tripIds.get(
       '[Dashboard Demo] Youssef Atlas Adventure',
@@ -483,7 +555,7 @@ async function main() {
     ]);
 
     console.log('\n=================================');
-    console.log('DASHBOARD SEED COMPLETED');
+    console.log('SUBOL SEED COMPLETED');
     console.log('=================================');
 
     console.log('Test account: test@example.com');
@@ -503,6 +575,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error('Dashboard seed failed:', error);
+  console.error('Seed failed:', error);
   process.exitCode = 1;
 });
