@@ -75,9 +75,6 @@ export function usePostComposer({
 				if (context.type === "trip")
 				{
 					postData.tripId = context.id;
-				} else if (context.type === "community")
-				{
-					postData.communityId = context.id;
 				}
 
 				// create the post.

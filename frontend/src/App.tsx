@@ -15,6 +15,7 @@ import TripPostsPage from "./pages/trip/pages/TripPostsPage";
 import OverviewTrip from "./pages/trip/pages/OverviewTrip";
 import PostsTrip from "./pages/trip/pages/TripPostsPage";
 import ItineraryTrip from "./pages/trip/pages/ItineraryTrip";
+import ParticipantsTrips from "./pages/trip/pages/TripParticipants";
 
 
 import ProfilePage from "./pages/profile/ProfilePage";
@@ -53,7 +54,7 @@ function App() {
 			<Route path="/trips/:id" element={<TripDetailsLayout />} >
 			<Route index element={<OverviewTrip />} />
 			/<Route path="itinerary" element={<ItineraryTrip />} />
-			{/* <Route path="participants" element={<ParticipantsTrip />} /> */}
+			<Route path="participants" element={<ParticipantsTrips />} />
 			<Route path="posts" element={<PostsTrip />} />
 			{/* <Route path="CheckList" element={<Checklist />} /> */}
 			</Route>

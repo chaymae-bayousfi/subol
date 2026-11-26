@@ -56,6 +56,7 @@ export interface trip {
 
     participants?: {
         id: string;
+		userId : string;
 		status : "PENDING" | "ACCEPTED" | "REJECTED";
     }[];
 
@@ -76,7 +77,9 @@ const [error, setError] = useState("");
 const [activeTab, setActiveTab] = useState<"all" | "upcoming" |"completed">("all");
 
 const [searchQuery, setSearchQuery] = useState("");
-
+const [membershipStatus, setMembershipStatus] = useState<Record<string, "PENDING" | "ACCEPTED">>({});
+const [joiningTripId, setJoiningTripId] = useState<string | null>(null);
+const [joinError, setJoinError] = useState("");
 
 	useEffect(() => {
 
@@ -183,10 +186,49 @@ const [searchQuery, setSearchQuery] = useState("");
 			return matchesTab && matchesSearch;
 	});
 
-		const handleJoinRequest = (tripId : string) =>
+		const handleJoinRequest = async (tripId: string) =>
 		{
-			console.log(`Requeting to join the trip". ${tripId}`);
-		}
+			if (!accessToken) {
+				setJoinError("Please log in to request to join this trip.");
+				return;
+			}
+
+			try {
+				setJoiningTripId(tripId);
+				setJoinError("");
+
+				const response = await fetch(
+				`${API_URL}/trips/${tripId}/participants`,
+				{
+					method: "POST",
+					headers: {
+					Authorization: `Bearer ${accessToken}`,
+					},
+				}
+				);
+
+				const data = await response.json();
+
+				if (!response.ok) {
+				throw new Error(
+					data.message || "Unable to send your join request."
+				);
+				}
+
+				setMembershipStatus((previous) => ({
+				...previous,
+				[tripId]: "PENDING",
+				}));
+			} catch (error) {
+				setJoinError(
+				error instanceof Error
+					? error.message
+					: "Something went wrong. Please try again."
+				);
+			} finally {
+				setJoiningTripId(null);
+			}
+	};
 
 
 	return (
@@ -433,6 +475,12 @@ const [searchQuery, setSearchQuery] = useState("");
 							</span>
 						</div>
 
+						{joinError && (
+							<p className="mb-4 text-sm text-red-400">
+								{joinError}
+							</p>
+						)}
+
 						<div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
 							{filteredTrips.map((trip) => (
 								<TripCard
@@ -440,6 +488,8 @@ const [searchQuery, setSearchQuery] = useState("");
 									key={trip.id}
 									trip={trip}
 									onJoin={() => handleJoinRequest(trip.id)}
+									membershipStatus={membershipStatus}
+									isJoining = {joiningTripId === trip.id}
 								/>
 							))}
 						</div>

@@ -28,34 +28,13 @@ export class TripsService {
 		{
 			throw new NotFoundException('Destination not found');
 		}
-		if (createTripDto.communityId)
-		{
-			const community = await this.prisma.community.findUnique(
-				{
-					where : {id : createTripDto.communityId},
-					select : {
-						id : true,
-						creatorId : true,
-					},
-				});
-			if (!community)
-			{
-				throw new NotFoundException('Comunity not found');
-			}
 
-			if (community.creatorId !== requesterId)
-			{
-				throw new ForbiddenException('Only the owner of the community get to create the trip');
-			}
-
-		}
 		const trip = await this.prisma.trip.create({
 			data: {
 				...createTripDto,
 				startDate,
 				endDate,
 				creatorId: requesterId,
-				communityId : createTripDto.communityId ? createTripDto.communityId : null,
 			},
 		});
 
@@ -251,38 +230,6 @@ export class TripsService {
 	}
 
 
-	async getCommunitytrips(communityId : string, requesterId : string)
-	{
-		const community = await this.prisma.community.findUnique(
-				{
-					where : {id : communityId},
-					select : {
-						id : true,
-						creatorId : true,
-					},
-				});
-		if (!community)
-		{
-			throw new NotFoundException('Comunity not found');
-		}
-
-		if (community.creatorId !== requesterId)
-		{
-				throw new ForbiddenException('Only the owner of the community get to create the trip');
-		}
-
-		return this.prisma.trip.findMany(
-			{
-				where :{
-					communityId : communityId,
-				},
-				orderBy : {
-					createdAt : 'desc',
-				},
-			});
-	}
-
-
 
 
 	async findOne(id : string) {
@@ -410,6 +357,7 @@ export class TripsService {
 				status: updatedData.status,
 				difficulty: updatedData.difficulty,
 				mainDestinationId : updatedData.mainDestinationId,
+				maxParticipants: updatedData.maxParticipants,
 			},
 		});
 

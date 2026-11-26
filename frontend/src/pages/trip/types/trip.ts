@@ -22,7 +22,6 @@ export interface Trip {
 	difficulty: TripDifficulty;
 
 	creatorId : string;
-	communityId? : string | null;
 
 	createdAt : string;
 	updatedAt : string;

@@ -4,20 +4,23 @@ import {
   NavLink,
   Outlet,
   useParams,
+  useNavigate,
 } from "react-router-dom";
 
 import {
-  ArrowLeft,
-  CalendarDays,
-  MapPin,
-  Users,
-  Mountain,
-  Compass,
-  Share2
+    ArrowLeft,
+    CalendarDays,
+    MapPin,
+    Users,
+    Mountain,
+    Compass,
+    Share2
 } from "lucide-react";
+
 
 import { useAuth } from "@/context/useAuth";
 import type { TripDetails } from "../types/trip";
+import ConfirmDeleteModal from "@/components/ui/DeleteConfirm";
 
 const API_URL = "http://localhost:3000";
 
@@ -39,14 +42,54 @@ function getImageUrl(path: string | null) {
 
 export default function TripDetailsLayout() {
   const { id } = useParams<{ id: string }>();
-  const { accessToken, isInitializing } = useAuth();
+  const { accessToken, user, isInitializing } = useAuth();
 
   const [trip, setTrip] = useState<TripDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [shareMessage, setShareMessage] = useState("");
+  const [showLeaveModal, setShowLeaveModal] = useState(false);
+  const [isLeaving, setIsLeaving] = useState(false);
+  const [leaveError, setLeaveError] = useState<string | null>(null);
+
+  const navigate = useNavigate();
 
 
+  const handleLeaveTrip = async () => {
+      if (!user?.id || !accessToken || !trip)
+        return;
+
+      try {
+          setIsLeaving(true);
+          setLeaveError(null);
+
+          const response = await fetch(
+            `${API_URL}/trips/${trip.id}/participants/${user.id}`,
+            {
+              method: "DELETE",
+              headers: {
+                Authorization: `Bearer ${accessToken}`,
+              },
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || "Unable to leave this trip.");
+          }
+
+          // Close the modal and return to the trips page.
+          setShowLeaveModal(false);
+          navigate("/trips");
+
+      } catch (error) {
+        setLeaveError(error instanceof Error ? error.message : "Something went wrong."
+        );
+      } finally {
+        setIsLeaving(false);
+      }
+  };
 
 	const fetchTrip = useCallback(async (signal?: AbortSignal) => {
 		if (!id || !accessToken)
@@ -306,6 +349,27 @@ export default function TripDetailsLayout() {
 				Share trip
 				</button>
 
+        {(trip.creator.id === user?.id ||
+          acceptedParticipants.some(
+            (participant) => participant.userId === user?.id)) &&
+            (
+              <button
+                onClick={() => {
+                  setLeaveError(null);
+                  setShowLeaveModal(true);
+                }}
+                className="inline-flex items-center gap-2 rounded-xl
+                  border border-red-500/30 bg-red-500/10
+                  px-5 py-3 text-sm font-medium text-red-400
+                  transition hover:bg-red-500/20"
+              >
+                Leave trip
+              </button>
+          )}
+
+
+
+
             </div>
           </div>
         </section>
@@ -356,6 +420,26 @@ export default function TripDetailsLayout() {
 				</button>
 			</div>
 		)}
+
+    {showLeaveModal && (
+      <ConfirmDeleteModal
+        title="Leave this trip?"
+        message={
+          trip.creator.id === user?.id
+            ? "You are the trip creator. If other members have joined, ownership will be transferred to an accepted member. If you are alone, the trip and its associated data will be deleted."
+            : "Are you sure you want to leave this trip? You will lose access to its itinerary and members-only content."
+        }
+        isDeleting={isLeaving}
+        error={leaveError}
+        onConfirm={handleLeaveTrip}
+        onCancel={() => {
+          if (!isLeaving) {
+            setShowLeaveModal(false);
+            setLeaveError(null);
+          }
+        }}
+      />
+    )}
       </div>
     </div>
   );

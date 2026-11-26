@@ -9,6 +9,7 @@ interface TripCardActionsProps {
 	isCreator?: boolean;
 	isMember? : boolean;
 	isPending? : boolean;
+	isJoining: boolean;
 }
 
 function TripCardActions({
@@ -19,6 +20,7 @@ function TripCardActions({
 	isCreator= false,
 	isMember = false,
 	isPending = false,
+	isJoining,
 	}: TripCardActionsProps) {
 
 	return (
@@ -39,6 +41,7 @@ function TripCardActions({
 				isPending={isPending}
 				isFull={isFull}
 				onJoin={onJoin}
+				isJoining={isJoining}
 			/>
 
 

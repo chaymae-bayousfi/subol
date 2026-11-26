@@ -8,6 +8,7 @@ interface TripMembershipActionProps {
 	isPending: boolean;
 	isFull: boolean;
 	onJoin?: (tripId: string) => void;
+	isJoining: boolean;
 }
 
 function TripMembershipActionButton({
@@ -17,6 +18,7 @@ function TripMembershipActionButton({
 	isPending,
 	isFull,
 	onJoin,
+	isJoining,
 }: TripMembershipActionProps) {
 		const buttonClass =
 		  "flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#accfb6]/60 px-3 py-3 text-sm font-semibold text-[#fffff] transition hover:bg-[#accfb6]/10"
@@ -43,8 +45,8 @@ function TripMembershipActionButton({
 				disabled
 				className={`${buttonClass} ${disabledClass} text-[#accfb6]`}
 				>
-				<CheckCircle2 size={1} />
-				✓ Joined
+				<CheckCircle2 size={17} />
+				Joined
 				</button>
 			);
 		}
@@ -79,7 +81,7 @@ function TripMembershipActionButton({
 		  <button
 			type="button"
 			onClick={() => onJoin?.(tripId)}
-			disabled={!onJoin}
+			disabled={!onJoin || isJoining}
 			className={`${buttonClass} bg-[#accfb6] text-[#111413] hover:bg-[#bddbc5] disabled:cursor-not-allowed disabled:opacity-40`}
 		  >
 			<UserPlus size={17} />

@@ -10,7 +10,6 @@ import {
   Pencil,
   Plus,
   Trash2,
-  LoaderCircle,
 } from "lucide-react";
 
 import type {
@@ -59,7 +58,7 @@ export default function ItineraryTrip() {
     useState<ItineraryItemDetails | null>(null);
 
   const [showAddModal, setShowAddModal] = useState(false);
-  const [deletingItemId, setDeletingItemId] = useState<string | null>(null);
+  // const [deletingItemId, setDeletingItemId] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [deletingItem, setDeletingItem] =useState<ItineraryItemDetails | null>(null);
@@ -316,7 +315,7 @@ export default function ItineraryTrip() {
                             <button
                               type="button"
                               onClick={() => setEditingItem(item)}
-                              disabled={deletingItemId === item.id}
+                              disabled={isDeleting}
                               aria-label={`Edit ${item.title}`}
                               className="inline-flex items-center gap-2 rounded-lg border border-[#accfb6]/20 px-3 py-2 text-xs text-[#accfb6] transition hover:bg-[#accfb6]/10 disabled:opacity-50"
                             >

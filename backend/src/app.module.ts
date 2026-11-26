@@ -12,8 +12,6 @@ import { AuthModule } from './auth/auth.module';
 import { ItineraryModule } from './itinerary/itinerary.module';
 import { ChecklistModule } from './admin/checklist/checklist.module';
 import { TripParticipantModule } from './trip-participant/trip-participant.module';
-import { CommunityModule } from './community/community.module';
-import { CommunityMemberModule } from './community-member/community-member.module';
 import { PostsModule } from './posts/posts.module';
 import { PostCommentsModule } from './post-comments/post-comments.module';
 import { PostLikesModule } from './post-likes/post-likes.module';
@@ -55,8 +53,6 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ItineraryModule,
     TripParticipantModule,
     ChecklistModule,
-    CommunityModule,
-    CommunityMemberModule,
     PostsModule,
     PostCommentsModule,
     PostLikesModule,

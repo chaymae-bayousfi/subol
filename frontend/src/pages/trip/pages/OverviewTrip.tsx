@@ -13,7 +13,7 @@ import {
 	Route,
 } from "lucide-react";
 
-import type { TripDetails, TripOutletContext } from "../types/trip";
+import type { TripOutletContext } from "../types/trip";
 
 const API_URL = "http://localhost:3000";
 
@@ -59,7 +59,7 @@ function getImageUrl(path: string | null) {
 
 
 export default function OverviewTrip() {
-	const {trip, refreshTrip} = useOutletContext<TripOutletContext>();
+	const {trip} = useOutletContext<TripOutletContext>();
 
 	const acceptedParticipants = trip.participants.filter(
 		(participant) => participant.status === "ACCEPTED"

@@ -16,7 +16,6 @@ export async function createPost(
 		body: JSON.stringify({
 			content: data.content,
 			tripId: data.tripId || undefined,
-			communityId: data.communityId || undefined,
 			fileIds : data.fileIds || [],
 		}),
 	});
@@ -89,26 +88,6 @@ export async function getPersonalPosts(accessToken: string): Promise<Post[]> {
 	if (!response.ok) {
 		throw new Error(
 			result.message || "Could not retrieve personal posts."
-		);
-	}
-
-	return result;
-}
-
-export async function getCommunityPosts(communityId: string, accessToken: string): Promise<Post[]> {
-	const response = await fetch(`${API_URL}/posts/community/${communityId}`,
-		{
-			headers: {
-				Authorization: `Bearer ${accessToken}`,
-			},
-		}
-	);
-
-	const result = await response.json();
-
-	if (!response.ok) {
-		throw new Error(
-			result.message || "Could not retrieve community posts."
 		);
 	}
 

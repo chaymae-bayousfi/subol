@@ -11,6 +11,7 @@ import {
 	updatePostComment,
 	deletePostComment,
 } from "../../services/post.service";
+import ConfirmDeleteModal from "@/components/ui/DeleteConfirm";
 
 interface PostCommentsProps {
 	postId: string;
@@ -19,6 +20,9 @@ interface PostCommentsProps {
 	onCommentAdded: () => void;
 	onCommentRemoved: () => void;
 }
+
+
+const API_URL = "http://localhost:3000";
 
 export default function PostComments({
 		postId,
@@ -42,7 +46,7 @@ export default function PostComments({
 	const [deletingCommentId, setDeletingCommentId] = useState<string | null>(null);
 
 	const [error, setError] = useState<string | null>(null);
-
+	const [commentToDelete, setCommentToDelete] = useState<string | null>(null);
 	// Load comments.
 	async function loadComments() {
 		try {
@@ -140,11 +144,11 @@ export default function PostComments({
 	}
 
 	// Delete a comment.
-	async function handleDelete(commentId: string) {
-		const confirmed = window.confirm("Are you sure you want to delete this comment?",);
-
-		if (!confirmed)
+	async function handleDelete() {
+		if (!commentToDelete)
 			return;
+
+		const commentId = commentToDelete;
 
 		try {
 			setDeletingCommentId(commentId);
@@ -157,15 +161,19 @@ export default function PostComments({
 			);
 
 			onCommentRemoved();
-		} catch (error) {
-		setError(
-			error instanceof Error ? error.message : "Could not delete comment.",
-		);
-		} finally {
-		setDeletingCommentId(null);
-		}
-	}
 
+			setCommentToDelete(null);
+
+		} catch (error) {
+			setError(
+				error instanceof Error
+					? error.message
+					: "Could not delete comment.",
+			);
+		} finally {
+			setDeletingCommentId(null);
+		}
+}
 	return (
 		<div className="mt-4 border-t border-[#323534] pt-4">
 		<h3 className="mb-3 text-sm font-medium text-[#e1e3e1]">
@@ -181,10 +189,14 @@ export default function PostComments({
 		) : (
 			<div className="mb-4 space-y-4">
 			{comments.map((comment) => {
+			console.log("Comment user ID:", comment.user.id);
+			console.log("Current user ID:", currentUserId);
+			console.log("Is comment author:", comment.user.id === currentUserId);
+			console.log("Full comment object:", comment);
 				const userName =
 				comment.user.profile?.userName || "Unknown user";
 
-				const isCommentAuthor = comment.user.id === currentUserId;
+				const isCommentAuthor = comment.userId === currentUserId;
 				const isEditing = editingCommentId === comment.id;
 
 				return (
@@ -192,7 +204,7 @@ export default function PostComments({
 					<div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#323534] text-sm text-[#accfb6]">
 					{comment.user.profile?.avatarUrl ? (
 						<img
-						src={comment.user.profile.avatarUrl}
+						src={`${API_URL}${comment.user.profile.avatarUrl}`}
 						alt={`${userName}'s avatar`}
 						className="h-full w-full object-cover"
 						/>
@@ -220,14 +232,13 @@ export default function PostComments({
 							</button>
 
 							<button
-							type="button"
-							onClick={() => handleDelete(comment.id)}
-							disabled={deletingCommentId === comment.id}
-							className="text-[#8c928c] hover:text-red-400 disabled:opacity-50"
-							aria-label="Delete comment"
-							title="Delete comment"
+								type="button"
+								onClick={() => setCommentToDelete(comment.id)}
+								className="text-[#8c928c] hover:text-red-400"
+								aria-label="Delete comment"
+								title="Delete comment"
 							>
-							<Trash2 size={15} />
+								<Trash2 size={15} />
 							</button>
 						</div>
 						)}
@@ -285,6 +296,21 @@ export default function PostComments({
 
 		{error && (
 			<p className="mb-3 text-sm text-red-400">{error}</p>
+		)}
+		{commentToDelete && (
+			<ConfirmDeleteModal
+				title="Delete comment?"
+				message="Are you sure you want to delete this comment? This action cannot be undone."
+				isDeleting={deletingCommentId === commentToDelete}
+				error={error}
+				onConfirm={handleDelete}
+				onCancel={() => {
+					if (!deletingCommentId) {
+						setCommentToDelete(null);
+						setError(null);
+					}
+				}}
+			/>
 		)}
 
 		<form onSubmit={handleSubmit} className="flex items-center gap-2">
