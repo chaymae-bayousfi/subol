@@ -57,6 +57,8 @@ export default function UserProfileCard({ user, onProfile, onEdit }: Props) {
             <span className="truncate">{user.email}</span>
           </p>
         </div>
+      </div>
+      <div className="mt-4 flex items-center gap-2">
         <span className="flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm text-white">
           {admin || moderator ? <Crown size={14} /> : <UserRound size={14} />}
           {roleLabel}
