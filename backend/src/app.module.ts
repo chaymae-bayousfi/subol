@@ -29,6 +29,7 @@ import { join } from 'path';
 import { ActivityModule } from './activity/activity.module';
 import { DashboardModule } from './ dashboard/dashboard.module';
 import { FriendsModule } from './friends/friends.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -67,6 +68,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ActivityModule,
     DashboardModule,
     FriendsModule,
+    NotificationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

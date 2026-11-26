@@ -70,6 +70,11 @@ export type Profile = Prisma.ProfileModel
  */
 export type Friendship = Prisma.FriendshipModel
 /**
+ * Model Block
+ * 
+ */
+export type Block = Prisma.BlockModel
+/**
  * Model Conversation
  * 
  */

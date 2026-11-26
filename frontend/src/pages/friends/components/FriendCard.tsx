@@ -5,7 +5,7 @@ import type { Friend } from "../types/friends_type";
 
 type FriendCardProps = {
     friend: Friend;
-    onRemove: (userId: string) => void;
+    onRemove: (friendshipId: string) => void;
 };
 
 

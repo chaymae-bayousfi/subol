@@ -52,17 +52,12 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   Role: 'Role',
-<<<<<<< HEAD
-  User: 'User',
-  OAuthAccount: 'OAuthAccount',
-  Profile: 'Profile',
-=======
->>>>>>> origin/salma/createTrip
   Session: 'Session',
   User: 'User',
   OAuthAccount: 'OAuthAccount',
   Profile: 'Profile',
   Friendship: 'Friendship',
+  Block: 'Block',
   Conversation: 'Conversation',
   ConversationMember: 'ConversationMember',
   Message: 'Message',
@@ -174,6 +169,16 @@ export const FriendshipScalarFieldEnum = {
 export type FriendshipScalarFieldEnum = (typeof FriendshipScalarFieldEnum)[keyof typeof FriendshipScalarFieldEnum]
 
 
+export const BlockScalarFieldEnum = {
+  id: 'id',
+  blockerId: 'blockerId',
+  blockedId: 'blockedId',
+  createdAt: 'createdAt'
+} as const
+
+export type BlockScalarFieldEnum = (typeof BlockScalarFieldEnum)[keyof typeof BlockScalarFieldEnum]
+
+
 export const ConversationScalarFieldEnum = {
   id: 'id',
   type: 'type',
@@ -213,6 +218,7 @@ export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeo
 export const NotificationScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
+  actorId: 'actorId',
   type: 'type',
   title: 'title',
   message: 'message',

@@ -25,6 +25,7 @@ import ActivitiesPage from "./pages/activities-card/ActivitiesPage";
 //import DestinationDetailsPage from "./pages/destinations-details/DestinationDestailsPae";
 import FeedPage from "./pages/posts/feed/FeedPage";
 import FriendsPage from "./pages/friends/FriendsPage";
+import NotifPage from "./pages/notifications/notificationsPage";
 
 function App() {
   return (
@@ -54,17 +55,17 @@ function App() {
             <Route path="/users/:userId" element={<UserProfilePage />} />
             <Route path="/feed" element={<FeedPage />} />
             <Route path="/friends" element={<FriendsPage />} />
-
-
-			<Route path="/trips/:id" element={<TripDetailsLayout />} >
-			<Route index element={<OverviewTrip />} />
-			/<Route path="itinerary" element={<ItineraryTrip />} />
-			{/* <Route path="participants" element={<ParticipantsTrip />} /> */}
-			<Route path="posts" element={<PostsTrip />} />
-			{/* <Route path="CheckList" element={<Checklist />} /> */}
-			</Route>
+            <Route path="/notifications" element={<NotifPage />} />
+            <Route path="/trips/:id" element={<TripDetailsLayout />} >
+              <Route index element={<OverviewTrip />} />
+              <Route path="itinerary" element={<ItineraryTrip />} />
+              {/* <Route path="participants" element={<ParticipantsTrip />} /> */}
+              <Route path="posts" element={<PostsTrip />} />
+              {/* <Route path="CheckList" element={<Checklist />} /> */}
+            </Route>
 
           </Route>
+          
         </Route>
 
       </Routes>

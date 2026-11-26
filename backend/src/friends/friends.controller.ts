@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Get, Param,ParseUUIDPipe, Query,UseGuards,Req } from '@nestjs/common';
+import { Body, Controller, Post, Get, Param,UseGuards,Req } from '@nestjs/common';
 import { FriendsService } from './friends.service';
 import { SendRequestDto } from '../chat/dto/send-request.dto';
 import type { AuthenticatedRequest } from '../auth/authenticated-request.interface';
@@ -45,6 +45,21 @@ export class FriendsController {
     remove(@Req() request:AuthenticatedRequest, @Param('id') id: string)
     {
         return this.friends.removeFriend(request.user?.id!,id)
+    }
+    @Post(':id/block')
+    block(@Req() request:AuthenticatedRequest, @Param('id') usrid: string)
+    {
+        return this.friends.BlockUser(request.user?.id!,usrid)
+    }
+    @Post(':id/unblock')
+    unblock(@Req() request:AuthenticatedRequest, @Param('id') usrid: string)
+    {
+        return this.friends.UnblockUser(request.user?.id!,usrid)
+    }
+    @Get('blocked')
+    blockedList(@Req() request:AuthenticatedRequest)
+    {
+        return this.friends.listBlocked(request.user?.id!)
     }
 }
 

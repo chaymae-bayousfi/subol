@@ -9,17 +9,12 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/Role.js'
-<<<<<<< HEAD
-export type * from './models/User.js'
-export type * from './models/OAuthAccount.js'
-export type * from './models/Profile.js'
-=======
->>>>>>> origin/salma/createTrip
 export type * from './models/Session.js'
 export type * from './models/User.js'
 export type * from './models/OAuthAccount.js'
 export type * from './models/Profile.js'
 export type * from './models/Friendship.js'
+export type * from './models/Block.js'
 export type * from './models/Conversation.js'
 export type * from './models/ConversationMember.js'
 export type * from './models/Message.js'
