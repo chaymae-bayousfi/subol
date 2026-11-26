@@ -153,7 +153,7 @@ export class FriendsService {
         }
 
         await this.notif.createNotif({userId: receiver,actorId: me,type: NotificationType.FRIEND_REQUEST,
-          title: 'New friend request',message: 'Someone sent you a friend request'})
+          title: 'New friend request',message: `${fs.sender.profile.userName} sent you a friend request`})
 
         return {
             friendshipId: fs.id,
