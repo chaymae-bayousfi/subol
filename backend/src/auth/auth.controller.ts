@@ -5,7 +5,7 @@ import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from './authenticated-request.interface';
 import type { Request, Response } from "express";
-
+import { GoogleAuthGuard } from './guards/google-auth.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -37,6 +37,11 @@ export class AuthController {
         };
     }
 
+    @Get('google')
+    @UseGuards(GoogleAuthGuard)
+    googleLogin(){
+        
+    }
     @Get('me')
     @UseGuards(JwtAuthGuard)
     async getMe(@Req() request: AuthenticatedRequest) {

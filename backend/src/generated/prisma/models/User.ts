@@ -222,6 +222,7 @@ export type UserWhereInput = {
   postcomments?: Prisma.PostCommentListRelationFilter
   createdCommunities?: Prisma.CommunityListRelationFilter
   communityMemberships?: Prisma.CommunityMemberListRelationFilter
+  oauthAccounts?: Prisma.OAuthAccountListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -249,6 +250,7 @@ export type UserOrderByWithRelationInput = {
   postcomments?: Prisma.PostCommentOrderByRelationAggregateInput
   createdCommunities?: Prisma.CommunityOrderByRelationAggregateInput
   communityMemberships?: Prisma.CommunityMemberOrderByRelationAggregateInput
+  oauthAccounts?: Prisma.OAuthAccountOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -279,6 +281,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   postcomments?: Prisma.PostCommentListRelationFilter
   createdCommunities?: Prisma.CommunityListRelationFilter
   communityMemberships?: Prisma.CommunityMemberListRelationFilter
+  oauthAccounts?: Prisma.OAuthAccountListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -333,6 +336,7 @@ export type UserCreateInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -359,6 +363,7 @@ export type UserUncheckedCreateInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -385,6 +390,7 @@ export type UserUpdateInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -411,6 +417,7 @@ export type UserUncheckedUpdateInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -541,6 +548,20 @@ export type BoolFieldUpdateOperationsInput = {
 
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
+}
+
+export type UserCreateNestedOneWithoutOauthAccountsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOauthAccountsInput, Prisma.UserUncheckedCreateWithoutOauthAccountsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOauthAccountsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutOauthAccountsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOauthAccountsInput, Prisma.UserUncheckedCreateWithoutOauthAccountsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOauthAccountsInput
+  upsert?: Prisma.UserUpsertWithoutOauthAccountsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutOauthAccountsInput, Prisma.UserUpdateWithoutOauthAccountsInput>, Prisma.UserUncheckedUpdateWithoutOauthAccountsInput>
 }
 
 export type UserCreateNestedOneWithoutProfileInput = {
@@ -776,6 +797,7 @@ export type UserCreateWithoutRoleInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRoleInput = {
@@ -801,6 +823,7 @@ export type UserUncheckedCreateWithoutRoleInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRoleInput = {
@@ -843,6 +866,126 @@ export type UserScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
 }
 
+export type UserCreateWithoutOauthAccountsInput = {
+  id?: string
+  email: string
+  passwordHash?: string | null
+  isActive?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role: Prisma.RoleCreateNestedOneWithoutUsersInput
+  profile?: Prisma.ProfileCreateNestedOneWithoutUserInput
+  session?: Prisma.SessionCreateNestedManyWithoutUserInput
+  createdTrips?: Prisma.TripCreateNestedManyWithoutCreatorInput
+  tripParticipations?: Prisma.TripParticipantCreateNestedManyWithoutUserInput
+  sentFriendships?: Prisma.FriendshipCreateNestedManyWithoutSenderInput
+  receivedFriendships?: Prisma.FriendshipCreateNestedManyWithoutReceiverInput
+  conversations?: Prisma.ConversationMemberCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  posts?: Prisma.PostCreateNestedManyWithoutAuthorInput
+  uploadedFiles?: Prisma.FileCreateNestedManyWithoutUploaderInput
+  postLikes?: Prisma.PostLikeCreateNestedManyWithoutUserInput
+  postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
+  createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
+  communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutOauthAccountsInput = {
+  id?: string
+  email: string
+  passwordHash?: string | null
+  roleId: string
+  isActive?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  profile?: Prisma.ProfileUncheckedCreateNestedOneWithoutUserInput
+  session?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  createdTrips?: Prisma.TripUncheckedCreateNestedManyWithoutCreatorInput
+  tripParticipations?: Prisma.TripParticipantUncheckedCreateNestedManyWithoutUserInput
+  sentFriendships?: Prisma.FriendshipUncheckedCreateNestedManyWithoutSenderInput
+  receivedFriendships?: Prisma.FriendshipUncheckedCreateNestedManyWithoutReceiverInput
+  conversations?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  posts?: Prisma.PostUncheckedCreateNestedManyWithoutAuthorInput
+  uploadedFiles?: Prisma.FileUncheckedCreateNestedManyWithoutUploaderInput
+  postLikes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutUserInput
+  postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
+  createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
+  communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutOauthAccountsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutOauthAccountsInput, Prisma.UserUncheckedCreateWithoutOauthAccountsInput>
+}
+
+export type UserUpsertWithoutOauthAccountsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutOauthAccountsInput, Prisma.UserUncheckedUpdateWithoutOauthAccountsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutOauthAccountsInput, Prisma.UserUncheckedCreateWithoutOauthAccountsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutOauthAccountsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutOauthAccountsInput, Prisma.UserUncheckedUpdateWithoutOauthAccountsInput>
+}
+
+export type UserUpdateWithoutOauthAccountsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
+  profile?: Prisma.ProfileUpdateOneWithoutUserNestedInput
+  session?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  createdTrips?: Prisma.TripUpdateManyWithoutCreatorNestedInput
+  tripParticipations?: Prisma.TripParticipantUpdateManyWithoutUserNestedInput
+  sentFriendships?: Prisma.FriendshipUpdateManyWithoutSenderNestedInput
+  receivedFriendships?: Prisma.FriendshipUpdateManyWithoutReceiverNestedInput
+  conversations?: Prisma.ConversationMemberUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  posts?: Prisma.PostUpdateManyWithoutAuthorNestedInput
+  uploadedFiles?: Prisma.FileUpdateManyWithoutUploaderNestedInput
+  postLikes?: Prisma.PostLikeUpdateManyWithoutUserNestedInput
+  postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
+  createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
+  communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutOauthAccountsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleId?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  profile?: Prisma.ProfileUncheckedUpdateOneWithoutUserNestedInput
+  session?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  createdTrips?: Prisma.TripUncheckedUpdateManyWithoutCreatorNestedInput
+  tripParticipations?: Prisma.TripParticipantUncheckedUpdateManyWithoutUserNestedInput
+  sentFriendships?: Prisma.FriendshipUncheckedUpdateManyWithoutSenderNestedInput
+  receivedFriendships?: Prisma.FriendshipUncheckedUpdateManyWithoutReceiverNestedInput
+  conversations?: Prisma.ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  posts?: Prisma.PostUncheckedUpdateManyWithoutAuthorNestedInput
+  uploadedFiles?: Prisma.FileUncheckedUpdateManyWithoutUploaderNestedInput
+  postLikes?: Prisma.PostLikeUncheckedUpdateManyWithoutUserNestedInput
+  postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
+  createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
+  communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+}
+
 export type UserCreateWithoutProfileInput = {
   id?: string
   email: string
@@ -866,6 +1009,7 @@ export type UserCreateWithoutProfileInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProfileInput = {
@@ -891,6 +1035,7 @@ export type UserUncheckedCreateWithoutProfileInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProfileInput = {
@@ -932,6 +1077,7 @@ export type UserUpdateWithoutProfileInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProfileInput = {
@@ -957,6 +1103,7 @@ export type UserUncheckedUpdateWithoutProfileInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSessionInput = {
@@ -982,6 +1129,7 @@ export type UserCreateWithoutSessionInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionInput = {
@@ -1007,6 +1155,7 @@ export type UserUncheckedCreateWithoutSessionInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionInput = {
@@ -1048,6 +1197,7 @@ export type UserUpdateWithoutSessionInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionInput = {
@@ -1073,6 +1223,7 @@ export type UserUncheckedUpdateWithoutSessionInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSentFriendshipsInput = {
@@ -1098,6 +1249,7 @@ export type UserCreateWithoutSentFriendshipsInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSentFriendshipsInput = {
@@ -1123,6 +1275,7 @@ export type UserUncheckedCreateWithoutSentFriendshipsInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSentFriendshipsInput = {
@@ -1153,6 +1306,7 @@ export type UserCreateWithoutReceivedFriendshipsInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReceivedFriendshipsInput = {
@@ -1178,6 +1332,7 @@ export type UserUncheckedCreateWithoutReceivedFriendshipsInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReceivedFriendshipsInput = {
@@ -1219,6 +1374,7 @@ export type UserUpdateWithoutSentFriendshipsInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentFriendshipsInput = {
@@ -1244,6 +1400,7 @@ export type UserUncheckedUpdateWithoutSentFriendshipsInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReceivedFriendshipsInput = {
@@ -1280,6 +1437,7 @@ export type UserUpdateWithoutReceivedFriendshipsInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReceivedFriendshipsInput = {
@@ -1305,6 +1463,7 @@ export type UserUncheckedUpdateWithoutReceivedFriendshipsInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutConversationsInput = {
@@ -1330,6 +1489,7 @@ export type UserCreateWithoutConversationsInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutConversationsInput = {
@@ -1355,6 +1515,7 @@ export type UserUncheckedCreateWithoutConversationsInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutConversationsInput = {
@@ -1396,6 +1557,7 @@ export type UserUpdateWithoutConversationsInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConversationsInput = {
@@ -1421,6 +1583,7 @@ export type UserUncheckedUpdateWithoutConversationsInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSentMessagesInput = {
@@ -1446,6 +1609,7 @@ export type UserCreateWithoutSentMessagesInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSentMessagesInput = {
@@ -1471,6 +1635,7 @@ export type UserUncheckedCreateWithoutSentMessagesInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSentMessagesInput = {
@@ -1512,6 +1677,7 @@ export type UserUpdateWithoutSentMessagesInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentMessagesInput = {
@@ -1537,6 +1703,7 @@ export type UserUncheckedUpdateWithoutSentMessagesInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -1562,6 +1729,7 @@ export type UserCreateWithoutNotificationsInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -1587,6 +1755,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -1628,6 +1797,7 @@ export type UserUpdateWithoutNotificationsInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -1653,6 +1823,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedTripsInput = {
@@ -1678,6 +1849,7 @@ export type UserCreateWithoutCreatedTripsInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedTripsInput = {
@@ -1703,6 +1875,7 @@ export type UserUncheckedCreateWithoutCreatedTripsInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedTripsInput = {
@@ -1744,6 +1917,7 @@ export type UserUpdateWithoutCreatedTripsInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedTripsInput = {
@@ -1769,6 +1943,7 @@ export type UserUncheckedUpdateWithoutCreatedTripsInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTripParticipationsInput = {
@@ -1794,6 +1969,7 @@ export type UserCreateWithoutTripParticipationsInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTripParticipationsInput = {
@@ -1819,6 +1995,7 @@ export type UserUncheckedCreateWithoutTripParticipationsInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTripParticipationsInput = {
@@ -1860,6 +2037,7 @@ export type UserUpdateWithoutTripParticipationsInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTripParticipationsInput = {
@@ -1885,6 +2063,7 @@ export type UserUncheckedUpdateWithoutTripParticipationsInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUploadedFilesInput = {
@@ -1910,6 +2089,7 @@ export type UserCreateWithoutUploadedFilesInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUploadedFilesInput = {
@@ -1935,6 +2115,7 @@ export type UserUncheckedCreateWithoutUploadedFilesInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUploadedFilesInput = {
@@ -1976,6 +2157,7 @@ export type UserUpdateWithoutUploadedFilesInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedFilesInput = {
@@ -2001,6 +2183,7 @@ export type UserUncheckedUpdateWithoutUploadedFilesInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPostsInput = {
@@ -2026,6 +2209,7 @@ export type UserCreateWithoutPostsInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPostsInput = {
@@ -2051,6 +2235,7 @@ export type UserUncheckedCreateWithoutPostsInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPostsInput = {
@@ -2092,6 +2277,7 @@ export type UserUpdateWithoutPostsInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPostsInput = {
@@ -2117,6 +2303,7 @@ export type UserUncheckedUpdateWithoutPostsInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPostLikesInput = {
@@ -2142,6 +2329,7 @@ export type UserCreateWithoutPostLikesInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPostLikesInput = {
@@ -2167,6 +2355,7 @@ export type UserUncheckedCreateWithoutPostLikesInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPostLikesInput = {
@@ -2208,6 +2397,7 @@ export type UserUpdateWithoutPostLikesInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPostLikesInput = {
@@ -2233,6 +2423,7 @@ export type UserUncheckedUpdateWithoutPostLikesInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPostcommentsInput = {
@@ -2258,6 +2449,7 @@ export type UserCreateWithoutPostcommentsInput = {
   postLikes?: Prisma.PostLikeCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPostcommentsInput = {
@@ -2283,6 +2475,7 @@ export type UserUncheckedCreateWithoutPostcommentsInput = {
   postLikes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPostcommentsInput = {
@@ -2324,6 +2517,7 @@ export type UserUpdateWithoutPostcommentsInput = {
   postLikes?: Prisma.PostLikeUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPostcommentsInput = {
@@ -2349,6 +2543,7 @@ export type UserUncheckedUpdateWithoutPostcommentsInput = {
   postLikes?: Prisma.PostLikeUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedCommunitiesInput = {
@@ -2374,6 +2569,7 @@ export type UserCreateWithoutCreatedCommunitiesInput = {
   postLikes?: Prisma.PostLikeCreateNestedManyWithoutUserInput
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedCommunitiesInput = {
@@ -2399,6 +2595,7 @@ export type UserUncheckedCreateWithoutCreatedCommunitiesInput = {
   postLikes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutUserInput
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedCommunitiesInput = {
@@ -2440,6 +2637,7 @@ export type UserUpdateWithoutCreatedCommunitiesInput = {
   postLikes?: Prisma.PostLikeUpdateManyWithoutUserNestedInput
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedCommunitiesInput = {
@@ -2465,6 +2663,7 @@ export type UserUncheckedUpdateWithoutCreatedCommunitiesInput = {
   postLikes?: Prisma.PostLikeUncheckedUpdateManyWithoutUserNestedInput
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCommunityMembershipsInput = {
@@ -2490,6 +2689,7 @@ export type UserCreateWithoutCommunityMembershipsInput = {
   postLikes?: Prisma.PostLikeCreateNestedManyWithoutUserInput
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCommunityMembershipsInput = {
@@ -2515,6 +2715,7 @@ export type UserUncheckedCreateWithoutCommunityMembershipsInput = {
   postLikes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutUserInput
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCommunityMembershipsInput = {
@@ -2556,6 +2757,7 @@ export type UserUpdateWithoutCommunityMembershipsInput = {
   postLikes?: Prisma.PostLikeUpdateManyWithoutUserNestedInput
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommunityMembershipsInput = {
@@ -2581,6 +2783,7 @@ export type UserUncheckedUpdateWithoutCommunityMembershipsInput = {
   postLikes?: Prisma.PostLikeUncheckedUpdateManyWithoutUserNestedInput
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyRoleInput = {
@@ -2616,6 +2819,7 @@ export type UserUpdateWithoutRoleInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRoleInput = {
@@ -2641,6 +2845,7 @@ export type UserUncheckedUpdateWithoutRoleInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutRoleInput = {
@@ -2673,6 +2878,7 @@ export type UserCountOutputType = {
   postcomments: number
   createdCommunities: number
   communityMemberships: number
+  oauthAccounts: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2690,6 +2896,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   postcomments?: boolean | UserCountOutputTypeCountPostcommentsArgs
   createdCommunities?: boolean | UserCountOutputTypeCountCreatedCommunitiesArgs
   communityMemberships?: boolean | UserCountOutputTypeCountCommunityMembershipsArgs
+  oauthAccounts?: boolean | UserCountOutputTypeCountOauthAccountsArgs
 }
 
 /**
@@ -2800,6 +3007,13 @@ export type UserCountOutputTypeCountCommunityMembershipsArgs<ExtArgs extends run
   where?: Prisma.CommunityMemberWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountOauthAccountsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OAuthAccountWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2826,6 +3040,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   postcomments?: boolean | Prisma.User$postcommentsArgs<ExtArgs>
   createdCommunities?: boolean | Prisma.User$createdCommunitiesArgs<ExtArgs>
   communityMemberships?: boolean | Prisma.User$communityMembershipsArgs<ExtArgs>
+  oauthAccounts?: boolean | Prisma.User$oauthAccountsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -2882,6 +3097,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   postcomments?: boolean | Prisma.User$postcommentsArgs<ExtArgs>
   createdCommunities?: boolean | Prisma.User$createdCommunitiesArgs<ExtArgs>
   communityMemberships?: boolean | Prisma.User$communityMembershipsArgs<ExtArgs>
+  oauthAccounts?: boolean | Prisma.User$oauthAccountsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2910,6 +3126,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     postcomments: Prisma.$PostCommentPayload<ExtArgs>[]
     createdCommunities: Prisma.$CommunityPayload<ExtArgs>[]
     communityMemberships: Prisma.$CommunityMemberPayload<ExtArgs>[]
+    oauthAccounts: Prisma.$OAuthAccountPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3330,6 +3547,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   postcomments<T extends Prisma.User$postcommentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$postcommentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PostCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdCommunities<T extends Prisma.User$createdCommunitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdCommunitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommunityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   communityMemberships<T extends Prisma.User$communityMembershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$communityMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommunityMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  oauthAccounts<T extends Prisma.User$oauthAccountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$oauthAccountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OAuthAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4120,6 +4338,30 @@ export type User$communityMembershipsArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.CommunityMemberScalarFieldEnum | Prisma.CommunityMemberScalarFieldEnum[]
+}
+
+/**
+ * User.oauthAccounts
+ */
+export type User$oauthAccountsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OAuthAccount
+   */
+  select?: Prisma.OAuthAccountSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OAuthAccount
+   */
+  omit?: Prisma.OAuthAccountOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OAuthAccountInclude<ExtArgs> | null
+  where?: Prisma.OAuthAccountWhereInput
+  orderBy?: Prisma.OAuthAccountOrderByWithRelationInput | Prisma.OAuthAccountOrderByWithRelationInput[]
+  cursor?: Prisma.OAuthAccountWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OAuthAccountScalarFieldEnum | Prisma.OAuthAccountScalarFieldEnum[]
 }
 
 /**

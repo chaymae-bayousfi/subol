@@ -5,3 +5,11 @@ export interface AuthenticatedRequest extends Request {
         id: string;
     };
 }
+
+export interface GoogleProfile {
+    googleId: string,
+    email: string,
+    firstName: string,
+    lastName: string,
+    emailVerified: boolean,
+}
