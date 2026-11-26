@@ -4,7 +4,6 @@ import {  Controller, UseGuards ,Post, Body, Req, Get,Param, Patch, Delete } fro
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from '../auth/authenticated-request.interface';
 import { UpdatePostDto } from './dto/update-post.dto';
-import { retainIf } from 'effect/TxPriorityQueue';
 
 
 @Controller('posts')
@@ -18,17 +17,19 @@ export class PostsController {
 		return this.postsService.create(data, request.user!.id);
 	}
 
+
+	@Get()
+	getFeedPosts(@Req() request : AuthenticatedRequest)
+	{
+		return this.postsService.getFeedPosts(request.user!.id);
+	}
+
 	@Get('personnal')
 	getPersonalPosts(@Req() request : AuthenticatedRequest)
 	{
 		return this.postsService.getPersonalPosts(request.user!.id);
 	}
 
-	@Get('community/:communityId')
-	getCommunityPosts(@Param('communityId') communityId : string, @Req()  request : AuthenticatedRequest)
-	{
-		return this.postsService.getCommunityPosts(communityId, request.user!.id);
-	}
 
 	@Get('trip/:tripId')
 	getTripPosts(@Param('tripId') tripId : string, @Req()  request : AuthenticatedRequest)
@@ -38,9 +39,9 @@ export class PostsController {
 
 	// this is for the post of the user in general
 	@Get('user/:userId')
-	getPostsOfUser(@Param('userId') userId : string)
+	getPostsOfUser(@Param('userId') userId : string, @Req() request : AuthenticatedRequest)
 	{
-		return this.postsService.getPostsOfUser(userId);
+		return this.postsService.getPostsOfUser(userId, request.user!.id);
 	}
 
 	@Get('trip/:tripId/:userId')
@@ -49,12 +50,6 @@ export class PostsController {
 		return this.postsService.getPostsOfUserInTrip(tripId, userId, request.user!.id);
 	}
 
-
-	@Get('community/:communityId/:userId')
-	getPostsOfUserInCommunity(@Param('communityId') communityId : string, @Param('userId') userId : string, @Req()  request : AuthenticatedRequest)
-	{
-		return this.postsService.getPostsOfUserInCommunity(communityId, userId, request.user!.id);
-	}
 
 	@Get(':postId')
 	getPost(@Param('postId') postId : string, @Req()  request : AuthenticatedRequest)

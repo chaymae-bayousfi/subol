@@ -4,8 +4,7 @@ import { ConflictException, ForbiddenException, Injectable } from '@nestjs/commo
 import { PrismaService } from '../prisma/prisma.service';
 import { NotFoundException, BadRequestException } from '@nestjs/common';
 import { ParticipantStatus, TripStatus } from '../generated/prisma/enums';
-
-
+import { unlink } from 'node:fs/promises';
 
 @Injectable()
 export class TripParticipantService {
@@ -14,7 +13,7 @@ export class TripParticipantService {
 
 
 
-	private async findTrip (tripid : string,) {
+	private async  findTrip (tripid : string,) {
 		const trip = await this.prisma.trip.findUnique({
 			where: {id : tripid},
 		});
@@ -86,8 +85,10 @@ export class TripParticipantService {
 			where : {
 				tripId,
 				status : ParticipantStatus.ACCEPTED,
-			},
-		});
+				userId: {
+					not: trip.creatorId,
+				},
+			}});
 		// counting the owner too
 		if (countParticipants + 1 >= trip.maxParticipants)
 		{
@@ -107,15 +108,64 @@ export class TripParticipantService {
 		});
 	}
 
+
+	async getFriendshipInfo(requesterId: string, otherUserId: string)
+	{
+
+		if (requesterId === otherUserId) {
+			return {
+			id: null,
+			status: 'SELF',
+			direction: 'NONE',
+			};
+		}
+
+		const friendship = await this.prisma.friendship.findFirst({
+			where: {
+			OR: [
+				{
+				senderId: requesterId,
+				receiverId: otherUserId,
+				},
+				{
+				senderId: otherUserId,
+				receiverId: requesterId,
+				},
+			],
+			},
+		});
+
+		if (!friendship) {
+			return {
+			id: null,
+			status: 'NONE',
+			direction: 'NONE',
+			};
+		}
+
+
+		const direction =
+			friendship.senderId === requesterId ? 'SENT' : 'RECEIVED';
+
+		return {
+			id: friendship.id,
+			status: friendship.status,
+			direction: friendship.status === 'ACCEPTED' ? 'NONE' : direction,
+		};
+	}
+
 	// list all the accepted requests
-	async listParticipants(tripId : string) {
+	async listParticipants(tripId : string, requesterId : string) {
 
-		await this.findTrip(tripId);
+		const trip = await this.findTrip(tripId);
 
-		return this.prisma.tripParticipant.findMany({
+		const participants = await this.prisma.tripParticipant.findMany({
 			where : {
 				tripId : tripId,
 				status : ParticipantStatus.ACCEPTED,
+				userId : {
+					not : trip.creatorId,
+				}
 			},
 			select : {
 				userId : true,
@@ -137,6 +187,14 @@ export class TripParticipantService {
 				},
 			},
 		});
+
+		return Promise.all(
+		participants.map(async (participant) => ({
+			...participant,
+			friendship: await this.getFriendshipInfo(requesterId,participant.userId,
+			),
+		})),
+		);
 
 	}
 
@@ -225,8 +283,6 @@ export class TripParticipantService {
 			},
 			data : {
 				status : updateData.status,
-				joinedAt :
-				updateData.status === ParticipantStatus.ACCEPTED ? new Date() : null,
 			},
 		});
 
@@ -236,39 +292,136 @@ export class TripParticipantService {
 		});
 	}
 
-	async removeParticipants(tripId  : string, userId : string, requesterId : string)
+
+	private async deleteUploadedFiles(filePaths: string[])
+	{
+
+		for (const filePath of filePaths)
+		{
+
+			try {
+				await unlink(filePath);
+			} catch (error) {
+				//if the file is already deleted
+				if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+					console.error(`Could not delete uploaded file: ${filePath}`, error);
+				}
+			}
+		}
+	}
+
+	async removeParticipants(tripId: string,userId: string,requesterId: string)
 	{
 		const trip = await this.findTrip(tripId);
 
-		if ( requesterId !== userId && trip.creatorId !== requesterId)
-		{
-			throw new ForbiddenException('You can not remove this  participant');
+
+		if (requesterId !== userId && trip.creatorId !== requesterId) {
+			throw new ForbiddenException('You cannot remove this participant',);
 		}
 
-		if (requesterId === userId &&  requesterId === trip.creatorId)
-		{
-			throw new ForbiddenException('You can not leave your own trip ');
+		// the creator of the trip  wants to leave their own trip.
+		if (userId === trip.creatorId) {
+
+			if (requesterId !== trip.creatorId) {
+				throw new ForbiddenException('Only the creator can leave their own trip');
+			}
+
+			const count = await this.prisma.tripParticipant.count({
+				where: {
+					tripId,
+					status: ParticipantStatus.ACCEPTED,
+				},
+			});
+
+
+			if (count === 0)
+			{
+				const files = await this.prisma.file.findMany({
+						where: {
+							post: {
+								tripId,
+							},
+						},
+						select: {
+							storagePath: true,
+						},
+					});
+
+					await this.prisma.trip.delete({
+						where: {
+						id: tripId,
+						},
+					});
+
+					await this.deleteUploadedFiles(
+						files.map((file) => file.storagePath),
+					);
+
+					return {
+						message: 'Owner left successfully. Trip deleted successfully',
+					};
+			}
+
+			//finding  an accepted member to become the new owner.
+			const newOwner = await this.prisma.tripParticipant.findFirst({
+				where: {
+					tripId,
+					status: ParticipantStatus.ACCEPTED,
+				},
+				select: {
+					userId: true,
+				},
+			});
+
+			if (!newOwner) {
+				throw new NotFoundException('No member available to become the new owner',);
+			}
+
+			// Transfer ownership and leave the trip.
+			await this.prisma.$transaction(async (tx) => {
+				await tx.trip.update({
+					where: {
+						id: tripId,
+					},
+					data: {
+						creatorId: newOwner.userId,
+					},
+				});
+			});
+
+			return {
+				message: 'Ownership transferred. Owner left successfully',
+				newOwnerId: newOwner.userId,
+			};
 		}
 
+
+		// when a participant is leaving or kicked by the creator
 		const existing = await this.prisma.tripParticipant.findUnique({
-			where : {
-				userId_tripId : {userId, tripId},
+			where: {
+			userId_tripId: {
+				userId,
+				tripId,
+			},
 			},
 		});
 
-		if (!existing || existing.status !== ParticipantStatus.ACCEPTED)
-		{
-			throw new NotFoundException('Participant record not Found');
+		if (!existing || existing.status !== ParticipantStatus.ACCEPTED) {
+			throw new NotFoundException('Participant record not found');
 		}
 
 		await this.prisma.tripParticipant.delete({
-			where : {
-				userId_tripId : {userId, tripId},
+			where: {
+			userId_tripId: {
+				userId,
+				tripId,
+			},
 			},
 		});
 
-		return ({
-			message : 'Participant removed successfully',
-		});
+		return {
+			message: 'Participant removed successfully',
+		};
 	}
 }
+

@@ -21,9 +21,9 @@ export class TripParticipantController {
 	}
 
 	@Get()
-	listParticipants(@Param('tripId') tripId : string)
+	listParticipants(@Param('tripId') tripId : string, @Req() request: AuthenticatedRequest)
 	{
-		return this.tripParticipantService.listParticipants(tripId);
+		return this.tripParticipantService.listParticipants(tripId,request.user!.id);
 	}
 
 	@Get('requests')

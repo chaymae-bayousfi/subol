@@ -1,52 +1,31 @@
 import {
-	Controller,Get, Query,Body, Post,Param,Delete,Patch,
+	Controller,Get, Post,Param,Delete,Patch,
 	UseInterceptors, UploadedFile, BadRequestException, UseGuards
 } from '@nestjs/common';
-// import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { DestinationsService } from './destinations.service';
 import { createFileInterceptor } from '../files/file-upload.interceptor';
-//import {AdminGuard} from '../auth/guards/admin.guard';
-import { CreateDestinationDto } from './dto/create-destination.dto';
-import { UpdateDestinationDto } from './dto/update-destination.dto';
+
 
 
 @Controller('destinations')
-// @UseGuards(JwtAuthGuard) // here we need to use the admin guard so that only admin can access this function
+@UseGuards(JwtAuthGuard) // here we need to use the admin guard so that only admin can access this function
 export class DestinationsController {
 
 	constructor (private readonly destinationService : DestinationsService) {}
 
 	@Get()
-     findAll(@Query('search') search?: string){
-         return this.destinationService.findAll(search);
-    }
+     findAll(){
+         return this.destinationService.findAll();
+     }
 	@Get(':id')
 	findOne(@Param('id') id: string){
 		return this.destinationService.findOne(id);
 	}
 
-	@Post()
-	//@UseGuards(AdminGuard)
-	CreateDestination(@Body() dto: CreateDestinationDto){
-		return this.destinationService.createDestination(dto);
-	}
-
-	@Patch(':id')
-	//@UseGuards(AdminGuard)
-	UpdateDestination(@Param('id') id:string , @Body() dto: UpdateDestinationDto){
-		return this.destinationService.updateDestination(id, dto);
-	}
-	
-	@Delete(':id')
-	//@UseGuards(AdminGuard)
-	DeleteDestination(@Param('id') id: string){
-		return this.destinationService.deleteDestination(id);
-	}
-
-	 ///
 @Post('/:destinationId/main-image')
 @UseInterceptors(
-		createFileInterceptor('destinations',
+		createFileInterceptor('public/destinations',
 			['image/jpeg',
 			'image/png',
 			'image/webp',])
@@ -61,7 +40,7 @@ export class DestinationsController {
 	}
 	@Post('/:destinationId/images')
 	@UseInterceptors(
-		createFileInterceptor('destinations',
+		createFileInterceptor('public/destinations',
 			['image/jpeg',
 			'image/png',
 			'image/webp',])
@@ -83,7 +62,7 @@ export class DestinationsController {
 
 	@Patch(':destinationId/images/:imageId')
 	@UseInterceptors(
-		createFileInterceptor('destinations',
+		createFileInterceptor('public/destinations',
 			['image/jpeg',
 			'image/png',
 			'image/webp',]))

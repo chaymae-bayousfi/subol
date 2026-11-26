@@ -12,8 +12,6 @@ import { AuthModule } from './auth/auth.module';
 import { ItineraryModule } from './itinerary/itinerary.module';
 import { ChecklistModule } from './admin/checklist/checklist.module';
 import { TripParticipantModule } from './trip-participant/trip-participant.module';
-import { CommunityModule } from './community/community.module';
-import { CommunityMemberModule } from './community-member/community-member.module';
 import { PostsModule } from './posts/posts.module';
 import { PostCommentsModule } from './post-comments/post-comments.module';
 import { PostLikesModule } from './post-likes/post-likes.module';
@@ -27,6 +25,8 @@ import { ChatModule } from './chat/chat.module';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 import { ActivityModule } from './activity/activity.module';
+import { DashboardModule } from './ dashboard/dashboard.module';
+import { FriendsModule } from './friends/friends.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -44,7 +44,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
     ServeStaticModule.forRoot(
       {
-        rootPath : join(process.cwd(), 'uploads'),
+        rootPath : join(process.cwd(), 'uploads', 'public'),
         serveRoot : '/uploads',
       },),
     TripsModule,
@@ -53,8 +53,6 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ItineraryModule,
     TripParticipantModule,
     ChecklistModule,
-    CommunityModule,
-    CommunityMemberModule,
     PostsModule,
     PostCommentsModule,
     PostLikesModule,
@@ -63,6 +61,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     DestinationsModule,
     ChatModule,
     ActivityModule,
+    DashboardModule,
+    FriendsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
