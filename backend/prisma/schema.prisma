@@ -83,6 +83,18 @@ model Role {
   users User[]
 }
 
+model Session {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+@@index([userId])////??
+}
+
 model User {
   id           String    @id @default(uuid()) @db.Uuid
   email        String    @unique
@@ -118,6 +130,8 @@ model User {
   communityMemberships CommunityMember[]
 
   oauthAccounts OAuthAccount[]
+  blocksMade     Block[] @relation("Blocker")
+  blocksReceived Block[] @relation("Blocked")
 }
 
 model OAuthAccount {
@@ -148,17 +162,6 @@ model Profile {
   user User @relation(fields: [userId], references: [id])
 }
 
-model Session {
-  id        String    @id @default(uuid()) @db.Uuid
-  userId    String    @db.Uuid
-  tokenHash String
-  expiresAt DateTime
-  createdAt DateTime  @default(now())
-
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])////??
-}
 
 model Friendship {
   id         String           @id @default(uuid()) @db.Uuid
@@ -175,6 +178,20 @@ model Friendship {
   @@index([receiverId, status])
 }
 
+
+model Block {
+  id        String   @id @default(uuid()) @db.Uuid
+  blockerId String   @db.Uuid
+  blockedId String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  blocker User @relation("Blocker", fields: [blockerId], references: [id])
+  blocked User @relation("Blocked", fields: [blockedId], references: [id])
+
+  @@unique([blockerId, blockedId])
+}
+
+
 model Conversation {
   id        String           @id @default(uuid()) @db.Uuid
   type      ConversationType @default(DIRECT)
@@ -182,6 +199,7 @@ model Conversation {
   directKey String?          @unique
   createdAt DateTime         @default(now())
   updatedAt DateTime         @updatedAt
+  iconUrl   String?
 
   members  ConversationMember[]
   messages Message[]
@@ -193,6 +211,7 @@ model ConversationMember {
   userId         String                 @db.Uuid
   role           ConversationMemberRole @default(MEMBER)
   joinedAt       DateTime               @default(now())
+  lastReadAt     DateTime?
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   user         User         @relation("UserConversations", fields: [userId], references: [id], onDelete: Cascade)
@@ -205,12 +224,14 @@ model Message {
   id             String    @id @default(uuid()) @db.Uuid
   conversationId String    @db.Uuid
   senderId       String    @db.Uuid
-  content        String    @db.Text
+  content        String?    @db.Text
   sentAt         DateTime  @default(now())
   readAt         DateTime?
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender       User         @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+
+  files   File[]
 
   @@index([conversationId, sentAt])
 }
@@ -252,6 +273,7 @@ model Trip {
   participants   TripParticipant[]
   checklistItems TripChecklistItem[]
 
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -265,6 +287,20 @@ model Trip {
 
   @@index([creatorId])
   @@index([mainDestinationId])
+}
+
+model TripChecklistItem {
+  tripId     String   @db.Uuid
+  categoryId Int
+  itemId     String
+  checked    Boolean  @default(false)
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  trip       Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@id([tripId, categoryId, itemId])
 }
 
 model Destination {
@@ -374,24 +410,12 @@ model TripParticipant {
 
 
 
-model TripChecklistItem {
-  tripId     String   @db.Uuid
-  categoryId Int
-  itemId     String
-  checked    Boolean  @default(false)
-
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  trip       Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
-
-  @@id([tripId, categoryId, itemId])
-}
-
 model File {
   id         String @id @default(uuid()) @db.Uuid
   uploaderId String @db.Uuid
-  postId     String @db.Uuid
+  postId     String? @db.Uuid
+
+  messageId   String? @db.Uuid
 
   originalName String
   storedName   String       @unique
@@ -401,7 +425,9 @@ model File {
   category     FileCategory @default(OTHER)
 
   uploader User @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
-  post     Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  post     Post? @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  message Message? @relation(fields: [messageId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

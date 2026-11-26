@@ -28,6 +28,8 @@ import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 import { ActivityModule } from './activity/activity.module';
 import { DashboardModule } from './ dashboard/dashboard.module';
+import { FriendsModule } from './friends/friends.module';
+
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
@@ -44,7 +46,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
     ServeStaticModule.forRoot(
       {
-        rootPath : join(process.cwd(), 'uploads'),
+        rootPath : join(process.cwd(), 'uploads', 'public'),
         serveRoot : '/uploads',
       },),
     TripsModule,
@@ -64,6 +66,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ChatModule,
     ActivityModule,
     DashboardModule,
+    FriendsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

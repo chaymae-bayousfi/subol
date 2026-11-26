@@ -4,7 +4,6 @@ import { unlink } from 'fs/promises';
 import { basename,extname, join } from 'path';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { DashboardService } from '../ dashboard/dashboard.service';
-import { FriendshipStatus } from '../generated/prisma/enums';
 
 
 
@@ -34,7 +33,7 @@ export class ProfileService {
 		});
 		return user;
 	}
-	
+
 	async updateMe(userId: string, dto: UpdateProfileDto){
 		const profile = await this.prisma.profile.findUnique({
 			where: {
@@ -43,7 +42,7 @@ export class ProfileService {
 		});
 		if(!profile)
 			throw new NotFoundException('Profile not found');
-		
+
 		return this.prisma.profile.update({
 			where: {userId},
 			data: {
@@ -62,9 +61,9 @@ export class ProfileService {
 			},
 		});
 	}
-	
+
 	async getUserProfile(userId: string, currentUserId: string){
-		
+
 		const user = await this.prisma.user.findUnique({
 			where: {
 				id: userId,
@@ -85,7 +84,7 @@ export class ProfileService {
 			},
 		});
 
-		
+
 		if(!user || !user.isActive || !user.profile)
 			throw new NotFoundException('Profile not found');
 		if(userId === currentUserId){
@@ -127,12 +126,12 @@ export class ProfileService {
 				direction: !friendship ? "NONE" : friendship.senderId==currentUserId ? "SENT" : "RECEIVED",
 			},
 		};
-		
+
 	}
 
 	async getUserProfileStats(userId: string, currentUserId: string){
 		await this.getUserProfile(userId, currentUserId);
-		
+
 		return this.dashboardService.getStats(userId);
 	}
 	private async removeFile(filePath : string)
@@ -155,7 +154,7 @@ export class ProfileService {
 		}
 			const filename = basename(storagePath);
 
-			return join(process.cwd(), 'uploads', 'avatars', filename);
+			return join(process.cwd(), 'uploads', 'public','avatars', filename);
 
 		}
 	private async validateFileSignature(file  : Express.Multer.File)
@@ -223,10 +222,6 @@ export class ProfileService {
 			await this.removeFile(file.path);
 			throw new NotFoundException('profile Not Found');
 		}
-		if (user.id !== requesterId)
-		{
-			throw new ForbiddenException('You cannot add this user avatar');
-		}
 
 		const old_avatar = user.profile.avatarUrl;
 		const imageUrl = `/uploads/avatars/${file.filename}`;
@@ -250,7 +245,7 @@ export class ProfileService {
 			throw error;
 		}
 
-		
+
 		if (old_avatar?.startsWith('/uploads/avatars/')) {
 			try {
 				await this.removeFile(this.getFullPath(old_avatar));
@@ -295,7 +290,7 @@ export class ProfileService {
 			throw new BadRequestException('This user has no avatar');
 		}
 
-		const avatarPath = user.profile.avatarUrl;
+		const avatarPath = this.getFullPath(user.profile.avatarUrl);
 
 		if (user.id !== requesterId)
 		{
@@ -312,8 +307,13 @@ export class ProfileService {
 				},
 		);
 
-		if (avatarPath.startsWith('/uploads/avatars/')) {
-			await this.removeFile(this.getFullPath(avatarPath));
+		try{
+
+			await this.removeFile(avatarPath);
+		}
+		catch(error)
+		{
+			console.error('Could not remove the avatar image from the storage:', error);
 		}
 
 		return ({

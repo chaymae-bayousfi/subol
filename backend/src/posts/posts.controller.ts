@@ -4,7 +4,6 @@ import {  Controller, UseGuards ,Post, Body, Req, Get,Param, Patch, Delete } fro
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from '../auth/authenticated-request.interface';
 import { UpdatePostDto } from './dto/update-post.dto';
-import { retainIf } from 'effect/TxPriorityQueue';
 
 
 @Controller('posts')
@@ -16,6 +15,13 @@ export class PostsController {
 	create(@Body() data : CreatePostDto, @Req()  request : AuthenticatedRequest)
 	{
 		return this.postsService.create(data, request.user!.id);
+	}
+
+
+	@Get()
+	getFeedPosts(@Req() request : AuthenticatedRequest)
+	{
+		return this.postsService.getFeedPosts(request.user!.id);
 	}
 
 	@Get('personnal')
@@ -38,9 +44,9 @@ export class PostsController {
 
 	// this is for the post of the user in general
 	@Get('user/:userId')
-	getPostsOfUser(@Param('userId') userId : string)
+	getPostsOfUser(@Param('userId') userId : string, @Req() request : AuthenticatedRequest)
 	{
-		return this.postsService.getPostsOfUser(userId);
+		return this.postsService.getPostsOfUser(userId, request.user!.id);
 	}
 
 	@Get('trip/:tripId/:userId')

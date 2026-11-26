@@ -1,6 +1,7 @@
-import { ArrowUpRight, CalendarPlus, Compass } from "lucide-react";
+import { ArrowUpRight, Compass } from "lucide-react";
 import { Link } from "react-router-dom";
 import TripPreviewCard from "./TripPreviewCard";
+import CreateButton from "@/components/ui/CreationButton";
 import type { TripPreview } from "../DashboardPage";
 
 type UpcomingTripsProps = {
@@ -29,7 +30,7 @@ export default function UpcomingTrips({trips} : UpcomingTripsProps) {
             {trips.length > 0 ? (
                 <div className="space-y-3">
                     {trips.map((trip) => (
-                        <TripPreviewCard trip={trip} 
+                        <TripPreviewCard trip={trip}
                             key={trip.id}
                         />
                     ))}
@@ -48,13 +49,13 @@ export default function UpcomingTrips({trips} : UpcomingTripsProps) {
                         Your next adventure starts here. Create a trip
                         and start planning your journey.
                     </p>
-
-                    <Link to="/trips/create" 
+                    <CreateButton to="/trips/create"  label="Create a Trip" />
+                    {/* <Link to=
                         className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#D9A477] px-4 py-2.5 text-sm font-semibold text-[#171C1A] transition hover:bg-[#EAC39E]"
                     >
                         <CalendarPlus size={16} />
                         Create a Trip
-                    </Link>
+                    </Link> */}
                 </div>
             )}
         </section>

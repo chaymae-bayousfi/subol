@@ -23,6 +23,11 @@ export * from './enums.js';
  */
 export type Role = Prisma.RoleModel
 /**
+ * Model Session
+ * 
+ */
+export type Session = Prisma.SessionModel
+/**
  * Model User
  * 
  */
@@ -37,11 +42,6 @@ export type OAuthAccount = Prisma.OAuthAccountModel
  * 
  */
 export type Profile = Prisma.ProfileModel
-/**
- * Model Session
- * 
- */
-export type Session = Prisma.SessionModel
 /**
  * Model Friendship
  * 
@@ -73,6 +73,11 @@ export type Notification = Prisma.NotificationModel
  */
 export type Trip = Prisma.TripModel
 /**
+ * Model TripChecklistItem
+ * 
+ */
+export type TripChecklistItem = Prisma.TripChecklistItemModel
+/**
  * Model Destination
  * 
  */
@@ -102,11 +107,6 @@ export type ItineraryItem = Prisma.ItineraryItemModel
  * 
  */
 export type TripParticipant = Prisma.TripParticipantModel
-/**
- * Model TripChecklistItem
- * 
- */
-export type TripChecklistItem = Prisma.TripChecklistItemModel
 /**
  * Model File
  * 

@@ -48,7 +48,7 @@ export class ProfileController {
 
 	@Post('me/avatar')
 	@UseInterceptors(
-			createFileInterceptor('avatars',
+			createFileInterceptor('public/avatars',
 				['image/jpeg',
 					'image/png',
 					'image/webp',])

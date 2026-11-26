@@ -1,0 +1,362 @@
+import { useEffect, useState , useCallback} from "react";
+import {
+  Link,
+  NavLink,
+  Outlet,
+  useParams,
+} from "react-router-dom";
+
+import {
+  ArrowLeft,
+  CalendarDays,
+  MapPin,
+  Users,
+  Mountain,
+  Compass,
+  Share2
+} from "lucide-react";
+
+import { useAuth } from "@/context/useAuth";
+import type { TripDetails } from "../types/trip";
+
+const API_URL = "http://localhost:3000";
+
+function formatDate(date: string) {
+	return new Date(date).toLocaleDateString("en-US", {
+	month: "short",
+	day: "numeric",
+	year: "numeric",
+	});
+}
+
+function getImageUrl(path: string | null) {
+  if (!path) return null;
+
+  if (path.startsWith("http")) return path;
+
+  return `${API_URL}${path}`;
+}
+
+export default function TripDetailsLayout() {
+  const { id } = useParams<{ id: string }>();
+  const { accessToken, isInitializing } = useAuth();
+
+  const [trip, setTrip] = useState<TripDetails | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [shareMessage, setShareMessage] = useState("");
+
+
+
+	const fetchTrip = useCallback(async (signal?: AbortSignal) => {
+		if (!id || !accessToken)
+			return;
+
+		const response = await fetch(`${API_URL}/trips/${id}`, {
+			headers: {
+			Authorization: `Bearer ${accessToken}`,
+			},
+			signal,
+		});
+
+		if (!response.ok) {
+			throw new Error("Unable to load this trip.");
+		}
+
+		const data: TripDetails = await response.json();
+		setTrip(data);
+	}, [id, accessToken]);
+
+	useEffect(() => {
+		if (isInitializing || !accessToken || !id) return;
+
+		const controller = new AbortController();
+
+		async function loadTrip() {
+			try {
+			setLoading(true);
+			setError(null);
+			await fetchTrip(controller.signal);
+			} catch (err) {
+			if (err instanceof Error && err.name !== "AbortError") {
+				setError(err.message);
+			}
+			} finally {
+			if (!controller.signal.aborted) {
+				setLoading(false);
+			}
+			}
+		}
+
+		loadTrip();
+
+		return () => controller.abort();
+	}, [fetchTrip, isInitializing, accessToken, id]);
+
+  // Loading
+  if (isInitializing || loading) {
+    return (
+      <div className="min-h-screen bg-[#0c0f0e] flex items-center justify-center">
+        <div className="text-center">
+          <Compass
+            size={32}
+            className="mx-auto mb-3 text-[#accfb6] animate-pulse"
+          />
+          <p className="text-sm text-[#8c928c]">Loading trip...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error
+  if (error || !trip) {
+    return (
+      <div className="min-h-screen bg-[#0c0f0e] flex flex-col items-center justify-center px-4">
+        <Mountain size={40} className="text-[#accfb6] mb-4" />
+
+        <h2 className="text-xl font-semibold text-[#e1e3e1]">
+          Trip not found
+        </h2>
+
+        <p className="text-sm text-[#8c928c] mt-2">
+          {error || "This trip does not exist."}
+        </p>
+
+        <Link
+          to="/trips"
+          className="mt-6 text-sm text-[#accfb6] hover:underline"
+        >
+          Back to trips
+        </Link>
+      </div>
+    );
+  }
+
+  const acceptedParticipants = trip.participants.filter(
+    (participant) => participant.status === "ACCEPTED"
+  );
+
+  const coverImage = getImageUrl(trip.coverImageUrl);
+
+  const difficultyLabel =
+    trip.difficulty.charAt(0) +
+    trip.difficulty.slice(1).toLowerCase();
+
+  const tabs = [
+    { label: "Overview", path: `/trips/${trip.id}`, end: true },
+    { label: "Itinerary", path: `/trips/${trip.id}/itinerary` },
+    { label: "Participants", path: `/trips/${trip.id}/participants` },
+    { label: "Posts", path: `/trips/${trip.id}/posts` },
+    { label: "CheckLists", path: `/trips/${trip.id}/safety` },
+  ];
+
+
+
+	const handleShare = async () => {
+
+	const tripUrl = `${window.location.origin}/trips/${trip.id}`;
+
+	try {
+		if (navigator.share) {
+		await navigator.share({
+			title: trip.title,
+			text: `Check out this trip: ${trip.title}`,
+			url: tripUrl,
+		});
+		} else {
+		await navigator.clipboard.writeText(tripUrl);
+		setShareMessage("Trip link copied!");
+		}
+	} catch (error) {
+		if (error instanceof Error && error.name !== "AbortError") {
+		setShareMessage("Unable to share trip.");
+		}
+	}
+};
+
+  return (
+    <div className="min-h-screen bg-[#0c0f0e] text-[#e1e3e1]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        {/* Back link */}
+        <Link
+          to="/trips"
+          className="inline-flex items-center gap-2 text-xs text-[#8c928c] hover:text-[#accfb6] transition mb-5"
+        >
+          <ArrowLeft size={14} />
+          Back to trips
+        </Link>
+
+        {/* Hero section */}
+        <section className="relative min-h-105 md:min-h-120 rounded-3xl overflow-hidden border border-[#282b29]">
+
+          {coverImage ? (
+            <img
+              src={coverImage}
+              alt={trip.title}
+              className="absolute inset-0 w-full h-full object-cover"
+            />
+          ) : (
+            <div className="absolute inset-0 bg-linear-to-br from-[#323534] to-[#111413]" />
+          )}
+
+          <div className="absolute inset-0 bg-linear-to-t from-[#0c0f0e] via-[#0c0f0e]/45 to-black/10" />
+
+          <div className="relative z-10 min-h-105 md:min-h-120 flex flex-col justify-end p-6 sm:p-10">
+
+            {/* Status */}
+            <div className="mb-5">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#accfb6]/30 bg-[#111413]/70 px-3 py-1.5 text-[10px] uppercase tracking-wider text-[#accfb6] backdrop-blur-md">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#ee710b]" />
+                {trip.status.replaceAll("_", " ")}
+              </span>
+            </div>
+
+            {/* Title */}
+            <h1 className="max-w-3xl text-3xl sm:text-4xl md:text-5xl font-serif leading-tight">
+              {trip.title}
+            </h1>
+
+            {/* Destination */}
+            <div className="flex items-center gap-2 mt-3 text-sm text-[#d0d4ce]">
+              <MapPin size={16} className="text-[#ffb68c]" />
+              {trip.mainDestination.name}
+
+              {trip.mainDestination.region && (
+                <span className="text-[#8c928c]">
+                  · {trip.mainDestination.region}
+                </span>
+              )}
+            </div>
+
+            {/* Trip metadata */}
+            <div className="flex flex-wrap items-center gap-3 mt-6">
+
+              {/* Dates */}
+              <div className="inline-flex items-center gap-3 rounded-xl border border-white/10 bg-[#111413]/80 px-4 py-2.5 backdrop-blur-md">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#accfb6]/10">
+                  <CalendarDays size={18} className="text-[#accfb6]" />
+                </div>
+                <div>
+                  <p className="text-[9px] uppercase tracking-[0.18em] text-[#8c928c]">
+                    Dates
+                  </p>
+                  <p className="text-sm font-semibold text-[#e1e3e1]">
+                    {formatDate(trip.startDate)} – {formatDate(trip.endDate)}
+                  </p>
+                </div>
+              </div>
+
+              {/* Destination */}
+              <div className="inline-flex items-center gap-3 rounded-xl border border-white/10 bg-[#111413]/80 px-4 py-2.5 backdrop-blur-md">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#ffb68c]/10">
+                  <MapPin size={18} className="text-[#ffb68c]" />
+                </div>
+                <div>
+                  <p className="text-[9px] uppercase tracking-[0.18em] text-[#8c928c]">
+                    Destination
+                  </p>
+                  <p className="text-sm font-semibold text-[#e1e3e1]">
+                    {trip.mainDestination.name}
+                  </p>
+                </div>
+              </div>
+
+              {/* Difficulty */}
+              <div className="inline-flex items-center gap-3 rounded-xl border border-white/10 bg-[#111413]/80 px-4 py-2.5 backdrop-blur-md">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#accfb6]/10">
+                  <Mountain size={18} className="text-[#accfb6]" />
+                </div>
+                <div>
+                  <p className="text-[9px] uppercase tracking-[0.18em] text-[#8c928c]">
+                    Difficulty
+                  </p>
+                  <p className="text-sm font-semibold text-[#e1e3e1]">
+                    {difficultyLabel}
+                  </p>
+                </div>
+              </div>
+
+              {/* Participants */}
+              <div className="inline-flex items-center gap-3 rounded-xl border border-white/10 bg-[#111413]/80 px-4 py-2.5 backdrop-blur-md">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#ffb68c]/10">
+                  <Users size={18} className="text-[#ffb68c]" />
+                </div>
+                <div>
+                  <p className="text-[9px] uppercase tracking-[0.18em] text-[#8c928c]">
+                    Participants
+                  </p>
+                  <p className="text-sm font-semibold text-[#e1e3e1]">
+                    {acceptedParticipants.length} / {trip.maxParticipants} spots
+                  </p>
+                </div>
+              </div>
+
+				<button
+				onClick={handleShare}
+				className="inline-flex items-center gap-2 rounded-xl
+							border border-[#accfb6]/30
+							bg-[#accfb6]/10
+							px-5 py-3
+							text-sm font-medium text-[#accfb6]
+							transition hover:bg-[#accfb6]/20
+							hover:border-[#accfb6]/50"
+				>
+				<Share2 size={18} />
+				Share trip
+				</button>
+
+            </div>
+          </div>
+        </section>
+
+        {/* Navigation */}
+        <nav className="flex items-center gap-6 overflow-x-auto border-b border-[#282b29] mt-8 mb-8">
+          {tabs.map((tab) => (
+            <NavLink
+              key={tab.label}
+              to={tab.path}
+              end={tab.end}
+              className={({ isActive }) =>
+                `shrink-0 border-b-2 pb-4 text-sm transition ${
+                  isActive
+                    ? "border-[#accfb6] font-medium text-[#accfb6]"
+                    : "border-transparent text-[#8c928c] hover:text-[#e1e3e1]"
+                }`
+              }
+            >
+              {tab.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        {/* Child page content */}
+		<Outlet
+			context={{
+				trip,
+				refreshTrip: () => fetchTrip(),
+			}}
+		/>
+		{shareMessage && (
+			<div
+				className="fixed bottom-6 right-6 z-50
+						flex items-center gap-3
+						rounded-xl border border-[#accfb6]/20
+						bg-[#1d201f] px-5 py-3
+						text-sm text-[#e1e3e1]
+						shadow-xl"
+			>
+				<Share2 size={18} className="text-[#accfb6]" />
+				{shareMessage}
+				<button
+				onClick={() => setShareMessage("")}
+				className="ml-2 text-[#8c928c] hover:text-white"
+				>
+				×
+				</button>
+			</div>
+		)}
+      </div>
+    </div>
+  );
+}

@@ -196,16 +196,27 @@ export type OAuthAccountOrderByWithRelationInput = {
 
 export type OAuthAccountWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+<<<<<<< HEAD
+=======
+  userId?: string
+>>>>>>> origin/salma/createTrip
   provider_providerAccountId?: Prisma.OAuthAccountProviderProviderAccountIdCompoundUniqueInput
   AND?: Prisma.OAuthAccountWhereInput | Prisma.OAuthAccountWhereInput[]
   OR?: Prisma.OAuthAccountWhereInput[]
   NOT?: Prisma.OAuthAccountWhereInput | Prisma.OAuthAccountWhereInput[]
+<<<<<<< HEAD
   userId?: Prisma.UuidFilter<"OAuthAccount"> | string
+=======
+>>>>>>> origin/salma/createTrip
   provider?: Prisma.StringFilter<"OAuthAccount"> | string
   providerAccountId?: Prisma.StringFilter<"OAuthAccount"> | string
   createdAt?: Prisma.DateTimeFilter<"OAuthAccount"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+<<<<<<< HEAD
 }, "id" | "provider_providerAccountId">
+=======
+}, "id" | "userId" | "provider_providerAccountId">
+>>>>>>> origin/salma/createTrip
 
 export type OAuthAccountOrderByWithAggregationInput = {
   id?: Prisma.SortOrder

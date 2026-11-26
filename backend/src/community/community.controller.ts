@@ -22,7 +22,7 @@ export class CommunityController {
 
 	@Post(':id/cover')
 	@UseInterceptors(
-			createFileInterceptor('community',
+			createFileInterceptor('public/community',
 				['image/jpeg', 'image/png', 'image/webp',]
 			)
 		)

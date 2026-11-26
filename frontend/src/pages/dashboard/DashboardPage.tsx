@@ -69,7 +69,7 @@ export default function DashboardPage(){
 
         const controller = new AbortController();
         async function fetchStats(){
-        
+
             try{
                 const response = await fetch(
                     "http://localhost:3000/api/dashboard/stats",
@@ -146,10 +146,10 @@ export default function DashboardPage(){
                         signal: controller.signal,
                     }
                 );
-    
+
                 if(!response.ok)
                     throw new Error('Failed to fetch dashboard trips');
-    
+
                 const data: TripPreview[] = await response.json();
                 setTrips(data);
             }catch(error){
@@ -199,7 +199,7 @@ export default function DashboardPage(){
     return (
         <div>
             <WelcomeBanner />
-            <StatsCards 
+            <StatsCards
                 stats = {stats}
             />
 
