@@ -115,8 +115,6 @@ model User {
   createdCommunities   Community[]       @relation("CommunityCreator")
   communityMemberships CommunityMember[]
 
-  blocksMade     Block[] @relation("Blocker")
-  blocksReceived Block[] @relation("Blocked")
 
   sentNotifications Notification[] @relation("NotificationActor")
 }
@@ -163,17 +161,6 @@ model Friendship {
   @@index([receiverId, status])
 }
 
-model Block {
-  id        String   @id @default(uuid()) @db.Uuid
-  blockerId String   @db.Uuid
-  blockedId String   @db.Uuid
-  createdAt DateTime @default(now())
-
-  blocker User @relation("Blocker", fields: [blockerId], references: [id])
-  blocked User @relation("Blocked", fields: [blockedId], references: [id])
-
-  @@unique([blockerId, blockedId])
-}
 
 model Conversation {
   id        String           @id @default(uuid()) @db.Uuid

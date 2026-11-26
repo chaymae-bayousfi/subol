@@ -214,17 +214,6 @@ export class ChatService{
         };
     }
 
-    async assertNotBlocked(me: string, other: string) {
-        const blocked = await this.prisma.block.findFirst({
-            where: {
-            OR: [
-                { blockerId: me, blockedId: other },
-                { blockerId: other, blockedId: me },
-            ],
-            },
-        });
-        if (blocked) throw new ForbiddenException('Unable to send message');
-    }
 
     async sendMsg(me: string,conversationId: string,msg:string){
         const conversation = await this.prisma.conversation.findUnique({
@@ -257,16 +246,6 @@ export class ChatService{
             throw new ForbiddenException(
             'You are not a member of this conversation',
             );
-        }
-
-        if (conversation.type === 'DIRECT') {
-            const otherMember = conversation.members.find(
-                (member) => member.userId !== me
-            );
-
-            if (otherMember) {
-                await this.assertNotBlocked(me, otherMember.userId);
-            }
         }
 
         return this.prisma.$transaction(async (tx) => {
