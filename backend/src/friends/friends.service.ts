@@ -151,6 +151,7 @@ export class FriendsService {
         {
             throw new NotFoundException("User profile not found");
         }
+        
 
         await this.notif.createNotif({userId: receiver,actorId: me,type: NotificationType.FRIEND_REQUEST,
           title: 'New friend request',message: `${fs.sender.profile.userName} sent you a friend request`})
@@ -219,7 +220,17 @@ export class FriendsService {
             avatarUrl: updated.sender.profile.avatarUrl,
             isOnline: this.presence.isOnline(updated.sender.id)
         };
-        
+        const accepter = await this.prisma.profile.findUnique({
+          where: { userId: me },
+          select: {
+            userName: true,
+          },
+        });
+
+        if (!accepter)
+          throw new NotFoundException("User profile not found");
+        await this.notif.createNotif({userId: fs.senderId,actorId: me,type: NotificationType.FRIEND_ACCEPTED,
+        title: "Friend request accepted",message:`${accepter.userName} accepted your friend request`,})
 
         return {
             sender
