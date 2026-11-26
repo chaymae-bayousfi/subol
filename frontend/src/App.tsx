@@ -9,6 +9,7 @@ import ExplorePage from "./pages/explore/ExplorePage";
 import FirstAidsPage from "./pages/safety/FirstAidsPage";
 import DashboardLayout from "./components/layout/DashboardLayout";
 import FriendsPage from "./pages/friends/FriendsPage";
+import NotifPage from "./pages/notifications/notificationsPage";
 
 function App() {
   return (
@@ -25,6 +26,7 @@ function App() {
             <Route path="/explore" element={<ExplorePage />} />
             <Route path="/safety" element={<FirstAidsPage />} />
             <Route path="/friends" element={<FriendsPage />} />
+            <Route path="/notifications" element={<NotifPage />} />
           </Route>
         {/* </Route> */}
 

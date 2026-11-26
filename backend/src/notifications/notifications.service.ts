@@ -2,10 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateNotificationDto } from './dto/create-notification.dto';
 import { BadRequestException } from '@nestjs/common';
+import { NotificationsGateway } from './notifications.gateway';
 
 @Injectable()
 export class NotificationsService {
-    constructor(private readonly prisma:PrismaService){}
+    constructor(private readonly prisma:PrismaService,private notificationsGateway: NotificationsGateway){}
 
     async createNotif(data: CreateNotificationDto)
     {
@@ -20,6 +21,7 @@ export class NotificationsService {
                 entityId: data.entityId,
             },
             })
+        this.notificationsGateway.sendNotification(data.userId,notification)
 
         return notification;
     }

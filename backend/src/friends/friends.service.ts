@@ -1,12 +1,13 @@
 import { BadRequestException, Injectable, NotFoundException,ForbiddenException} from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { PresenceUserService } from "../PresenceUser/presence-user/presence-user.service";
-import { throwIfEmpty } from "rxjs";
+import { NotificationsService } from "../notifications/notifications.service";
+import { NotificationType } from "../generated/prisma/enums";
 
 
 @Injectable()
 export class FriendsService {
-    constructor(private readonly prisma:PrismaService,private readonly presence:PresenceUserService){}
+    constructor(private readonly prisma:PrismaService,private readonly presence:PresenceUserService,private notif: NotificationsService){}
 
     async list_friends_acc(me:string){
         const rows = await this.prisma.friendship.findMany({
@@ -150,6 +151,9 @@ export class FriendsService {
         {
             throw new NotFoundException("User profile not found");
         }
+
+        await this.notif.createNotif({userId: receiver,actorId: me,type: NotificationType.FRIEND_REQUEST,
+          title: 'New friend request',message: 'Someone sent you a friend request'})
 
         return {
             friendshipId: fs.id,

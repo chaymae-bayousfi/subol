@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Get, Param,ParseUUIDPipe, Query,UseGuards,Req } from '@nestjs/common';
+import { Body, Controller, Post, Get, Param,UseGuards,Req } from '@nestjs/common';
 import { FriendsService } from './friends.service';
 import { SendRequestDto } from '../chat/dto/send-request.dto';
 import type { AuthenticatedRequest } from '../auth/authenticated-request.interface';
