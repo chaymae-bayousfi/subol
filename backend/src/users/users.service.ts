@@ -59,6 +59,7 @@ export class UsersService {
                         avatarUrl: true,
                     }
                 },
+                isActive: true,
                 email:true,
                 role: {
                    select: {
