@@ -1218,16 +1218,16 @@ async function main() {
     });
 
     if (!existing) {
-      const { actor, ...notification } = item;
+    const { actor, ...notification } = item;
 
-      await prisma.notification.create({
-        data: {
-          userId: mainId,
-          actorId: uid(actor),
-          ...notification,
-        },
-      });
-    }
+    await prisma.notification.create({
+      data: {
+        userId: mainId,
+        actorId: uid(actor),
+        ...notification,
+      },
+    });
+  }
   }
 
   // ==========================================
