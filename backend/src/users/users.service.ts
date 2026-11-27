@@ -100,4 +100,31 @@ export class UsersService {
         );
         }
     }
+    async isActive(id: string) {
+        try {
+        const user = await this.prisma.user.findUnique({
+        where: { id },
+        });
+        if (!user) {
+        throw new NotFoundException('User not found');
+        }
+        const updatedUser = await this.prisma.user.update({
+            where: { id },
+                data: {
+                    isActive: !user.isActive,
+                },
+        });
+        return {
+            message: updatedUser.isActive
+                ? 'User activated successfully'
+                : 'User deactivated successfully',
+            user: updatedUser,
+        };
+        } catch (error) {
+            if (error instanceof NotFoundException) {
+                throw error;
+            }
+            throw error;
+        }
+    }
 }

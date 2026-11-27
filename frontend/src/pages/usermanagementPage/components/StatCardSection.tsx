@@ -68,8 +68,8 @@ export default function StatCards(){
 
                 return (
                     <div key={card.title}
-                        className="flex items-center gap-4 rounded-xl overflow-hidden border border-white/5 bg-[#1D2220] p-5 transition-all duration-300 ease-out hover:-translate-y-1  hover:border-emerald-900"
-                    >
+                        className="flex items-center gap-4 rounded-xl overflow-hidden border border-white/5 bg-gradient-to-br from-[#092B24]/20 to-[#092B24]/60
+                         p-5 transition-all duration-300 ease-out hover:-translate-y-1  hover:border-emerald-900">
                         <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg ${card.iconBg}`}>
                             <Icon size={23} className={card.iconColor}/>
                         </div>
