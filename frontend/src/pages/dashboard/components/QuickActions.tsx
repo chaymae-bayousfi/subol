@@ -1,5 +1,6 @@
+import CreateButton from "@/components/ui/CreationButton";
 import {  CalendarDays, Compass, Plus, Zap } from "lucide-react";
-import { Link } from "react-router-dom";
+
 
 export default function QuickActions() {
     return (
@@ -16,59 +17,17 @@ export default function QuickActions() {
                         </h2>
 
                         <p className="mt-1 text-sm text-white/50">
-                           Your next adventure is just a click away. 
+                           Your next adventure is just a click away.
                         </p>
                     </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                    <Link to="/explore"
-                       className="inline-flex items-center justify-center gap-2
-                        rounded-xl border border-white/10 bg-white/5
-                        px-4 py-3 text-xs font-semibold uppercase
-                        tracking-wide text-white/80
-                        transition-all duration-300 ease-out
-                        hover:-translate-y-0.5
-                        hover:border-[#D9A477]/30
-                        hover:bg-white/10
-                        hover:text-white
-                        "
-                    >
-                        <Compass size={16} className="text-[#A5CFB2]"/>
-                        Explore Destinations
-                    </Link>
 
-                    <Link to="/trips/create"
-                        className="inline-flex items-center justify-center gap-2
-                        rounded-xl bg-[#D9A477]
-                        px-4 py-3 text-xs font-semibold uppercase
-                        tracking-wide text-[#171C1A]
-                        transition-all duration-300 ease-out
-                        hover:-translate-y-0.5
-                        hover:bg-[#EAC39E]
-                        hover:shadow-[0_8px_20px_rgba(217,164,119,0.15)]
-                        "
-                    >
-                        <Plus size={17} />
-                        Create a Trip
-                    </Link>
+                    <CreateButton to="/explore" label="Explore Destinations" icon={Compass} classStyle={2} iconColor={0}/>
+                    <CreateButton to="/trips/create" label="Create a Trip"  classStyle={1} icon={Plus}/>
+                    <CreateButton to="/trips" label="View My Trips" icon={CalendarDays} classStyle={0} iconColor={1} />
 
-                    <Link to="/trips" 
-                        className="
-                        inline-flex items-center justify-center gap-2
-                        rounded-xl border border-white/10 bg-white/5
-                        px-4 py-3 text-xs font-semibold uppercase
-                        tracking-wide text-white/80
-                        transition-all duration-300 ease-out
-                        hover:-translate-y-0.5
-                        hover:border-[#D9A477]/30
-                        hover:bg-white/10
-                        hover:text-white
-                        "
-                    >
-                        <CalendarDays size={16} className="text-[#D9A477]"/>
-                        View My Trips
-                    </Link>
                 </div>
             </div>
         </section>

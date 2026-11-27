@@ -1,7 +1,10 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import DestinationCard, {type DestinationPreview} from "./DestinationCard";
+import DestinationCard from "./DestinationCard";
+
+import type { DestinationPreview } from "../DashboardPage";
+
 
 type FeatureDestinationProps = {
     destinations: DestinationPreview[];
@@ -29,8 +32,8 @@ export default function FeatureDestination({destinations}: FeatureDestinationPro
                 </Link>
             </div>
 
-            <div className="grid grid-clos-1 gap-5 md-grid-cols-2 xl:grid-cols-3">
-                {destinations.slice(0,3).map((destination) =>(
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+                {destinations.map((destination) =>(
                     <DestinationCard 
                         key={destination.id}
                         destination={destination}

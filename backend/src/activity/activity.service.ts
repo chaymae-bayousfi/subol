@@ -1,13 +1,87 @@
 import { PrismaService } from '../prisma/prisma.service';
-import { Injectable, ForbiddenException, NotFoundException, BadRequestException} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException} from '@nestjs/common';
 import { unlink } from 'fs/promises';
 import { basename, extname, join } from 'path';
+import { CreateActivityDto } from './dto/create-activity.dto';
+import { UpdateActivityDto } from './dto/update-activity.dto';
+
 
 @Injectable()
 export class ActivityService {
-
-
 	constructor(private readonly prisma : PrismaService) {}
+	
+	async getAllActivities(search?: string) {
+		return this.prisma.activity.findMany({
+			where: search ?{
+				OR: [
+					{name: {contains: search, mode: 'insensitive'}},
+					{description: {contains: search, mode: 'insensitive'}},
+					{category: {contains: search, mode: 'insensitive'}},
+					{location: {contains: search, mode: 'insensitive'}},
+				],
+			}
+			:{},
+		});
+	}
+	
+	async getActivityById(activityID: string){
+		const activity = await this.prisma.activity.findUnique({
+			where: {
+				id: activityID,
+			},
+		});
+		if(!activity){
+			throw new NotFoundException('Activity not Found');
+		}
+		return activity;
+	}
+
+	async createActivity(dto: CreateActivityDto){
+		return this.prisma.activity.create({
+			data: {
+				name: dto.name,
+				description: dto.description,
+				difficulty: dto.difficulty,
+				category: dto.category,
+				location: dto.location,
+			},
+		});
+	}
+
+	async updateActivity(activityid: string, dto: UpdateActivityDto){
+		const activity = await this.prisma.activity.findUnique({
+			where: {id: activityid}
+		});
+		if(!activity){
+			throw new NotFoundException('Activity Not Found');
+		}
+		return await this.prisma.activity.update({
+			where: {id: activityid},
+			data:{
+
+				...dto
+			}
+		});
+	}
+
+	async deleteActivity(activityid: string){
+		const activity = await this.prisma.activity.findUnique({
+			where:{ id: activityid}
+		});
+		if(!activity){
+			throw new NotFoundException('Activity Not Found');
+		}
+		await this.prisma.destinationActivity.deleteMany({
+			where:{
+				activityId: activityid
+			}
+		});
+		return this.prisma.activity.delete({
+			where: {id: activityid}
+		});
+	}
+
+	///
 	private async removeFile(filePath : string)
 	{
 		try{
@@ -30,7 +104,7 @@ export class ActivityService {
 		}
 		const filename = basename(storagePath);
 
-		return join(process.cwd(), 'uploads', 'activities', filename);
+		return join(process.cwd(), 'uploads', 'public', 'activities', filename);
 	}
 
 

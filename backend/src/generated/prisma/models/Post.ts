@@ -356,9 +356,9 @@ export type PostOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type PostScalarRelationFilter = {
-  is?: Prisma.PostWhereInput
-  isNot?: Prisma.PostWhereInput
+export type PostNullableScalarRelationFilter = {
+  is?: Prisma.PostWhereInput | null
+  isNot?: Prisma.PostWhereInput | null
 }
 
 export type PostCountOrderByAggregateInput = {
@@ -389,6 +389,11 @@ export type PostMinOrderByAggregateInput = {
   communityId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type PostScalarRelationFilter = {
+  is?: Prisma.PostWhereInput
+  isNot?: Prisma.PostWhereInput
 }
 
 export type PostCreateNestedManyWithoutAuthorInput = {
@@ -481,10 +486,12 @@ export type PostCreateNestedOneWithoutFilesInput = {
   connect?: Prisma.PostWhereUniqueInput
 }
 
-export type PostUpdateOneRequiredWithoutFilesNestedInput = {
+export type PostUpdateOneWithoutFilesNestedInput = {
   create?: Prisma.XOR<Prisma.PostCreateWithoutFilesInput, Prisma.PostUncheckedCreateWithoutFilesInput>
   connectOrCreate?: Prisma.PostCreateOrConnectWithoutFilesInput
   upsert?: Prisma.PostUpsertWithoutFilesInput
+  disconnect?: Prisma.PostWhereInput | boolean
+  delete?: Prisma.PostWhereInput | boolean
   connect?: Prisma.PostWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.PostUpdateToOneWithWhereWithoutFilesInput, Prisma.PostUpdateWithoutFilesInput>, Prisma.PostUncheckedUpdateWithoutFilesInput>
 }

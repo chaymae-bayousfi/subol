@@ -66,9 +66,7 @@ export type FileCategory = (typeof FileCategory)[keyof typeof FileCategory]
 
 export const FriendshipStatus = {
   PENDING: 'PENDING',
-  ACCEPTED: 'ACCEPTED',
-  REJECTED: 'REJECTED',
-  BLOCKED: 'BLOCKED'
+  ACCEPTED: 'ACCEPTED'
 } as const
 
 export type FriendshipStatus = (typeof FriendshipStatus)[keyof typeof FriendshipStatus]
