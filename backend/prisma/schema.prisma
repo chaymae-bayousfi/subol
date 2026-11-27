@@ -23,7 +23,6 @@ enum TripStatus {
   PLANNED
   IN_PROGRESS
   COMPLETED
-  CANCELLED
 }
 
 enum ParticipantStatus {

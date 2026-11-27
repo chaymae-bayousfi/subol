@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import ScrollToTop from "./components/ui/ScrollToTop";
 import LandingPage from "./pages/landing/LandingPage";
 import RegisterPage from "./pages/auth/RegisterPage";
 import LoginPage from "./pages/auth/LoginPage";
@@ -16,7 +17,7 @@ import OverviewTrip from "./pages/trip/pages/OverviewTrip";
 import PostsTrip from "./pages/trip/pages/TripPostsPage";
 import ItineraryTrip from "./pages/trip/pages/ItineraryTrip";
 import ParticipantsTrips from "./pages/trip/pages/TripParticipants";
-
+import EditTripPage from "./pages/trip/pages/EditTrip";
 
 import ProfilePage from "./pages/profile/ProfilePage";
 import UserProfilePage from "./pages/profile/UserProfilePage";
@@ -27,6 +28,7 @@ import FriendsPage from "./pages/friends/FriendsPage";
 function App() {
   return (
     <BrowserRouter>
+    <ScrollToTop />
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/register" element={<RegisterPage />} />
@@ -51,13 +53,14 @@ function App() {
             <Route path="/friends" element={<FriendsPage />} />
 
 
-			<Route path="/trips/:id" element={<TripDetailsLayout />} >
-			<Route index element={<OverviewTrip />} />
-			/<Route path="itinerary" element={<ItineraryTrip />} />
-			<Route path="participants" element={<ParticipantsTrips />} />
-			<Route path="posts" element={<PostsTrip />} />
-			{/* <Route path="CheckList" element={<Checklist />} /> */}
-			</Route>
+              <Route path="/trips/:id" element={<TripDetailsLayout />} >
+                <Route index element={<OverviewTrip />} />
+                /<Route path="itinerary" element={<ItineraryTrip />} />
+                <Route path="participants" element={<ParticipantsTrips />} />
+                <Route path="posts" element={<PostsTrip />} />
+                <Route path="/trips/:id/edit" element={<EditTripPage />} />
+                {/* <Route path="CheckList" element={<Checklist />} /> */}
+              </Route>
 
           </Route>
         </Route>

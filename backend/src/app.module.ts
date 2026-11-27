@@ -27,6 +27,8 @@ import { join } from 'path';
 import { ActivityModule } from './activity/activity.module';
 import { DashboardModule } from './ dashboard/dashboard.module';
 import { FriendsModule } from './friends/friends.module';
+import { ScheduleModule } from '@nestjs/schedule';
+
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -47,6 +49,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
         rootPath : join(process.cwd(), 'uploads', 'public'),
         serveRoot : '/uploads',
       },),
+      ScheduleModule.forRoot(),
     TripsModule,
     AuthModule,
     PrismaModule,

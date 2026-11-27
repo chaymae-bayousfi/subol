@@ -9,7 +9,6 @@ import {
   X,
   LoaderCircle,
   RefreshCw,
-  UserPlus,
 } from "lucide-react";
 
 import { useAuth } from "@/context/useAuth";
@@ -18,23 +17,12 @@ import type { TripDetails } from "../types/trip";
 
 const API_URL = "http://localhost:3000";
 
-type FriendshipStatus = "SELF" | "NONE" | "PENDING" | "ACCEPTED";
-
-type FriendshipDirection = "NONE" | "SENT" | "RECEIVED";
-
-interface FriendshipInfo {
-  id: string | null;
-  status: FriendshipStatus;
-  direction: FriendshipDirection;
-}
 // The shape returned by your participants endpoints.
 interface Participant {
   userId: string;
   tripId: string;
   status: "ACCEPTED" | "PENDING" | "REJECTED";
   requestedAt: string;
-
-  friendship : FriendshipInfo;
 
   user: {
     id: string;
@@ -98,8 +86,6 @@ export default function ParticipantsTrips() {
   const [removeError, setRemoveError] = useState<string | null>(null);
 
   const [successMessage, setSuccessMessage] = useState("");
-
-  const [processingFriendshipId, setProcessingFriendshipId] = useState<string | null>(null);
 
   // Fetch accepted participants and, for the creator, pending requests.
   const fetchParticipants = useCallback(async () => {
@@ -244,80 +230,6 @@ export default function ParticipantsTrips() {
       setIsRemoving(false);
     }
   };
-
-  const handleAddFriend = async (receiverId: string) => {
-    if (!accessToken || receiverId === user?.id)
-      return;
-
-    try {
-      setProcessingFriendshipId(receiverId);
-      setError(null);
-
-      const response = await fetch(`${API_URL}/friends/request`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ receiverId }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Unable to send friend request.");
-      }
-
-      await fetchParticipants();
-      setSuccessMessage("Friend request sent successfully.");
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong."
-      );
-    } finally {
-      setProcessingFriendshipId(null);
-    }
-  };
-
-  const handleFriendRequest = async (friendshipId: string,action: "accept" | "decline",participantId: string,) => {
-    if (!accessToken)
-      return;
-
-      try {
-        setProcessingFriendshipId(participantId);
-        setError(null);
-
-        const response = await fetch(
-          `${API_URL}/friends/${friendshipId}/${action}`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-            },
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.message || "Unable to update friend request.");
-        }
-
-        await fetchParticipants();
-
-        setSuccessMessage(
-          action === "accept"
-            ? "Friend request accepted."
-            : "Friend request declined."
-        );
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong."
-      );
-    } finally {
-      setProcessingFriendshipId(null);
-    }
-};
 
 
   const creatorName = getPersonName(trip.creator);
@@ -488,91 +400,6 @@ export default function ParticipantsTrips() {
                   </div>
 
                  <div className="flex shrink-0 items-center gap-2">
-                  {(() => {
-                    const friendship = participant.friendship;
-                    const isProcessing =
-                      processingFriendshipId === participant.userId;
-
-                    if (friendship.status === "SELF") {
-                      return null;
-                    }
-
-                    if (friendship.status === "ACCEPTED") {
-                      return (
-                        <span className="rounded-lg border border-[#accfb6]/20 bg-[#accfb6]/10 px-3 py-2 text-xs text-[#accfb6]">
-                          Friends
-                        </span>
-                      );
-                    }
-
-                    if (
-                      friendship.status === "PENDING" &&
-                      friendship.direction === "SENT"
-                    ) {
-                      return (
-                        <button
-                          disabled
-                          className="rounded-lg border border-[#282b29] px-3 py-2 text-xs text-[#8c928c]"
-                        >
-                          Request Sent
-                        </button>
-                      );
-                    }
-
-                    if (
-                      friendship.status === "PENDING" &&
-                      friendship.direction === "RECEIVED" &&
-                      friendship.id
-                    ) {
-                      return (
-                        <>
-                          <button
-                            disabled={isProcessing}
-                            onClick={() =>
-                              handleFriendRequest(
-                                friendship.id!,
-                                "accept",
-                                participant.userId
-                              )
-                            }
-                            className="rounded-lg bg-[#accfb6] px-3 py-2 text-xs text-[#111413] disabled:opacity-50"
-                          >
-                            {isProcessing ? "Processing..." : "Accept"}
-                          </button>
-
-                          <button
-                            disabled={isProcessing}
-                            onClick={() =>
-                              handleFriendRequest(
-                                friendship.id!,
-                                "decline",
-                                participant.userId
-                              )
-                            }
-                            className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs text-red-400 disabled:opacity-50"
-                          >
-                            Decline
-                          </button>
-                        </>
-                      );
-                    }
-
-                    return (
-                      <button
-                        disabled={isProcessing}
-                        onClick={() => handleAddFriend(participant.userId)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#accfb6]/20 bg-[#accfb6]/10 px-3 py-2 text-xs text-[#accfb6] transition hover:bg-[#accfb6]/20 disabled:opacity-50"
-                      >
-                        {isProcessing ? (
-                          <LoaderCircle size={14} className="animate-spin" />
-                        ) : (
-                          <UserPlus size={14} />
-                        )}
-                        Add Friend
-                      </button>
-                    );
-                  })()}
-
                   {isCreator &&
                     participant.userId !== trip.creator.id &&
                     participant.userId !== user?.id && (

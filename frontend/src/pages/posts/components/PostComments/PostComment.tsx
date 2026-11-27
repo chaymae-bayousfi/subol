@@ -12,6 +12,7 @@ import {
 	deletePostComment,
 } from "../../services/post.service";
 import ConfirmDeleteModal from "@/components/ui/DeleteConfirm";
+import { Link } from "react-router-dom";
 
 interface PostCommentsProps {
 	postId: string;
@@ -189,10 +190,6 @@ export default function PostComments({
 		) : (
 			<div className="mb-4 space-y-4">
 			{comments.map((comment) => {
-			console.log("Comment user ID:", comment.user.id);
-			console.log("Current user ID:", currentUserId);
-			console.log("Is comment author:", comment.user.id === currentUserId);
-			console.log("Full comment object:", comment);
 				const userName =
 				comment.user.profile?.userName || "Unknown user";
 
@@ -215,10 +212,22 @@ export default function PostComments({
 
 					<div className="min-w-0 flex-1 rounded-xl bg-[#282b29] px-3 py-2">
 					<div className="flex items-center justify-between gap-2">
-						<p className="text-sm font-medium text-[#e1e3e1]">
-						{userName}
-						</p>
-
+						<Link
+							to={`/users/${comment.user.id}`}
+							className="group inline-flex items-center
+								text-sm font-semibold tracking-wide
+								text-[#e1e3e1]
+								transition-colors duration-200
+								hover:text-[#accfb6]
+								focus-visible:outline-none
+								focus-visible:ring-2 focus-visible:ring-[#accfb6]/60
+								rounded-sm
+							"
+						>
+							<span className="relative">
+							{comment.user.profile?.userName || "Unknown user"}
+							</span>
+						</Link>
 						{isCommentAuthor && !isEditing && (
 						<div className="flex items-center gap-2">
 							<button

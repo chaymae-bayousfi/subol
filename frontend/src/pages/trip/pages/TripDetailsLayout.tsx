@@ -8,13 +8,15 @@ import {
 } from "react-router-dom";
 
 import {
-    ArrowLeft,
-    CalendarDays,
-    MapPin,
-    Users,
-    Mountain,
-    Compass,
-    Share2
+	ArrowLeft,
+	CalendarDays,
+	MapPin,
+	Users,
+	Mountain,
+	Compass,
+	Share2,
+	Pencil,
+	Trash2,
 } from "lucide-react";
 
 
@@ -52,7 +54,10 @@ export default function TripDetailsLayout() {
   const [isLeaving, setIsLeaving] = useState(false);
   const [leaveError, setLeaveError] = useState<string | null>(null);
 
-  const navigate = useNavigate();
+	const [showDeleteModal, setShowDeleteModal] = useState(false);
+	const [isDeleting, setIsDeleting] = useState(false);
+	const [deleteError, setDeleteError] = useState<string | null>(null);
+	const navigate = useNavigate();
 
 
   const handleLeaveTrip = async () => {
@@ -215,20 +220,77 @@ export default function TripDetailsLayout() {
 		setShareMessage("Unable to share trip.");
 		}
 	}
-};
+	};
+
+	const handleEditTrip = () => {
+			navigate(`/trips/${trip.id}/edit`);
+	};
+
+	const handleDeleteTrip = async () => {
+		if (!trip || !accessToken) return;
+
+		try {
+			setIsDeleting(true);
+			setDeleteError(null);
+
+			const response = await fetch(`${API_URL}/trips/${trip.id}`, {
+			method: "DELETE",
+			headers: {
+				Authorization: `Bearer ${accessToken}`,
+			},
+			});
+
+			const data = await response.json().catch(() => null);
+
+			if (!response.ok) {
+			throw new Error(data?.message || "Unable to delete this trip.");
+			}
+
+			setShowDeleteModal(false);
+			navigate("/trips");
+
+		} catch (error) {
+			setDeleteError(
+			error instanceof Error
+				? error.message
+				: "Something went wrong while deleting the trip."
+			);
+		} finally {
+			setIsDeleting(false);
+		}
+	};
 
   return (
     <div className="min-h-screen bg-[#0c0f0e] text-[#e1e3e1]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-        {/* Back link */}
-        <Link
-          to="/trips"
-          className="inline-flex items-center gap-2 text-xs text-[#8c928c] hover:text-[#accfb6] transition mb-5"
-        >
-          <ArrowLeft size={14} />
-          Back to trips
-        </Link>
+       <div className="mb-5 flex items-center justify-between">
+  <Link
+    to="/trips"
+    className="inline-flex items-center gap-2 text-xs text-[#8c928c] hover:text-[#accfb6] transition"
+  >
+    <ArrowLeft size={14} />
+    Back to trips
+  </Link>
+
+  {trip.creator.id === user?.id && (
+    <button
+      type="button"
+      onClick={() => {
+        setDeleteError(null);
+        setShowDeleteModal(true);
+      }}
+      className="inline-flex items-center gap-2 rounded-lg
+        border border-red-500/30 bg-red-500/10
+        px-4 py-2 text-xs font-medium text-red-400
+        transition hover:border-red-500/50
+        hover:bg-red-500/20"
+    >
+      <Trash2 size={15} />
+      Delete trip
+    </button>
+  )}
+</div>
 
         {/* Hero section */}
         <section className="relative min-h-105 md:min-h-120 rounded-3xl overflow-hidden border border-[#282b29]">
@@ -349,24 +411,42 @@ export default function TripDetailsLayout() {
 				Share trip
 				</button>
 
-        {(trip.creator.id === user?.id ||
-          acceptedParticipants.some(
-            (participant) => participant.userId === user?.id)) &&
-            (
-              <button
-                onClick={() => {
-                  setLeaveError(null);
-                  setShowLeaveModal(true);
-                }}
-                className="inline-flex items-center gap-2 rounded-xl
-                  border border-red-500/30 bg-red-500/10
-                  px-5 py-3 text-sm font-medium text-red-400
-                  transition hover:bg-red-500/20"
-              >
-                Leave trip
-              </button>
-          )}
+				{/* Creator actions */}
+			{trip.creator.id === user?.id && (
+			<>
+				<button
+				type="button"
+				onClick={handleEditTrip}
+				className="inline-flex items-center gap-2 rounded-xl
+					border border-[#accfb6]/30 bg-[#accfb6]/10
+					px-5 py-3 text-sm font-medium text-[#accfb6]
+					transition hover:bg-[#accfb6]/20"
+				>
+				<Pencil size={17} />
+				Edit trip
+				</button>
+      </>
+			)}
 
+			{/* Participant action */}
+			{trip.creator.id !== user?.id &&
+			acceptedParticipants.some(
+				(participant) => participant.userId === user?.id
+			) && (
+				<button
+				type="button"
+				onClick={() => {
+					setLeaveError(null);
+					setShowLeaveModal(true);
+				}}
+				className="inline-flex items-center gap-2 rounded-xl
+					border border-red-500/30 bg-red-500/10
+					px-5 py-3 text-sm font-medium text-red-400
+					transition hover:bg-red-500/20"
+				>
+				Leave trip
+				</button>
+			)}
 
 
 
@@ -440,6 +520,22 @@ export default function TripDetailsLayout() {
         }}
       />
     )}
+
+			{showDeleteModal && (
+		<ConfirmDeleteModal
+			title="Delete this trip?"
+			message="Are you sure you want to permanently delete this trip? Its itinerary, participants, posts, and associated data may also be deleted. This action cannot be undone."
+			isDeleting={isDeleting}
+			error={deleteError}
+			onConfirm={handleDeleteTrip}
+			onCancel={() => {
+			if (!isDeleting) {
+				setShowDeleteModal(false);
+				setDeleteError(null);
+			}
+			}}
+		/>
+		)}
       </div>
     </div>
   );

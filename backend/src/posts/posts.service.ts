@@ -621,6 +621,9 @@ export class PostsService {
 }
 
 
+
+
+
 	async removePost(postId : string, requesterId : string)
 	{
 		const post = await this.prisma.post.findUnique(

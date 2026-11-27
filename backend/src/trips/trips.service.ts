@@ -4,12 +4,52 @@ import { PrismaService } from '../prisma/prisma.service';
 import { UpdateTripDto } from './dto/update-trip.dto';
 import { unlink } from 'fs/promises';
 import { basename,extname, join } from 'path';
+import {Cron, CronExpression} from "@nestjs/schedule";
 
 
 
 @Injectable()
 export class TripsService {
 	constructor(private readonly prisma: PrismaService) {}
+
+	@Cron(CronExpression.EVERY_HOUR)
+	async updateTripStatuses(){
+		const now = new Date();
+
+		await this.prisma.trip.updateMany({
+			where : {
+				status : {
+					in : ['PLANNED', 'IN_PROGRESS'],
+				},
+				endDate : {
+					lte : now,
+				},
+			},
+			data:{
+				status : 'COMPLETED',
+			},
+		});
+
+		await this.prisma.trip.updateMany({
+			where : {
+				status : {
+					in : ['PLANNED'],
+				},
+				startDate : {
+					lte : now,
+				},
+				endDate : {
+					gt : now,
+				},
+			},
+			data:{
+				status : 'IN_PROGRESS',
+			},
+		});
+
+	}
+
+
 
 
 	async create(createTripDto: CreateTripDto, requesterId	: string) {
@@ -181,7 +221,9 @@ export class TripsService {
 	async findAll() {
 		return this.prisma.trip.findMany({
 			where : {
-				status: 'PLANNED',
+				status: {
+					in : ['PLANNED', 'IN_PROGRESS', 'COMPLETED'],
+				} ,
 
 			},
 			orderBy : {
@@ -365,6 +407,21 @@ export class TripsService {
 			message : "Trip updated successfuly",
 			updated_trip,
 		});
+	}
+
+
+
+
+	private getPostFileFullPath(storagePath: string): string
+	{
+		if (!storagePath.startsWith('/uploads/private/posts/')) {
+			throw new BadRequestException('Invalid post file path');
+		}
+
+		const filename = basename(storagePath);
+
+		return join(process.cwd(),'uploads','private','posts',filename,
+);
 	}
 
 	async remove(id : string, requesterId : string) {

@@ -31,7 +31,7 @@ export type TripPreview = {
     location: string;
     startDate: string;
     endDate: string;
-    status: "DRAFT" | "PLANNED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+    status: "DRAFT" | "PLANNED" | "IN_PROGRESS" | "COMPLETED";
 
     participants: {
       userId: string;

@@ -1,11 +1,10 @@
 
 import { UpdateTripParticipantDto } from './dto/update-trip-participant.dto';
-import { ConflictException, ForbiddenException, Injectable } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, HttpStatus } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotFoundException, BadRequestException } from '@nestjs/common';
 import { ParticipantStatus, TripStatus } from '../generated/prisma/enums';
 import { unlink } from 'node:fs/promises';
-
 @Injectable()
 export class TripParticipantService {
 
@@ -33,7 +32,7 @@ export class TripParticipantService {
 			throw new BadRequestException('The creator of the trip can not request to join its own trip');
 		}
 
-		if (trip.status !== TripStatus.PLANNED) {
+		if (trip.status !== TripStatus.PLANNED  && trip.status !== TripStatus.IN_PROGRESS) {
 				throw new BadRequestException('You can only join the planned trips');
 		}
 
@@ -102,6 +101,7 @@ export class TripParticipantService {
 				status : ParticipantStatus.PENDING,
 			}
 		});
+
 		return ({
 			message : "Join Request submitted successfully",
 			request,
@@ -109,50 +109,50 @@ export class TripParticipantService {
 	}
 
 
-	async getFriendshipInfo(requesterId: string, otherUserId: string)
-	{
+	// async getFriendshipInfo(requesterId: string, otherUserId: string)
+	// {
 
-		if (requesterId === otherUserId) {
-			return {
-			id: null,
-			status: 'SELF',
-			direction: 'NONE',
-			};
-		}
+	// 	if (requesterId === otherUserId) {
+	// 		return {
+	// 		id: null,
+	// 		status: 'SELF',
+	// 		direction: 'NONE',
+	// 		};
+	// 	}
 
-		const friendship = await this.prisma.friendship.findFirst({
-			where: {
-			OR: [
-				{
-				senderId: requesterId,
-				receiverId: otherUserId,
-				},
-				{
-				senderId: otherUserId,
-				receiverId: requesterId,
-				},
-			],
-			},
-		});
+	// 	const friendship = await this.prisma.friendship.findFirst({
+	// 		where: {
+	// 		OR: [
+	// 			{
+	// 			senderId: requesterId,
+	// 			receiverId: otherUserId,
+	// 			},
+	// 			{
+	// 			senderId: otherUserId,
+	// 			receiverId: requesterId,
+	// 			},
+	// 		],
+	// 		},
+	// 	});
 
-		if (!friendship) {
-			return {
-			id: null,
-			status: 'NONE',
-			direction: 'NONE',
-			};
-		}
+	// 	if (!friendship) {
+	// 		return {
+	// 		id: null,
+	// 		status: 'NONE',
+	// 		direction: 'NONE',
+	// 		};
+	// 	}
 
 
-		const direction =
-			friendship.senderId === requesterId ? 'SENT' : 'RECEIVED';
+	// 	const direction =
+	// 		friendship.senderId === requesterId ? 'SENT' : 'RECEIVED';
 
-		return {
-			id: friendship.id,
-			status: friendship.status,
-			direction: friendship.status === 'ACCEPTED' ? 'NONE' : direction,
-		};
-	}
+	// 	return {
+	// 		id: friendship.id,
+	// 		status: friendship.status,
+	// 		direction: friendship.status === 'ACCEPTED' ? 'NONE' : direction,
+	// 	};
+	// }
 
 	// list all the accepted requests
 	async listParticipants(tripId : string, requesterId : string) {
@@ -187,14 +187,15 @@ export class TripParticipantService {
 				},
 			},
 		});
+		return participants;
 
-		return Promise.all(
-		participants.map(async (participant) => ({
-			...participant,
-			friendship: await this.getFriendshipInfo(requesterId,participant.userId,
-			),
-		})),
-		);
+		// return Promise.all(
+		// participants.map(async (participant) => ({
+		// 	...participant,
+		// 	friendship: await this.getFriendshipInfo(requesterId,participant.userId,
+		// 	),
+		// })),
+		// );
 
 	}
 

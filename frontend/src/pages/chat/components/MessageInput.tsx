@@ -14,7 +14,8 @@ export function InputBasic({ onSend }: InputBasicProps) {
   async function handleSend() {
     const content = text.trim();
 
-    if (!content) return;
+    if (!content)
+      return;
 
     await onSend(content);
     setText("");
