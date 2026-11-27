@@ -34,7 +34,6 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/chat" element={<ChatPage />} />
 
 
         <Route element={<ProtectedRoute />}>
@@ -48,6 +47,7 @@ function App() {
             <Route path="/trips/create" element= {<CreateTripPage />} />
             <Route path="/trips" element={< TripPage />} />
 
+            <Route path="/chat" element={<ChatPage />} />
             <Route path="/trips/:id/posts" element={<TripPostsPage/>} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/chat" element={<ChatPage />} />
