@@ -1,12 +1,11 @@
-import { IsString,IsNotEmpty,Matches, IsOptional } from "class-validator";
+import { IsString,IsNotEmpty,Matches } from "class-validator";
 
 
 export class SendMessageDto{
     @IsNotEmpty()
     @IsString()
     @Matches(/\S/, { message: 'Message cannot contain only spaces' })
-    @IsOptional()
-    content?: string
+    content: string
 
-
+    
 }

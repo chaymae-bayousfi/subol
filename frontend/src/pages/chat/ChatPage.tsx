@@ -140,7 +140,7 @@ function Right_side({
 }
 
 export default function ChatPage() {
-
+  
 
   const { accessToken, user } = useAuth();
   const MY_ID = user?.id ?? "";
@@ -310,7 +310,7 @@ async function markConversationAsRead(conversationId: string) {
   }
 }
 
-
+  
 
   useEffect(()=>{
 
