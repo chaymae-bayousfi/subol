@@ -14,24 +14,22 @@ import {
 } from "lucide-react";
 import PostComposer from "../posts/components/composer/PostComposer";
 import ProfilePosts from "./ProfilePosts";
-
+import { useNavigate } from "react-router-dom";
 
 
 type FriendshipInfo = {
-	status:
-		| "SELF"
-		| "NONE"
-		| "PENDING"
-		| "ACCEPTED";
+	friendshipId: string | null;
+	status: "SELF" | "NONE" | "PENDING" | "ACCEPTED";
 	direction: "NONE" | "SENT" | "RECEIVED";
 };
 type UserProfileData = ProfileData & {
 	id: string;
 	friendship: FriendshipInfo;
-	isOnline: boolean;
 };
 
 export default function UserProfilePage(){
+
+	const navigate = useNavigate();
 	const {userId} = useParams<{userId: string}>();
 	const {accessToken} = useAuth();
 
@@ -41,7 +39,63 @@ export default function UserProfilePage(){
 	const [error, setError] = useState("");
 	const [isComposing, setIsComposing] = useState(false);
 	const [refreshTrigger, setRefreshTrigger] = useState(0);
+	const [actionLoading, setActionLoading] = useState(false);
+	const [profileRefresh, setProfileRefresh] = useState(0);
 
+	async function handleFriendAction(action: "add" | "accept" | "decline" | "remove"){
+		if(!userId || !accessToken || actionLoading) return;
+
+		const friendshipId = profile?.friendship.friendshipId;
+
+		if(action !== "add" && !friendshipId){
+			setError("Friendship ID is missing.");
+    		return;
+		}
+
+		let endpoint = "";
+		let method = "POST";
+		let body: string | undefined;
+
+		switch(action){
+			case "add":
+				endpoint= "http://localhost:3000/friends/request";
+				body=JSON.stringify({receiverId: userId});
+				break;
+			case "accept":
+				endpoint=`http://localhost:3000/friends/${friendshipId}/accept`;
+				break;
+			case "decline":
+				endpoint = `http://localhost:3000/friends/${friendshipId}/decline`;
+				break;
+			case "remove":
+				endpoint = `http://localhost:3000/friends/${friendshipId}/remove`;
+				break;
+		}
+
+		try{
+			setActionLoading(true);
+
+			const response = await fetch(endpoint, {
+				method,
+				headers: {
+					Authorization: `Bearer ${accessToken}`,
+					...(body ? {"Content-Type": "application/json"} : {}),
+				},
+				...(body ? {body} : {}),
+			});
+			
+			
+			const data = await response.json();
+			
+			if(!response.ok)
+				throw new Error(data.message || "Friend action failed.");
+			setProfileRefresh((previous) => previous + 1);
+		} catch(error){
+			setError(error instanceof Error ? error.message : "Something went wrong.");
+		} finally {
+			setActionLoading(false);
+		}
+	}
 	useEffect(()=> {
 		const controller = new AbortController();
 
@@ -99,21 +153,18 @@ export default function UserProfilePage(){
 					throw new Error("Failed to load user profile.");
 				}
 
-				const profileData = await profileResponse.json();
+				const profileData: UserProfileData = await profileResponse.json();
 				if (!profileData.friendship) {
 					throw new Error("Friendship information is missing from the API.");
 				}
-				const userProfileData: UserProfileData = {
-					...profileData,
-					isOnline: true, ///Temporary until WebSocket integration
-				}
+
 				const statsData: ProfileStats = await statsResponse.json();
 
 				if(controller.signal.aborted)
 					return;
 
 
-				setProfile(userProfileData);
+				setProfile(profileData);
 				setStats(statsData);
 			}catch(error) {
 				if(controller.signal.aborted)
@@ -129,7 +180,7 @@ export default function UserProfilePage(){
 		fetchUserProfile();
 
 		return ()=> controller.abort();
-	}, [userId, accessToken]);
+	}, [userId, accessToken, profileRefresh]);
 
 	if (loading) {
 		return (
@@ -149,12 +200,12 @@ export default function UserProfilePage(){
 
 
 	if (!accessToken || !userId) {
-			return <p className="p-8 text-center text-[#ffb68c]">Please log in to view the feed.</p>;
-		}
+		return <p className="p-8 text-center text-[#ffb68c]">Please log in to view the feed.</p>;
+	}
 
-		if (isComposing) {
-			return (
-				<main className="min-h-screen w-full bg-[#0c0f0e] text-[#e1e3e1]">
+	if (isComposing) {
+		return (
+			<main className="min-h-screen w-full bg-[#0c0f0e] text-[#e1e3e1]">
 
 				<div className="px-6 py-8">
 					<button
@@ -183,15 +234,12 @@ export default function UserProfilePage(){
 						onPostCreated={() => {
 							setRefreshTrigger((previous) => previous + 1);
 							setIsComposing(false);
-					}}
+						}}
 					/>
 
 				</div>
-				</main>
-			);
-		}
-
-
+			</main>
+		);}
 
 	return (
 		<div>
@@ -204,18 +252,20 @@ export default function UserProfilePage(){
 						{profile.friendship.status === "NONE" && (
 							<button
 								type="button"
-								disabled
+								disabled={actionLoading}
+								onClick={()=> handleFriendAction("add")}
 								className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#202523] px-4 py-3 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
 							>
 								<UserPlus size={18} />
-								Add Friend
+								{actionLoading ? "Loading..." : "Add Friend"}
 							</button>
 						)}
 
 						{profile.friendship.status === "ACCEPTED" && (
 							<button
 								type="button"
-								disabled
+								disabled={actionLoading}
+								onClick={() => handleFriendAction("remove")}
 								className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#202523] px-4 py-3 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
 							>
 								<UserMinus size={18} />
@@ -228,7 +278,8 @@ export default function UserProfilePage(){
 								<>
 									<button
 										type="button"
-										disabled
+										disabled={actionLoading}
+										onClick={()=> handleFriendAction("accept")}
 										className="inline-flex items-center gap-2 rounded-xl bg-[#A8CBB4] px-4 py-3 text-sm font-semibold text-[#193526] disabled:cursor-not-allowed disabled:opacity-60"
 									>
 										<Check size={18} />
@@ -237,7 +288,8 @@ export default function UserProfilePage(){
 
 									<button
 										type="button"
-										disabled
+										disabled={actionLoading}
+										onClick={() => handleFriendAction("decline")}
 										className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#202523] px-4 py-3 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
 									>
 										<X size={18} />
@@ -261,7 +313,7 @@ export default function UserProfilePage(){
 						{profile.friendship.status !== "SELF" && (
 								<button
 									type="button"
-									disabled
+									onClick={()=> navigate(`/chat?userId=${userId}`)}
 									className="inline-flex items-center gap-2 rounded-xl bg-[#A8CBB4] px-4 py-3 text-sm font-semibold text-[#193526] disabled:cursor-not-allowed disabled:opacity-60"
 								>
 									<MessageCircle size={18} />

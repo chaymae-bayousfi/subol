@@ -125,7 +125,7 @@ export default function RegisterPage(){
    }
 
    function handelGoogleRegister(){
-      console.log("Google registration clicked");//a modifiere
+      window.location.href = "http://localhost:3000/auth/google";
    }
 
     return (

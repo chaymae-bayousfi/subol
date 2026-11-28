@@ -39,8 +39,8 @@ function App() {
         <Route element={<ProtectedRoute />}>
           <Route element={<DashboardLayout />} >
             <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/explore" element={<ExplorePage />} />
             <Route path="/destinations" element={<Destinationpage />} />
+            <Route path="/explore" element={<ExplorePage />} />
             {/*<Route path="/destinations/:id" element={<DestinationDetailsPage />} />*/}
             <Route path="/activities" element={<ActivitiesPage />} />
             <Route path="/safety" element={<FirstAidsPage />} />

@@ -6,6 +6,7 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from './authenticated-request.interface';
 import type { Request, Response } from "express";
 import { GoogleAuthGuard } from './guards/google-auth.guard';
+import type { GoogleProfile } from './authenticated-request.interface';
 
 @Controller('auth')
 export class AuthController {
@@ -42,6 +43,25 @@ export class AuthController {
     googleLogin(){
         
     }
+
+    @Get('google/callback')
+    @UseGuards(GoogleAuthGuard)
+    async googleAuthRedirect(@Req() request: Request & {user: GoogleProfile},
+        @Res() response: Response,
+    ){
+        const {access_token, refreshToken} = await this.authservice.googleLogin(request.user);
+
+        response.cookie('refresh_token', refreshToken, {
+            httpOnly: true,
+            secure:  process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            path: '/auth',
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+        });
+
+        return response.redirect(`${process.env.FRONTEND_URL}/dashboard`);
+    }
+
     @Get('me')
     @UseGuards(JwtAuthGuard)
     async getMe(@Req() request: AuthenticatedRequest) {
