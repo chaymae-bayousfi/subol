@@ -3,7 +3,6 @@ import { AppModule, ObserveInstrument } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
 import { PrismaClientExceptionFilter } from './prisma/prisma-client-exception.filter';
-;
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -11,7 +10,7 @@ async function bootstrap() {
   });
 
   app.use(cookieParser());
-
+  
   app.useGlobalPipes(new ValidationPipe({
     whitelist: true,
     forbidNonWhitelisted: true,
@@ -19,18 +18,16 @@ async function bootstrap() {
   }),
   );
 
-
+  
   app.useGlobalFilters(new PrismaClientExceptionFilter());
 
-
-  app.use(cookieParser());
 
   app.enableCors({
     origin: 'http://localhost:2000',
     credentials: true,
   });
 
-
+  
   await app.listen(process.env.PORT ?? 3000);
 }
 void bootstrap();
