@@ -126,7 +126,6 @@ export default function UserProfileCard({ user, onProfile, onEdit }: Props) {
                   throw new Error(error);
                 }
                 setSelectedUserDelete(null);
-                window.location.reload();
               } catch (error) {
                 console.error("Error deleting user:", error);
               }
@@ -150,7 +149,6 @@ export default function UserProfileCard({ user, onProfile, onEdit }: Props) {
                   throw new Error(error);
                 }
                 setSelectedUserBan(null);
-                window.location.reload();
               } catch (error) {
                 console.error("Error deleting user:", error);
               }
