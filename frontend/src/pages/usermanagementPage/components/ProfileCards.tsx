@@ -29,9 +29,11 @@ interface Props {
   user: User;
   onProfile?: (user: User) => void;
   onEdit?: (user: User) => void;
+  onBan?: (id: string, isActive: boolean) => void;
+  onDelete?: (id: string) => void;
 }
 
-export default function UserProfileCard({ user, onProfile, onEdit }: Props) {
+export default function UserProfileCard({ user, onProfile, onEdit, onBan, onDelete }: Props) {
   const [selectedUserDelete, setSelectedUserDelete] = useState<User | null>(null);
   const [selectedUserBan, setSelectedUserBan] = useState<User | null>(null);
   const admin = user.role.name === "ADMIN";
@@ -125,6 +127,7 @@ export default function UserProfileCard({ user, onProfile, onEdit }: Props) {
                   const error = await response.text();
                   throw new Error(error);
                 }
+                onDelete?.(selectedUserDelete.id);
                 setSelectedUserDelete(null);
               } catch (error) {
                 console.error("Error deleting user:", error);
@@ -148,6 +151,7 @@ export default function UserProfileCard({ user, onProfile, onEdit }: Props) {
                   const error = await response.text();
                   throw new Error(error);
                 }
+                onBan?.(selectedUserBan.id, !selectedUserBan.isActive);
                 setSelectedUserBan(null);
               } catch (error) {
                 console.error("Error deleting user:", error);

@@ -45,7 +45,13 @@ export default function SearchUser() {
                             key={user.id}
                             user={user}
                             onProfile={user => console.log("View", user)}
-                            onEdit={user => console.log("Edit", user)}/>
+                            onEdit={user => console.log("Edit", user)}
+                            onBan={(id, isActive) => { setUsers(prev => prev.map(u => u.id === id ? { ...u, isActive } : u) );
+                            }}
+                            onDelete={(id) => {
+                                setUsers(prev =>
+                                    prev.filter(u => u.id !== id));
+                            }}/>
                     ))
                 ) : (
                     <p className="text-neutral-400 text-sm">
