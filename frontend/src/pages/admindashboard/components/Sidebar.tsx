@@ -3,22 +3,21 @@ import { GiHiking } from "react-icons/gi";
 import { NavLink } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/useAuth";
-import { Map,Compass, LayoutDashboard, MessageCircle, Settings, ShieldCheck, Users, CircleUserRound, Bell, LogOut } from "lucide-react";
+import { Map,HomeIcon, LayoutDashboard, MessageCircle, Settings, ShieldCheck, Users, CircleUserRound, Bell, LogOut } from "lucide-react";
 
 
 const navigationItems = [
     { label: "Admin Dashboard", path: "/admin/dashboard", icon: LayoutDashboard },
+    {label: "Home", path: "/admin/feed", icon : HomeIcon},
     { label: "Trips", path: "/admin/trips", icon: Map },
-    { label: "Explore", path: "/admin/explore", icon: Compass },
-    { label: "Messages", path: "/chat", icon: MessageCircle },
-    // { label: "Messages", path: "/admin/chat", icon: MessageCircle },
+    { label: "Messages", path: "/admin/chat", icon: MessageCircle },
     { label: "Friends", path: "/admin/friends", icon: Users },
     { label: "Notifications", path: "/admin/notifications", icon: Bell },
     { label: "Safety", path: "/admin/safety", icon: ShieldCheck },
-    { label: "Profile", path: "/admin/profile", icon: CircleUserRound },
     { label: "User Management", path: "/admin/user-management", icon: Users },
     { label: "Destinations", path: "/admin/destinations", icon: Map },
     { label: "Activity", path: "/admin/activity", icon: GiHiking },
+    { label: "Profile", path: "/admin/profile", icon: CircleUserRound },
     { label: "Settings", path: "/admin/settings", icon: Settings },
 ];
 

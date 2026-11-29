@@ -17,12 +17,7 @@ type DestinationCardProps={
 };
 
 function DestinationCard({ destinations }: DestinationCardProps){
-    //ha shno drt bash ban lia l problem exact
-    console.log(
-    "First activity:",
-    destinations[0]?.activities?.[0],
-    typeof destinations[0]?.activities?.[0]
-);
+    
     return(
         <section className="mt-6 mx-8" >
             <div className="flex items-center justify-between mx-3 mb-4">
@@ -65,8 +60,7 @@ function DestinationCard({ destinations }: DestinationCardProps){
         </p>
         {destination.activities.map((activity) => (
             <span key={activity} className="rounded-md flex inline-flex   bg-[#202322]/95 px-2 py-2 pt-2 m-1 text-[11px] font-medium tracking-wider whitespace-nowrap text-white">
-            {/* here is what i changed  */}
-                {activity.name}
+                {activity}
             </span>
         ))}
         <div>

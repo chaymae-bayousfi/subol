@@ -70,9 +70,27 @@ function App() {
           </Route>
           <Route element={<AdminDashboard />} >
             <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
-            <Route path="/admin/explore" element={<ExplorePage />} />
-            <Route path="/admin/safety" element={<FirstAidsPage />} />
             <Route path="/admin/User-Management" element={<UsermanagentPage />} />
+            <Route path="/admin/safety" element={<FirstAidsPage />} />
+            <Route path="/admin/trips/create" element= {<CreateTripPage />} />
+            <Route path="/admin/trips" element={< TripPage />} />
+
+            <Route path="/admin/chat" element={<ChatPage />} />
+            <Route path="/admin/trips/:id/posts" element={<TripPostsPage/>} />
+            <Route path="/admin/profile" element={<ProfilePage />} />
+            <Route path="/admin/chat" element={<ChatPage />} />
+            <Route path="/admin/settings" element={<SettingsPage />} />
+            <Route path="/admin/users/:userId" element={<UserProfilePage />} />
+            <Route path="/admin/feed" element={<FeedPage />} />
+            <Route path="/admin/friends" element={<FriendsPage />} />
+            <Route path="/admin/notifications" element={<NotifPage />} />
+            <Route path="/admin/trips/:id" element={<TripDetailsLayout />} >
+              <Route index element={<OverviewTrip />} />
+              <Route path="itinerary" element={<ItineraryTrip />} />
+              {/* <Route path="participants" element={<ParticipantsTrip />} /> */}
+              <Route path="posts" element={<PostsTrip />} />
+              {/* <Route path="CheckList" element={<Checklist />} /> */}
+          </Route>
           </Route>
           </Route>
       </Routes>
