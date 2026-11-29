@@ -1,7 +1,7 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreatePostDto } from './dto/create-post.dto';
-import { CommunityRequestStatus, ParticipantStatus } from '../generated/prisma/enums';
+import { ParticipantStatus } from '../generated/prisma/enums';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { join, basename } from 'path';
 import { unlink } from 'fs/promises';
@@ -14,11 +14,6 @@ export class PostsService {
 	async create(data : CreatePostDto, requesterId : string)
 	{
 		const MAX_FILE_PER_POST = 5;
-
-		if (data.communityId  && data.tripId)
-		{
-			throw new BadRequestException('A post can not  belong to both a trip and a community ');
-		}
 
 		if (!data.content.trim())
 		{
@@ -54,33 +49,6 @@ export class PostsService {
 			}
 		}
 
-		if (data.communityId)
-		{
-			const community = await this.prisma.community.findUnique({where : {id : data.communityId}});
-			if (!community)
-			{
-				throw new NotFoundException('Community not Found');
-			}
-
-			if (requesterId !== community.creatorId)
-			{
-				const is_member = await this.prisma.communityMember.findUnique(
-				{
-					where : {
-						userId_communityId : {
-							userId: requesterId,
-						communityId : data.communityId,
-					},
-					},
-				});
-
-				if (!is_member || is_member.status !== CommunityRequestStatus.ACCEPTED)
-				{
-					throw new ForbiddenException('You are not a member of the community to post in it');
-				}
-
-			}
-		}
 
 		const fileIds = data.fileIds ?? [];
 
@@ -96,7 +64,6 @@ export class PostsService {
 					content: data.content,
 					authorId: requesterId,
 					tripId: data.tripId ?? null,
-					communityId: data.communityId ?? null,
 				},
 			});
 
@@ -137,7 +104,6 @@ export class PostsService {
 						},
 					},
 					trip: true,
-					community: true,
 					files: {
 						select: {
 							id: true,
@@ -160,7 +126,6 @@ export class PostsService {
 			where : {
 				authorId : requesterId,
 				tripId : null,
-				communityId : null,
 			},
 			include : {
 				author :{
@@ -191,66 +156,6 @@ export class PostsService {
 		}));
 	}
 
-
-	async getCommunityPosts(communityId : string, requesterId : string)
-	{
-		const community = await this.prisma.community.findUnique({where : {id : communityId}});
-			if (!community)
-			{
-				throw new NotFoundException('Community not Found');
-			}
-
-		// check if the user is in the community
-			if (requesterId !== community.creatorId)
-			{
-				const is_member = await this.prisma.communityMember.findUnique(
-				{
-					where : {
-						userId_communityId : {
-							userId: requesterId,
-						communityId : communityId,
-					},
-					},
-				});
-
-				if (!is_member || is_member.status !== CommunityRequestStatus.ACCEPTED)
-				{
-					throw new ForbiddenException('You are not a member of the community to see its post');
-				}
-
-			}
-			const posts = await  this.prisma.post.findMany({
-				where : {
-					tripId : null,
-					communityId : communityId,
-				},
-				include : {
-					author :{
-						include : {
-							profile : true,
-						},
-					},
-					files : true,
-					likes : {
-						where : {
-							userId : requesterId,
-						},
-						select : {
-							userId : true,
-						},
-					},
-					_count : {
-						select : { likes : true, comments : true},
-					},
-				},
-				orderBy : {createdAt : 'desc'},
-			});
-
-		return posts.map(({likes, ...post}) => ({
-			...post,
-			likedByMe : likes.length > 0,
-		}));
-	}
 
 
 	async getTripPosts(tripId : string, requesterId : string)
@@ -283,7 +188,6 @@ export class PostsService {
 		const posts = await this.prisma.post.findMany({
 			where : {
 				tripId : tripId,
-				communityId : null,
 			},
 			include : {
 				author :{
@@ -331,7 +235,6 @@ export class PostsService {
 			where : {
 				authorId : userId,
 				tripId : null,
-				communityId : null,
 			},
 			include : {
 				author :{
@@ -412,7 +315,6 @@ export class PostsService {
 			where : {
 				authorId : userId,
 				tripId : tripId,
-				communityId : null,
 			},
 			include : {
 				author :{
@@ -431,67 +333,6 @@ export class PostsService {
 
 
 
-	async getPostsOfUserInCommunity(communityId : string, userId : string, requesterId : string)
-	{
-
-		const community = await this.prisma.community.findUnique({
-				where : {id : communityId},
-			});
-		if (!community)
-		{
-			throw new NotFoundException('Community not Found');
-		}
-
-		const user = await this.prisma.user.findUnique(
-			{
-				where : {id : userId},
-				select : {id : true},
-			});
-
-		if (!user)
-		{
-			throw new NotFoundException('User not Found');
-		}
-
-		if (requesterId !== community.creatorId)
-		{
-				const is_member = await this.prisma.communityMember.findUnique(
-				{
-					where : {
-						userId_communityId : {
-							userId: requesterId,
-						communityId : communityId,
-					},
-					},
-				});
-
-				if (!is_member || is_member.status !== CommunityRequestStatus.ACCEPTED)
-				{
-					throw new ForbiddenException('You are not a member of the community to post in it');
-				}
-
-		}
-
-		return this.prisma.post.findMany({
-			where : {
-				authorId : userId,
-				tripId : null,
-				communityId : communityId,
-			},
-			include : {
-				author :{
-					include : {
-						profile : true,
-					},
-				},
-				files : true,
-				_count : {
-					select : { likes : true, comments : true},
-				},
-			},
-			orderBy : {createdAt : 'desc'},
-		});
-	}
 
 
 	async getPost(postId : string, requesterId : string)
@@ -507,7 +348,6 @@ export class PostsService {
 				},
 				files : true,
 				trip : true,
-				community : true,
 				likes : true,
 				comments : {
 					include : {
@@ -545,26 +385,6 @@ export class PostsService {
 				});
 
 				if (!participant || participant.status !== ParticipantStatus.ACCEPTED)
-				{
-					throw new ForbiddenException('You cannot view the post');
-				}
-			}
-		}
-		// check if the post is in community
-		if (post.communityId)
-		{
-			if (requesterId !== post.community!.creatorId)
-			{
-				const member = await this.prisma.communityMember.findUnique(
-					{
-						where :{
-							userId_communityId : {
-								userId : requesterId,
-								communityId  : post.community!.id,
-							},
-						},
-					});
-				if (!member || member.status !== CommunityRequestStatus.ACCEPTED)
 				{
 					throw new ForbiddenException('You cannot view the post');
 				}
@@ -801,6 +621,9 @@ export class PostsService {
 }
 
 
+
+
+
 	async removePost(postId : string, requesterId : string)
 	{
 		const post = await this.prisma.post.findUnique(
@@ -887,55 +710,12 @@ export class PostsService {
 			: "RECEIVED",
 		};
 	}
-// 	async getFeedPosts(requesterId : string)
-// 	{
-// 		const posts =  await this.prisma.post.findMany(
-// 		{
-// 			where : {
-// 				trip : null,
-// 			},
-// 			include : {
-// 				author :{
-// 					include : {
-// 						profile : true,
-// 					},
-// 				},
-// 				files : true,
-// 				likes: {
-// 				where: {
-// 					userId: requesterId,
-// 				},
-// 				select: {
-// 					userId: true,
-// 				},
-// 			},
-
-// 			_count: {
-// 				select: {
-// 					likes: true,
-// 					comments: true,
-// 				},
-// 			},
-// 		},
-
-// 		orderBy: {
-// 			createdAt: 'desc',
-// 		},
-// 	});
-
-// 		return posts.map(({ likes, ...post }) => ({
-// 			...post,
-// 			likedByMe: likes.length > 0,
-// 		}));
-// 	}
-
-// }
 
 	async getFeedPosts(requesterId: string)
 	{
 		const posts = await this.prisma.post.findMany({
 			where: {
-			trip: null,
+			tripId: null,
 			},
 			include: {
 			author: {

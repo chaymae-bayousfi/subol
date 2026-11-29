@@ -12,15 +12,25 @@ interface PayloadMsg{
   content:string
 }
 
-@WebSocketGateway({cors: {
+// @WebSocketGateway({cors: {
+//     origin: 'http://localhost:2000',
+//     methods: ['GET', 'POST'],
+//   },})
+
+
+@WebSocketGateway({
+  cors: {
     origin: 'http://localhost:2000',
+    credentials: true,
     methods: ['GET', 'POST'],
-  },})
+  },
+  transports: ['websocket', 'polling'],
+})
 
 export class ChatGateway{
 
   constructor(private readonly chatService: ChatService){}
-  
+
   @WebSocketServer()
   server:Server
 
@@ -42,7 +52,7 @@ export class ChatGateway{
         return{ok: false,error:'Invalid message data'}
       }
 
-      
+
 
       const msg = await this.chatService.sendMsg(senderId,payload.conversationId,payload.content.trim())
 
@@ -87,13 +97,12 @@ export class ChatGateway{
       console.error('Error: marking conversation as read',error)
       return{ok:false,error: error instanceof Error ? error.message : "Failed to mark conversation as read"}
     }
-    
+
   }
 
 
-  
-}
 
+}
 
 
 

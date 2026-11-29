@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import ScrollToTop from "./components/ui/ScrollToTop";
 import LandingPage from "./pages/landing/LandingPage";
 import RegisterPage from "./pages/auth/RegisterPage";
 import LoginPage from "./pages/auth/LoginPage";
@@ -11,10 +12,13 @@ import DashboardLayout from "./components/layout/DashboardLayout";
 import CreateTripPage from "./pages/trip/pages/CreateTripPage";
 import TripPage from "./pages/trip/pages/TripPage"
 import TripDetailsLayout from "./pages/trip/pages/TripDetailsLayout";
-import TripPostsPage from "./pages/trip/pages/TripPostsPage";
+
 import OverviewTrip from "./pages/trip/pages/OverviewTrip";
 import PostsTrip from "./pages/trip/pages/TripPostsPage";
 import ItineraryTrip from "./pages/trip/pages/ItineraryTrip";
+import ParticipantsTrips from "./pages/trip/pages/TripParticipants";
+import EditTripPage from "./pages/trip/pages/EditTrip";
+
 
 
 import ProfilePage from "./pages/profile/ProfilePage";
@@ -30,11 +34,12 @@ import NotifPage from "./pages/notifications/notificationsPage";
 function App() {
   return (
     <BrowserRouter>
+     <ScrollToTop />
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/chat" element={<ChatPage />} />
+
 
 
         <Route element={<ProtectedRoute />}>
@@ -48,7 +53,6 @@ function App() {
             <Route path="/trips/create" element= {<CreateTripPage />} />
             <Route path="/trips" element={< TripPage />} />
 
-            <Route path="/trips/:id/posts" element={<TripPostsPage/>} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/chat" element={<ChatPage />} />
             <Route path="/settings" element={<SettingsPage />} />
@@ -56,16 +60,20 @@ function App() {
             <Route path="/feed" element={<FeedPage />} />
             <Route path="/friends" element={<FriendsPage />} />
             <Route path="/notifications" element={<NotifPage />} />
-            <Route path="/trips/:id" element={<TripDetailsLayout />} >
-              <Route index element={<OverviewTrip />} />
-              <Route path="itinerary" element={<ItineraryTrip />} />
-              {/* <Route path="participants" element={<ParticipantsTrip />} /> */}
-              <Route path="posts" element={<PostsTrip />} />
-              {/* <Route path="CheckList" element={<Checklist />} /> */}
-            </Route>
+
+
+              <Route path="/trips/:id" element={<TripDetailsLayout />} >
+                <Route index element={<OverviewTrip />} />
+                /<Route path="itinerary" element={<ItineraryTrip />} />
+                <Route path="participants" element={<ParticipantsTrips />} />
+                <Route path="posts" element={<PostsTrip />} />
+                <Route path="edit" element={<EditTripPage />} />
+                {/* <Route path="CheckList" element={<Checklist />} /> */}
+              </Route>
+
 
           </Route>
-          
+
         </Route>
 
       </Routes>

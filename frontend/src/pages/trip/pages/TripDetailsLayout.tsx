@@ -4,20 +4,25 @@ import {
   NavLink,
   Outlet,
   useParams,
+  useNavigate,
 } from "react-router-dom";
 
 import {
-  ArrowLeft,
-  CalendarDays,
-  MapPin,
-  Users,
-  Mountain,
-  Compass,
-  Share2
+	ArrowLeft,
+	CalendarDays,
+	MapPin,
+	Users,
+	Mountain,
+	Compass,
+	Share2,
+	Pencil,
+	Trash2,
 } from "lucide-react";
+
 
 import { useAuth } from "@/context/useAuth";
 import type { TripDetails } from "../types/trip";
+import ConfirmDeleteModal from "@/components/ui/DeleteConfirm";
 
 const API_URL = "http://localhost:3000";
 
@@ -39,14 +44,61 @@ function getImageUrl(path: string | null) {
 
 export default function TripDetailsLayout() {
   const { id } = useParams<{ id: string }>();
-  const { accessToken, isInitializing } = useAuth();
+  const { accessToken, user, isInitializing } = useAuth();
 
   const [trip, setTrip] = useState<TripDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [shareMessage, setShareMessage] = useState("");
+  const [showLeaveModal, setShowLeaveModal] = useState(false);
+  const [isLeaving, setIsLeaving] = useState(false);
+  const [leaveError, setLeaveError] = useState<string | null>(null);
+
+	const [showDeleteModal, setShowDeleteModal] = useState(false);
+	const [isDeleting, setIsDeleting] = useState(false);
+	const [deleteError, setDeleteError] = useState<string | null>(null);
+	const navigate = useNavigate();
+
+	const [isJoining, setIsJoining] = useState(false);
+	const [joinMessage, setJoinMessage] = useState("");
+	const [joinError, setJoinError] = useState<string | null>(null);
 
 
+  const handleLeaveTrip = async () => {
+      if (!user?.id || !accessToken || !trip)
+        return;
+
+      try {
+          setIsLeaving(true);
+          setLeaveError(null);
+
+          const response = await fetch(
+            `${API_URL}/trips/${trip.id}/participants/${user.id}`,
+            {
+              method: "DELETE",
+              headers: {
+                Authorization: `Bearer ${accessToken}`,
+              },
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || "Unable to leave this trip.");
+          }
+
+          // Close the modal and return to the trips page.
+          setShowLeaveModal(false);
+          navigate("/trips");
+
+      } catch (error) {
+        setLeaveError(error instanceof Error ? error.message : "Something went wrong."
+        );
+      } finally {
+        setIsLeaving(false);
+      }
+  };
 
 	const fetchTrip = useCallback(async (signal?: AbortSignal) => {
 		if (!id || !accessToken)
@@ -136,6 +188,29 @@ export default function TripDetailsLayout() {
     (participant) => participant.status === "ACCEPTED"
   );
 
+
+  const isCreator = trip.creator.id === user?.id;
+
+	const isAcceptedParticipant = acceptedParticipants.some(
+	(participant) => participant.userId === user?.id);
+
+	const currentParticipant = trip.participants.find(
+	(participant) => participant.userId === user?.id);
+
+	const isPending = currentParticipant?.status === "PENDING";
+
+
+
+	const isFull = acceptedParticipants.length >= trip.maxParticipants;
+
+	const canJoin =
+	!isCreator &&
+	!isAcceptedParticipant &&
+	!isPending &&
+	!isFull;
+
+
+const canAccessChat = isCreator || isAcceptedParticipant;
   const coverImage = getImageUrl(trip.coverImageUrl);
 
   const difficultyLabel =
@@ -147,45 +222,143 @@ export default function TripDetailsLayout() {
     { label: "Itinerary", path: `/trips/${trip.id}/itinerary` },
     { label: "Participants", path: `/trips/${trip.id}/participants` },
     { label: "Posts", path: `/trips/${trip.id}/posts` },
-    { label: "CheckLists", path: `/trips/${trip.id}/safety` },
+    { label: "CheckLists", path: `/trips/${trip.id}/checkList`},
+   ...(canAccessChat
+    ? [{ label: "Chat", path: `/trips/${trip.id}/chat` }]
+    : []),
   ];
 
 
-
-	const handleShare = async () => {
-
-	const tripUrl = `${window.location.origin}/trips/${trip.id}`;
+  const handleJoinTrip = async () => {
+	if (!accessToken || !trip)
+		return;
 
 	try {
-		if (navigator.share) {
-		await navigator.share({
-			title: trip.title,
-			text: `Check out this trip: ${trip.title}`,
-			url: tripUrl,
-		});
-		} else {
-		await navigator.clipboard.writeText(tripUrl);
-		setShareMessage("Trip link copied!");
+		setIsJoining(true);
+		setJoinError(null);
+		setJoinMessage("");
+
+		const response = await fetch(`${API_URL}/trips/${trip.id}/participants`,
+		{
+			method: "POST",
+			headers: {
+			Authorization: `Bearer ${accessToken}`,
+			"Content-Type": "application/json",
+			},
 		}
+		);
+
+		const data = await response.json().catch(() => null);
+
+		if (!response.ok) {
+		throw new Error(data?.message || "Unable to request to join this trip.");
+		}
+
+		setJoinMessage("Your request has been sent!");
+
+		// Refresh the trip so its participant status is updated.
+		await fetchTrip();
 	} catch (error) {
-		if (error instanceof Error && error.name !== "AbortError") {
-		setShareMessage("Unable to share trip.");
-		}
+		setJoinError(
+		error instanceof Error ? error.message : "Something went wrong."
+		);
+	} finally {
+		setIsJoining(false);
 	}
 };
+
+
+	const handleShare = async () => {
+		const tripUrl = `${window.location.origin}/trips/${trip.id}`;
+
+		const shareText = `Check out this trip: ${trip.title}\n\nJoin us here: ${tripUrl}`;
+
+		try {
+			if (navigator.share) {
+				await navigator.share({
+				title: trip.title,
+				text: shareText,
+				url: tripUrl,
+				});
+			} else {
+				await navigator.clipboard.writeText(shareText);
+				setShareMessage("Trip invitation copied!");
+			}
+		} catch (error) {
+		if (error instanceof Error && error.name !== "AbortError") {
+			setShareMessage("Unable to share trip.");
+		}
+		}
+};
+	const handleEditTrip = () => {
+			navigate(`/trips/${trip.id}/edit`);
+	};
+
+	const handleDeleteTrip = async () => {
+		if (!trip || !accessToken) return;
+
+		try {
+			setIsDeleting(true);
+			setDeleteError(null);
+
+			const response = await fetch(`${API_URL}/trips/${trip.id}`, {
+			method: "DELETE",
+			headers: {
+				Authorization: `Bearer ${accessToken}`,
+			},
+			});
+
+			const data = await response.json().catch(() => null);
+
+			if (!response.ok) {
+			throw new Error(data?.message || "Unable to delete this trip.");
+			}
+
+			setShowDeleteModal(false);
+			navigate("/trips");
+
+		} catch (error) {
+			setDeleteError(
+			error instanceof Error
+				? error.message
+				: "Something went wrong while deleting the trip."
+			);
+		} finally {
+			setIsDeleting(false);
+		}
+	};
 
   return (
     <div className="min-h-screen bg-[#0c0f0e] text-[#e1e3e1]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-        {/* Back link */}
-        <Link
-          to="/trips"
-          className="inline-flex items-center gap-2 text-xs text-[#8c928c] hover:text-[#accfb6] transition mb-5"
-        >
-          <ArrowLeft size={14} />
-          Back to trips
-        </Link>
+       <div className="mb-5 flex items-center justify-between">
+  <Link
+    to="/trips"
+    className="inline-flex items-center gap-2 text-xs text-[#8c928c] hover:text-[#accfb6] transition"
+  >
+    <ArrowLeft size={14} />
+    Back to trips
+  </Link>
+
+  {trip.creator.id === user?.id && (
+    <button
+      type="button"
+      onClick={() => {
+        setDeleteError(null);
+        setShowDeleteModal(true);
+      }}
+      className="inline-flex items-center gap-2 rounded-lg
+        border border-red-500/30 bg-red-500/10
+        px-4 py-2 text-xs font-medium text-red-400
+        transition hover:border-red-500/50
+        hover:bg-red-500/20"
+    >
+      <Trash2 size={15} />
+      Delete trip
+    </button>
+  )}
+</div>
 
         {/* Hero section */}
         <section className="relative min-h-105 md:min-h-120 rounded-3xl overflow-hidden border border-[#282b29]">
@@ -305,6 +478,77 @@ export default function TripDetailsLayout() {
 				<Share2 size={18} />
 				Share trip
 				</button>
+				{/* Join trip */}
+				{canJoin && (
+					<button
+						type="button"
+						onClick={handleJoinTrip}
+						disabled={isJoining}
+						className="inline-flex items-center gap-2 rounded-xl
+						bg-[#accfb6] px-5 py-3
+						text-sm font-semibold text-[#111413]
+						transition hover:bg-[#c1ddc8]
+						disabled:cursor-not-allowed disabled:opacity-50"
+					>
+						<Users size={17} />
+						{isJoining ? "Sending request..." : "Join trip"}
+					</button>
+				)}
+
+				{/* Pending request */}
+				{isPending && (
+				<span className="rounded-xl border border-[#D9A477]/30
+					bg-[#D9A477]/10 px-5 py-3 text-sm text-[#D9A477]">
+					Request pending
+				</span>
+				)}
+
+				{/* Full trip */}
+				{!isCreator && !isAcceptedParticipant && !isPending && isFull && (
+				<span className="rounded-xl border border-red-500/30
+					bg-red-500/10 px-5 py-3 text-sm text-red-400">
+					Trip full
+				</span>
+				)}
+
+				{/* Creator actions */}
+			{trip.creator.id === user?.id && (
+			<>
+				<button
+				type="button"
+				onClick={handleEditTrip}
+				className="inline-flex items-center gap-2 rounded-xl
+					border border-[#accfb6]/30 bg-[#accfb6]/10
+					px-5 py-3 text-sm font-medium text-[#accfb6]
+					transition hover:bg-[#accfb6]/20"
+				>
+				<Pencil size={17} />
+				Edit trip
+				</button>
+			</>
+			)}
+
+			{/* Participant action */}
+			{trip.creator.id !== user?.id &&
+			acceptedParticipants.some(
+				(participant) => participant.userId === user?.id
+			) && (
+				<button
+				type="button"
+				onClick={() => {
+					setLeaveError(null);
+					setShowLeaveModal(true);
+				}}
+				className="inline-flex items-center gap-2 rounded-xl
+					border border-red-500/30 bg-red-500/10
+					px-5 py-3 text-sm font-medium text-red-400
+					transition hover:bg-red-500/20"
+				>
+				Leave trip
+				</button>
+			)}
+
+
 
             </div>
           </div>
@@ -355,6 +599,54 @@ export default function TripDetailsLayout() {
 				×
 				</button>
 			</div>
+		)}
+
+    {showLeaveModal && (
+      <ConfirmDeleteModal
+        title="Leave this trip?"
+        message={
+          trip.creator.id === user?.id
+            ? "You are the trip creator. If other members have joined, ownership will be transferred to an accepted member. If you are alone, the trip and its associated data will be deleted."
+            : "Are you sure you want to leave this trip? You will lose access to its itinerary and members-only content."
+        }
+        isDeleting={isLeaving}
+        error={leaveError}
+        onConfirm={handleLeaveTrip}
+        onCancel={() => {
+          if (!isLeaving) {
+            setShowLeaveModal(false);
+            setLeaveError(null);
+          }
+        }}
+      />
+    )}
+
+			{showDeleteModal && (
+		<ConfirmDeleteModal
+			title="Delete this trip?"
+			message="Are you sure you want to permanently delete this trip? Its itinerary, participants, posts, and associated data may also be deleted. This action cannot be undone."
+			isDeleting={isDeleting}
+			error={deleteError}
+			onConfirm={handleDeleteTrip}
+			onCancel={() => {
+			if (!isDeleting) {
+				setShowDeleteModal(false);
+				setDeleteError(null);
+			}
+			}}
+		/>
+		)}
+
+		{joinMessage && (
+			<p className="text-sm text-[#accfb6]">
+				{joinMessage}
+			</p>
+			)}
+
+			{joinError && (
+			<p className="text-sm text-red-400">
+				{joinError}
+			</p>
 		)}
       </div>
     </div>

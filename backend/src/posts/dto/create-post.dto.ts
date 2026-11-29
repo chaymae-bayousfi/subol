@@ -25,8 +25,4 @@ export class CreatePostDto {
 	@IsUUID()
 	tripId ? : string;
 
-
-	@IsOptional()
-	@IsUUID()
-	communityId ?: string;
 }

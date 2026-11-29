@@ -1,0 +1,37 @@
+* [33m4b29434[m[33m ([m[1;36mHEAD -> [m[1;32mtest_backup[m[33m)[m Revert "Merge branch 'yassmine' into test_backup"
+* [33mde37879[m[33m ([m[1;31morigin/test_backup[m[33m, [m[1;32mbackup-hajarinouss-before-undo[m[33m)[m merge with admin && it dashbord
+*   [33m52eb68d[m Merge branch 'yassmine' into test_backup
+[32m|[m[33m\[m  
+[32m|[m * [33mfe90cb2[m[33m ([m[1;31morigin/yassmine[m[33m, [m[1;32myassmine[m[33m)[m minor changes
+[32m|[m * [33m788856a[m minor changes
+[32m|[m *   [33m185a860[m  merge with chaimae
+[32m|[m [34m|[m[35m\[m  
+[32m|[m * [35m|[m [33m962fd1b[m  minor changes
+[32m|[m * [35m|[m [33m92bb2b5[m  minor changes
+[32m|[m * [35m|[m [33ma925040[m  added ban in usermanagement
+[32m|[m * [35m|[m [33m87ab43d[m added the pre defined permissions
+[32m|[m * [35m|[m [33me9ec038[m user now gets deleted, remainin editing, and improving dashboard
+[32m|[m * [35m|[m [33m63503f0[m remaining editing users profiles and deleting them(probs with database)
+[32m|[m * [35m|[m [33mb8a8e00[m remaining editing users profiles and deleting them(probs with database)
+[32m|[m * [35m|[m [33ma579081[m added users in backend, fetching data from there
+[32m|[m * [35m|[m [33me8d3779[m added users in backend, fetching data from there
+[32m|[m * [35m|[m [33m66b3213[m added user management front need to fetch data and add rbac
+[32m|[m * [35m|[m [33ma97f449[m added user management front need to fetch data and add rbac
+[32m|[m * [35m|[m [33m6d3c837[m fetching data for the card stats
+[32m|[m * [35m|[m [33m3b2ddc8[m fetching data for the card stats
+[32m|[m * [35m|[m [33m22fddfc[m added charts and fetching user and trips growth, added analytics in the backend
+[32m|[m * [35m|[m [33mea10f1b[m changed the adminlayout dashboard, removed useless files, and used shared components
+[32m|[m * [35m|[m [33mdce2da5[m minor changes
+[32m|[m * [35m|[m [33mbfab771[m minor changes
+[32m|[m * [35m|[m [33mad7d173[m minor changes
+[32m|[m * [35m|[m [33m1138ea5[m added activityadded user management page , still missing some details
+[32m|[m * [35m|[m [33m3ba70a1[m added activity to the sidebar
+[32m|[m * [35m|[m [33m14d9986[m added typ in the report model
+[32m|[m * [35m|[m [33m27f5b0f[m minor chages in the report page
+[32m|[m * [35m|[m [33mc1374c6[m removed the testing part fron the auth controllers, merging would be smooth now
+[32m|[m * [35m|[m [33m2570457[m added reports page still unsure about some stuff
+[32m|[m * [35m|[m [33m54dfd8b[m started the admin dashboard, adding last touches, still missing 2 cards user stats and destination stats
+[32m|[m * [35m|[m [33mfbf3372[m started the admin dashboard, adding last touches, still missing 2 cards user stats and destination stats
+[32m|[m * [35m|[m [33md6a3197[m adde admin dashboard layout, now working on the actual dashboardpage and then on that destination page
+[32m|[m * [35m|[m [33mb7f52c0[m create admin guards, tested it with seed
+[32m|[m * [35m|[m [33m8cd0cac[m create admin guards, tested it with seed

@@ -12,11 +12,13 @@ interface TripCardProps {
 	trip: trip;
 	userId?: string;
 	onJoin?: (tripId: string) => void;
+	membershipStatus: Record<string, "PENDING" | "ACCEPTED">;
+	isJoining: boolean;
 }
 
 
 
-function TripCard({ userId, trip, onJoin} : TripCardProps) {
+function TripCard({ userId, trip, onJoin, membershipStatus, isJoining} : TripCardProps) {
 
 
 
@@ -27,12 +29,10 @@ function TripCard({ userId, trip, onJoin} : TripCardProps) {
 
 
 
-	const myParticipation = trip?.participants?.find( (participant) => participant.id === userId);
+	const myParticipation = trip.participants?.find((participant) => participant.userId === userId);
 
-	const isMember = myParticipation?.status === 'ACCEPTED';
-
-	const isPending = myParticipation?.status === 'PENDING';
-
+	const isMember = myParticipation?.status === "ACCEPTED";
+	const isPending =membershipStatus[trip.id] === "PENDING" || myParticipation?.status === "PENDING";
 
 	const participantCount = trip.participants?.filter((participant)=> participant.status === 'ACCEPTED').length ?? 0;
 
@@ -92,9 +92,14 @@ function TripCard({ userId, trip, onJoin} : TripCardProps) {
 
 		<TripCardActions
 			tripId={trip.id}
-			isFull={isFull} isCreator={isCreator}
-			isMember={isMember} isPending={isPending}
-			onJoin={onJoin} />
+			isFull={isFull}
+			isCreator={isCreator}
+			isMember={isMember}
+			onJoin={onJoin}
+			isPending={isPending}
+			isJoining={isJoining}
+		/>
+
 		</div>
 	</article>
 	);

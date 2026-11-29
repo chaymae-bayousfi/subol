@@ -112,24 +112,25 @@ export default function PostCard({
 
 	async function handleAddFriend()
 	{
-		if (isSendingRequest) return;
+		console.log("send request");
+		// if (isSendingRequest) return;
 
-		setIsSendingRequest(true);
-		setFriendRequestError(null);
+		// setIsSendingRequest(true);
+		// setFriendRequestError(null);
 
-		try {
-			await sendFriendRequest(post.author.id, accessToken);
+		// try {
+		// 	await sendFriendRequest(post.author.id, accessToken);
 
-			setFriendshipStatus("PENDING");
-		} catch (error) {
-			setFriendRequestError(
-				error instanceof Error
-					? error.message
-					: "Could not send friend request."
-			);
-		} finally {
-			setIsSendingRequest(false);
-		}
+		// 	setFriendshipStatus("PENDING");
+		// } catch (error) {
+		// 	setFriendRequestError(
+		// 		error instanceof Error
+		// 			? error.message
+		// 			: "Could not send friend request."
+		// 	);
+		// } finally {
+		// 	setIsSendingRequest(false);
+		// }
 	}
 
 

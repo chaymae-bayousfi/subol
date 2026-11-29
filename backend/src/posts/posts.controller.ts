@@ -30,11 +30,6 @@ export class PostsController {
 		return this.postsService.getPersonalPosts(request.user!.id);
 	}
 
-	@Get('community/:communityId')
-	getCommunityPosts(@Param('communityId') communityId : string, @Req()  request : AuthenticatedRequest)
-	{
-		return this.postsService.getCommunityPosts(communityId, request.user!.id);
-	}
 
 	@Get('trip/:tripId')
 	getTripPosts(@Param('tripId') tripId : string, @Req()  request : AuthenticatedRequest)
@@ -55,12 +50,6 @@ export class PostsController {
 		return this.postsService.getPostsOfUserInTrip(tripId, userId, request.user!.id);
 	}
 
-
-	@Get('community/:communityId/:userId')
-	getPostsOfUserInCommunity(@Param('communityId') communityId : string, @Param('userId') userId : string, @Req()  request : AuthenticatedRequest)
-	{
-		return this.postsService.getPostsOfUserInCommunity(communityId, userId, request.user!.id);
-	}
 
 	@Get(':postId')
 	getPost(@Param('postId') postId : string, @Req()  request : AuthenticatedRequest)

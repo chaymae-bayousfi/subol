@@ -5,10 +5,18 @@ import { PresenceUserService } from './presence-user.service';
 import { FriendsService } from '../../friends/friends.service';
 
 
-@WebSocketGateway()
+
+@WebSocketGateway({
+  cors: {
+    origin: 'http://localhost:2000',
+    credentials: true,
+    methods: ['GET', 'POST'],
+  },
+  transports: ['websocket', 'polling'],
+})
 export class PresenceGateway implements OnGatewayConnection,OnGatewayDisconnect {
   constructor(private readonly presenceService: PresenceUserService,private readonly jwt: JwtService,private readonly friendsService: FriendsService){}
-    
+
   @WebSocketServer()
   server:Server
 
@@ -21,14 +29,14 @@ export class PresenceGateway implements OnGatewayConnection,OnGatewayDisconnect 
         client.disconnect()
         return;
       }
-  
+
       try
       {
           const payload = await this.jwt.verifyAsync<{sub: string}>(token)
           client.data.userId = payload.sub
           console.log(`connected ${client.id}`)
           await client.join(`user:${client.data.userId}`)
-          
+
 
 
           const becameOnline = this.presenceService.addSocket(client.data.userId, client.id);

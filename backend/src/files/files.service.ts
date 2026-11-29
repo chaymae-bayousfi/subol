@@ -6,7 +6,7 @@ import {basename, extname, join } from 'path';
 import {createReadStream} from 'node:fs';
 import {access, constants} from 'node:fs/promises';
 import { PostsService } from './../posts/posts.service';
-
+import { Cron, CronExpression } from '@nestjs/schedule';
 
 @Injectable()
 export class FilesService {
@@ -16,6 +16,56 @@ export class FilesService {
 
 	constructor(private readonly prisma : PrismaService,
 				private readonly postsService : PostsService) {}
+
+
+
+
+	@Cron(CronExpression.EVERY_DAY_AT_3AM)
+		async cleanupTemporaryFiles()
+	{
+		// for files  older than 24 hours
+		const expirationDate = new Date(
+			Date.now() - 24 * 60 * 60 * 1000,
+		);
+
+		//finding files that are not attached to anything
+		const temporaryFiles = await this.prisma.file.findMany({
+			where: {
+			postId: null,
+			messageId: null,
+			createdAt: {
+				lt: expirationDate,
+			},
+			},
+			select: {
+			id: true,
+			storagePath: true,
+			},
+		});
+
+		for (const file of temporaryFiles)
+		{
+			try
+			{
+				const deleted = await this.prisma.file.deleteMany({
+					where: {
+						id: file.id,
+						postId: null,
+						messageId: null,
+					},
+			});
+
+			if (deleted.count === 1) {
+					const filePath = this.getFullPath(file.storagePath);
+				await this.removeFile(filePath);
+			}
+			} catch (error)
+			{
+				console.error(`Could not clean up temporary file ${file.id}:`, error,);
+			}
+		}
+	}
+
 
 		private getFullPath(storagePath : string) : string {
 
@@ -322,7 +372,7 @@ export class FilesService {
 		{
 			throw new NotFoundException('Post not found');
 		}
-		
+
 		const file = await this.prisma.file.findFirst(
 		{
 			where : {

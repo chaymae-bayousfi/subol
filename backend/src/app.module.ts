@@ -12,8 +12,6 @@ import { AuthModule } from './auth/auth.module';
 import { ItineraryModule } from './itinerary/itinerary.module';
 import { ChecklistModule } from './admin/checklist/checklist.module';
 import { TripParticipantModule } from './trip-participant/trip-participant.module';
-import { CommunityModule } from './community/community.module';
-import { CommunityMemberModule } from './community-member/community-member.module';
 import { PostsModule } from './posts/posts.module';
 import { PostCommentsModule } from './post-comments/post-comments.module';
 import { PostLikesModule } from './post-likes/post-likes.module';
@@ -30,7 +28,7 @@ import { ActivityModule } from './activity/activity.module';
 import { DashboardModule } from './ dashboard/dashboard.module';
 import { FriendsModule } from './friends/friends.module';
 import { NotificationsModule } from './notifications/notifications.module';
-
+import { ScheduleModule } from '@nestjs/schedule';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
@@ -50,14 +48,13 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
         rootPath : join(process.cwd(), 'uploads', 'public'),
         serveRoot : '/uploads',
       },),
+    ScheduleModule.forRoot(),
     TripsModule,
     AuthModule,
     PrismaModule,
     ItineraryModule,
     TripParticipantModule,
     ChecklistModule,
-    CommunityModule,
-    CommunityMemberModule,
     PostsModule,
     PostCommentsModule,
     PostLikesModule,

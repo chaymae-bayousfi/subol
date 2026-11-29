@@ -8,13 +8,21 @@ import { Server,Socket} from 'socket.io';
 
 
 
-@WebSocketGateway()
+
+@WebSocketGateway({
+  cors: {
+    origin: 'http://localhost:2000',
+    credentials: true,
+    methods: ['GET', 'POST'],
+  },
+  transports: ['websocket', 'polling'],
+})
 export class FriendsGateway {
 
   constructor(private readonly friendservice: FriendsService){}
   @WebSocketServer()
     server:Server
-  
+
     @SubscribeMessage("request_friendship")
     async handleRequest(@ConnectedSocket() client:Socket,@MessageBody() receiverId:string)
     {
