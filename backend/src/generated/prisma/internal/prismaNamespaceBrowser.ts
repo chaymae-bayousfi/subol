@@ -52,9 +52,10 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   Role: 'Role',
-  User: 'User',
-  Profile: 'Profile',
   Session: 'Session',
+  User: 'User',
+  OAuthAccount: 'OAuthAccount',
+  Profile: 'Profile',
   Friendship: 'Friendship',
   Block: 'Block',
   Conversation: 'Conversation',
@@ -62,13 +63,13 @@ export const ModelName = {
   Message: 'Message',
   Notification: 'Notification',
   Trip: 'Trip',
+  TripChecklistItem: 'TripChecklistItem',
   Destination: 'Destination',
   DestinationImage: 'DestinationImage',
   Activity: 'Activity',
   DestinationActivity: 'DestinationActivity',
   ItineraryItem: 'ItineraryItem',
   TripParticipant: 'TripParticipant',
-  TripChecklistItem: 'TripChecklistItem',
   File: 'File',
   Post: 'Post',
   PostLike: 'PostLike',
@@ -104,6 +105,17 @@ export const RoleScalarFieldEnum = {
 export type RoleScalarFieldEnum = (typeof RoleScalarFieldEnum)[keyof typeof RoleScalarFieldEnum]
 
 
+export const SessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  tokenHash: 'tokenHash',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type SessionScalarFieldEnum = (typeof SessionScalarFieldEnum)[keyof typeof SessionScalarFieldEnum]
+
+
 export const UserScalarFieldEnum = {
   id: 'id',
   email: 'email',
@@ -116,6 +128,17 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const OAuthAccountScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  provider: 'provider',
+  providerAccountId: 'providerAccountId',
+  createdAt: 'createdAt'
+} as const
+
+export type OAuthAccountScalarFieldEnum = (typeof OAuthAccountScalarFieldEnum)[keyof typeof OAuthAccountScalarFieldEnum]
 
 
 export const ProfileScalarFieldEnum = {
@@ -132,17 +155,6 @@ export const ProfileScalarFieldEnum = {
 } as const
 
 export type ProfileScalarFieldEnum = (typeof ProfileScalarFieldEnum)[keyof typeof ProfileScalarFieldEnum]
-
-
-export const SessionScalarFieldEnum = {
-  id: 'id',
-  userId: 'userId',
-  tokenHash: 'tokenHash',
-  expiresAt: 'expiresAt',
-  createdAt: 'createdAt'
-} as const
-
-export type SessionScalarFieldEnum = (typeof SessionScalarFieldEnum)[keyof typeof SessionScalarFieldEnum]
 
 
 export const FriendshipScalarFieldEnum = {
@@ -173,7 +185,8 @@ export const ConversationScalarFieldEnum = {
   name: 'name',
   directKey: 'directKey',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  iconUrl: 'iconUrl'
 } as const
 
 export type ConversationScalarFieldEnum = (typeof ConversationScalarFieldEnum)[keyof typeof ConversationScalarFieldEnum]
@@ -236,6 +249,18 @@ export const TripScalarFieldEnum = {
 } as const
 
 export type TripScalarFieldEnum = (typeof TripScalarFieldEnum)[keyof typeof TripScalarFieldEnum]
+
+
+export const TripChecklistItemScalarFieldEnum = {
+  tripId: 'tripId',
+  categoryId: 'categoryId',
+  itemId: 'itemId',
+  checked: 'checked',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TripChecklistItemScalarFieldEnum = (typeof TripChecklistItemScalarFieldEnum)[keyof typeof TripChecklistItemScalarFieldEnum]
 
 
 export const DestinationScalarFieldEnum = {
@@ -317,22 +342,11 @@ export const TripParticipantScalarFieldEnum = {
 export type TripParticipantScalarFieldEnum = (typeof TripParticipantScalarFieldEnum)[keyof typeof TripParticipantScalarFieldEnum]
 
 
-export const TripChecklistItemScalarFieldEnum = {
-  tripId: 'tripId',
-  categoryId: 'categoryId',
-  itemId: 'itemId',
-  checked: 'checked',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-} as const
-
-export type TripChecklistItemScalarFieldEnum = (typeof TripChecklistItemScalarFieldEnum)[keyof typeof TripChecklistItemScalarFieldEnum]
-
-
 export const FileScalarFieldEnum = {
   id: 'id',
   uploaderId: 'uploaderId',
   postId: 'postId',
+  messageId: 'messageId',
   originalName: 'originalName',
   storedName: 'storedName',
   storagePath: 'storagePath',

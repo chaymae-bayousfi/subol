@@ -1,12 +1,13 @@
 import { Module } from "@nestjs/common";
+import { AuthModule } from "../auth/auth.module";
 import { PrismaModule } from "../prisma/prisma.module";
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { DashboardController } from "./dashboard.controller";
 import { DashboardService } from "./dashboard.service";
 
 @Module({
-    imports: [PrismaModule],
+    imports: [PrismaModule, AuthModule],
     controllers: [DashboardController],
-    providers: [DashboardService, JwtAuthGuard]
+    providers: [DashboardService],
+    exports: [DashboardService],
 })
 export class DashboardModule{}

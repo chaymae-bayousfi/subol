@@ -10,7 +10,8 @@ import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 
 import { ItineraryModule } from './itinerary/itinerary.module';
-import { ChecklistModule } from './admin/checklist/checklist.module';
+import { ChecklistModule } from './checklist/checklist.module';
+import { AnalyticsModule } from './analytics/analytics.module';
 import { TripParticipantModule } from './trip-participant/trip-participant.module';
 import { CommunityModule } from './community/community.module';
 import { CommunityMemberModule } from './community-member/community-member.module';
@@ -27,6 +28,10 @@ import { ChatModule } from './chat/chat.module';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 import { ActivityModule } from './activity/activity.module';
+import { UsersModule } from './users/users.module';
+import { RbacController } from './rbac/rbac.controller';
+import { RbacModule } from './rbac/rbac.module';
+import { DashboardModule } from './ dashboard/dashboard.module';
 import { FriendsModule } from './friends/friends.module';
 import { NotificationsModule } from './notifications/notifications.module';
 
@@ -46,7 +51,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
     ServeStaticModule.forRoot(
       {
-        rootPath : join(process.cwd(), 'uploads'),
+        rootPath : join(process.cwd(), 'uploads', 'public'),
         serveRoot : '/uploads',
       },),
     TripsModule,
@@ -65,10 +70,14 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     DestinationsModule,
     ChatModule,
     ActivityModule,
+    AnalyticsModule,
+    UsersModule,
+    RbacModule,
+    DashboardModule,
     FriendsModule,
     NotificationsModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, RbacController],
   providers: [AppService],
 })
 export class AppModule {}

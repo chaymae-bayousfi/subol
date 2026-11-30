@@ -6,6 +6,8 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from './authenticated-request.interface';
 import type { Request, Response } from "express";
 
+import { AdminGuard } from './guards/admin.guard';
+import { GoogleAuthGuard } from './guards/google-auth.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -22,7 +24,7 @@ export class AuthController {
           @Res({passthrough: true}) response: Response,
     ) { //passthrought: nest is the responsible of sending json auto
         const {message, access_token, refreshToken} = await this.authservice.login(data);
-        
+
         response.cookie('refresh_token', refreshToken, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
@@ -37,6 +39,11 @@ export class AuthController {
         };
     }
 
+    @Get('google')
+    @UseGuards(GoogleAuthGuard)
+    googleLogin(){
+        
+    }
     @Get('me')
     @UseGuards(JwtAuthGuard)
     async getMe(@Req() request: AuthenticatedRequest) {
@@ -46,7 +53,7 @@ export class AuthController {
 
     @Post('refresh')
     async refresh(@Req() request: Request,
-            @Res({passthrough: true}) response: Response    
+            @Res({passthrough: true}) response: Response
     ) {
         const refreshToken = request.cookies?.refresh_token;
 
@@ -67,7 +74,7 @@ export class AuthController {
 
     @Post('logout')
     async logout(@Req() request: Request,
-           @Res({passthrough: true}) response: Response        
+           @Res({passthrough: true}) response: Response
     ){
         const refreshToken = request.cookies?.refresh_token;
 

@@ -1,0 +1,64 @@
+import { useState, useEffect } from "react";
+import { Search, X } from "lucide-react";
+import type { User } from "./ProfileCards";
+import UserProfileCard from "./ProfileCards";
+
+export default function SearchUser() {
+    const [search, setSearch] = useState("");
+    const [users, setUsers] = useState<User[]>([]);
+    useEffect(() => {
+        fetch("http://localhost:3000/admin/users/profilecontent")
+            .then(res => res.json())
+            .then(data => setUsers(data))
+            .catch(console.error);
+    }, []);
+    const filteredUsers = users.filter(user =>
+        `${user.profile.userName} ${user.profile.lastName} 
+        ${user.profile.firstName}  ${user.email.split("@")[0]}`
+            .toLowerCase()
+            .includes(search.toLowerCase()) );
+    return (
+        <section className="mt-7 space-y-4 overflow-hidden">
+            <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
+                <div className="relative w-full md:max-w-md">
+                    <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
+                    <input
+                        type="text"
+                        value={search}
+                        onChange={e => setSearch(e.target.value)}
+                        placeholder="Search users by username, email..."
+                        className="w-full bg-[#101612] border border-[#1F2624] text-white text-sm rounded-xl pl-10 pr-10 py-2.5 
+                        placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#D9A477]/50 focus:border-[#D9A477] transition-all"/>
+                    {search && (
+                        <button
+                            type="button"
+                            onClick={() => setSearch("")}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white" >
+                            <X size={16} />
+                        </button> )}
+                </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 mt-6 overflow-hidden">
+                {filteredUsers.length > 0 ? (
+                    filteredUsers.map(user => (
+                        <UserProfileCard
+                            key={user.id}
+                            user={user}
+                            onProfile={user => console.log("View", user)}
+                            onEdit={user => console.log("Edit", user)}
+                            onBan={(id, isActive) => { setUsers(prev => prev.map(u => u.id === id ? { ...u, isActive } : u) );
+                            }}
+                            onDelete={(id) => {
+                                setUsers(prev =>
+                                    prev.filter(u => u.id !== id));
+                            }}/>
+                    ))
+                ) : (
+                    <p className="text-neutral-400 text-sm">
+                        No users found.
+                    </p>
+                )}
+            </div>
+        </section>
+    );
+}

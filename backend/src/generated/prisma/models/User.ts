@@ -168,7 +168,7 @@ export type UserGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
 export type UserGroupByOutputType = {
   id: string
   email: string
-  passwordHash: string
+  passwordHash: string | null
   roleId: string
   isActive: boolean
   lastLoginAt: Date | null
@@ -200,7 +200,7 @@ export type UserWhereInput = {
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   id?: Prisma.UuidFilter<"User"> | string
   email?: Prisma.StringFilter<"User"> | string
-  passwordHash?: Prisma.StringFilter<"User"> | string
+  passwordHash?: Prisma.StringNullableFilter<"User"> | string | null
   roleId?: Prisma.UuidFilter<"User"> | string
   isActive?: Prisma.BoolFilter<"User"> | boolean
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
@@ -222,6 +222,7 @@ export type UserWhereInput = {
   postcomments?: Prisma.PostCommentListRelationFilter
   createdCommunities?: Prisma.CommunityListRelationFilter
   communityMemberships?: Prisma.CommunityMemberListRelationFilter
+  oauthAccounts?: Prisma.OAuthAccountListRelationFilter
   blocksMade?: Prisma.BlockListRelationFilter
   blocksReceived?: Prisma.BlockListRelationFilter
   sentNotifications?: Prisma.NotificationListRelationFilter
@@ -230,7 +231,7 @@ export type UserWhereInput = {
 export type UserOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   email?: Prisma.SortOrder
-  passwordHash?: Prisma.SortOrder
+  passwordHash?: Prisma.SortOrderInput | Prisma.SortOrder
   roleId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -252,6 +253,7 @@ export type UserOrderByWithRelationInput = {
   postcomments?: Prisma.PostCommentOrderByRelationAggregateInput
   createdCommunities?: Prisma.CommunityOrderByRelationAggregateInput
   communityMemberships?: Prisma.CommunityMemberOrderByRelationAggregateInput
+  oauthAccounts?: Prisma.OAuthAccountOrderByRelationAggregateInput
   blocksMade?: Prisma.BlockOrderByRelationAggregateInput
   blocksReceived?: Prisma.BlockOrderByRelationAggregateInput
   sentNotifications?: Prisma.NotificationOrderByRelationAggregateInput
@@ -263,7 +265,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   OR?: Prisma.UserWhereInput[]
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
-  passwordHash?: Prisma.StringFilter<"User"> | string
+  passwordHash?: Prisma.StringNullableFilter<"User"> | string | null
   roleId?: Prisma.UuidFilter<"User"> | string
   isActive?: Prisma.BoolFilter<"User"> | boolean
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
@@ -285,6 +287,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   postcomments?: Prisma.PostCommentListRelationFilter
   createdCommunities?: Prisma.CommunityListRelationFilter
   communityMemberships?: Prisma.CommunityMemberListRelationFilter
+  oauthAccounts?: Prisma.OAuthAccountListRelationFilter
   blocksMade?: Prisma.BlockListRelationFilter
   blocksReceived?: Prisma.BlockListRelationFilter
   sentNotifications?: Prisma.NotificationListRelationFilter
@@ -293,7 +296,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
 export type UserOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   email?: Prisma.SortOrder
-  passwordHash?: Prisma.SortOrder
+  passwordHash?: Prisma.SortOrderInput | Prisma.SortOrder
   roleId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -310,7 +313,7 @@ export type UserScalarWhereWithAggregatesInput = {
   NOT?: Prisma.UserScalarWhereWithAggregatesInput | Prisma.UserScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"User"> | string
   email?: Prisma.StringWithAggregatesFilter<"User"> | string
-  passwordHash?: Prisma.StringWithAggregatesFilter<"User"> | string
+  passwordHash?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   roleId?: Prisma.UuidWithAggregatesFilter<"User"> | string
   isActive?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   lastLoginAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
@@ -321,7 +324,7 @@ export type UserScalarWhereWithAggregatesInput = {
 export type UserCreateInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
@@ -342,6 +345,7 @@ export type UserCreateInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
@@ -350,7 +354,7 @@ export type UserCreateInput = {
 export type UserUncheckedCreateInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   roleId: string
   isActive?: boolean
   lastLoginAt?: Date | string | null
@@ -371,6 +375,7 @@ export type UserUncheckedCreateInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
@@ -379,7 +384,7 @@ export type UserUncheckedCreateInput = {
 export type UserUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -400,6 +405,7 @@ export type UserUpdateInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
@@ -408,7 +414,7 @@ export type UserUpdateInput = {
 export type UserUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -429,6 +435,7 @@ export type UserUncheckedUpdateInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
@@ -437,7 +444,7 @@ export type UserUncheckedUpdateInput = {
 export type UserCreateManyInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   roleId: string
   isActive?: boolean
   lastLoginAt?: Date | string | null
@@ -448,7 +455,7 @@ export type UserCreateManyInput = {
 export type UserUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -458,7 +465,7 @@ export type UserUpdateManyMutationInput = {
 export type UserUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -474,6 +481,11 @@ export type UserListRelationFilter = {
 
 export type UserOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type UserScalarRelationFilter = {
+  is?: Prisma.UserWhereInput
+  isNot?: Prisma.UserWhereInput
 }
 
 export type UserCountOrderByAggregateInput = {
@@ -507,11 +519,6 @@ export type UserMinOrderByAggregateInput = {
   lastLoginAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-}
-
-export type UserScalarRelationFilter = {
-  is?: Prisma.UserWhereInput
-  isNot?: Prisma.UserWhereInput
 }
 
 export type UserCreateNestedManyWithoutRoleInput = {
@@ -556,12 +563,40 @@ export type UserUncheckedUpdateManyWithoutRoleNestedInput = {
   deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
 }
 
+export type UserCreateNestedOneWithoutSessionInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSessionInput, Prisma.UserUncheckedCreateWithoutSessionInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSessionInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutSessionNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSessionInput, Prisma.UserUncheckedCreateWithoutSessionInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSessionInput
+  upsert?: Prisma.UserUpsertWithoutSessionInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSessionInput, Prisma.UserUpdateWithoutSessionInput>, Prisma.UserUncheckedUpdateWithoutSessionInput>
+}
+
 export type BoolFieldUpdateOperationsInput = {
   set?: boolean
 }
 
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
+}
+
+export type UserCreateNestedOneWithoutOauthAccountsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOauthAccountsInput, Prisma.UserUncheckedCreateWithoutOauthAccountsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOauthAccountsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutOauthAccountsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOauthAccountsInput, Prisma.UserUncheckedCreateWithoutOauthAccountsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOauthAccountsInput
+  upsert?: Prisma.UserUpsertWithoutOauthAccountsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutOauthAccountsInput, Prisma.UserUpdateWithoutOauthAccountsInput>, Prisma.UserUncheckedUpdateWithoutOauthAccountsInput>
 }
 
 export type UserCreateNestedOneWithoutProfileInput = {
@@ -576,20 +611,6 @@ export type UserUpdateOneRequiredWithoutProfileNestedInput = {
   upsert?: Prisma.UserUpsertWithoutProfileInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutProfileInput, Prisma.UserUpdateWithoutProfileInput>, Prisma.UserUncheckedUpdateWithoutProfileInput>
-}
-
-export type UserCreateNestedOneWithoutSessionInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutSessionInput, Prisma.UserUncheckedCreateWithoutSessionInput>
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSessionInput
-  connect?: Prisma.UserWhereUniqueInput
-}
-
-export type UserUpdateOneRequiredWithoutSessionNestedInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutSessionInput, Prisma.UserUncheckedCreateWithoutSessionInput>
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSessionInput
-  upsert?: Prisma.UserUpsertWithoutSessionInput
-  connect?: Prisma.UserWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSessionInput, Prisma.UserUpdateWithoutSessionInput>, Prisma.UserUncheckedUpdateWithoutSessionInput>
 }
 
 export type UserCreateNestedOneWithoutSentFriendshipsInput = {
@@ -819,7 +840,7 @@ export type UserUpdateOneRequiredWithoutCommunityMembershipsNestedInput = {
 export type UserCreateWithoutRoleInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
@@ -839,6 +860,7 @@ export type UserCreateWithoutRoleInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
@@ -847,7 +869,7 @@ export type UserCreateWithoutRoleInput = {
 export type UserUncheckedCreateWithoutRoleInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
@@ -867,6 +889,7 @@ export type UserUncheckedCreateWithoutRoleInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
@@ -904,7 +927,7 @@ export type UserScalarWhereInput = {
   NOT?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
   id?: Prisma.UuidFilter<"User"> | string
   email?: Prisma.StringFilter<"User"> | string
-  passwordHash?: Prisma.StringFilter<"User"> | string
+  passwordHash?: Prisma.StringNullableFilter<"User"> | string | null
   roleId?: Prisma.UuidFilter<"User"> | string
   isActive?: Prisma.BoolFilter<"User"> | boolean
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
@@ -912,138 +935,10 @@ export type UserScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
 }
 
-export type UserCreateWithoutProfileInput = {
-  id?: string
-  email: string
-  passwordHash: string
-  isActive?: boolean
-  lastLoginAt?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  role: Prisma.RoleCreateNestedOneWithoutUsersInput
-  session?: Prisma.SessionCreateNestedManyWithoutUserInput
-  createdTrips?: Prisma.TripCreateNestedManyWithoutCreatorInput
-  tripParticipations?: Prisma.TripParticipantCreateNestedManyWithoutUserInput
-  sentFriendships?: Prisma.FriendshipCreateNestedManyWithoutSenderInput
-  receivedFriendships?: Prisma.FriendshipCreateNestedManyWithoutReceiverInput
-  conversations?: Prisma.ConversationMemberCreateNestedManyWithoutUserInput
-  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
-  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
-  posts?: Prisma.PostCreateNestedManyWithoutAuthorInput
-  uploadedFiles?: Prisma.FileCreateNestedManyWithoutUploaderInput
-  postLikes?: Prisma.PostLikeCreateNestedManyWithoutUserInput
-  postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
-  createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
-  communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
-  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
-  blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
-  sentNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
-}
-
-export type UserUncheckedCreateWithoutProfileInput = {
-  id?: string
-  email: string
-  passwordHash: string
-  roleId: string
-  isActive?: boolean
-  lastLoginAt?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  session?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
-  createdTrips?: Prisma.TripUncheckedCreateNestedManyWithoutCreatorInput
-  tripParticipations?: Prisma.TripParticipantUncheckedCreateNestedManyWithoutUserInput
-  sentFriendships?: Prisma.FriendshipUncheckedCreateNestedManyWithoutSenderInput
-  receivedFriendships?: Prisma.FriendshipUncheckedCreateNestedManyWithoutReceiverInput
-  conversations?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutUserInput
-  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
-  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
-  posts?: Prisma.PostUncheckedCreateNestedManyWithoutAuthorInput
-  uploadedFiles?: Prisma.FileUncheckedCreateNestedManyWithoutUploaderInput
-  postLikes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutUserInput
-  postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
-  createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
-  communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
-  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
-  blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
-  sentNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
-}
-
-export type UserCreateOrConnectWithoutProfileInput = {
-  where: Prisma.UserWhereUniqueInput
-  create: Prisma.XOR<Prisma.UserCreateWithoutProfileInput, Prisma.UserUncheckedCreateWithoutProfileInput>
-}
-
-export type UserUpsertWithoutProfileInput = {
-  update: Prisma.XOR<Prisma.UserUpdateWithoutProfileInput, Prisma.UserUncheckedUpdateWithoutProfileInput>
-  create: Prisma.XOR<Prisma.UserCreateWithoutProfileInput, Prisma.UserUncheckedCreateWithoutProfileInput>
-  where?: Prisma.UserWhereInput
-}
-
-export type UserUpdateToOneWithWhereWithoutProfileInput = {
-  where?: Prisma.UserWhereInput
-  data: Prisma.XOR<Prisma.UserUpdateWithoutProfileInput, Prisma.UserUncheckedUpdateWithoutProfileInput>
-}
-
-export type UserUpdateWithoutProfileInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
-  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
-  session?: Prisma.SessionUpdateManyWithoutUserNestedInput
-  createdTrips?: Prisma.TripUpdateManyWithoutCreatorNestedInput
-  tripParticipations?: Prisma.TripParticipantUpdateManyWithoutUserNestedInput
-  sentFriendships?: Prisma.FriendshipUpdateManyWithoutSenderNestedInput
-  receivedFriendships?: Prisma.FriendshipUpdateManyWithoutReceiverNestedInput
-  conversations?: Prisma.ConversationMemberUpdateManyWithoutUserNestedInput
-  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
-  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
-  posts?: Prisma.PostUpdateManyWithoutAuthorNestedInput
-  uploadedFiles?: Prisma.FileUpdateManyWithoutUploaderNestedInput
-  postLikes?: Prisma.PostLikeUpdateManyWithoutUserNestedInput
-  postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
-  createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
-  communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
-  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
-  blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
-  sentNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
-}
-
-export type UserUncheckedUpdateWithoutProfileInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
-  roleId?: Prisma.StringFieldUpdateOperationsInput | string
-  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  session?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
-  createdTrips?: Prisma.TripUncheckedUpdateManyWithoutCreatorNestedInput
-  tripParticipations?: Prisma.TripParticipantUncheckedUpdateManyWithoutUserNestedInput
-  sentFriendships?: Prisma.FriendshipUncheckedUpdateManyWithoutSenderNestedInput
-  receivedFriendships?: Prisma.FriendshipUncheckedUpdateManyWithoutReceiverNestedInput
-  conversations?: Prisma.ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
-  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
-  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
-  posts?: Prisma.PostUncheckedUpdateManyWithoutAuthorNestedInput
-  uploadedFiles?: Prisma.FileUncheckedUpdateManyWithoutUploaderNestedInput
-  postLikes?: Prisma.PostLikeUncheckedUpdateManyWithoutUserNestedInput
-  postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
-  createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
-  communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
-  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
-  blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
-  sentNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
-}
-
 export type UserCreateWithoutSessionInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
@@ -1063,6 +958,7 @@ export type UserCreateWithoutSessionInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
@@ -1071,7 +967,7 @@ export type UserCreateWithoutSessionInput = {
 export type UserUncheckedCreateWithoutSessionInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   roleId: string
   isActive?: boolean
   lastLoginAt?: Date | string | null
@@ -1091,6 +987,7 @@ export type UserUncheckedCreateWithoutSessionInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
@@ -1115,7 +1012,7 @@ export type UserUpdateToOneWithWhereWithoutSessionInput = {
 export type UserUpdateWithoutSessionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1135,6 +1032,7 @@ export type UserUpdateWithoutSessionInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
@@ -1143,7 +1041,7 @@ export type UserUpdateWithoutSessionInput = {
 export type UserUncheckedUpdateWithoutSessionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1163,6 +1061,271 @@ export type UserUncheckedUpdateWithoutSessionInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  sentNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+}
+
+export type UserCreateWithoutOauthAccountsInput = {
+  id?: string
+  email: string
+  passwordHash?: string | null
+  isActive?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role: Prisma.RoleCreateNestedOneWithoutUsersInput
+  profile?: Prisma.ProfileCreateNestedOneWithoutUserInput
+  session?: Prisma.SessionCreateNestedManyWithoutUserInput
+  createdTrips?: Prisma.TripCreateNestedManyWithoutCreatorInput
+  tripParticipations?: Prisma.TripParticipantCreateNestedManyWithoutUserInput
+  sentFriendships?: Prisma.FriendshipCreateNestedManyWithoutSenderInput
+  receivedFriendships?: Prisma.FriendshipCreateNestedManyWithoutReceiverInput
+  conversations?: Prisma.ConversationMemberCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  posts?: Prisma.PostCreateNestedManyWithoutAuthorInput
+  uploadedFiles?: Prisma.FileCreateNestedManyWithoutUploaderInput
+  postLikes?: Prisma.PostLikeCreateNestedManyWithoutUserInput
+  postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
+  createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
+  communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  sentNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+}
+
+export type UserUncheckedCreateWithoutOauthAccountsInput = {
+  id?: string
+  email: string
+  passwordHash?: string | null
+  roleId: string
+  isActive?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  profile?: Prisma.ProfileUncheckedCreateNestedOneWithoutUserInput
+  session?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  createdTrips?: Prisma.TripUncheckedCreateNestedManyWithoutCreatorInput
+  tripParticipations?: Prisma.TripParticipantUncheckedCreateNestedManyWithoutUserInput
+  sentFriendships?: Prisma.FriendshipUncheckedCreateNestedManyWithoutSenderInput
+  receivedFriendships?: Prisma.FriendshipUncheckedCreateNestedManyWithoutReceiverInput
+  conversations?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  posts?: Prisma.PostUncheckedCreateNestedManyWithoutAuthorInput
+  uploadedFiles?: Prisma.FileUncheckedCreateNestedManyWithoutUploaderInput
+  postLikes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutUserInput
+  postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
+  createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
+  communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  sentNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+}
+
+export type UserCreateOrConnectWithoutOauthAccountsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutOauthAccountsInput, Prisma.UserUncheckedCreateWithoutOauthAccountsInput>
+}
+
+export type UserUpsertWithoutOauthAccountsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutOauthAccountsInput, Prisma.UserUncheckedUpdateWithoutOauthAccountsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutOauthAccountsInput, Prisma.UserUncheckedCreateWithoutOauthAccountsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutOauthAccountsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutOauthAccountsInput, Prisma.UserUncheckedUpdateWithoutOauthAccountsInput>
+}
+
+export type UserUpdateWithoutOauthAccountsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
+  profile?: Prisma.ProfileUpdateOneWithoutUserNestedInput
+  session?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  createdTrips?: Prisma.TripUpdateManyWithoutCreatorNestedInput
+  tripParticipations?: Prisma.TripParticipantUpdateManyWithoutUserNestedInput
+  sentFriendships?: Prisma.FriendshipUpdateManyWithoutSenderNestedInput
+  receivedFriendships?: Prisma.FriendshipUpdateManyWithoutReceiverNestedInput
+  conversations?: Prisma.ConversationMemberUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  posts?: Prisma.PostUpdateManyWithoutAuthorNestedInput
+  uploadedFiles?: Prisma.FileUpdateManyWithoutUploaderNestedInput
+  postLikes?: Prisma.PostLikeUpdateManyWithoutUserNestedInput
+  postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
+  createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
+  communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  sentNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutOauthAccountsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleId?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  profile?: Prisma.ProfileUncheckedUpdateOneWithoutUserNestedInput
+  session?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  createdTrips?: Prisma.TripUncheckedUpdateManyWithoutCreatorNestedInput
+  tripParticipations?: Prisma.TripParticipantUncheckedUpdateManyWithoutUserNestedInput
+  sentFriendships?: Prisma.FriendshipUncheckedUpdateManyWithoutSenderNestedInput
+  receivedFriendships?: Prisma.FriendshipUncheckedUpdateManyWithoutReceiverNestedInput
+  conversations?: Prisma.ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  posts?: Prisma.PostUncheckedUpdateManyWithoutAuthorNestedInput
+  uploadedFiles?: Prisma.FileUncheckedUpdateManyWithoutUploaderNestedInput
+  postLikes?: Prisma.PostLikeUncheckedUpdateManyWithoutUserNestedInput
+  postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
+  createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
+  communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  sentNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+}
+
+export type UserCreateWithoutProfileInput = {
+  id?: string
+  email: string
+  passwordHash?: string | null
+  isActive?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role: Prisma.RoleCreateNestedOneWithoutUsersInput
+  session?: Prisma.SessionCreateNestedManyWithoutUserInput
+  createdTrips?: Prisma.TripCreateNestedManyWithoutCreatorInput
+  tripParticipations?: Prisma.TripParticipantCreateNestedManyWithoutUserInput
+  sentFriendships?: Prisma.FriendshipCreateNestedManyWithoutSenderInput
+  receivedFriendships?: Prisma.FriendshipCreateNestedManyWithoutReceiverInput
+  conversations?: Prisma.ConversationMemberCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  posts?: Prisma.PostCreateNestedManyWithoutAuthorInput
+  uploadedFiles?: Prisma.FileCreateNestedManyWithoutUploaderInput
+  postLikes?: Prisma.PostLikeCreateNestedManyWithoutUserInput
+  postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
+  createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
+  communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  sentNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+}
+
+export type UserUncheckedCreateWithoutProfileInput = {
+  id?: string
+  email: string
+  passwordHash?: string | null
+  roleId: string
+  isActive?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  session?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  createdTrips?: Prisma.TripUncheckedCreateNestedManyWithoutCreatorInput
+  tripParticipations?: Prisma.TripParticipantUncheckedCreateNestedManyWithoutUserInput
+  sentFriendships?: Prisma.FriendshipUncheckedCreateNestedManyWithoutSenderInput
+  receivedFriendships?: Prisma.FriendshipUncheckedCreateNestedManyWithoutReceiverInput
+  conversations?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  posts?: Prisma.PostUncheckedCreateNestedManyWithoutAuthorInput
+  uploadedFiles?: Prisma.FileUncheckedCreateNestedManyWithoutUploaderInput
+  postLikes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutUserInput
+  postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
+  createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
+  communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  sentNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+}
+
+export type UserCreateOrConnectWithoutProfileInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutProfileInput, Prisma.UserUncheckedCreateWithoutProfileInput>
+}
+
+export type UserUpsertWithoutProfileInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutProfileInput, Prisma.UserUncheckedUpdateWithoutProfileInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutProfileInput, Prisma.UserUncheckedCreateWithoutProfileInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutProfileInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutProfileInput, Prisma.UserUncheckedUpdateWithoutProfileInput>
+}
+
+export type UserUpdateWithoutProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
+  session?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  createdTrips?: Prisma.TripUpdateManyWithoutCreatorNestedInput
+  tripParticipations?: Prisma.TripParticipantUpdateManyWithoutUserNestedInput
+  sentFriendships?: Prisma.FriendshipUpdateManyWithoutSenderNestedInput
+  receivedFriendships?: Prisma.FriendshipUpdateManyWithoutReceiverNestedInput
+  conversations?: Prisma.ConversationMemberUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  posts?: Prisma.PostUpdateManyWithoutAuthorNestedInput
+  uploadedFiles?: Prisma.FileUpdateManyWithoutUploaderNestedInput
+  postLikes?: Prisma.PostLikeUpdateManyWithoutUserNestedInput
+  postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
+  createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
+  communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  sentNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleId?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  session?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  createdTrips?: Prisma.TripUncheckedUpdateManyWithoutCreatorNestedInput
+  tripParticipations?: Prisma.TripParticipantUncheckedUpdateManyWithoutUserNestedInput
+  sentFriendships?: Prisma.FriendshipUncheckedUpdateManyWithoutSenderNestedInput
+  receivedFriendships?: Prisma.FriendshipUncheckedUpdateManyWithoutReceiverNestedInput
+  conversations?: Prisma.ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  posts?: Prisma.PostUncheckedUpdateManyWithoutAuthorNestedInput
+  uploadedFiles?: Prisma.FileUncheckedUpdateManyWithoutUploaderNestedInput
+  postLikes?: Prisma.PostLikeUncheckedUpdateManyWithoutUserNestedInput
+  postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
+  createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
+  communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
@@ -1171,7 +1334,7 @@ export type UserUncheckedUpdateWithoutSessionInput = {
 export type UserCreateWithoutSentFriendshipsInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
@@ -1191,6 +1354,7 @@ export type UserCreateWithoutSentFriendshipsInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
@@ -1199,7 +1363,7 @@ export type UserCreateWithoutSentFriendshipsInput = {
 export type UserUncheckedCreateWithoutSentFriendshipsInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   roleId: string
   isActive?: boolean
   lastLoginAt?: Date | string | null
@@ -1219,6 +1383,7 @@ export type UserUncheckedCreateWithoutSentFriendshipsInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
@@ -1232,7 +1397,7 @@ export type UserCreateOrConnectWithoutSentFriendshipsInput = {
 export type UserCreateWithoutReceivedFriendshipsInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
@@ -1252,6 +1417,7 @@ export type UserCreateWithoutReceivedFriendshipsInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
@@ -1260,7 +1426,7 @@ export type UserCreateWithoutReceivedFriendshipsInput = {
 export type UserUncheckedCreateWithoutReceivedFriendshipsInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   roleId: string
   isActive?: boolean
   lastLoginAt?: Date | string | null
@@ -1280,6 +1446,7 @@ export type UserUncheckedCreateWithoutReceivedFriendshipsInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
@@ -1304,7 +1471,7 @@ export type UserUpdateToOneWithWhereWithoutSentFriendshipsInput = {
 export type UserUpdateWithoutSentFriendshipsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1324,6 +1491,7 @@ export type UserUpdateWithoutSentFriendshipsInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
@@ -1332,7 +1500,7 @@ export type UserUpdateWithoutSentFriendshipsInput = {
 export type UserUncheckedUpdateWithoutSentFriendshipsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1352,6 +1520,7 @@ export type UserUncheckedUpdateWithoutSentFriendshipsInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
@@ -1371,7 +1540,7 @@ export type UserUpdateToOneWithWhereWithoutReceivedFriendshipsInput = {
 export type UserUpdateWithoutReceivedFriendshipsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1391,6 +1560,7 @@ export type UserUpdateWithoutReceivedFriendshipsInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
@@ -1399,7 +1569,7 @@ export type UserUpdateWithoutReceivedFriendshipsInput = {
 export type UserUncheckedUpdateWithoutReceivedFriendshipsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1419,6 +1589,7 @@ export type UserUncheckedUpdateWithoutReceivedFriendshipsInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
@@ -1427,7 +1598,7 @@ export type UserUncheckedUpdateWithoutReceivedFriendshipsInput = {
 export type UserCreateWithoutBlocksMadeInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
@@ -1448,6 +1619,7 @@ export type UserCreateWithoutBlocksMadeInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
   blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
 }
@@ -1455,7 +1627,7 @@ export type UserCreateWithoutBlocksMadeInput = {
 export type UserUncheckedCreateWithoutBlocksMadeInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   roleId: string
   isActive?: boolean
   lastLoginAt?: Date | string | null
@@ -1476,6 +1648,7 @@ export type UserUncheckedCreateWithoutBlocksMadeInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
   blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
 }
@@ -1488,7 +1661,7 @@ export type UserCreateOrConnectWithoutBlocksMadeInput = {
 export type UserCreateWithoutBlocksReceivedInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
@@ -1509,6 +1682,7 @@ export type UserCreateWithoutBlocksReceivedInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
   sentNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
 }
@@ -1516,7 +1690,7 @@ export type UserCreateWithoutBlocksReceivedInput = {
 export type UserUncheckedCreateWithoutBlocksReceivedInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   roleId: string
   isActive?: boolean
   lastLoginAt?: Date | string | null
@@ -1537,6 +1711,7 @@ export type UserUncheckedCreateWithoutBlocksReceivedInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
   sentNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
 }
@@ -1560,7 +1735,7 @@ export type UserUpdateToOneWithWhereWithoutBlocksMadeInput = {
 export type UserUpdateWithoutBlocksMadeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1581,6 +1756,7 @@ export type UserUpdateWithoutBlocksMadeInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
   blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
 }
@@ -1588,7 +1764,7 @@ export type UserUpdateWithoutBlocksMadeInput = {
 export type UserUncheckedUpdateWithoutBlocksMadeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1609,6 +1785,7 @@ export type UserUncheckedUpdateWithoutBlocksMadeInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
   blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
 }
@@ -1627,7 +1804,7 @@ export type UserUpdateToOneWithWhereWithoutBlocksReceivedInput = {
 export type UserUpdateWithoutBlocksReceivedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1648,6 +1825,7 @@ export type UserUpdateWithoutBlocksReceivedInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
   sentNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
 }
@@ -1655,7 +1833,7 @@ export type UserUpdateWithoutBlocksReceivedInput = {
 export type UserUncheckedUpdateWithoutBlocksReceivedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1676,6 +1854,7 @@ export type UserUncheckedUpdateWithoutBlocksReceivedInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
   sentNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
 }
@@ -1683,7 +1862,7 @@ export type UserUncheckedUpdateWithoutBlocksReceivedInput = {
 export type UserCreateWithoutConversationsInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
@@ -1703,6 +1882,7 @@ export type UserCreateWithoutConversationsInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
@@ -1711,7 +1891,7 @@ export type UserCreateWithoutConversationsInput = {
 export type UserUncheckedCreateWithoutConversationsInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   roleId: string
   isActive?: boolean
   lastLoginAt?: Date | string | null
@@ -1731,6 +1911,7 @@ export type UserUncheckedCreateWithoutConversationsInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
@@ -1755,7 +1936,7 @@ export type UserUpdateToOneWithWhereWithoutConversationsInput = {
 export type UserUpdateWithoutConversationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1775,6 +1956,7 @@ export type UserUpdateWithoutConversationsInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
@@ -1783,7 +1965,7 @@ export type UserUpdateWithoutConversationsInput = {
 export type UserUncheckedUpdateWithoutConversationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1803,6 +1985,7 @@ export type UserUncheckedUpdateWithoutConversationsInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
@@ -1811,7 +1994,7 @@ export type UserUncheckedUpdateWithoutConversationsInput = {
 export type UserCreateWithoutSentMessagesInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
@@ -1831,6 +2014,7 @@ export type UserCreateWithoutSentMessagesInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
@@ -1839,7 +2023,7 @@ export type UserCreateWithoutSentMessagesInput = {
 export type UserUncheckedCreateWithoutSentMessagesInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   roleId: string
   isActive?: boolean
   lastLoginAt?: Date | string | null
@@ -1859,6 +2043,7 @@ export type UserUncheckedCreateWithoutSentMessagesInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
@@ -1883,7 +2068,7 @@ export type UserUpdateToOneWithWhereWithoutSentMessagesInput = {
 export type UserUpdateWithoutSentMessagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1903,6 +2088,7 @@ export type UserUpdateWithoutSentMessagesInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
@@ -1911,7 +2097,7 @@ export type UserUpdateWithoutSentMessagesInput = {
 export type UserUncheckedUpdateWithoutSentMessagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1931,6 +2117,7 @@ export type UserUncheckedUpdateWithoutSentMessagesInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
@@ -1939,7 +2126,7 @@ export type UserUncheckedUpdateWithoutSentMessagesInput = {
 export type UserCreateWithoutNotificationsInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
@@ -1959,6 +2146,7 @@ export type UserCreateWithoutNotificationsInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
@@ -1967,7 +2155,7 @@ export type UserCreateWithoutNotificationsInput = {
 export type UserUncheckedCreateWithoutNotificationsInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   roleId: string
   isActive?: boolean
   lastLoginAt?: Date | string | null
@@ -1987,6 +2175,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
@@ -2000,7 +2189,7 @@ export type UserCreateOrConnectWithoutNotificationsInput = {
 export type UserCreateWithoutSentNotificationsInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
@@ -2021,6 +2210,7 @@ export type UserCreateWithoutSentNotificationsInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
 }
@@ -2028,7 +2218,7 @@ export type UserCreateWithoutSentNotificationsInput = {
 export type UserUncheckedCreateWithoutSentNotificationsInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   roleId: string
   isActive?: boolean
   lastLoginAt?: Date | string | null
@@ -2049,6 +2239,7 @@ export type UserUncheckedCreateWithoutSentNotificationsInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
 }
@@ -2072,7 +2263,7 @@ export type UserUpdateToOneWithWhereWithoutNotificationsInput = {
 export type UserUpdateWithoutNotificationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2092,6 +2283,7 @@ export type UserUpdateWithoutNotificationsInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
@@ -2100,7 +2292,7 @@ export type UserUpdateWithoutNotificationsInput = {
 export type UserUncheckedUpdateWithoutNotificationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2120,6 +2312,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
@@ -2139,7 +2332,7 @@ export type UserUpdateToOneWithWhereWithoutSentNotificationsInput = {
 export type UserUpdateWithoutSentNotificationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2160,6 +2353,7 @@ export type UserUpdateWithoutSentNotificationsInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
 }
@@ -2167,7 +2361,7 @@ export type UserUpdateWithoutSentNotificationsInput = {
 export type UserUncheckedUpdateWithoutSentNotificationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2188,6 +2382,7 @@ export type UserUncheckedUpdateWithoutSentNotificationsInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
 }
@@ -2195,7 +2390,7 @@ export type UserUncheckedUpdateWithoutSentNotificationsInput = {
 export type UserCreateWithoutCreatedTripsInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
@@ -2215,6 +2410,7 @@ export type UserCreateWithoutCreatedTripsInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
@@ -2223,7 +2419,7 @@ export type UserCreateWithoutCreatedTripsInput = {
 export type UserUncheckedCreateWithoutCreatedTripsInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   roleId: string
   isActive?: boolean
   lastLoginAt?: Date | string | null
@@ -2243,6 +2439,7 @@ export type UserUncheckedCreateWithoutCreatedTripsInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
@@ -2267,7 +2464,7 @@ export type UserUpdateToOneWithWhereWithoutCreatedTripsInput = {
 export type UserUpdateWithoutCreatedTripsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2287,6 +2484,7 @@ export type UserUpdateWithoutCreatedTripsInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
@@ -2295,7 +2493,7 @@ export type UserUpdateWithoutCreatedTripsInput = {
 export type UserUncheckedUpdateWithoutCreatedTripsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2315,6 +2513,7 @@ export type UserUncheckedUpdateWithoutCreatedTripsInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
@@ -2323,7 +2522,7 @@ export type UserUncheckedUpdateWithoutCreatedTripsInput = {
 export type UserCreateWithoutTripParticipationsInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
@@ -2343,6 +2542,7 @@ export type UserCreateWithoutTripParticipationsInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
@@ -2351,7 +2551,7 @@ export type UserCreateWithoutTripParticipationsInput = {
 export type UserUncheckedCreateWithoutTripParticipationsInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   roleId: string
   isActive?: boolean
   lastLoginAt?: Date | string | null
@@ -2371,6 +2571,7 @@ export type UserUncheckedCreateWithoutTripParticipationsInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
@@ -2395,7 +2596,7 @@ export type UserUpdateToOneWithWhereWithoutTripParticipationsInput = {
 export type UserUpdateWithoutTripParticipationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2415,6 +2616,7 @@ export type UserUpdateWithoutTripParticipationsInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
@@ -2423,7 +2625,7 @@ export type UserUpdateWithoutTripParticipationsInput = {
 export type UserUncheckedUpdateWithoutTripParticipationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2443,6 +2645,7 @@ export type UserUncheckedUpdateWithoutTripParticipationsInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
@@ -2451,7 +2654,7 @@ export type UserUncheckedUpdateWithoutTripParticipationsInput = {
 export type UserCreateWithoutUploadedFilesInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
@@ -2471,6 +2674,7 @@ export type UserCreateWithoutUploadedFilesInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
@@ -2479,7 +2683,7 @@ export type UserCreateWithoutUploadedFilesInput = {
 export type UserUncheckedCreateWithoutUploadedFilesInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   roleId: string
   isActive?: boolean
   lastLoginAt?: Date | string | null
@@ -2499,6 +2703,7 @@ export type UserUncheckedCreateWithoutUploadedFilesInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
@@ -2523,7 +2728,7 @@ export type UserUpdateToOneWithWhereWithoutUploadedFilesInput = {
 export type UserUpdateWithoutUploadedFilesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2543,6 +2748,7 @@ export type UserUpdateWithoutUploadedFilesInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
@@ -2551,7 +2757,7 @@ export type UserUpdateWithoutUploadedFilesInput = {
 export type UserUncheckedUpdateWithoutUploadedFilesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2571,6 +2777,7 @@ export type UserUncheckedUpdateWithoutUploadedFilesInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
@@ -2579,7 +2786,7 @@ export type UserUncheckedUpdateWithoutUploadedFilesInput = {
 export type UserCreateWithoutPostsInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
@@ -2599,6 +2806,7 @@ export type UserCreateWithoutPostsInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
@@ -2607,7 +2815,7 @@ export type UserCreateWithoutPostsInput = {
 export type UserUncheckedCreateWithoutPostsInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   roleId: string
   isActive?: boolean
   lastLoginAt?: Date | string | null
@@ -2627,6 +2835,7 @@ export type UserUncheckedCreateWithoutPostsInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
@@ -2651,7 +2860,7 @@ export type UserUpdateToOneWithWhereWithoutPostsInput = {
 export type UserUpdateWithoutPostsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2671,6 +2880,7 @@ export type UserUpdateWithoutPostsInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
@@ -2679,7 +2889,7 @@ export type UserUpdateWithoutPostsInput = {
 export type UserUncheckedUpdateWithoutPostsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2699,6 +2909,7 @@ export type UserUncheckedUpdateWithoutPostsInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
@@ -2707,7 +2918,7 @@ export type UserUncheckedUpdateWithoutPostsInput = {
 export type UserCreateWithoutPostLikesInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
@@ -2727,6 +2938,7 @@ export type UserCreateWithoutPostLikesInput = {
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
@@ -2735,7 +2947,7 @@ export type UserCreateWithoutPostLikesInput = {
 export type UserUncheckedCreateWithoutPostLikesInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   roleId: string
   isActive?: boolean
   lastLoginAt?: Date | string | null
@@ -2755,6 +2967,7 @@ export type UserUncheckedCreateWithoutPostLikesInput = {
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
@@ -2779,7 +2992,7 @@ export type UserUpdateToOneWithWhereWithoutPostLikesInput = {
 export type UserUpdateWithoutPostLikesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2799,6 +3012,7 @@ export type UserUpdateWithoutPostLikesInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
@@ -2807,7 +3021,7 @@ export type UserUpdateWithoutPostLikesInput = {
 export type UserUncheckedUpdateWithoutPostLikesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2827,6 +3041,7 @@ export type UserUncheckedUpdateWithoutPostLikesInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
@@ -2835,7 +3050,7 @@ export type UserUncheckedUpdateWithoutPostLikesInput = {
 export type UserCreateWithoutPostcommentsInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
@@ -2855,6 +3070,7 @@ export type UserCreateWithoutPostcommentsInput = {
   postLikes?: Prisma.PostLikeCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
@@ -2863,7 +3079,7 @@ export type UserCreateWithoutPostcommentsInput = {
 export type UserUncheckedCreateWithoutPostcommentsInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   roleId: string
   isActive?: boolean
   lastLoginAt?: Date | string | null
@@ -2883,6 +3099,7 @@ export type UserUncheckedCreateWithoutPostcommentsInput = {
   postLikes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
@@ -2907,7 +3124,7 @@ export type UserUpdateToOneWithWhereWithoutPostcommentsInput = {
 export type UserUpdateWithoutPostcommentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2927,6 +3144,7 @@ export type UserUpdateWithoutPostcommentsInput = {
   postLikes?: Prisma.PostLikeUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
@@ -2935,7 +3153,7 @@ export type UserUpdateWithoutPostcommentsInput = {
 export type UserUncheckedUpdateWithoutPostcommentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2955,6 +3173,7 @@ export type UserUncheckedUpdateWithoutPostcommentsInput = {
   postLikes?: Prisma.PostLikeUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
@@ -2963,7 +3182,7 @@ export type UserUncheckedUpdateWithoutPostcommentsInput = {
 export type UserCreateWithoutCreatedCommunitiesInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
@@ -2983,6 +3202,7 @@ export type UserCreateWithoutCreatedCommunitiesInput = {
   postLikes?: Prisma.PostLikeCreateNestedManyWithoutUserInput
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
@@ -2991,7 +3211,7 @@ export type UserCreateWithoutCreatedCommunitiesInput = {
 export type UserUncheckedCreateWithoutCreatedCommunitiesInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   roleId: string
   isActive?: boolean
   lastLoginAt?: Date | string | null
@@ -3011,6 +3231,7 @@ export type UserUncheckedCreateWithoutCreatedCommunitiesInput = {
   postLikes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutUserInput
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
@@ -3035,7 +3256,7 @@ export type UserUpdateToOneWithWhereWithoutCreatedCommunitiesInput = {
 export type UserUpdateWithoutCreatedCommunitiesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3055,6 +3276,7 @@ export type UserUpdateWithoutCreatedCommunitiesInput = {
   postLikes?: Prisma.PostLikeUpdateManyWithoutUserNestedInput
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
@@ -3063,7 +3285,7 @@ export type UserUpdateWithoutCreatedCommunitiesInput = {
 export type UserUncheckedUpdateWithoutCreatedCommunitiesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3083,6 +3305,7 @@ export type UserUncheckedUpdateWithoutCreatedCommunitiesInput = {
   postLikes?: Prisma.PostLikeUncheckedUpdateManyWithoutUserNestedInput
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
@@ -3091,7 +3314,7 @@ export type UserUncheckedUpdateWithoutCreatedCommunitiesInput = {
 export type UserCreateWithoutCommunityMembershipsInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
@@ -3111,6 +3334,7 @@ export type UserCreateWithoutCommunityMembershipsInput = {
   postLikes?: Prisma.PostLikeCreateNestedManyWithoutUserInput
   postcomments?: Prisma.PostCommentCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityCreateNestedManyWithoutCreatorInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
@@ -3119,7 +3343,7 @@ export type UserCreateWithoutCommunityMembershipsInput = {
 export type UserUncheckedCreateWithoutCommunityMembershipsInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   roleId: string
   isActive?: boolean
   lastLoginAt?: Date | string | null
@@ -3139,6 +3363,7 @@ export type UserUncheckedCreateWithoutCommunityMembershipsInput = {
   postLikes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutUserInput
   postcomments?: Prisma.PostCommentUncheckedCreateNestedManyWithoutUserInput
   createdCommunities?: Prisma.CommunityUncheckedCreateNestedManyWithoutCreatorInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
   blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
   sentNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
@@ -3163,7 +3388,7 @@ export type UserUpdateToOneWithWhereWithoutCommunityMembershipsInput = {
 export type UserUpdateWithoutCommunityMembershipsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3183,6 +3408,7 @@ export type UserUpdateWithoutCommunityMembershipsInput = {
   postLikes?: Prisma.PostLikeUpdateManyWithoutUserNestedInput
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
@@ -3191,7 +3417,7 @@ export type UserUpdateWithoutCommunityMembershipsInput = {
 export type UserUncheckedUpdateWithoutCommunityMembershipsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3211,6 +3437,7 @@ export type UserUncheckedUpdateWithoutCommunityMembershipsInput = {
   postLikes?: Prisma.PostLikeUncheckedUpdateManyWithoutUserNestedInput
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
@@ -3219,7 +3446,7 @@ export type UserUncheckedUpdateWithoutCommunityMembershipsInput = {
 export type UserCreateManyRoleInput = {
   id?: string
   email: string
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
@@ -3229,7 +3456,7 @@ export type UserCreateManyRoleInput = {
 export type UserUpdateWithoutRoleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3249,6 +3476,7 @@ export type UserUpdateWithoutRoleInput = {
   postcomments?: Prisma.PostCommentUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
@@ -3257,7 +3485,7 @@ export type UserUpdateWithoutRoleInput = {
 export type UserUncheckedUpdateWithoutRoleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3277,6 +3505,7 @@ export type UserUncheckedUpdateWithoutRoleInput = {
   postcomments?: Prisma.PostCommentUncheckedUpdateManyWithoutUserNestedInput
   createdCommunities?: Prisma.CommunityUncheckedUpdateManyWithoutCreatorNestedInput
   communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
   blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
   sentNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
@@ -3285,7 +3514,7 @@ export type UserUncheckedUpdateWithoutRoleInput = {
 export type UserUncheckedUpdateManyWithoutRoleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3312,6 +3541,7 @@ export type UserCountOutputType = {
   postcomments: number
   createdCommunities: number
   communityMemberships: number
+  oauthAccounts: number
   blocksMade: number
   blocksReceived: number
   sentNotifications: number
@@ -3332,6 +3562,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   postcomments?: boolean | UserCountOutputTypeCountPostcommentsArgs
   createdCommunities?: boolean | UserCountOutputTypeCountCreatedCommunitiesArgs
   communityMemberships?: boolean | UserCountOutputTypeCountCommunityMembershipsArgs
+  oauthAccounts?: boolean | UserCountOutputTypeCountOauthAccountsArgs
   blocksMade?: boolean | UserCountOutputTypeCountBlocksMadeArgs
   blocksReceived?: boolean | UserCountOutputTypeCountBlocksReceivedArgs
   sentNotifications?: boolean | UserCountOutputTypeCountSentNotificationsArgs
@@ -3448,6 +3679,13 @@ export type UserCountOutputTypeCountCommunityMembershipsArgs<ExtArgs extends run
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountOauthAccountsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OAuthAccountWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountBlocksMadeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.BlockWhereInput
 }
@@ -3492,6 +3730,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   postcomments?: boolean | Prisma.User$postcommentsArgs<ExtArgs>
   createdCommunities?: boolean | Prisma.User$createdCommunitiesArgs<ExtArgs>
   communityMemberships?: boolean | Prisma.User$communityMembershipsArgs<ExtArgs>
+  oauthAccounts?: boolean | Prisma.User$oauthAccountsArgs<ExtArgs>
   blocksMade?: boolean | Prisma.User$blocksMadeArgs<ExtArgs>
   blocksReceived?: boolean | Prisma.User$blocksReceivedArgs<ExtArgs>
   sentNotifications?: boolean | Prisma.User$sentNotificationsArgs<ExtArgs>
@@ -3551,6 +3790,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   postcomments?: boolean | Prisma.User$postcommentsArgs<ExtArgs>
   createdCommunities?: boolean | Prisma.User$createdCommunitiesArgs<ExtArgs>
   communityMemberships?: boolean | Prisma.User$communityMembershipsArgs<ExtArgs>
+  oauthAccounts?: boolean | Prisma.User$oauthAccountsArgs<ExtArgs>
   blocksMade?: boolean | Prisma.User$blocksMadeArgs<ExtArgs>
   blocksReceived?: boolean | Prisma.User$blocksReceivedArgs<ExtArgs>
   sentNotifications?: boolean | Prisma.User$sentNotificationsArgs<ExtArgs>
@@ -3582,6 +3822,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     postcomments: Prisma.$PostCommentPayload<ExtArgs>[]
     createdCommunities: Prisma.$CommunityPayload<ExtArgs>[]
     communityMemberships: Prisma.$CommunityMemberPayload<ExtArgs>[]
+    oauthAccounts: Prisma.$OAuthAccountPayload<ExtArgs>[]
     blocksMade: Prisma.$BlockPayload<ExtArgs>[]
     blocksReceived: Prisma.$BlockPayload<ExtArgs>[]
     sentNotifications: Prisma.$NotificationPayload<ExtArgs>[]
@@ -3589,7 +3830,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     email: string
-    passwordHash: string
+    passwordHash: string | null
     roleId: string
     isActive: boolean
     lastLoginAt: Date | null
@@ -4005,6 +4246,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   postcomments<T extends Prisma.User$postcommentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$postcommentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PostCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdCommunities<T extends Prisma.User$createdCommunitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdCommunitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommunityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   communityMemberships<T extends Prisma.User$communityMembershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$communityMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommunityMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  oauthAccounts<T extends Prisma.User$oauthAccountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$oauthAccountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OAuthAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   blocksMade<T extends Prisma.User$blocksMadeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$blocksMadeArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   blocksReceived<T extends Prisma.User$blocksReceivedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$blocksReceivedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sentNotifications<T extends Prisma.User$sentNotificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sentNotificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4798,6 +5040,30 @@ export type User$communityMembershipsArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.CommunityMemberScalarFieldEnum | Prisma.CommunityMemberScalarFieldEnum[]
+}
+
+/**
+ * User.oauthAccounts
+ */
+export type User$oauthAccountsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OAuthAccount
+   */
+  select?: Prisma.OAuthAccountSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OAuthAccount
+   */
+  omit?: Prisma.OAuthAccountOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OAuthAccountInclude<ExtArgs> | null
+  where?: Prisma.OAuthAccountWhereInput
+  orderBy?: Prisma.OAuthAccountOrderByWithRelationInput | Prisma.OAuthAccountOrderByWithRelationInput[]
+  cursor?: Prisma.OAuthAccountWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OAuthAccountScalarFieldEnum | Prisma.OAuthAccountScalarFieldEnum[]
 }
 
 /**

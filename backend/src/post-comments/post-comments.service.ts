@@ -116,6 +116,7 @@ export class PostCommentsService {
 				id : true,
 				content : true,
 				createdAt : true,
+				userId : true,
 				user : {
 					select : {
 						profile : {
@@ -148,6 +149,7 @@ export class PostCommentsService {
 				select : {
 					id : true,
 					content : true,
+					userId : true,
 					user : {
 						select : {
 							profile : {
