@@ -59,6 +59,10 @@ export default function TripDetailsLayout() {
 	const [deleteError, setDeleteError] = useState<string | null>(null);
 	const navigate = useNavigate();
 
+	const [isJoining, setIsJoining] = useState(false);
+	const [joinMessage, setJoinMessage] = useState("");
+	const [joinError, setJoinError] = useState<string | null>(null);
+
 
   const handleLeaveTrip = async () => {
       if (!user?.id || !accessToken || !trip)
@@ -184,6 +188,29 @@ export default function TripDetailsLayout() {
     (participant) => participant.status === "ACCEPTED"
   );
 
+
+  const isCreator = trip.creator.id === user?.id;
+
+	const isAcceptedParticipant = acceptedParticipants.some(
+	(participant) => participant.userId === user?.id);
+
+	const currentParticipant = trip.participants.find(
+	(participant) => participant.userId === user?.id);
+
+	const isPending = currentParticipant?.status === "PENDING";
+
+
+
+	const isFull = acceptedParticipants.length >= trip.maxParticipants;
+
+	const canJoin =
+	!isCreator &&
+	!isAcceptedParticipant &&
+	!isPending &&
+	!isFull;
+
+
+const canAccessChat = isCreator || isAcceptedParticipant;
   const coverImage = getImageUrl(trip.coverImageUrl);
 
   const difficultyLabel =
@@ -195,13 +222,53 @@ export default function TripDetailsLayout() {
     { label: "Itinerary", path: `/trips/${trip.id}/itinerary` },
     { label: "Participants", path: `/trips/${trip.id}/participants` },
     { label: "Posts", path: `/trips/${trip.id}/posts` },
-    { label: "CheckLists", path: `/trips/${trip.id}/safety` },
+    { label: "CheckLists", path: `/trips/${trip.id}/checkList`},
+   ...(canAccessChat
+    ? [{ label: "Chat", path: `/trips/${trip.id}/chat` }]
+    : []),
   ];
 
 
+  const handleJoinTrip = async () => {
+	if (!accessToken || !trip)
+		return;
+
+	try {
+		setIsJoining(true);
+		setJoinError(null);
+		setJoinMessage("");
+
+		const response = await fetch(`${API_URL}/trips/${trip.id}/participants`,
+		{
+			method: "POST",
+			headers: {
+			Authorization: `Bearer ${accessToken}`,
+			"Content-Type": "application/json",
+			},
+		}
+		);
+
+		const data = await response.json().catch(() => null);
+
+		if (!response.ok) {
+		throw new Error(data?.message || "Unable to request to join this trip.");
+		}
+
+		setJoinMessage("Your request has been sent!");
+
+		// Refresh the trip so its participant status is updated.
+		await fetchTrip();
+	} catch (error) {
+		setJoinError(
+		error instanceof Error ? error.message : "Something went wrong."
+		);
+	} finally {
+		setIsJoining(false);
+	}
+};
+
 
 	const handleShare = async () => {
-
 	const tripUrl = `${window.location.origin}/trips/${trip.id}`;
 
 	try {
@@ -410,6 +477,38 @@ export default function TripDetailsLayout() {
 				<Share2 size={18} />
 				Share trip
 				</button>
+				{/* Join trip */}
+				{canJoin && (
+					<button
+						type="button"
+						onClick={handleJoinTrip}
+						disabled={isJoining}
+						className="inline-flex items-center gap-2 rounded-xl
+						bg-[#accfb6] px-5 py-3
+						text-sm font-semibold text-[#111413]
+						transition hover:bg-[#c1ddc8]
+						disabled:cursor-not-allowed disabled:opacity-50"
+					>
+						<Users size={17} />
+						{isJoining ? "Sending request..." : "Join trip"}
+					</button>
+				)}
+
+				{/* Pending request */}
+				{isPending && (
+				<span className="rounded-xl border border-[#D9A477]/30
+					bg-[#D9A477]/10 px-5 py-3 text-sm text-[#D9A477]">
+					Request pending
+				</span>
+				)}
+
+				{/* Full trip */}
+				{!isCreator && !isAcceptedParticipant && !isPending && isFull && (
+				<span className="rounded-xl border border-red-500/30
+					bg-red-500/10 px-5 py-3 text-sm text-red-400">
+					Trip full
+				</span>
+				)}
 
 				{/* Creator actions */}
 			{trip.creator.id === user?.id && (
@@ -425,7 +524,7 @@ export default function TripDetailsLayout() {
 				<Pencil size={17} />
 				Edit trip
 				</button>
-      </>
+			</>
 			)}
 
 			{/* Participant action */}
@@ -535,6 +634,18 @@ export default function TripDetailsLayout() {
 			}
 			}}
 		/>
+		)}
+
+		{joinMessage && (
+			<p className="text-sm text-[#accfb6]">
+				{joinMessage}
+			</p>
+			)}
+
+			{joinError && (
+			<p className="text-sm text-red-400">
+				{joinError}
+			</p>
 		)}
       </div>
     </div>

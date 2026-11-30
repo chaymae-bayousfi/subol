@@ -44,7 +44,6 @@ function App() {
             <Route path="/trips/create" element= {<CreateTripPage />} />
             <Route path="/trips" element={< TripPage />} />
 
-            <Route path="/trips/:id/posts" element={<TripPostsPage/>} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/chat" element={<ChatPage />} />
             <Route path="/settings" element={<SettingsPage />} />
@@ -55,11 +54,12 @@ function App() {
 
               <Route path="/trips/:id" element={<TripDetailsLayout />} >
                 <Route index element={<OverviewTrip />} />
-                /<Route path="itinerary" element={<ItineraryTrip />} />
+                <Route path="itinerary" element={<ItineraryTrip />} />
                 <Route path="participants" element={<ParticipantsTrips />} />
                 <Route path="posts" element={<PostsTrip />} />
-                <Route path="/trips/:id/edit" element={<EditTripPage />} />
+                <Route path="edit" element={<EditTripPage />} />
                 {/* <Route path="CheckList" element={<Checklist />} /> */}
+                {/* <Route path="chat" element={<GroupChat /> */}
               </Route>
 
           </Route>

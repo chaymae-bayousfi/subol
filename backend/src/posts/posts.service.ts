@@ -674,41 +674,41 @@ export class PostsService {
 	private async getFriendshipInfo(currentUserId: string,otherUserId: string)
 	{
 
-	if (currentUserId === otherUserId) {
+		if (currentUserId === otherUserId) {
+			return {
+			status: "SELF",
+			direction: "NONE",
+			};
+		}
+
+
+		const friendship = await this.prisma.friendship.findFirst({
+			where: {
+			OR: [
+				{
+				senderId: currentUserId,
+				receiverId: otherUserId,
+				},
+				{
+				senderId: otherUserId,
+				receiverId: currentUserId,
+				},
+			],
+			},
+			select: {
+			status: true,
+			senderId: true,
+			},
+		});
+
 		return {
-		status: "SELF",
-		direction: "NONE",
-		};
-	}
-
-
-	const friendship = await this.prisma.friendship.findFirst({
-		where: {
-		OR: [
-			{
-			senderId: currentUserId,
-			receiverId: otherUserId,
-			},
-			{
-			senderId: otherUserId,
-			receiverId: currentUserId,
-			},
-		],
-		},
-		select: {
-		status: true,
-		senderId: true,
-		},
-	});
-
-	return {
-		status: friendship?.status ?? "NONE",
-		direction: !friendship
-		? "NONE"
-		: friendship.senderId === currentUserId
-			? "SENT"
-			: "RECEIVED",
-		};
+			status: friendship?.status ?? "NONE",
+			direction: !friendship
+			? "NONE"
+			: friendship.senderId === currentUserId
+				? "SENT"
+				: "RECEIVED",
+			};
 	}
 
 	async getFeedPosts(requesterId: string)
