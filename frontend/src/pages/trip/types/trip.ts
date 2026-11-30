@@ -1,5 +1,5 @@
 
-export type TripStatus = "DRAFT" | "PUBLISHED" | "CANCELLED";
+export type TripStatus = "IN_PROGRESS" | "PLANNED" | "COMPLETED";
 
 export type TripDifficulty =  "BEGINNER" | "INTERMEDIATE" | "EXPERT";
 
@@ -9,7 +9,7 @@ export interface Trip {
 	id: string;
 	title: string;
 	coverImageUrl?: string | null;
-	mainDestinationId: string | null;
+	mainDestinationId: string | null; 
 
 	description?: string | null;
 
@@ -22,7 +22,6 @@ export interface Trip {
 	difficulty: TripDifficulty;
 
 	creatorId : string;
-	communityId? : string | null;
 
 	createdAt : string;
 	updatedAt : string;

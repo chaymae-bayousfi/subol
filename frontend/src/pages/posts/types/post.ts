@@ -13,7 +13,6 @@ export type FriendshipInfo = {
 export interface CreatePostData {
 	content: string;
 	tripId?: string | null;
-	communityId?: string | null;
 	fileIds?: string[];
 }
 
@@ -78,7 +77,6 @@ export interface PostAuthor {
 		userName: string;
 		avatarUrl: string | null;
 	} | null;
-	
 	friendship ?: FriendshipInfo;
 }
 
@@ -96,8 +94,9 @@ export interface PostComment {
 	id: string;
 	content: string;
 	createdAt: string;
+	userId : string;
 	user: {
-		id : String,
+		id?: String,
 		profile: {
 			userName: string;
 			avatarUrl: string | null;

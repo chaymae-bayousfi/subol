@@ -1,7 +1,6 @@
-
+import { useEffect, useState } from "react";
 import type { Post } from "../types/post";
 import PostAttachments from "./PostAttachments";
-import { useState } from "react";
 import { Heart } from "lucide-react";
 import { likePost, unlikePost, deletePost } from "../services/post.service";
 import { MessageCircle , Pencil, MoreVertical, Trash2, UserPlus} from "lucide-react";
@@ -50,8 +49,6 @@ export default function PostCard({
 	const [showDeleteModal, setShowDeleteModal] = useState(false);
 	const [isDeleting, setIsDeleting] = useState(false);
 	const [deleteError, setDeleteError] = useState<string | null>(null);
-	const [friendshipStatus, setFriendshipStatus] = useState(
-	post.author.friendship?.status ?? "NONE");
 
 	const [isSendingRequest, setIsSendingRequest] = useState(false);
 	const [friendRequestError, setFriendRequestError] = useState<string | null>(null);
@@ -60,8 +57,16 @@ export default function PostCard({
 	const isTripCreator =  tripCreatorId !== undefined && userId === tripCreatorId;
 	const canDelete = isAuthor || isTripCreator;
 
-
 	const {user} = useAuth();
+
+	const [friendshipStatus, setFriendshipStatus] = useState(post.author.friendship?.status ?? "NONE");
+
+	const [friendshipDirection, setFriendshipDirection] = useState(post.author.friendship?.direction ?? "NONE");
+
+	useEffect(() => {
+			setFriendshipStatus(post.author.friendship?.status ?? "NONE");
+			setFriendshipDirection(post.author.friendship?.direction ?? "NONE");
+	}, [post.author.friendship?.status, post.author.friendship?.direction]);
 
 
 	async function handleLike()
@@ -112,7 +117,9 @@ export default function PostCard({
 
 	async function handleAddFriend()
 	{
-		if (isSendingRequest) return;
+
+		if (isSendingRequest)
+			return;
 
 		setIsSendingRequest(true);
 		setFriendRequestError(null);
@@ -121,12 +128,12 @@ export default function PostCard({
 			await sendFriendRequest(post.author.id, accessToken);
 
 			setFriendshipStatus("PENDING");
+			setFriendshipDirection("SENT");
+
+			void onPostUpdated();
+
 		} catch (error) {
-			setFriendRequestError(
-				error instanceof Error
-					? error.message
-					: "Could not send friend request."
-			);
+			setFriendRequestError(error instanceof Error ? error.message : "Could not send friend request.");
 		} finally {
 			setIsSendingRequest(false);
 		}
@@ -193,31 +200,32 @@ export default function PostCard({
 
 					</Link>
 
-					{showFriendButton && user?.id !== post.author.id && friendshipStatus === "NONE" && (
-					<button
-						type="button"
-						onClick={handleAddFriend}
-						disabled={isSendingRequest}
-						className="inline-flex items-center gap-1.5 rounded-full
-							border border-[#accfb6]/30
-							bg-[#accfb6]/5
-							px-3 py-1.5
-							text-xs font-medium text-[#accfb6]
-							transition-colors
-							hover:bg-[#accfb6]/15
-							disabled:cursor-not-allowed disabled:opacity-50"
-					>
-						<UserPlus size={14} />
-						{isSendingRequest ? "Sending..." : "Add Friend"}
-					</button>
-				)}
+					{showFriendButton && user?.id !== post.author.id && (
+					<>
+						{friendshipStatus === "NONE" && (
+						<button
+							type="button"
+							onClick={handleAddFriend}
+							disabled={isSendingRequest}
+							className="inline-flex items-center gap-1.5 rounded-full
+							border border-[#accfb6]/30 bg-[#accfb6]/5
+							px-3 py-1.5 text-xs font-medium text-[#accfb6]
+							hover:bg-[#accfb6]/15 disabled:opacity-50"
+						>
+							<UserPlus size={14} />
+							{isSendingRequest ? "Sending..." : "Add Friend"}
+						</button>
+						)}
 
-				{user?.id !== post.author.id && friendshipStatus === "PENDING" && (
-					<span className="rounded-full border border-[#323534]
-						bg-[#282b29] px-3 py-1.5 text-xs text-[#8c928c]">
-						Request Sent
-					</span>
-				)}
+						{friendshipStatus === "PENDING" &&
+							friendshipDirection === "SENT" && (
+								<span className="rounded-full border border-[#323534]
+								bg-[#282b29] px-3 py-1.5 text-xs text-[#8c928c]">
+								Request Sent
+								</span>
+						)}
+					</>
+					)}
 
 				{friendRequestError && (
 					<p className="text-xs text-[#ffb68c]">

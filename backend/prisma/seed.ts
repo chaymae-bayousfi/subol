@@ -548,7 +548,7 @@ async function main() {
       destination: 'Toubkal',
       start: 30,
       end: 33,
-      status: 'DRAFT' as const,
+      status: 'IN_PROGRESS' as const,
       difficulty: 'EXPERT' as const,
       image: 'https://images.unsplash.com/photo-1464278533981-50106e6176b1?w=1200',
     },
@@ -558,7 +558,7 @@ async function main() {
       destination: 'Agadir Beach',
       start: 40,
       end: 42,
-      status: 'CANCELLED' as const,
+      status: 'PLANNED' as const,
       difficulty: 'BEGINNER' as const,
       image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200',
     },
@@ -763,95 +763,6 @@ async function main() {
     });
   }
 
-  // ==========================================
-  // 11. COMMUNITIES
-  // ==========================================
-
-  const communityData = [
-    {
-      name: 'Morocco Hiking Lovers',
-      description: 'A community for mountain lovers and hikers.',
-    },
-    {
-      name: 'Desert Explorers',
-      description: 'Discover the Sahara and desert adventures.',
-    },
-    {
-      name: 'Weekend Campers',
-      description: 'Find people for weekend camping trips.',
-    },
-  ];
-
-  const communities = new Map<string, string>();
-
-  for (const data of communityData) {
-    const community = await prisma.community.upsert({
-      where: { name: data.name },
-      update: { description: data.description },
-      create: {
-        ...data,
-        creatorId: mainId,
-        coverImageUrl:
-          'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200',
-      },
-    });
-
-    communities.set(data.name, community.id);
-  }
-
-  const cid = (name: string) => {
-    const value = communities.get(name);
-    if (!value) throw new Error(`Unknown community: ${name}`);
-    return value;
-  };
-
-  const communityMembers = [
-    ['Morocco Hiking Lovers', 'test@example.com', 'OWNER'],
-    ['Morocco Hiking Lovers', 'youssef@example.com', 'MEMBER'],
-    ['Morocco Hiking Lovers', 'lina@example.com', 'MEMBER'],
-    ['Morocco Hiking Lovers', 'omar@example.com', 'MEMBER'],
-    ['Desert Explorers', 'test@example.com', 'OWNER'],
-    ['Desert Explorers', 'fatima.test@example.com', 'MEMBER'],
-    ['Weekend Campers', 'test@example.com', 'OWNER'],
-    ['Weekend Campers', 'sara.test@example.com', 'MEMBER'],
-  ] as const;
-
-  for (const [community, email, role] of communityMembers) {
-    await prisma.communityMember.upsert({
-      where: {
-        userId_communityId: {
-          userId: uid(email),
-          communityId: cid(community),
-        },
-      },
-      update: {
-        role,
-        status: 'ACCEPTED',
-        joinedAt: new Date(),
-      },
-      create: {
-        userId: uid(email),
-        communityId: cid(community),
-        role,
-        status: 'ACCEPTED',
-        joinedAt: new Date(),
-      },
-    });
-  }
-
-  // ==========================================
-  // 12. COMMUNITY TRIPS
-  // ==========================================
-
-  await prisma.trip.update({
-    where: { id: tid('Weekend in Akchour') },
-    data: { communityId: cid('Morocco Hiking Lovers') },
-  });
-
-  await prisma.trip.update({
-    where: { id: tid('Sahara Desert Adventure') },
-    data: { communityId: cid('Desert Explorers') },
-  });
 
   // ==========================================
   // 13. POSTS

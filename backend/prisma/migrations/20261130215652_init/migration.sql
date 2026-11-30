@@ -2,16 +2,10 @@
 CREATE TYPE "TripDifficulty" AS ENUM ('BEGINNER', 'INTERMEDIATE', 'EXPERT');
 
 -- CreateEnum
-CREATE TYPE "TripStatus" AS ENUM ('DRAFT', 'PLANNED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED');
+CREATE TYPE "TripStatus" AS ENUM ('DRAFT', 'PLANNED', 'IN_PROGRESS', 'COMPLETED');
 
 -- CreateEnum
 CREATE TYPE "ParticipantStatus" AS ENUM ('PENDING', 'ACCEPTED', 'REJECTED');
-
--- CreateEnum
-CREATE TYPE "CommunityRole" AS ENUM ('OWNER', 'MEMBER');
-
--- CreateEnum
-CREATE TYPE "CommunityRequestStatus" AS ENUM ('PENDING', 'ACCEPTED', 'REJECTED');
 
 -- CreateEnum
 CREATE TYPE "FileCategory" AS ENUM ('IMAGE', 'DOCUMENT', 'OTHER');
@@ -180,7 +174,6 @@ CREATE TABLE "Trip" (
     "updatedAt" TIMESTAMP(3) NOT NULL,
     "maxParticipants" INTEGER NOT NULL DEFAULT 15,
     "difficulty" "TripDifficulty" NOT NULL DEFAULT 'BEGINNER',
-    "communityId" UUID,
 
     CONSTRAINT "Trip_pkey" PRIMARY KEY ("id")
 );
@@ -300,7 +293,6 @@ CREATE TABLE "Post" (
     "content" TEXT NOT NULL,
     "authorId" UUID NOT NULL,
     "tripId" UUID,
-    "communityId" UUID,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -326,31 +318,6 @@ CREATE TABLE "PostComment" (
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "PostComment_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "Community" (
-    "id" UUID NOT NULL,
-    "name" TEXT NOT NULL,
-    "description" TEXT,
-    "coverImageUrl" TEXT,
-    "creatorId" UUID NOT NULL,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "Community_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "CommunityMember" (
-    "communityId" UUID NOT NULL,
-    "userId" UUID NOT NULL,
-    "role" "CommunityRole" NOT NULL DEFAULT 'MEMBER',
-    "status" "CommunityRequestStatus" NOT NULL DEFAULT 'PENDING',
-    "requestedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "joinedAt" TIMESTAMP(3),
-
-    CONSTRAINT "CommunityMember_pkey" PRIMARY KEY ("userId","communityId")
 );
 
 -- CreateIndex
@@ -429,22 +396,10 @@ CREATE INDEX "Post_authorId_idx" ON "Post"("authorId");
 CREATE INDEX "Post_tripId_idx" ON "Post"("tripId");
 
 -- CreateIndex
-CREATE INDEX "Post_communityId_idx" ON "Post"("communityId");
-
--- CreateIndex
 CREATE INDEX "PostLike_postId_idx" ON "PostLike"("postId");
 
 -- CreateIndex
 CREATE INDEX "PostComment_postId_idx" ON "PostComment"("postId");
-
--- CreateIndex
-CREATE UNIQUE INDEX "Community_name_key" ON "Community"("name");
-
--- CreateIndex
-CREATE INDEX "Community_creatorId_idx" ON "Community"("creatorId");
-
--- CreateIndex
-CREATE INDEX "CommunityMember_userId_idx" ON "CommunityMember"("userId");
 
 -- AddForeignKey
 ALTER TABLE "Session" ADD CONSTRAINT "Session_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -456,7 +411,7 @@ ALTER TABLE "User" ADD CONSTRAINT "User_roleId_fkey" FOREIGN KEY ("roleId") REFE
 ALTER TABLE "OAuthAccount" ADD CONSTRAINT "OAuthAccount_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Profile" ADD CONSTRAINT "Profile_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Profile" ADD CONSTRAINT "Profile_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Friendship" ADD CONSTRAINT "Friendship_senderId_fkey" FOREIGN KEY ("senderId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -493,9 +448,6 @@ ALTER TABLE "Trip" ADD CONSTRAINT "Trip_mainDestinationId_fkey" FOREIGN KEY ("ma
 
 -- AddForeignKey
 ALTER TABLE "Trip" ADD CONSTRAINT "Trip_creatorId_fkey" FOREIGN KEY ("creatorId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "Trip" ADD CONSTRAINT "Trip_communityId_fkey" FOREIGN KEY ("communityId") REFERENCES "Community"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "TripChecklistItem" ADD CONSTRAINT "TripChecklistItem_tripId_fkey" FOREIGN KEY ("tripId") REFERENCES "Trip"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -540,9 +492,6 @@ ALTER TABLE "Post" ADD CONSTRAINT "Post_authorId_fkey" FOREIGN KEY ("authorId") 
 ALTER TABLE "Post" ADD CONSTRAINT "Post_tripId_fkey" FOREIGN KEY ("tripId") REFERENCES "Trip"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Post" ADD CONSTRAINT "Post_communityId_fkey" FOREIGN KEY ("communityId") REFERENCES "Community"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
 ALTER TABLE "PostLike" ADD CONSTRAINT "PostLike_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -553,12 +502,3 @@ ALTER TABLE "PostComment" ADD CONSTRAINT "PostComment_userId_fkey" FOREIGN KEY (
 
 -- AddForeignKey
 ALTER TABLE "PostComment" ADD CONSTRAINT "PostComment_postId_fkey" FOREIGN KEY ("postId") REFERENCES "Post"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "Community" ADD CONSTRAINT "Community_creatorId_fkey" FOREIGN KEY ("creatorId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "CommunityMember" ADD CONSTRAINT "CommunityMember_communityId_fkey" FOREIGN KEY ("communityId") REFERENCES "Community"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "CommunityMember" ADD CONSTRAINT "CommunityMember_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

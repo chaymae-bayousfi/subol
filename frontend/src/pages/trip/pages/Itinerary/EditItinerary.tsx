@@ -11,7 +11,7 @@ import type {
   ItineraryItemDetails,
   DestinationOption,
   UpdateItineraryItemDto,
-} from "../types/trip";
+} from "../../types/trip";
 
 const API_URL = "http://localhost:3000";
 
@@ -113,7 +113,7 @@ export default function EditItineraryModal({
 
   // When the destination changes, select its first available activity.
   function handleDestinationChange(destinationId: string) {
-    const selectedDestination = destinations.find(
+    const selectedDestination : DestinationOption | undefined = destinations.find(
       (destination) => destination.id === destinationId,
     );
 

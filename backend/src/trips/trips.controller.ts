@@ -45,13 +45,6 @@ export class TripsController {
 		return this.tripsService.findAll();
 	}
 
-	@Get('community/:communityId')
-	getCommunitytrips(@Param('communityId') communityId : string, @Req() request : AuthenticatedRequest)
-	{
-		return this.tripsService.getCommunitytrips(communityId, request.user!.id);
-	}
-
-
 	@Get(':id')
 	findOne(@Param('id') id: string) {
 		return this.tripsService.findOne(id);

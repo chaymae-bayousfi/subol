@@ -1,6 +1,6 @@
 
 import { useAuth } from "@/context/useAuth";
-import { UserRound, Contact } from "lucide-react";
+import { Contact } from "lucide-react";
 
 export default function PersonalInformation() {
     const { user, isInitializing } = useAuth();

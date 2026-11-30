@@ -23,7 +23,6 @@ enum TripStatus {
   PLANNED
   IN_PROGRESS
   COMPLETED
-  CANCELLED
 }
 
 enum ParticipantStatus {
@@ -32,16 +31,8 @@ enum ParticipantStatus {
   REJECTED
 }
 
-enum CommunityRole {
-  OWNER
-  MEMBER
-}
 
-enum CommunityRequestStatus {
-  PENDING
-  ACCEPTED
-  REJECTED
-}
+
 
 enum FileCategory {
   IMAGE
@@ -123,9 +114,6 @@ model User {
   uploadedFiles File[]
   postLikes     PostLike[]
   postcomments  PostComment[]
-
-  createdCommunities   Community[]       @relation("CommunityCreator")
-  communityMemberships CommunityMember[]
 
   oauthAccounts OAuthAccount[]
   blocksMade     Block[] @relation("Blocker")
@@ -281,8 +269,6 @@ model Trip {
 
   posts Post[]
 
-  communityId String?    @db.Uuid
-  community   Community? @relation(fields: [communityId], references: [id], onDelete: Cascade)
 
   @@index([creatorId])
   @@index([mainDestinationId])
@@ -441,11 +427,9 @@ model Post {
 
   authorId    String  @db.Uuid
   tripId      String? @db.Uuid
-  communityId String? @db.Uuid
 
   author    User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
   trip      Trip?      @relation(fields: [tripId], references: [id], onDelete: Cascade)
-  community Community? @relation(fields: [communityId], references: [id], onDelete: Cascade)
 
   files     File[]
   createdAt DateTime @default(now())
@@ -456,7 +440,7 @@ model Post {
 
   @@index([authorId])
   @@index([tripId])
-  @@index([communityId])
+
 }
 
 model PostLike {
@@ -483,43 +467,4 @@ model PostComment {
   post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   @@index([postId])
-}
-
-model Community {
-  id String @id @default(uuid()) @db.Uuid
-
-  name          String  @unique
-  description   String? @db.Text
-  coverImageUrl String?
-
-  creatorId String @db.Uuid
-
-  creator User @relation("CommunityCreator", fields: [creatorId], references: [id], onDelete: Cascade)
-
-  members CommunityMember[]
-  trips   Trip[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  posts Post[]
-
-  @@index([creatorId])
-}
-
-model CommunityMember {
-  communityId String @db.Uuid
-
-  userId String                 @db.Uuid
-  role   CommunityRole          @default(MEMBER)
-  status CommunityRequestStatus @default(PENDING)
-
-  community Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  requestedAt DateTime  @default(now())
-  joinedAt    DateTime?
-
-  @@id([userId, communityId])
-  @@index([userId])
 }

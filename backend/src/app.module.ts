@@ -13,16 +13,14 @@ import { ItineraryModule } from './itinerary/itinerary.module';
 import { ChecklistModule } from './checklist/checklist.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { TripParticipantModule } from './trip-participant/trip-participant.module';
-import { CommunityModule } from './community/community.module';
-import { CommunityMemberModule } from './community-member/community-member.module';
 import { PostsModule } from './posts/posts.module';
 import { PostCommentsModule } from './post-comments/post-comments.module';
 import { PostLikesModule } from './post-likes/post-likes.module';
 import { FilesModule } from './files/files.module';
 import { ProfileModule } from './profile/profile.module';
-import { DestinationsModule } from './destinations/destinations.module';
 
-import { ChatModule } from './chat/chat.module';
+
+
 
 
 import { ServeStaticModule } from '@nestjs/serve-static';
@@ -34,6 +32,12 @@ import { RbacModule } from './rbac/rbac.module';
 import { DashboardModule } from './ dashboard/dashboard.module';
 import { FriendsModule } from './friends/friends.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { ChatModule } from './chat/chat.module';
+import { DestinationsModule } from './destinations/destinations.module';
+
+
+import { ScheduleModule } from '@nestjs/schedule';
+
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -54,14 +58,12 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
         rootPath : join(process.cwd(), 'uploads', 'public'),
         serveRoot : '/uploads',
       },),
+      ScheduleModule.forRoot(),
     TripsModule,
     AuthModule,
     PrismaModule,
     ItineraryModule,
     TripParticipantModule,
-    ChecklistModule,
-    CommunityModule,
-    CommunityMemberModule,
     PostsModule,
     PostCommentsModule,
     PostLikesModule,
@@ -76,6 +78,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     DashboardModule,
     FriendsModule,
     NotificationsModule,
+    DashboardModule,
   ],
   controllers: [AppController, RbacController],
   providers: [AppService],

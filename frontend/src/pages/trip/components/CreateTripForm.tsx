@@ -71,7 +71,6 @@ export default function CreateTripForm(
 						<div className="mt-6">
 
 							<TripCoverPreviewForm />
-							{/* <PreviewTrip /> */}
 						</div>
 					</>
 				);
