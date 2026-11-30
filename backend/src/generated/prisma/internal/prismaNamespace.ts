@@ -403,7 +403,6 @@ export const ModelName = {
   OAuthAccount: 'OAuthAccount',
   Profile: 'Profile',
   Friendship: 'Friendship',
-  Block: 'Block',
   Conversation: 'Conversation',
   ConversationMember: 'ConversationMember',
   Message: 'Message',
@@ -437,7 +436,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "session" | "user" | "oAuthAccount" | "profile" | "friendship" | "block" | "conversation" | "conversationMember" | "message" | "notification" | "trip" | "tripChecklistItem" | "destination" | "destinationImage" | "activity" | "destinationActivity" | "itineraryItem" | "tripParticipant" | "file" | "post" | "postLike" | "postComment" | "community" | "communityMember"
+    modelProps: "role" | "session" | "user" | "oAuthAccount" | "profile" | "friendship" | "conversation" | "conversationMember" | "message" | "notification" | "trip" | "tripChecklistItem" | "destination" | "destinationImage" | "activity" | "destinationActivity" | "itineraryItem" | "tripParticipant" | "file" | "post" | "postLike" | "postComment" | "community" | "communityMember"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -882,80 +881,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.FriendshipCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.FriendshipCountAggregateOutputType> | number
-        }
-      }
-    }
-    Block: {
-      payload: Prisma.$BlockPayload<ExtArgs>
-      fields: Prisma.BlockFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.BlockFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BlockPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.BlockFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BlockPayload>
-        }
-        findFirst: {
-          args: Prisma.BlockFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BlockPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.BlockFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BlockPayload>
-        }
-        findMany: {
-          args: Prisma.BlockFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BlockPayload>[]
-        }
-        create: {
-          args: Prisma.BlockCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BlockPayload>
-        }
-        createMany: {
-          args: Prisma.BlockCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.BlockCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BlockPayload>[]
-        }
-        delete: {
-          args: Prisma.BlockDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BlockPayload>
-        }
-        update: {
-          args: Prisma.BlockUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BlockPayload>
-        }
-        deleteMany: {
-          args: Prisma.BlockDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.BlockUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.BlockUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BlockPayload>[]
-        }
-        upsert: {
-          args: Prisma.BlockUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BlockPayload>
-        }
-        aggregate: {
-          args: Prisma.BlockAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateBlock>
-        }
-        groupBy: {
-          args: Prisma.BlockGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.BlockGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.BlockCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.BlockCountAggregateOutputType> | number
         }
       }
     }
@@ -2405,16 +2330,6 @@ export const FriendshipScalarFieldEnum = {
 export type FriendshipScalarFieldEnum = (typeof FriendshipScalarFieldEnum)[keyof typeof FriendshipScalarFieldEnum]
 
 
-export const BlockScalarFieldEnum = {
-  id: 'id',
-  blockerId: 'blockerId',
-  blockedId: 'blockedId',
-  createdAt: 'createdAt'
-} as const
-
-export type BlockScalarFieldEnum = (typeof BlockScalarFieldEnum)[keyof typeof BlockScalarFieldEnum]
-
-
 export const ConversationScalarFieldEnum = {
   id: 'id',
   type: 'type',
@@ -3044,7 +2959,6 @@ export type GlobalOmitConfig = {
   oAuthAccount?: Prisma.OAuthAccountOmit
   profile?: Prisma.ProfileOmit
   friendship?: Prisma.FriendshipOmit
-  block?: Prisma.BlockOmit
   conversation?: Prisma.ConversationOmit
   conversationMember?: Prisma.ConversationMemberOmit
   message?: Prisma.MessageOmit
