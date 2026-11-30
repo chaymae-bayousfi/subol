@@ -181,7 +181,7 @@ export class PostsService {
 
 			if (!is_participant || is_participant.status !== ParticipantStatus.ACCEPTED)
 			{
-				throw new ForbiddenException('Your are not a participant in the trip to see its post');
+				throw new ForbiddenException('You cannot access this trip posts');
 			}
 
 		}
@@ -671,45 +671,45 @@ export class PostsService {
 	}
 
 
-	private async getFriendshipInfo(currentUserId: string,otherUserId: string)
-	{
+	// private async getFriendshipInfo(currentUserId: string,otherUserId: string)
+	// {
 
-		if (currentUserId === otherUserId) {
-			return {
-			status: "SELF",
-			direction: "NONE",
-			};
-		}
+	// 	if (currentUserId === otherUserId) {
+	// 		return {
+	// 		status: "SELF",
+	// 		direction: "NONE",
+	// 		};
+	// 	}
 
 
-		const friendship = await this.prisma.friendship.findFirst({
-			where: {
-			OR: [
-				{
-				senderId: currentUserId,
-				receiverId: otherUserId,
-				},
-				{
-				senderId: otherUserId,
-				receiverId: currentUserId,
-				},
-			],
-			},
-			select: {
-			status: true,
-			senderId: true,
-			},
-		});
+	// 	const friendship = await this.prisma.friendship.findFirst({
+	// 		where: {
+	// 		OR: [
+	// 			{
+	// 			senderId: currentUserId,
+	// 			receiverId: otherUserId,
+	// 			},
+	// 			{
+	// 			senderId: otherUserId,
+	// 			receiverId: currentUserId,
+	// 			},
+	// 		],
+	// 		},
+	// 		select: {
+	// 		status: true,
+	// 		senderId: true,
+	// 		},
+	// 	});
 
-		return {
-			status: friendship?.status ?? "NONE",
-			direction: !friendship
-			? "NONE"
-			: friendship.senderId === currentUserId
-				? "SENT"
-				: "RECEIVED",
-			};
-	}
+	// 	return {
+	// 		status: friendship?.status ?? "NONE",
+	// 		direction: !friendship
+	// 		? "NONE"
+	// 		: friendship.senderId === currentUserId
+	// 			? "SENT"
+	// 			: "RECEIVED",
+	// 		};
+	// }
 
 	async getFeedPosts(requesterId: string)
 	{

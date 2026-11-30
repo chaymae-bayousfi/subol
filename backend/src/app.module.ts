@@ -10,23 +10,22 @@ import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 
 import { ItineraryModule } from './itinerary/itinerary.module';
-import { ChecklistModule } from './admin/checklist/checklist.module';
 import { TripParticipantModule } from './trip-participant/trip-participant.module';
 import { PostsModule } from './posts/posts.module';
 import { PostCommentsModule } from './post-comments/post-comments.module';
 import { PostLikesModule } from './post-likes/post-likes.module';
 import { FilesModule } from './files/files.module';
 import { ProfileModule } from './profile/profile.module';
-import { DestinationsModule } from './destinations/destinations.module';
 
-import { ChatModule } from './chat/chat.module';
+
+
 
 
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
-import { ActivityModule } from './activity/activity.module';
+
 import { DashboardModule } from './ dashboard/dashboard.module';
-import { FriendsModule } from './friends/friends.module';
+
 import { ScheduleModule } from '@nestjs/schedule';
 
 
@@ -55,17 +54,12 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     PrismaModule,
     ItineraryModule,
     TripParticipantModule,
-    ChecklistModule,
     PostsModule,
     PostCommentsModule,
     PostLikesModule,
     FilesModule,
     ProfileModule,
-    DestinationsModule,
-    ChatModule,
-    ActivityModule,
     DashboardModule,
-    FriendsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
