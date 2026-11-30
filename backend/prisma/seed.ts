@@ -469,23 +469,6 @@ async function main() {
     });
   }
 
-  // ==========================================
-  // 6. BLOCKED USERS
-  // ==========================================
-
-  await prisma.block.upsert({
-    where: {
-      blockerId_blockedId: {
-        blockerId: mainId,
-        blockedId: uid('sara.test@example.com'),
-      },
-    },
-    update: {},
-    create: {
-      blockerId: mainId,
-      blockedId: uid('sara.test@example.com'),
-    },
-  });
 
   // ==========================================
   // 7. TRIPS
