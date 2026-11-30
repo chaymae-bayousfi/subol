@@ -46,20 +46,5 @@ export class FriendsController {
     {
         return this.friends.removeFriend(request.user?.id!,id)
     }
-    @Post(':id/block')
-    block(@Req() request:AuthenticatedRequest, @Param('id') usrid: string)
-    {
-        return this.friends.BlockUser(request.user?.id!,usrid)
-    }
-    @Post(':id/unblock')
-    unblock(@Req() request:AuthenticatedRequest, @Param('id') usrid: string)
-    {
-        return this.friends.UnblockUser(request.user?.id!,usrid)
-    }
-    @Get('blocked')
-    blockedList(@Req() request:AuthenticatedRequest)
-    {
-        return this.friends.listBlocked(request.user?.id!)
-    }
 }
 

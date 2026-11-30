@@ -98,16 +98,6 @@ CREATE TABLE "Friendship" (
 );
 
 -- CreateTable
-CREATE TABLE "Block" (
-    "id" UUID NOT NULL,
-    "blockerId" UUID NOT NULL,
-    "blockedId" UUID NOT NULL,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "Block_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
 CREATE TABLE "Conversation" (
     "id" UUID NOT NULL,
     "type" "ConversationType" NOT NULL DEFAULT 'DIRECT',
@@ -348,9 +338,6 @@ CREATE INDEX "Friendship_receiverId_status_idx" ON "Friendship"("receiverId", "s
 CREATE UNIQUE INDEX "Friendship_senderId_receiverId_key" ON "Friendship"("senderId", "receiverId");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "Block_blockerId_blockedId_key" ON "Block"("blockerId", "blockedId");
-
--- CreateIndex
 CREATE UNIQUE INDEX "Conversation_directKey_key" ON "Conversation"("directKey");
 
 -- CreateIndex
@@ -418,12 +405,6 @@ ALTER TABLE "Friendship" ADD CONSTRAINT "Friendship_senderId_fkey" FOREIGN KEY (
 
 -- AddForeignKey
 ALTER TABLE "Friendship" ADD CONSTRAINT "Friendship_receiverId_fkey" FOREIGN KEY ("receiverId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "Block" ADD CONSTRAINT "Block_blockerId_fkey" FOREIGN KEY ("blockerId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "Block" ADD CONSTRAINT "Block_blockedId_fkey" FOREIGN KEY ("blockedId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "ConversationMember" ADD CONSTRAINT "ConversationMember_conversationId_fkey" FOREIGN KEY ("conversationId") REFERENCES "Conversation"("id") ON DELETE CASCADE ON UPDATE CASCADE;

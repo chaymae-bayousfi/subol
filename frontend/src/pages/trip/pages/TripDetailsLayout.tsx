@@ -479,19 +479,26 @@ const canAccessChat = isCreator || isAcceptedParticipant;
 				</button>
 				{/* Join trip */}
 				{canJoin && (
-					<button
-						type="button"
-						onClick={handleJoinTrip}
-						disabled={isJoining}
-						className="inline-flex items-center gap-2 rounded-xl
-						bg-[#accfb6] px-5 py-3
-						text-sm font-semibold text-[#111413]
-						transition hover:bg-[#c1ddc8]
-						disabled:cursor-not-allowed disabled:opacity-50"
-					>
-						<Users size={17} />
-						{isJoining ? "Sending request..." : "Join trip"}
-					</button>
+				<button
+					type="button"
+					onClick={handleJoinTrip}
+					disabled={isJoining || trip.status === "COMPLETED"}
+					className="inline-flex items-center gap-2 rounded-xl
+					bg-[#accfb6] px-5 py-3
+					text-sm font-semibold text-[#111413]
+					transition hover:bg-[#c1ddc8]
+					disabled:cursor-not-allowed
+					disabled:opacity-40
+					disabled:hover:bg-[#accfb6]"
+				>
+					<Users size={17} />
+
+					{trip.status === "COMPLETED"
+					? "Trip completed"
+					: isJoining
+						? "Sending request..."
+						: "Join trip"}
+				</button>
 				)}
 
 				{/* Pending request */}

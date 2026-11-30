@@ -75,14 +75,6 @@ export class FriendsService {
         excludedIds.add(fs.receiverId);
     });
 
-    const blocks = await this.prisma.block.findMany({
-      where: { OR: [{ blockerId: me }, { blockedId: me }] },
-      select: { blockerId: true, blockedId: true },
-    });
-    blocks.forEach((b) => {
-      excludedIds.add(b.blockerId);
-      excludedIds.add(b.blockedId);
-    })
 
     const users = await this.prisma.user.findMany({
         where: {
@@ -115,16 +107,7 @@ export class FriendsService {
           throw new NotFoundException("User not found");
         }
 
-        const blocked = await this.prisma.block.findFirst({
-        where: {
-          OR: [
-            { blockerId: me, blockedId: receiver },
-            { blockerId: receiver, blockedId: me },
-          ],
-        },
-      })
-        if (blocked) throw new ForbiddenException('Unable to send request')
-
+        
         const fs = await this.prisma.friendship.create({
           data: {
               senderId: me,
@@ -176,17 +159,6 @@ export class FriendsService {
         throw new NotFoundException("Request not found")
       if(fs.status !== "PENDING")
         throw new BadRequestException("Request already handled")
-
-      const blocked = await this.prisma.block.findFirst({
-        where: {
-          OR: [
-            { blockerId: me, blockedId: fs.senderId },
-            { blockerId: fs.senderId, blockedId: me },
-          ],
-        },
-      });
-      if (blocked) throw new ForbiddenException('Unable to accept request');
-
 
       const updated = await this.prisma.friendship.update({
         where:{id:friendshipId},
@@ -286,58 +258,6 @@ export class FriendsService {
       return friendships.map(fs =>
           fs.senderId === userId ? fs.receiverId : fs.senderId
       );
-    }
-
-
-    async BlockUser(me:string, toblock:string){
-      if(me === toblock)
-        throw new BadRequestException('you can t block yourself')
-      const other = await this.prisma.user.findUnique({
-        where:{id:toblock}
-      })
-      if(!other)
-        throw new NotFoundException('user does not exist')
-
-      await this.prisma.friendship.deleteMany({
-        where: {
-          OR: [
-            { senderId: me, receiverId: toblock },
-            { senderId: toblock, receiverId: me }
-          ]
-        }
-      })
-
-      await this.prisma.block.upsert({
-        where:{blockerId_blockedId:{blockerId:me,blockedId:toblock}},
-        create:{blockedId:me,blockerId:toblock},
-        update:{},
-      })
-      return{ok:true}
-    }
-
-    async UnblockUser(me:string,toUnblock:string){
-      const {count} = await this.prisma.block.deleteMany({
-        where:{blockerId:me,blockedId:toUnblock}
-      })
-      if(count === 0)
-        throw new NotFoundException('Block not found')
-      return{ok:true}
-    }
-
-    async listBlocked(me: string) {
-      const rows = await this.prisma.block.findMany({
-        where: { blockerId: me },
-        include: { blocked: { include: { profile: true } } },
-        orderBy: { createdAt: 'desc' },
-      });
-      return rows.map((b) => ({
-        userId: b.blockedId,
-        userName: b.blocked.profile?.userName,
-        firstName: b.blocked.profile?.firstName,
-        lastName: b.blocked.profile?.lastName,
-        avatarUrl: b.blocked.profile?.avatarUrl,
-        blockedAt: b.createdAt,
-      }))
     }
 
 }

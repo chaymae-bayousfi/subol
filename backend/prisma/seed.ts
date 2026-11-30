@@ -469,23 +469,6 @@ async function main() {
     });
   }
 
-  // ==========================================
-  // 6. BLOCKED USERS
-  // ==========================================
-
-  await prisma.block.upsert({
-    where: {
-      blockerId_blockedId: {
-        blockerId: mainId,
-        blockedId: uid('sara.test@example.com'),
-      },
-    },
-    update: {},
-    create: {
-      blockerId: mainId,
-      blockedId: uid('sara.test@example.com'),
-    },
-  });
 
   // ==========================================
   // 7. TRIPS
@@ -798,37 +781,36 @@ async function main() {
 
   const posts = new Map<string, string>();
 
-  for (const item of postData) {
-    const existing = await prisma.post.findFirst({
-      where: {
-        authorId: uid(item.email),
-        content: item.content,
-      },
-    });
+for (const item of postData) {
+  const existing = await prisma.post.findFirst({
+    where: {
+      authorId: uid(item.email),
+      content: item.content,
+    },
+  });
 
-    const post = existing
-      ? existing
-      : await prisma.post.create({
-          data: {
-            authorId: uid(item.email),
-            content: item.content,
-            tripId: item.trip ? tid(item.trip) : null,
-            communityId: item.trip === 'Atlas Mountain Memories'
-              ? cid('Morocco Hiking Lovers')
-              : item.trip === 'Desert Expedition'
-                ? cid('Desert Explorers')
-                : null,
-          },
-        });
+  const post = existing
+    ? existing
+    : await prisma.post.create({
+        data: {
+          authorId: uid(item.email),
+          content: item.content,
+          tripId: item.trip ? tid(item.trip) : null,
+        },
+      });
 
-    posts.set(item.content, post.id);
+  posts.set(item.content, post.id);
+}
+
+const pid = (content: string) => {
+  const value = posts.get(content);
+
+  if (!value) {
+    throw new Error(`Unknown post: ${content}`);
   }
 
-  const pid = (content: string) => {
-    const value = posts.get(content);
-    if (!value) throw new Error(`Unknown post: ${content}`);
-    return value;
-  };
+  return value;
+};
 
   // ==========================================
   // 14. POST LIKES
@@ -1155,7 +1137,6 @@ async function main() {
     postsCount,
     likesCount,
     commentsCount,
-    communitiesCount,
     conversationsCount,
     messagesCount,
     notificationsCount,
@@ -1176,7 +1157,6 @@ async function main() {
     prisma.post.count(),
     prisma.postLike.count(),
     prisma.postComment.count(),
-    prisma.community.count(),
     prisma.conversation.count(),
     prisma.message.count(),
     prisma.notification.count({
@@ -1207,7 +1187,6 @@ async function main() {
     posts: postsCount,
     likes: likesCount,
     comments: commentsCount,
-    communities: communitiesCount,
     conversations: conversationsCount,
     messages: messagesCount,
     notifications: notificationsCount,
