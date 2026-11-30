@@ -16,6 +16,7 @@ export type ProfileData = {
 	bio: string | null;
 	avatarUrl: string | null;
 	location: string | null;
+	isOnline: boolean;
 };
 
 export type ProfileStats = {
@@ -36,6 +37,7 @@ export default function ProfilePage(){
 		bio: "",
 		avatarUrl: null,
 		location: "",
+		isOnline: false,
 	});
 
 	const [stats, setStats] = useState<ProfileStats>({
@@ -170,7 +172,7 @@ export default function ProfilePage(){
 			<ProfileHeader
 				profile={profile}
 				stats={stats}
-				isOnline={false}
+				isOnline={true}
 				actions={
 					<div className="flex flex-wrap items-center gap-3">
 						<button
@@ -206,7 +208,10 @@ export default function ProfilePage(){
 				onClose={()=> setIsEditOpen(false)}
 				profile={profile}
 				onProfileUpdated={(updatedProfile) => {
-					setProfile(updatedProfile);
+					setProfile((previous)=> ({
+						...previous,
+						...updatedProfile,
+					}));
 				}}
 			/>
 			<section className="px-4 py-8 md:px-8">

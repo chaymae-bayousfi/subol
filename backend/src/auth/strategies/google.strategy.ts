@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, UnauthorizedException } from "@nestjs/common";
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy, Profile } from 'passport-google-oauth20';
 import { ConfigService } from '@nestjs/config';
@@ -17,7 +17,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google'){
             callbackURL: configService.getOrThrow<string>('GOOGLE_CALLBACK_URL'),
 
             // Permissions requesting the user's basic profile and email.
-            scope: ['email', 'profile'],
+            scope: ['openid', 'email', 'profile'],
         });
     }
 
@@ -27,14 +27,30 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google'){
                     refreshToken: string,
                     profile: Profile,
     ){
-      const {id, name, emails} = profile;
+      //Google OpenID Connect UserInfo Endpoint.
+      const response = await fetch('https://openidconnect.googleapis.com/v1/userinfo',
+          {
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+            },
+          },
+      );
+
+      if(!response.ok)
+          throw new UnauthorizedException('Unable to retrieve Google user information');
+
+      const googleUser = await response.json();
+
+      if(!googleUser.email || googleUser.email_verified !== true)
+          throw new UnauthorizedException('Google email is not verified');
+
       
       return {
-        googleId: id,
-        email: emails?.[0]?.value,
-        firstName: name?.givenName,
-        lastName: name?.familyName,
-        emailVerified: emails?.[0]?.verified ?? false,
+        googleId: googleUser.sub,
+        email: googleUser.email,
+        firstName:googleUser.given_name || 'Google',
+        lastName: googleUser.family_name || 'User',
+        emailVerified: true,
       };    
     }
 }

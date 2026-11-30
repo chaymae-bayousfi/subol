@@ -91,8 +91,41 @@ export class AuthService {
         if(!userRole)
             throw new InternalServerErrorException('Default USER role not found');
 
-        
+        const baseUsername = profile.email.split('@')[0];
+
+        let userName = baseUsername;
+        let counter = 1;
+
+        while(await this.prisma.profile.findUnique({where: {userName}})) {
+            userName = `${baseUsername}${counter}`;
+            counter++;
+        }
+        const newUser = await this.prisma.user.create({
+            data: {
+                email: profile.email,
+                roleId: userRole.id,
+                isActive: true,
+
+                profile: {
+                    create: {
+                        firstName: profile.firstName,
+                        lastName: profile.lastName,
+                        userName,
+                    },
+                },
+
+                oauthAccounts: {
+                    create: {
+                        provider: 'google',
+                        providerAccountId: profile.googleId,
+                    },
+                },
+            },
+        });
+
+        return this.createSessionTokens(newUser.id);
     }
+
     async register(data: RegisterDto){
 
         // check if email exist

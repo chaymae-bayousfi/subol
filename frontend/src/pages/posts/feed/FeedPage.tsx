@@ -116,23 +116,22 @@ const API_URL = "http://localhost:3000";
 			<div className="w-full px-6 py-8 lg:px-10">
 
 
-				<section className="mb-6 flex w-full max-w-xl items-center gap-3">
+				<section className="mb-6 flex w-full max-w-xl items-center gap-2">
 
 					{profile.avatarUrl ? (
 					<img
 						src={`${API_URL}${profile.avatarUrl}`}
 						alt="Your avatar"
-						className="h-12 w-12 shrink-0 rounded-full border border-[#323534] object-cover"
+						className="h-15 w-15 shrink-0 rounded-full border border-[#323534] object-cover"
 						onError={(event) => {
-							console.error("Could not load avatar:", profile.avatarUrl);
-							event.currentTarget.style.display = "none";
+						event.currentTarget.style.display = "none";
 						}}
 					/>
-				) : (
-					<div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#282b29] text-[#accfb6]">
+					) : (
+					<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#282b29] text-sm font-medium text-[#accfb6]">
 						{profile.userName?.charAt(0).toUpperCase() || "U"}
 					</div>
-				)}
+					)}
 
 					<button
 						onClick={() => setIsComposing(true)}

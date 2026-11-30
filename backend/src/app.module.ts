@@ -29,7 +29,7 @@ import { ActivityModule } from './activity/activity.module';
 import { UsersModule } from './users/users.module';
 import { RbacController } from './rbac/rbac.controller';
 import { RbacModule } from './rbac/rbac.module';
-import { DashboardModule } from './ dashboard/dashboard.module';
+import { DashboardModule } from './dashboard/dashboard.module';
 import { FriendsModule } from './friends/friends.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { ChatModule } from './chat/chat.module';

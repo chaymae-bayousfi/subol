@@ -1,10 +1,13 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
+import { PresenceUserService } from "../PresenceUser/presence-user/presence-user.service";
 
 
 @Injectable()
 export class DashboardService {
-    constructor(private readonly prisma: PrismaService){}
+    constructor(private readonly prisma: PrismaService,
+        private readonly presence : PresenceUserService,
+    ){}
 
     async getStats(userId: string) {
         const today = new Date();
@@ -208,7 +211,7 @@ export class DashboardService {
                 id: friend.id,
                 name: friend.profile?.userName ?? 'Unknown User',
                 avatarUrl: friend.profile?.avatarUrl ?? null,
-                isOnline: false,
+                isOnline: this.presence.isOnline(friend.id),
                 friendshipStatus: friendship.status,
             };
         });

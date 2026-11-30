@@ -3,8 +3,8 @@ import { Injectable,NotFoundException, BadRequestException, ForbiddenException} 
 import { unlink } from 'fs/promises';
 import { basename,extname, join } from 'path';
 import { UpdateProfileDto } from './dto/update-profile.dto';
-import { DashboardService } from '../ dashboard/dashboard.service';
-
+import { DashboardService } from '../dashboard/dashboard.service';
+import { PresenceUserService } from '../PresenceUser/presence-user/presence-user.service';
 
 
 @Injectable()
@@ -12,8 +12,9 @@ import { DashboardService } from '../ dashboard/dashboard.service';
 export class ProfileService {
 
 	constructor(private readonly prisma : PrismaService,
-				private readonly dashboardService: DashboardService
-	)
+				private readonly dashboardService: DashboardService,
+				private readonly presence: PresenceUserService,
+	)	
 	{}
 
 
@@ -31,7 +32,13 @@ export class ProfileService {
 				location: true,
 			},
 		});
-		return user;
+		if (!user) {
+			throw new NotFoundException('Profile not found');
+		}
+		return {
+			...user,
+			isOnline: this.presence.isOnline(userId),
+		};
 	}
 
 	async updateMe(userId: string, dto: UpdateProfileDto){
@@ -91,6 +98,7 @@ export class ProfileService {
 			return {
 				id: user.id,
 				...user.profile,
+				isOnline: this.presence.isOnline(user.id),
 				friendship: {
 					status: "SELF",
 					direction: "NONE",
@@ -112,6 +120,7 @@ export class ProfileService {
 				],
 			},
 			select: {
+				id: true,
 				status: true,
 				senderId: true,
 			},
@@ -121,7 +130,9 @@ export class ProfileService {
 		return{
 			id: user.id,
 			...user.profile,
+			isOnline: this.presence.isOnline(user.id),
 			friendship: {
+				friendshipId: friendship?.id ?? null,
 				status: friendship?.status ?? "NONE",
 				direction: !friendship ? "NONE" : friendship.senderId==currentUserId ? "SENT" : "RECEIVED",
 			},
