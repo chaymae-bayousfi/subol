@@ -2,6 +2,7 @@ import DestinationFilters from "../explore/components/DestinationFilters";
 import DestinationCard from "./cardsOfDestinations";
 import { useEffect, useState } from "react"
 
+
 function Destinationpage(){
     
     const[destination, setDestination] = useState("");
@@ -17,19 +18,28 @@ function Destinationpage(){
         category: string | null;
         season: string | null;
         duration: string | null;
+        difficulty: string | null;
         mainImageUrl: string | null;
+        latitude: number | null;
+        longitude: number | null;
         activities: string[];
     }[]>([]);
-    useEffect(() => {
+    const fetchDestinations =() => {
         fetch('http://localhost:3000/destinations')
         .then((response) => response.json())
         .then((data) =>{
             console.log("Destinationd from API:", data); 
             console.log("First destination activities:", data[0]?.activities);
+            console.log("First activity:",data[0]?.activities?.[0]
+);
             setApiDestinations(data);
         })
         .catch((error) => console.error('Error fetcheing destinations', error));
+    }
+    useEffect(() => {
+        fetchDestinations();
     },[]);
+
     const destinationsImages = apiDestinations.map((item) => ({
         ...item,
         image: item.mainImageUrl
@@ -42,6 +52,7 @@ function Destinationpage(){
         duration: item.duration ?? "",
     }));
     const filterDestinations = destinationsImages.filter((item) => {
+        console.log("ID sent to DestinationCard:", apiDestinations[0]?.id);
         return (
             (
             item.name.toLowerCase().includes(destination.toLowerCase()) ||

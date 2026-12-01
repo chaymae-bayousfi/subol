@@ -1,58 +1,58 @@
 import { IsNotEmpty,
-    IsString,
-    IsOptional,
-    IsEnum,
-    IsNumber,
-   } from "class-validator";
+   IsString,
+   IsOptional,
+   IsEnum,
+   IsNumber,
+  } from "class-validator";
 import {TripDifficulty} from '../../generated/prisma/client';
 import { IsArray } from "class-validator";
 export class CreateDestinationDto {
-   @IsString()
-   @IsNotEmpty()
-   name: string;
-
-   @IsNotEmpty()
-   @IsString()
-   description: string;
-
-   @IsOptional()
-  @IsEnum(TripDifficulty)
-  difficulty?: TripDifficulty;
-
   @IsString()
   @IsNotEmpty()
-  region: string;
-   
-   @IsString()
-   @IsOptional()
-  category?: string;
+  name: string;
 
+  @IsNotEmpty()
   @IsString()
-   @IsOptional()
-   location?: string;
+  description: string;
 
-   @IsNumber()
-   @IsOptional()
-   latitude?: number;
+  @IsOptional()
+ @IsEnum(TripDifficulty)
+ difficulty?: TripDifficulty;
 
-   @IsNumber()
-   @IsOptional()
-   longitude?: number;
+ @IsString()
+ @IsNotEmpty()
+ region: string;
+  
+  @IsString()
+  @IsOptional()
+ category?: string;
 
-   @IsOptional()
-   @IsString()
-   season?: string;
+ @IsString()
+  @IsOptional()
+  location?: string;
 
-   @IsOptional()
-   @IsString()
-   duration?: string;
+  @IsNumber()
+  @IsOptional()
+  latitude?: number;
 
-   @IsOptional()
-   @IsString()
-   mainImageUrl?: string;
+  @IsNumber()
+  @IsOptional()
+  longitude?: number;
 
-   @IsArray()
-   @IsOptional()
-   @IsString({ each: true })
-   activities?: string[];
+  @IsOptional()
+  @IsString()
+  season?: string;
+
+  @IsOptional()
+  @IsString()
+  duration?: string;
+
+  @IsOptional()
+  @IsString()
+  mainImageUrl?: string;
+
+  @IsArray()
+  @IsOptional()
+  @IsString({ each: true })
+  activities?: string[];
 }

@@ -1,7 +1,9 @@
 //import { url } from "inspector";
 import { MapPin } from 'lucide-react';
 import { Link } from "react-router-dom";
+
 type DestinationCardProps={
+    isAdmin?: boolean;
     destinations: {
         id: string;
         name: string;
@@ -16,7 +18,11 @@ type DestinationCardProps={
     }[];
 };
 
-function DestinationCard({ destinations }: DestinationCardProps){
+function DestinationCard({ destinations, isAdmin =false }: DestinationCardProps){
+    console.log("isAdmin:", isAdmin);
+console.log("Destination link:", isAdmin
+  ? `/admin/destinations/${destinations[0]?.id}`
+  : `/destinations/${destinations[0]?.id}`);
     return(
         <section className="mt-6 mx-8" >
             <div className="flex items-center justify-between mx-3 mb-4">
@@ -30,8 +36,9 @@ function DestinationCard({ destinations }: DestinationCardProps){
             
         <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-3 gap-6">
             {destinations.map((destination) => (
-        <Link key={destination.id} 
-        to={`/destinations/${destination.id}`}
+        <Link key={destination.id}
+        
+        to={`${isAdmin ?"/admin": ""}/destinations/${destination.id}`}
         className="block w-full min-w-0 overflow-hidden rounded-3xl bg-[#181c1a] border border-white/5 pb-5"
         >
         <div className="relative h-[240px] w-full bg-cover bg-center flex flex-col justify-between p-4"
@@ -41,7 +48,6 @@ function DestinationCard({ destinations }: DestinationCardProps){
         <span className="rounded-md bg-[#202322]/95 px-3 py-1 text-[11px] font-medium tracking-wider text-white uppercase">
             {destination.category}
         </span>
-        {/*<span className="rounded-md bg-orange-500/80 px-3 py-1 text-[10px] font-medium tracking-wider text-orange-100 uppercase"></span>*/}
         <span className="rounded-md bg-orange-500/80 px-3 py-1 text-[10px] font-medium tracking-wider text-orange-100 uppercase">
             {destination.region}
         </span>

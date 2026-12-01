@@ -5,7 +5,6 @@ import { basename, extname, join } from 'path';
 import { CreateDestinationDto } from './dto/create-destination.dto';
 import { UpdateDestinationDto } from './dto/update-destination.dto';
 
-
 @Injectable()
 export class DestinationsService {
 

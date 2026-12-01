@@ -34,7 +34,6 @@ function ActivitiesFilters({
             
             <button 
                 type="button"
-                //onClick={()=> console.log(destination)}
                 onClick={()=> setSearch("")}
                 className="shrink-0 rounded-3xl bg-[#b9d8b1] px-3 py-3 font-medium text-[#19251d]">
                     <X size={18} />
@@ -73,3 +72,4 @@ function ActivitiesFilters({
             );
 }
 export default ActivitiesFilters;
+

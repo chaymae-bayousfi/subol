@@ -104,6 +104,7 @@ function ExplorePage(){
         );
     });
     const displayedDestinations = filterDestinations.slice(0, 3);
+    const displayedActivitiess = activitiesImages.slice(0, 3);
     return (
     <>
         <ExploreHero />
@@ -121,7 +122,7 @@ function ExplorePage(){
         {displayedDestinations.length === 0 && (
             <p className= "text-center text-lg font-semibold"> No destination found. Try another name</p>
         )}
-        <ActivitiesCard activities={activitiesImages}/>
+        <ActivitiesCard activities={displayedActivitiess}/>
     </>
     );
 }

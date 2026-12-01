@@ -29,7 +29,6 @@ function ActivitiesCard({activities}:ActivityCardProps){
             {activity.category ?? "Activity"}
         </span>
 
-        {/*<span className="rounded-md bg-orange-500/80 px-3 py-1 text-[10px] font-medium tracking-wider text-orange-100 uppercase"></span>*/}
         <span className="rounded-md bg-orange-500/80 px-3 py-1 text-[10px] font-medium tracking-wider text-orange-100 uppercase">
         {activity.difficulty ?? "Not specified"}
         </span>
@@ -53,3 +52,4 @@ function ActivitiesCard({activities}:ActivityCardProps){
 
 }
 export default ActivitiesCard;
+
