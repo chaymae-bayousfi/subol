@@ -1,23 +1,20 @@
-import {PERMISSIONS} from "./permissions.constants";
+import { PERMISSIONS } from './rbac-permissions.constants';
 
-export const ROLES = {
-    ADMIN: 'ADMIN',
-    MODERATOR: 'MODERATOR',
-    USER: 'USER',
-} as const;
+export type RbacRole = 'ADMIN' | 'MODERATOR' | 'USER';
 
-export const role_permissions = {
+export const role_permissions: Record<RbacRole, readonly string[]> = {
     ADMIN: Object.values(PERMISSIONS),
     MODERATOR: [
         PERMISSIONS.USERS_VIEW,
+        PERMISSIONS.USER_BAN,
         PERMISSIONS.USERS_EDIT_REGULAR,
-        PERMISSIONS.PROFILE_EDIT,
         PERMISSIONS.DESTINATIONS_CREATE,
-        PERMISSIONS.DESTINATIONS_DELETE,
         PERMISSIONS.DESTINATIONS_EDIT,
+        PERMISSIONS.DESTINATIONS_DELETE,
         PERMISSIONS.ACTIVITIES_CREATE,
-        PERMISSIONS.ACTIVITIES_DELETE,
         PERMISSIONS.ACTIVITIES_EDIT,
+        PERMISSIONS.ACTIVITIES_DELETE,
         PERMISSIONS.ANALYTICS_VIEW,
     ],
+    USER: [],
 };

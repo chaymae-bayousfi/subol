@@ -1,0 +1,58 @@
+
+import { CanActivate, ExecutionContext, Injectable, ForbiddenException, UnauthorizedException} from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import { PrismaService } from '../../prisma/prisma.service';
+import type { AuthenticatedRequest } from '../../auth/authenticated-request.interface';
+import { RBAC_PERMISSIONS_KEY } from '../decorators/rbac-permissions.decorator';
+import {RbacRole, role_permissions } from '../dto/rbac-role-permissions';
+
+@Injectable()
+export class RbacPermissionsGuard implements CanActivate {
+    constructor(
+        private readonly reflector: Reflector,
+        private readonly prisma: PrismaService,
+    ) {}
+    async canActivate(context: ExecutionContext): Promise<boolean> {
+        const requiredPermissions = this.reflector.getAllAndOverride<string[]>(
+            RBAC_PERMISSIONS_KEY,
+            [context.getHandler(), context.getClass()],
+        );
+        if (!requiredPermissions || requiredPermissions.length === 0) {
+            return true;
+        }
+        const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
+        const userId = request.user?.id;
+        if (!userId) {
+            throw new UnauthorizedException('User not authenticated');
+        }
+        const user = await this.prisma.user.findUnique({
+            where: { id: userId },
+            select: {
+                isActive: true,
+                role: {
+                    select: {
+                        name: true,
+                    },
+                },
+            },
+        });
+        if (!user || !user.isActive) {
+            throw new UnauthorizedException('User not found or inactive');
+        }
+        const role = user.role.name;
+        if (!(role in role_permissions)) {
+            throw new ForbiddenException('Invalid role');
+        }
+        const rolePermissions = role_permissions[role as RbacRole];
+        if (!rolePermissions) {
+            throw new ForbiddenException('Invalid role');
+        }
+        const hasPermission = requiredPermissions.every(
+            permission => rolePermissions.includes(permission),
+        );
+        if (!hasPermission) {
+            throw new ForbiddenException('Insufficient permissions');
+        }
+        return true;
+    }
+}
