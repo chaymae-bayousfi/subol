@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException,ForbiddenException} from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
+import { Prisma } from "../generated/prisma/client";
 
 
 
@@ -9,45 +10,46 @@ export class ChatService{
 
     async find_create_Direct(me: string, otherId: string){
         if(me === otherId)
-            throw new BadRequestException('You can not chat with ursel');
+            throw new BadRequestException('You can not chat with ursel')
         const other = await this.prisma.user.findUnique({
             where: { id: otherId},
         })
         if(!other)
             throw new NotFoundException('User not found')
-        const directKey = [me,otherId].sort().join(':');
-        return this.prisma.conversation.upsert({
-            where: {
-                directKey,
-            },
-            update: {},
-            create: {
-                type: 'DIRECT',
-                directKey,
-                members: {
-                    create: [{userId: me},{userId: otherId}],
-                },
-            },
-            include: {
-                members: {
-                    include: {
-                        user: {
-                            select: {
-                                id: true,
-                                profile: {
-                                    select: {
-                                        userName: true,
-                                        firstName: true,
-                                        lastName: true,
-                                        avatarUrl: true,
-                                    },
-                                },
+        const directKey = [me,otherId].sort().join(':')
+        const include = {
+            members: {
+                include: {
+                    user: {
+                        select: {
+                            id: true,
+                            profile: {
+                                select: { userName: true, firstName: true, lastName: true, avatarUrl: true },
                             },
                         },
                     },
                 },
             },
-        });
+        };
+
+        try {
+            return await this.prisma.conversation.upsert({
+                where: { directKey },
+                update: {},
+                create: {
+                    type: 'DIRECT',
+                    directKey,
+                    members: { create: [{ userId: me }, { userId: otherId }] },
+                },
+                include,
+            });
+        } 
+        catch (error)
+        {
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')
+                return this.prisma.conversation.findUniqueOrThrow({ where: { directKey }, include });
+            throw error;
+        }
     }
 
     async get_convs(me: string) {
