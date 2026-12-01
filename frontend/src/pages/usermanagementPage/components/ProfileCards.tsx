@@ -5,18 +5,19 @@ import DeleteConfirm from "./deleteconfirm";
 import BanConfirm from "./banUser";
 import { MdOutlineManageAccounts } from "react-icons/md";
 import { AuthContext } from "../../../context/AuthContext";
+import EditProfileDialog from "./editingcard";
 
-interface profile{
+export interface Profile{
   id: string;
   firstName: string;
   lastName: string;
   userName: string;
-  avatarUrl: string;
+  avatarUrl: string | null;
 }
 
 export interface User {
   id: string;
-  profile: profile;
+  profile: Profile;
   email: string;
   role: {
     name: string;
@@ -38,6 +39,9 @@ export default function UserProfileCard({ user, onProfile, onEdit, onBan, onDele
   const auth = useContext(AuthContext);
   if (!auth) throw new Error("AuthContext is missing");
   const { accessToken } = auth;
+  const [profile, setProfile]=useState<Profile>(user.profile);
+
+  const [isEditOpen, setIsEditOpen] = useState(false);
   const [selectedUserDelete, setSelectedUserDelete] = useState<User | null>(null);
   const [selectedUserBan, setSelectedUserBan] = useState<User | null>(null);
   const admin = user.role.name === "ADMIN";
@@ -99,7 +103,7 @@ export default function UserProfileCard({ user, onProfile, onEdit, onBan, onDele
           <Eye size={15} />
           Profile
         </button>
-        <button onClick={() => onEdit?.(user)}
+        <button onClick={() => setIsEditOpen(true)}
           className={buttonStyle}>
           <LiaUserEditSolid size={17} />
           Edit
@@ -170,8 +174,30 @@ export default function UserProfileCard({ user, onProfile, onEdit, onBan, onDele
               }
             }}
           />
+        )}{isEditOpen &&(<EditProfileDialog
+            open={isEditOpen}
+            onClose={()=> setIsEditOpen(false)}
+            profile={profile}
+            onProfileUpdated={(updatedProfile) => {
+              setProfile((previous)=> ({
+                ...previous,
+                ...updatedProfile,
+              }));
+            }}
+                />
         )}
       </div>
     </div>
   );
 }
+{/* <EditProfileDialog
+                  open={isEditOpen}
+                  onClose={()=> setIsEditOpen(false)}
+                  profile={profile}
+                  onProfileUpdated={(updatedProfile) => {
+                    setProfile((previous)=> ({
+                      ...previous,
+                      ...updatedProfile,
+                    }));
+                  }}
+                  /> */}
