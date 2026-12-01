@@ -1,6 +1,7 @@
-import { UsersRound, MapPinned,  TentTree} from "lucide-react";
-import { useState, useEffect } from "react";
+import { UsersRound, MapPinned, TentTree } from "lucide-react";
+import { useState, useEffect, useContext } from "react";
 import { GiHiking } from "react-icons/gi";
+import { AuthContext } from "../../../../context/AuthContext";
 
 type DashboardStats = {
     TotalUsers: number;
@@ -10,6 +11,9 @@ type DashboardStats = {
 };
 
 export default function StatsCards() {
+    const auth = useContext(AuthContext);
+    if (!auth) throw new Error("AuthContext is missing");
+    const { accessToken, isInitializing } = auth;
     const [data , setData] = useState<DashboardStats>({
         TotalUsers: 0,
         Destinations: 0,
@@ -17,9 +21,17 @@ export default function StatsCards() {
         TotalTrips: 0,
     });
     useEffect(() => {
-        fetch("http://localhost:3000/admin/users/getstats")
-        .then(res => {
-            if (!res.ok) throw new Error("Failed to fetch stats");
+        if (isInitializing || !accessToken) return;
+        fetch("http://localhost:3000/admin/users/getstats", {
+            headers: {
+                Authorization: `Bearer ${accessToken}`,
+            },
+        })
+        .then(async res => {
+            if (!res.ok) {
+                const error = await res.json();
+                throw new Error(error.message || "Failed to fetch stats");
+            }
             return res.json();
         })
         .then(result => {
@@ -27,7 +39,7 @@ export default function StatsCards() {
             setData(result);
         })
         .catch(console.error);
-        }, []);
+        }, [accessToken, isInitializing]);
     const cards = [
         {
             title: "Total Users",

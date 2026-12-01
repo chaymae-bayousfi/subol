@@ -1,9 +1,10 @@
 import { Crown, Eye, Mail, CalendarDays, UserRound, Trash2 , Ban, CheckCircle} from "lucide-react";
 import { LiaUserEditSolid } from "react-icons/lia";
-import { useState } from "react";
+import { useState, useContext } from "react";
 import DeleteConfirm from "./deleteconfirm";
 import BanConfirm from "./banUser";
 import { MdOutlineManageAccounts } from "react-icons/md";
+import { AuthContext } from "../../../context/AuthContext";
 
 interface profile{
   id: string;
@@ -34,6 +35,9 @@ interface Props {
 }
 
 export default function UserProfileCard({ user, onProfile, onEdit, onBan, onDelete }: Props) {
+  const auth = useContext(AuthContext);
+  if (!auth) throw new Error("AuthContext is missing");
+  const { accessToken } = auth;
   const [selectedUserDelete, setSelectedUserDelete] = useState<User | null>(null);
   const [selectedUserBan, setSelectedUserBan] = useState<User | null>(null);
   const admin = user.role.name === "ADMIN";
@@ -117,10 +121,14 @@ export default function UserProfileCard({ user, onProfile, onEdit, onBan, onDele
             onCancel={() => setSelectedUserDelete(null)}
             onConfirm={async () => {
               try {
+                if (!accessToken) throw new Error("No access token available");
                 const response = await fetch(
                   `http://localhost:3000/admin/users/${selectedUserDelete.id}`,
                   {
                     method: "DELETE",
+                    headers: {
+                      Authorization: `Bearer ${accessToken}`,
+                    },
                   }
                 );
                 if (!response.ok) {
@@ -141,10 +149,14 @@ export default function UserProfileCard({ user, onProfile, onEdit, onBan, onDele
             onCancel={() => setSelectedUserBan(null)}
             onConfirm={async () => {
               try {
+                if (!accessToken) throw new Error("No access token available");
                 const response = await fetch(
                   `http://localhost:3000/admin/users/${selectedUserBan.id}`,
                   {
                     method: "PATCH",
+                    headers: {
+                      Authorization: `Bearer ${accessToken}`,
+                    },
                   }
                 );
                 if (!response.ok) {
@@ -154,7 +166,7 @@ export default function UserProfileCard({ user, onProfile, onEdit, onBan, onDele
                 onBan?.(selectedUserBan.id, !selectedUserBan.isActive);
                 setSelectedUserBan(null);
               } catch (error) {
-                console.error("Error deleting user:", error);
+                console.error("Error updating user status:", error);
               }
             }}
           />

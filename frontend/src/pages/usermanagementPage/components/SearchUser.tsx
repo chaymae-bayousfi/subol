@@ -1,20 +1,38 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import { Search, X } from "lucide-react";
+import { AuthContext } from "../../../context/AuthContext";
 import type { User } from "./ProfileCards";
 import UserProfileCard from "./ProfileCards";
 
 export default function SearchUser() {
+    const auth = useContext(AuthContext);
+    if (!auth) throw new Error("AuthContext is missing");
+    const { accessToken, isInitializing } = auth;
     const [search, setSearch] = useState("");
     const [users, setUsers] = useState<User[]>([]);
     useEffect(() => {
-        fetch("http://localhost:3000/admin/users/profilecontent")
-            .then(res => res.json())
-            .then(data => setUsers(data))
+        if (isInitializing || !accessToken) return;
+        fetch("http://localhost:3000/admin/users/profilecontent", {
+            headers: {
+                Authorization: `Bearer ${accessToken}`,
+            },
+        })
+            .then(async res => {
+                if (!res.ok) {
+                    const error = await res.json();
+                    throw new Error(error.message || "Failed to fetch users");
+                }
+                return res.json();
+            })
+            .then(data => {
+                if (!Array.isArray(data)) throw new Error("Invalid users response");
+                setUsers(data);
+            })
             .catch(console.error);
-    }, []);
+    }, [accessToken, isInitializing]);
     const filteredUsers = users.filter(user =>
-        `${user.profile.userName} ${user.profile.lastName} 
-        ${user.profile.firstName}  ${user.email.split("@")[0]}`
+        `${user.profile?.userName ?? ""} ${user.profile?.lastName ?? ""} 
+        ${user.profile?.firstName ?? ""}  ${user.email.split("@")[0]}`
             .toLowerCase()
             .includes(search.toLowerCase()) );
     return (

@@ -1,5 +1,6 @@
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer , CartesianGrid } from "recharts";
-import { useState, useEffect } from "react";
+import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
+import { useState, useEffect, useContext } from "react";
+import { AuthContext } from "../../../../context/AuthContext";
 
 type GrowthData = {
   day: string;
@@ -12,6 +13,10 @@ type AnalyticsData = {
 };
 
 export default function GrowthCharts() {
+  const auth = useContext(AuthContext);
+  if (!auth) throw new Error("AuthContext is missing");
+  const { accessToken, isInitializing } = auth;
+
   const [data, setData] = useState<AnalyticsData>({
     users: [],
     trips: [],
@@ -20,15 +25,29 @@ export default function GrowthCharts() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("http://localhost:3000/admin/analytics/growth?period=7")
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch analytics");
+    if (isInitializing) return;
+    if (!accessToken) {
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    fetch("http://localhost:3000/admin/analytics/growth?period=7", {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    })
+      .then(async (res) => {
+        if (!res.ok) {
+          const error = await res.json();
+          throw new Error(error.message || "Failed to fetch analytics");
+        }
         return res.json();
       })
       .then((result) => setData(result))
       .catch(console.error)
       .finally(() => setLoading(false));
-  }, []);
+  }, [accessToken, isInitializing]);
 
   const charts = [
     { title: "Trips Growth", data: data.trips, color: "#39DC8B" },
