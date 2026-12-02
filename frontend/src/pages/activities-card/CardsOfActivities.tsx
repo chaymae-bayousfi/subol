@@ -53,3 +53,4 @@ function ActivitiesCard({activities}:ActivityCardProps){
 
 }
 export default ActivitiesCard;
+

@@ -1,11 +1,9 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { Injectable, ForbiddenException, NotFoundException, BadRequestException} from '@nestjs/common';
-import { Description } from 'effect/http-api/OpenApi';
 import { unlink } from 'fs/promises';
 import { basename, extname, join } from 'path';
 import { CreateDestinationDto } from './dto/create-destination.dto';
 import { UpdateDestinationDto } from './dto/update-destination.dto';
-
 
 @Injectable()
 export class DestinationsService {
@@ -44,13 +42,8 @@ export class DestinationsService {
 		return destinations.map((destination) => {
 			return {
 				...destination,
-				activities: destination.activities.map((item) => ( {
-					id : item.activity.id,
-					name : item.activity.name,
-					description : item.activity.description,
-					imageUrl : item.activity.imageUrl,
-					difficulty : item.activity.difficulty,
-				})),
+				activities: destination.activities.map((item) => item.activity.name
+			),
 		};
 	});
 }
@@ -73,13 +66,9 @@ export class DestinationsService {
 		}
 		return {
 			...destination,
-			activities: destination.activities.map((item) => ( {
-					id : item.activity.id,
-					name : item.activity.name,
-					description : item.activity.description,
-					imageUrl : item.activity.imageUrl,
-					difficulty : item.activity.difficulty,
-				})),
+			activities: destination.activities.map(
+				(item) => item.activity.name
+			),
 		};
 	}
 	async createDestination(dto: CreateDestinationDto){
@@ -199,7 +188,7 @@ export class DestinationsService {
 		}
 		const filename = basename(storagePath);
 
-		return join(process.cwd(), 'uploads', 'public','destinations', filename);
+		return join(process.cwd(), 'uploads', 'destinations', filename);
 	}
 
 

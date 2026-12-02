@@ -73,3 +73,4 @@ function ActivitiesFilters({
             );
 }
 export default ActivitiesFilters;
+

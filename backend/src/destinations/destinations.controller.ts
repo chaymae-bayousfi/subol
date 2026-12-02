@@ -5,7 +5,7 @@ import {
 // import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { DestinationsService } from './destinations.service';
 import { createFileInterceptor } from '../files/file-upload.interceptor';
-//import {AdminGuard} from '../auth/guards/admin.guard';
+import {AdminGuard} from '../auth/guards/admin.guard';
 import { CreateDestinationDto } from './dto/create-destination.dto';
 import { UpdateDestinationDto } from './dto/update-destination.dto';
 
@@ -26,19 +26,19 @@ export class DestinationsController {
 	}
 
 	@Post()
-	//@UseGuards(AdminGuard)
+	@UseGuards(AdminGuard)
 	CreateDestination(@Body() dto: CreateDestinationDto){
 		return this.destinationService.createDestination(dto);
 	}
 
 	@Patch(':id')
-	//@UseGuards(AdminGuard)
+	@UseGuards(AdminGuard)
 	UpdateDestination(@Param('id') id:string , @Body() dto: UpdateDestinationDto){
 		return this.destinationService.updateDestination(id, dto);
 	}
 	
 	@Delete(':id')
-	//@UseGuards(AdminGuard)
+	@UseGuards(AdminGuard)
 	DeleteDestination(@Param('id') id: string){
 		return this.destinationService.deleteDestination(id);
 	}
@@ -46,7 +46,7 @@ export class DestinationsController {
 	 ///
 @Post('/:destinationId/main-image')
 @UseInterceptors(
-		createFileInterceptor('public/destinations',
+		createFileInterceptor('destinations',
 			['image/jpeg',
 			'image/png',
 			'image/webp',])
@@ -61,7 +61,7 @@ export class DestinationsController {
 	}
 	@Post('/:destinationId/images')
 	@UseInterceptors(
-		createFileInterceptor('public/destinations',
+		createFileInterceptor('destinations',
 			['image/jpeg',
 			'image/png',
 			'image/webp',])
@@ -83,7 +83,7 @@ export class DestinationsController {
 
 	@Patch(':destinationId/images/:imageId')
 	@UseInterceptors(
-		createFileInterceptor('public/destinations',
+		createFileInterceptor('destinations',
 			['image/jpeg',
 			'image/png',
 			'image/webp',]))
