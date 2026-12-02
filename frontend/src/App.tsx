@@ -26,6 +26,7 @@ import UserProfilePage from "./pages/profile/UserProfilePage";
 import SettingsPage from "./pages/settings/SettingsPage";
 import Destinationpage from "./pages/destination-card/DestinationPage";
 import ActivitiesPage from "./pages/activities-card/ActivitiesPage";
+import DestinationDetailsPage from "./pages/destinations-details/DestinationDestailsPae";
 //import DestinationDetailsPage from "./pages/destinations-details/DestinationDestailsPae";
 import FriendsPage from "./pages/friends/FriendsPage";
 import NotifPage from "./pages/notifications/notificationsPage";
@@ -47,7 +48,7 @@ function App() {
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/explore" element={<ExplorePage />} />
             <Route path="/destinations" element={<Destinationpage />} />
-            {/*<Route path="/destinations/:id" element={<DestinationDetailsPage />} />*/}
+            <Route path="/destinations/:id" element={<DestinationDetailsPage />} />
             <Route path="/activities" element={<ActivitiesPage />} />
             <Route path="/safety" element={<FirstAidsPage />} />
             <Route path="/trips/create" element= {<CreateTripPage />} />

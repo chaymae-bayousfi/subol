@@ -7,7 +7,7 @@ import {
 // import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { createFileInterceptor } from '../files/file-upload.interceptor';
 import { CreateActivityDto } from './dto/create-activity.dto';
-//import { AdminGuard } from '../auth/guards/admin.guard';
+import { AdminGuard } from '../auth/guards/admin.guard';
 import { UpdateActivityDto } from './dto/update-activity.dto';
 
 
@@ -29,25 +29,25 @@ export class ActivityController {
 	}
 
 	@Post()
-	//@UseGuards(AdminGuard)
+	@UseGuards(AdminGuard)
 	CreateActivity(@Body() dto: CreateActivityDto){
 		return this.activityService.createActivity(dto);
 	}
 
 	@Patch(':id')
-	//@UseGuards(AdminGuard)
+	@UseGuards(AdminGuard)
 	UpdateActivity(@Param('id') id: string, @Body() dto: UpdateActivityDto){
 		return this.activityService.updateActivity(id, dto);
 	}
 	@Delete(':id')
-	//@UseGuards(AdminGuard)
+	@UseGuards(AdminGuard)
 	DeleteActivity(@Param('id') id: string){
 		return this.activityService.deleteActivity(id);
 	}
 ///
 	@Post('/:activityId/image')
 	@UseInterceptors(
-		createFileInterceptor('public/activities',
+		createFileInterceptor('activities',
 			['image/jpeg',
 			'image/png',
 			'image/webp',])

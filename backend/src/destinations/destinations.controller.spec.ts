@@ -1,18 +1,56 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { DestinationsController } from './destinations.controller';
+import { IsString,
+  IsOptional,
+  IsEnum,
+  IsNumber,
+  IsArray,
+ } from "class-validator";
+import {TripDifficulty} from '../../generated/prisma/client';
+export class UpdateDestinationDto {
+ @IsString()
+ @IsOptional()
+ name?: string;
 
-describe('DestinationsController', () => {
-  let controller: DestinationsController;
+ @IsString()
+ @IsOptional()
+ description?: string;
+@IsEnum(TripDifficulty)
+ @IsOptional()
+difficulty?: TripDifficulty;
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      controllers: [DestinationsController],
-    }).compile();
+@IsString()
+ @IsOptional()
+region?: string;
+ 
+ @IsString()
+ @IsOptional()
+category?: string;
 
-    controller = module.get<DestinationsController>(DestinationsController);
-  });
+@IsString()
+ @IsOptional()
+ location?: string;
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
-});
+ @IsNumber()
+ @IsOptional()
+ latitude?: number;
+
+ @IsNumber()
+ @IsOptional()
+ longitude?: number;
+
+ @IsOptional()
+ @IsString()
+ season?: string;
+
+ @IsOptional()
+ @IsString()
+ duration?: string;
+
+ @IsOptional()
+ @IsString()
+ mainImageUrl?: string;
+
+ @IsArray()
+ @IsOptional()
+ @IsString({ each: true })
+ activities?: string[];
+}
