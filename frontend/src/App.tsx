@@ -42,7 +42,7 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
 
 
-        <Route element={<ProtectedRoute />}>
+        <Route element={<ProtectedRoute allowedRoles={["USER"]} />}>
           <Route element={<DashboardLayout />} >
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/explore" element={<ExplorePage />} />
@@ -62,18 +62,20 @@ function App() {
             <Route path="/notifications" element={<NotifPage />} />
 
 
-              <Route path="/trips/:id" element={<TripDetailsLayout />} >
-                <Route index element={<OverviewTrip />} />
-                <Route path="itinerary" element={<ItineraryTrip />} />
-                <Route path="participants" element={<ParticipantsTrips />} />
-                <Route path="posts" element={<PostsTrip />} />
-                <Route path="edit" element={<EditTripPage />} />
+            <Route path="/trips/:id" element={<TripDetailsLayout />} >
+              <Route index element={<OverviewTrip />} />
+              <Route path="itinerary" element={<ItineraryTrip />} />
+              <Route path="participants" element={<ParticipantsTrips />} />
+              <Route path="posts" element={<PostsTrip />} />
+              <Route path="edit" element={<EditTripPage />} />
                 {/* <Route path="CheckList" element={<Checklist />} /> */}
                 {/* <Route path="chat" element={<GroupChat /> */}
-              </Route>
+            </Route>
 
           </Route>
+        </Route>
 
+        <Route element={<ProtectedRoute allowedRoles={["ADMIN", "MODERATOR"]} />}>
           <Route element={<AdminDashboard />} >
             <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
             <Route path="/admin/User-Management" element={<UsermanagentPage />} />
@@ -89,15 +91,17 @@ function App() {
             <Route path="/admin/feed" element={<FeedPage />} />
             <Route path="/admin/friends" element={<FriendsPage />} />
             <Route path="/admin/notifications" element={<NotifPage />} />
+
             <Route path="/admin/trips/:id" element={<TripDetailsLayout />} >
               <Route index element={<OverviewTrip />} />
               <Route path="itinerary" element={<ItineraryTrip />} />
               {/* <Route path="participants" element={<ParticipantsTrip />} /> */}
               <Route path="posts" element={<PostsTrip />} />
               {/* <Route path="CheckList" element={<Checklist />} /> */}
+            </Route>
           </Route>
-          </Route>
-          </Route>
+        </Route>
+        
       </Routes>
     </BrowserRouter>
   );

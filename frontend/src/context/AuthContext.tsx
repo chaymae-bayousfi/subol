@@ -206,7 +206,7 @@ type AuthContextType = {
     accessToken: string | null;
     user: User | null;
     isInitializing: boolean;
-    login: (token: string) =>  Promise<void>;
+    login: (token: string) => Promise<User> ;
     logout: () => Promise<void>;
 }
 
@@ -285,7 +285,7 @@ export function AuthProvider({children} : {children: ReactNode}){
         };
     }, []);
 
-    async function fetchUser(token: string){
+    async function fetchUser(token: string): Promise<User> {
         const response = await fetch("http://localhost:3000/auth/me", {
             method: "GET",
             headers: {
@@ -298,10 +298,13 @@ export function AuthProvider({children} : {children: ReactNode}){
         const data: User = await response.json();
 
         setUser(data);
+
+        return data;
     }
-    async function login(token: string){
-        await fetchUser(token);
+    async function login(token: string): Promise<User> {
+        const currentUser = await fetchUser(token);
         setAccessToken(token);
+        return currentUser;
     }
 
     async function logout(){

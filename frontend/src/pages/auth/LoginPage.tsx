@@ -34,7 +34,7 @@ export default function LoginPage(){
 
     const [authError, setAuthError] = useState("");
     const [isLoading, setIsLoading] = useState(false);
-    const {login, user} = useAuth();
+    const {login} = useAuth();
 
     function updateField(field: keyof LoginForm, value: string){
         setForm((previous)=>({
@@ -101,15 +101,17 @@ export default function LoginPage(){
                 setAuthError("Invalid authentication response.");
                 return;
             }
-            await login(accessToken);
+            const currentUser = await login(accessToken);
+            const role = currentUser.role.name;
 
-            if(user?.role.name === "USER"){
+            if(role === "USER"){
                 navigate("/dashboard", {replace: true});
-            } else if (user?.role.name === "ADMIN" || user?.role.name === "MODERATOR"){
+            } else if (role === "ADMIN" || role === "MODERATOR"){
                 navigate("/admin/dashboard", {replace: true});
             } else {
                 setAuthError("Unknown user role. Please contact support.");
             }
+            
             ///handel
             console.log(rememberMe);
 
