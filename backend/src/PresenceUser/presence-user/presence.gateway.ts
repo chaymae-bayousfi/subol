@@ -1,13 +1,12 @@
-import { SubscribeMessage, WebSocketGateway, WebSocketServer,OnGatewayConnection,OnGatewayDisconnect, ConnectedSocket, MessageBody } from '@nestjs/websockets';
+import { WebSocketGateway, WebSocketServer,OnGatewayConnection,OnGatewayDisconnect } from '@nestjs/websockets';
 import { Server,Socket} from 'socket.io';
-import { JwtService } from '@nestjs/jwt';
 import { PresenceUserService } from './presence-user.service';
 import { FriendsService } from '../../friends/friends.service';
 
 
 @WebSocketGateway()
 export class PresenceGateway implements OnGatewayConnection,OnGatewayDisconnect {
-  constructor(private readonly presenceService: PresenceUserService,private readonly jwt: JwtService,private readonly friendsService: FriendsService){}
+  constructor(private readonly presenceService: PresenceUserService,private readonly friendsService: FriendsService){}
     
   @WebSocketServer()
   server:Server
@@ -15,35 +14,29 @@ export class PresenceGateway implements OnGatewayConnection,OnGatewayDisconnect 
 
   async handleConnection(client:Socket)
     {
-      const token = client.handshake.auth?.token
-      if(!token)
-      {
-        client.disconnect()
-        return;
-      }
+      const userId: string = client.data.userId
   
       try
       {
-          const payload = await this.jwt.verifyAsync<{sub: string}>(token)
-          client.data.userId = payload.sub
           console.log(`connected ${client.id}`)
-          await client.join(`user:${client.data.userId}`)
+          await client.join(`user:${userId}`)
           
 
 
-          const becameOnline = this.presenceService.addSocket(client.data.userId, client.id);
+          const becameOnline = this.presenceService.addSocket(userId, client.id);
 
           if (becameOnline) {
-              const friendIds = await this.friendsService.getAcceptedFriendIds(client.data.userId);
+              const friendIds = await this.friendsService.getAcceptedFriendIds(userId);
 
               for (const friendId of friendIds) {
-                  this.server.to(`user:${friendId}`).emit("friend:online", {userId:client.data.userId});
+                  this.server.to(`user:${friendId}`).emit("friend:online", {userId:userId});
               }
           }
 
       }
-      catch
+      catch(error)
       {
+        console.error('Error: handling connection', error)
         client.disconnect()
       }
     }
