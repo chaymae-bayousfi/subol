@@ -33,12 +33,13 @@ export interface User {
 interface Props {
   user: User;
   onProfile?: (user: User) => void;
+  onRolechange?: (id: string, newRole: string) => void;
   onEdit?: (user: User) => void;
   onBan?: (id: string, isActive: boolean) => void;
   onDelete?: (id: string) => void;
 }
 
-export default function UserProfileCard({ user, onProfile, onEdit, onBan, onDelete }: Props) {
+export default function UserProfileCard({ user, onProfile, onRolechange, onEdit, onBan, onDelete }: Props) {
   const auth = useContext(AuthContext);
   if (!auth) throw new Error("AuthContext is missing");
   const { accessToken } = auth;
@@ -80,13 +81,19 @@ export default function UserProfileCard({ user, onProfile, onEdit, onBan, onDele
           </p>
         </div>
       </div>
-      <div className="relative justify-center mt-5 flex flex-nowrap items-center gap-2">
-        <span className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+      <div className="relative px-9 mt-5 flex flex-nowrap items-center gap-2">
+        <div className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${
             admin ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
               : "border-blue-500/20 bg-blue-500/10 text-blue-400"}`}>
           {admin || moderator ? <Crown size={14} /> : <UserRound size={14} />}
-          {roleLabel}
-        </span>
+          <select value={roleLabel} disabled={admin} onChange={(e) => {
+            const newRole = e.target.value;
+            onRolechange?.(user.id, newRole);}}
+            className="cursor-pointer bg-transparent outline-none disabled:cursor-not-allowed">
+            <option value="MODERATOR" className="bg-[#17202e] text-white">MODERATOR</option>
+            <option value="USER" className="bg-[#17202e] text-white">USER</option>
+          </select>
+        </div>
         <span className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold ${
             status === "Banned" ? "border-red-500/20 bg-red-500/10 text-red-400"
               : "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"}`}>

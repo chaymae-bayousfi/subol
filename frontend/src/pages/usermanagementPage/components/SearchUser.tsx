@@ -35,6 +35,19 @@ export default function SearchUser() {
         ${user.profile?.firstName ?? ""}  ${user.email.split("@")[0]}`
             .toLowerCase()
             .includes(search.toLowerCase()) );
+    const handleRoleChange = async (id: string, newRole: string) => {
+        const res = await fetch(`http://localhost:3000/admin/rbac/users/${id}`, {
+        method: "PATCH",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${accessToken}`
+        },
+        body: JSON.stringify({ role: newRole })});
+        if (!res.ok) throw new Error("Failed");
+        setUsers((prev) =>
+        prev.map((u) =>
+            u.id === id ? { ...u, role: { ...u.role, name: newRole } } : u));
+    }
     return (
         <section className="mt-7 space-y-4 overflow-hidden">
             <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
@@ -63,6 +76,7 @@ export default function SearchUser() {
                             key={user.id}
                             user={user}
                             onProfile={user => console.log("View", user)}
+                            onRolechange={handleRoleChange}
                             onEdit={(updatedUser) => { setUsers((prevUsers) => prevUsers.map((u) => (u.id === updatedUser.id ? updatedUser : u)));
                             }}
                             onBan={(id, isActive) => { setUsers(prev => prev.map(u => u.id === id ? { ...u, isActive } : u) );

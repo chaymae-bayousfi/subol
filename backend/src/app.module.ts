@@ -80,7 +80,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     NotificationsModule,
     DashboardModule,
   ],
-  controllers: [AppController, RbacController],
+  controllers: [AppController],
   providers: [AppService],
 })
 export class AppModule {}

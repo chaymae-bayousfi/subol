@@ -71,7 +71,14 @@ async function main() {
       description: 'Subol administrator',
     },
   });
-
+  const moderatorRole = await prisma.role.upsert({
+    where: { name: 'MODERATOR' },
+    update: {},
+    create: {
+      name: 'MODERATOR',
+      description: 'Subol moderator',
+    },
+  });
   // ==========================================
   // 2. USERS AND PROFILES
   // ==========================================
