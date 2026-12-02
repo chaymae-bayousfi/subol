@@ -1,7 +1,6 @@
-import { SubscribeMessage, WebSocketGateway, WebSocketServer,OnGatewayConnection,OnGatewayDisconnect, ConnectedSocket, MessageBody } from '@nestjs/websockets';
+import { SubscribeMessage, WebSocketGateway, WebSocketServer, ConnectedSocket, MessageBody } from '@nestjs/websockets';
 import { Server,Socket} from 'socket.io';
 import { ChatService } from './chat.service';
-import { JwtService } from '@nestjs/jwt';
 
 
 
@@ -12,10 +11,7 @@ interface PayloadMsg{
   content:string
 }
 
-@WebSocketGateway({cors: {
-    origin: 'http://localhost:2000',
-    methods: ['GET', 'POST'],
-  },})
+@WebSocketGateway()
 
 export class ChatGateway{
 
