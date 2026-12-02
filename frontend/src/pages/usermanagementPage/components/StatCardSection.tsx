@@ -1,8 +1,9 @@
-import { UsersRound} from "lucide-react";
+import { UsersRound } from "lucide-react";
 import { AiOutlineUserAdd } from "react-icons/ai";
 import { FaRegCheckCircle } from "react-icons/fa";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import { RiAdminLine } from "react-icons/ri";
+import { AuthContext } from "../../../context/AuthContext";
 
 type DashboardStats = {
     TotalUsers: number;
@@ -11,26 +12,40 @@ type DashboardStats = {
     ActiveUsers: number;
 };
 
-export default function StatCards(){
-    const [data , setData] = useState<DashboardStats>({
-            TotalUsers: 0,
-            NewUsers: 0,
-            TotalAdminUsers: 0,
-            ActiveUsers: 0,
-        });
-        useEffect(() => {
-            fetch("http://localhost:3000/admin/users/usermanagementstats")
-            .then(res => {
-                if (!res.ok) throw new Error("Failed to fetch stats");
-                return res.json();
-            })
-            .then(result => {
+export default function StatCards() {
+    const auth = useContext(AuthContext);
+    if (!auth) {
+        throw new Error("AuthContext is missing");
+    }
+    const { accessToken, isInitializing } = auth;
+    const [data, setData] = useState<DashboardStats>({
+        TotalUsers: 0,
+        NewUsers: 0,
+        TotalAdminUsers: 0,
+        ActiveUsers: 0,
+    });
+    useEffect(() => {
+        if (isInitializing || !accessToken) return;
+        async function fetchStats() {
+            try {
+                const response = await fetch(
+                    "http://localhost:3000/admin/users/usermanagementstats",
+                    { headers: {  Authorization: `Bearer ${accessToken}`}
+                });
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.message || "Failed to fetch stats");
+                }
+                const result: DashboardStats = await response.json();
                 console.log("Analytics data:", result);
                 setData(result);
-            })
-            .catch(console.error);
-            }, []);
-        const cards = [
+            } catch (error) {
+                console.error("Stats fetching error:", error);
+            }
+        }
+        void fetchStats();
+    }, [accessToken, isInitializing]);
+    const cards = [
         {
             title: "Total Users",
             value: data.TotalUsers,
@@ -60,20 +75,14 @@ export default function StatCards(){
             iconBg: "bg-[#3A211D]/40",
         },
     ];
-
     return (
-        <section className=" grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 ">
-            {cards.map((card)=>{
-                const Icon = card.icon;
-
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {cards.map((card) => {const Icon = card.icon;
                 return (
-                    <div key={card.title}
-                        className="flex items-center gap-4 rounded-xl overflow-hidden border border-white/5 bg-gradient-to-br from-[#092B24]/20 to-[#092B24]/60
-                         p-5 transition-all duration-300 ease-out hover:-translate-y-1  hover:border-emerald-900">
+                    <div key={card.title} className="flex items-center gap-4 rounded-xl overflow-hidden border border-white/5 bg-gradient-to-br from-[#092B24]/20 to-[#092B24]/60 p-5 transition-all duration-300 ease-out hover:-translate-y-1 hover:border-emerald-900">
                         <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg ${card.iconBg}`}>
-                            <Icon size={23} className={card.iconColor}/>
+                            <Icon size={23} className={card.iconColor} />
                         </div>
-
                         <div>
                             <p className="font-serif text-3xl text-white">
                                 {card.value}
@@ -88,5 +97,4 @@ export default function StatCards(){
             })}
         </section>
     );
-
 }
