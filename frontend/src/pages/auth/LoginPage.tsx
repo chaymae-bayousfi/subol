@@ -34,7 +34,7 @@ export default function LoginPage(){
 
     const [authError, setAuthError] = useState("");
     const [isLoading, setIsLoading] = useState(false);
-    const {login} = useAuth();
+    const {login, user} = useAuth();
 
     function updateField(field: keyof LoginForm, value: string){
         setForm((previous)=>({
@@ -102,8 +102,14 @@ export default function LoginPage(){
                 return;
             }
             await login(accessToken);
-            navigate("/dashboard", {replace: true});
 
+            if(user?.role.name === "USER"){
+                navigate("/dashboard", {replace: true});
+            } else if (user?.role.name === "ADMIN" || user?.role.name === "MODERATOR"){
+                navigate("/admin/dashboard", {replace: true});
+            } else {
+                setAuthError("Unknown user role. Please contact support.");
+            }
             ///handel
             console.log(rememberMe);
 

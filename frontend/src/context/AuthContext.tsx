@@ -300,8 +300,8 @@ export function AuthProvider({children} : {children: ReactNode}){
         setUser(data);
     }
     async function login(token: string){
-        setAccessToken(token);
         await fetchUser(token);
+        setAccessToken(token);
     }
 
     async function logout(){
