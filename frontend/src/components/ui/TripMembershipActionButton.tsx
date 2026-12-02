@@ -9,6 +9,7 @@ interface TripMembershipActionProps {
 	isFull: boolean;
 	onJoin?: (tripId: string) => void;
 	isJoining: boolean;
+	isCompleted : boolean;
 }
 
 function TripMembershipActionButton({
@@ -19,6 +20,7 @@ function TripMembershipActionButton({
 	isFull,
 	onJoin,
 	isJoining,
+	isCompleted,
 }: TripMembershipActionProps) {
 		const buttonClass =
 		  "flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#accfb6]/60 px-3 py-3 text-sm font-semibold text-[#fffff] transition hover:bg-[#accfb6]/10"
@@ -78,16 +80,20 @@ function TripMembershipActionButton({
 		}
 
 		return (
-		  <button
-			type="button"
-			onClick={() => onJoin?.(tripId)}
-			disabled={!onJoin || isJoining}
-			className={`${buttonClass} bg-[#accfb6] text-[#111413] hover:bg-[#bddbc5] disabled:cursor-not-allowed disabled:opacity-40`}
-		  >
-			<UserPlus size={17} />
-			Join Trip
+			<button
+				type="button"
+				onClick={() => onJoin?.(tripId)}
+				disabled={!onJoin || isJoining || isCompleted}
+				className={`${buttonClass} ${
+				isCompleted
+					? "cursor-not-allowed border-[#323534] bg-[#282b29] text-[#8c928c] opacity-100"
+					: "bg-[#accfb6] text-[#111413] hover:bg-[#bddbc5] disabled:cursor-not-allowed disabled:opacity-40"
+				}`}
+			>
+				<UserPlus size={17} />
+				Join Trip
 			</button>
-		);
-}
+			);
+		}
 
 export default TripMembershipActionButton;

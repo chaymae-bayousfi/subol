@@ -210,12 +210,71 @@ export class PostsService {
 			},
 			orderBy : {createdAt : 'desc'},
 		});
+		const authorIds = [
+			...new Set(posts.map((post) => post.authorId)),
+		].filter((id) => id !== requesterId);
 
-		return posts.map(({likes, ...post}) => ({
+
+		const friendships = authorIds.length
+			? await this.prisma.friendship.findMany({
+				where: {
+				OR: [
+						{
+							senderId: requesterId,
+							receiverId: { in: authorIds },
+						},
+						{
+							senderId: { in: authorIds },
+							receiverId: requesterId,
+						},
+					],
+				},
+				select: {
+					senderId: true,
+					receiverId: true,
+					status: true,
+				},
+			})
+			: [];
+
+
+		const friendshipMap = new Map();
+
+		for (const friendship of friendships)
+		{
+			const authorId = friendship.senderId === requesterId ? friendship.receiverId : friendship.senderId;
+
+			friendshipMap.set(authorId, {
+				status: friendship.status,
+				direction:
+					friendship.senderId === requesterId
+					? "SENT"
+					: "RECEIVED",
+			});
+		}
+
+
+		return posts.map(({ likes, ...post }) => ({
 			...post,
-			likedByMe : likes.length > 0,
+
+			author: {
+			...post.author,
+			friendship:
+				post.authorId === requesterId
+				? {
+					status: "SELF",
+					direction: "NONE",
+					}
+				: friendshipMap.get(post.authorId) ?? {
+					status: "NONE",
+					direction: "NONE",
+					},
+			},
+
+			likedByMe: likes.length > 0,
 		}));
 	}
+
 
 	async getPostsOfUser(userId: string, requesterId : string)
 	{
@@ -670,46 +729,6 @@ export class PostsService {
 		});
 	}
 
-
-	// private async getFriendshipInfo(currentUserId: string,otherUserId: string)
-	// {
-
-	// 	if (currentUserId === otherUserId) {
-	// 		return {
-	// 		status: "SELF",
-	// 		direction: "NONE",
-	// 		};
-	// 	}
-
-
-	// 	const friendship = await this.prisma.friendship.findFirst({
-	// 		where: {
-	// 		OR: [
-	// 			{
-	// 			senderId: currentUserId,
-	// 			receiverId: otherUserId,
-	// 			},
-	// 			{
-	// 			senderId: otherUserId,
-	// 			receiverId: currentUserId,
-	// 			},
-	// 		],
-	// 		},
-	// 		select: {
-	// 		status: true,
-	// 		senderId: true,
-	// 		},
-	// 	});
-
-	// 	return {
-	// 		status: friendship?.status ?? "NONE",
-	// 		direction: !friendship
-	// 		? "NONE"
-	// 		: friendship.senderId === currentUserId
-	// 			? "SENT"
-	// 			: "RECEIVED",
-	// 		};
-	// }
 
 	async getFeedPosts(requesterId: string)
 	{

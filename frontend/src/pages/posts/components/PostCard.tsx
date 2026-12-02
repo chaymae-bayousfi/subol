@@ -18,7 +18,6 @@ const API_URL = "http://localhost:3000";
 interface PostCardProps{
 	post: Post;
 	accessToken : string;
-	userId : string;
 	onPostUpdated : () => void | Promise<void>;
 	tripCreatorId? : string;
 	showFriendButton?: boolean;
@@ -30,7 +29,6 @@ interface PostCardProps{
 export default function PostCard({
 	post,
 	accessToken,
-	userId,
 	onPostUpdated,
 	tripCreatorId,
 	showFriendButton = false,
@@ -53,11 +51,13 @@ export default function PostCard({
 	const [isSendingRequest, setIsSendingRequest] = useState(false);
 	const [friendRequestError, setFriendRequestError] = useState<string | null>(null);
 
-	const isAuthor = userId === post.authorId;
-	const isTripCreator =  tripCreatorId !== undefined && userId === tripCreatorId;
+	const { user } = useAuth();
+
+	const isAuthor = user?.id === post.authorId;
+	const isTripCreator = tripCreatorId !== undefined && user?.id === tripCreatorId;
 	const canDelete = isAuthor || isTripCreator;
 
-	const {user} = useAuth();
+
 
 	const [friendshipStatus, setFriendshipStatus] = useState(post.author.friendship?.status ?? "NONE");
 
@@ -362,7 +362,7 @@ export default function PostCard({
 					onCommentAdded={() => {
 						setCommentsCount((previous) => previous + 1);
 					}}
-					currentUserId={userId}
+					currentUserId={user?.id ?? ""}
 					onCommentRemoved={() => {
 						setCommentsCount((previous) => Math.max(0, previous - 1));
 					}}

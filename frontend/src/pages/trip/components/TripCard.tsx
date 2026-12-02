@@ -14,11 +14,12 @@ interface TripCardProps {
 	onJoin?: (tripId: string) => void;
 	membershipStatus: Record<string, "PENDING" | "ACCEPTED">;
 	isJoining: boolean;
+	isCompleted? : boolean;
 }
 
 
 
-function TripCard({ userId, trip, onJoin, membershipStatus, isJoining} : TripCardProps) {
+function TripCard({ userId, trip, onJoin, membershipStatus, isJoining, isCompleted = false} : TripCardProps) {
 
 
 
@@ -98,6 +99,7 @@ function TripCard({ userId, trip, onJoin, membershipStatus, isJoining} : TripCar
 			onJoin={onJoin}
 			isPending={isPending}
 			isJoining={isJoining}
+			isCompleted={isCompleted}
 		/>
 
 		</div>

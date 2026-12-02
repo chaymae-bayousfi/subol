@@ -49,7 +49,7 @@ export default function UserProfilePage(){
 
 		if(action !== "add" && !friendshipId){
 			setError("Friendship ID is missing.");
-    		return;
+			return;
 		}
 
 		let endpoint = "";
@@ -83,10 +83,10 @@ export default function UserProfilePage(){
 				},
 				...(body ? {body} : {}),
 			});
-			
-			
+
+
 			const data = await response.json();
-			
+
 			if(!response.ok)
 				throw new Error(data.message || "Friend action failed.");
 			setProfileRefresh((previous) => previous + 1);
@@ -337,7 +337,7 @@ export default function UserProfilePage(){
 			<section className="px-4 py-8 md:px-8">
 					<div className="flex items-center justify-between">
 						<ProfilePosts
-							contex={{ type: "otherUser" }}
+							contex={{type: "otherUser"}}
 							accessToken={accessToken}
 							userId={userId}
 							profile={profile}
