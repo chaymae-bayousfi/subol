@@ -1,18 +1,17 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-
-
 import type { Profile } from "./ProfileCards";
 import { Camera, Check, UserRound, X } from "lucide-react";
 import { useAuth } from "@/context/useAuth";
 import axios from "axios";
 type EditProfileDialogProps = {
+    id: string,
     open: boolean,
     onClose: () => void,
     profile: Profile,
     onProfileUpdated: (updatedProfile: Profile) => void;
 };
 
-export default function EditProfileDialog({open, onClose, profile, onProfileUpdated}: EditProfileDialogProps){
+export default function EditProfileDialog({id, open, onClose, profile, onProfileUpdated}: EditProfileDialogProps){
 
     const {accessToken} = useAuth();
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -20,6 +19,8 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
         firstName: "",
         lastName: "",
         userName: "",
+        bio: "",
+        location: "",
     });
     const [avatarFile, setAvatarFile]= useState<File | null>(null);
     const [removeAvatar, setRemoveAvatar] = useState(false);
@@ -55,6 +56,8 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
             firstName: profile.firstName,
             lastName: profile.lastName,
             userName: profile.userName,
+            bio: profile.bio ?? "",
+            location: profile.location ?? "",
         });
 
         setAvatarFile(null);
@@ -102,7 +105,7 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
             if(!accessToken)
                 return;
 
-            const response = await fetch("http://localhost:3000/profile/me",
+            const response = await fetch(`http://localhost:3000/admin/updateUser/${id}`,
             {
                 method: "PATCH",
                 headers: {
@@ -126,7 +129,7 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
                 formData.append("file", avatarFile);
 
                 const response = await axios.post(
-                    "http://localhost:3000/profile/me/avatar",
+                    `http://localhost:3000/admin/updateUser/avatar/${id}`,
                     formData,
                     {
                         headers: {
@@ -149,7 +152,7 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
                 updatedProfile.avatarUrl = avatarResult.updateAvatar.avatarUrl;
             }
             else if(removeAvatar && profile.avatarUrl) {
-                const deleteResponse = await fetch("http://localhost:3000/profile/me/avatar",
+                const deleteResponse = await fetch(`http://localhost:3000/admin/updateUser/avatar/${id}`,
                         {
                             method: "DELETE",
                             headers: {
@@ -296,6 +299,36 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
                                 value={form.userName}
                                 onChange={(e)=> setForm({...form, userName: e.target.value})}
                                 className="w-full rounded-xl border border-white/10 bg-[#0D1210] p-3 text-white outline-none focus:border-[#A8CBB4]"
+                            />
+                        </div>
+                         <div className="sm:col-span-2">
+                            <label htmlFor="edit-location" className="mb-2 block text-sm text-white/70">
+                                Location
+                            </label>
+                            <input
+                                id="edit-location"
+                                value={form.location}
+                                onChange={(e)=> setForm({...form, location: e.target.value})}
+                                className="w-full rounded-xl border border-white/10 bg-[#0D1210] p-3 text-white outline-none focus:border-[#A8CBB4]"
+                            />
+                        </div>
+                        <div className="sm:col-span-2">
+                            <div className="mb-2 flex items-center justify-between">
+                                <label htmlFor="edit-bio" className="mb-2 block text-sm text-white/70">
+                                    Bio
+                                </label>
+
+                                <span className="text-sm text-white/40">
+                                    {form.bio.length}/200 characters
+                                </span>
+                            </div>
+                            <textarea
+                                id="edit-bio"
+                                value={form.bio}
+                                onChange={(e)=> setForm({...form, bio: e.target.value})}
+                                maxLength={200}
+                                rows={4}
+                                className="w-full resize-none rounded-xl border border-white/10 bg-[#0D1210] p-3 text-white outline-none focus:border-[#A8CBB4]"
                             />
                         </div>
                     </div>

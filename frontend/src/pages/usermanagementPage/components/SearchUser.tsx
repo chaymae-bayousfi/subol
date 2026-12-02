@@ -63,7 +63,8 @@ export default function SearchUser() {
                             key={user.id}
                             user={user}
                             onProfile={user => console.log("View", user)}
-                            onEdit={user => console.log("Edit", user)}
+                            onEdit={(updatedUser) => { setUsers((prevUsers) => prevUsers.map((u) => (u.id === updatedUser.id ? updatedUser : u)));
+                            }}
                             onBan={(id, isActive) => { setUsers(prev => prev.map(u => u.id === id ? { ...u, isActive } : u) );
                             }}
                             onDelete={(id) => {

@@ -56,6 +56,8 @@ export class UsersService {
                         firstName: true,
                         lastName: true,
                         userName: true,
+                        bio: true,
+                        location: true,
                         avatarUrl: true,
                     }
                 },

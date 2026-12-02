@@ -12,6 +12,8 @@ export interface Profile{
   firstName: string;
   lastName: string;
   userName: string;
+  bio: string;
+  location:string;
   avatarUrl: string | null;
 }
 
@@ -175,29 +177,19 @@ export default function UserProfileCard({ user, onProfile, onEdit, onBan, onDele
             }}
           />
         )}{isEditOpen &&(<EditProfileDialog
+            id= {user.id}
             open={isEditOpen}
             onClose={()=> setIsEditOpen(false)}
             profile={profile}
             onProfileUpdated={(updatedProfile) => {
-              setProfile((previous)=> ({
-                ...previous,
-                ...updatedProfile,
-              }));
+            setProfile((previous) => {
+              const next = { ...previous, ...updatedProfile };
+              onEdit?.({ ...user, profile: next });
+              return next;});
             }}
-                />
+          />
         )}
       </div>
     </div>
   );
 }
-{/* <EditProfileDialog
-                  open={isEditOpen}
-                  onClose={()=> setIsEditOpen(false)}
-                  profile={profile}
-                  onProfileUpdated={(updatedProfile) => {
-                    setProfile((previous)=> ({
-                      ...previous,
-                      ...updatedProfile,
-                    }));
-                  }}
-                  /> */}
