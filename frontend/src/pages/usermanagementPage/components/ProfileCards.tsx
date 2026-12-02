@@ -6,6 +6,7 @@ import BanConfirm from "./banUser";
 import { MdOutlineManageAccounts } from "react-icons/md";
 import { AuthContext } from "../../../context/AuthContext";
 import EditProfileDialog from "./editingcard";
+import { Link } from "react-router-dom";
 
 export interface Profile{
   id: string;
@@ -100,11 +101,11 @@ export default function UserProfileCard({ user, onProfile, onEdit, onBan, onDele
         </span>
       </div>
       <div className="relative mt-5 flex gap-2">
-        <button onClick={() => onProfile?.(user)}
+        <Link to={`/users/${user.id}`} onClick={() => onProfile?.(user)}
           className={buttonStyle}>
           <Eye size={15} />
           Profile
-        </button>
+        </Link>
         <button onClick={() => setIsEditOpen(true)}
           className={buttonStyle}>
           <LiaUserEditSolid size={17} />
