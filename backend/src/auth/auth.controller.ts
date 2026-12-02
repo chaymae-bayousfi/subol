@@ -6,6 +6,9 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from './authenticated-request.interface';
 import type { Request, Response } from "express";
 
+import { AdminGuard } from './guards/admin.guard';
+import { GoogleAuthGuard } from './guards/google-auth.guard';
+import type { GoogleProfile } from './authenticated-request.interface';
 
 @Controller('auth')
 export class AuthController {
@@ -22,7 +25,7 @@ export class AuthController {
           @Res({passthrough: true}) response: Response,
     ) { //passthrought: nest is the responsible of sending json auto
         const {message, access_token, refreshToken} = await this.authservice.login(data);
-        
+
         response.cookie('refresh_token', refreshToken, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
@@ -37,6 +40,30 @@ export class AuthController {
         };
     }
 
+    @Get('google')
+    @UseGuards(GoogleAuthGuard)
+    googleLogin(){
+        
+    }
+
+    @Get('google/callback')
+    @UseGuards(GoogleAuthGuard)
+    async googleAuthRedirect(@Req() request: Request & {user: GoogleProfile},
+        @Res() response: Response,
+    ){
+        const {access_token, refreshToken} = await this.authservice.googleLogin(request.user);
+
+        response.cookie('refresh_token', refreshToken, {
+            httpOnly: true,
+            secure:  process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            path: '/auth',
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+        });
+
+        return response.redirect(`${process.env.FRONTEND_URL}/dashboard`);
+    }
+
     @Get('me')
     @UseGuards(JwtAuthGuard)
     async getMe(@Req() request: AuthenticatedRequest) {
@@ -46,7 +73,7 @@ export class AuthController {
 
     @Post('refresh')
     async refresh(@Req() request: Request,
-            @Res({passthrough: true}) response: Response    
+            @Res({passthrough: true}) response: Response
     ) {
         const refreshToken = request.cookies?.refresh_token;
 
@@ -67,7 +94,7 @@ export class AuthController {
 
     @Post('logout')
     async logout(@Req() request: Request,
-           @Res({passthrough: true}) response: Response        
+           @Res({passthrough: true}) response: Response
     ){
         const refreshToken = request.cookies?.refresh_token;
 

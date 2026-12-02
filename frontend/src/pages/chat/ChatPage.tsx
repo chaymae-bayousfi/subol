@@ -8,12 +8,17 @@ import { useState, useEffect } from "react";
 import { ConversationsList } from "./components/ConversationList";
 import type { Conversation } from "./components/ConversationItem";
 import { formatTime } from "./utils";
+import { useAuth } from "@/context/useAuth";
+import { useSocket } from "@/context/SocketProvider";
+import { useSearchParams } from "react-router-dom";
+
 
 const API_URL = "http://localhost:3000";
-const MY_ID = "390947e8-0fe3-4907-8bf8-dbd13201d46f";
+
 
 interface ApiConversation {
   id: string;
+  unreadCount: number;
 
   members: {
     user: {
@@ -42,6 +47,7 @@ interface LeftSideProps {
 }
 
 interface RightSideProps {
+  id_me : string
   conversation?: Conversation;
   messages: ApiMessage[];
   isLoading: boolean;
@@ -85,6 +91,7 @@ function Left_side({
 }
 
 function Right_side({
+  id_me,
   conversation,
   messages,
   isLoading,
@@ -118,7 +125,7 @@ function Right_side({
         ) : (
           <MessageList
             messages={messages}
-            myId={MY_ID}
+            myId={id_me}
             otherName={conversation.name}
             otherAvatar={conversation.avatar}
           />
@@ -133,6 +140,10 @@ function Right_side({
 }
 
 export default function ChatPage() {
+  
+
+  const { accessToken, user } = useAuth();
+  const MY_ID = user?.id ?? "";
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ApiMessage[]>([]);
@@ -144,36 +155,188 @@ export default function ChatPage() {
   // Message loading and error
   const [isMessagesLoading, setIsMessagesLoading] = useState(false);
   const [messagesError, setMessagesError] = useState("");
+  const socket = useSocket();
+  const [searchParams, setSearchParams] = useSearchParams();
 
+  const targetUserId = searchParams.get("userId");
+
+  const [draftPeer, setDraftPeer] = useState<Conversation | null>(null);
+
+useEffect(() => {
+  if (!targetUserId || !accessToken) return;
+
+  async function openDirect() {
+    try {
+      const res = await fetch(`${API_URL}/conversations`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({ userId: targetUserId }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || "Cannot open conversation");
+      }
+
+      // Find the other member (not me)
+      const otherMember = data.members.find(
+        (member: any) => member.user.id !== MY_ID
+      );
+
+      const profile = otherMember?.user.profile;
+
+      const newConversation: Conversation = {
+        id: data.id,
+        name: profile
+          ? `${profile.firstName ?? ""} ${profile.lastName ?? ""}`.trim() ||
+            profile.userName
+          : "Unknown user",
+        avatar: profile?.avatarUrl ?? undefined,
+        lastMessage: "",
+        lastMessageTime: "",
+        unreadCount: 0,
+        isOnline: false,
+      };
+
+      // Keep the conversation available for the right-side window
+      setDraftPeer(newConversation);
+      setSelectedId(data.id);
+
+      setSearchParams({}, { replace: true });
+    } catch (err) {
+      console.error("Cannot open direct conversation:", err);
+    }
+  }
+
+  openDirect();
+}, [targetUserId, accessToken, MY_ID, setSearchParams]);
 
   async function handleSendMessage(content: string) {
   if (!selectedId) return;
 
-  const response = await fetch(
-    `${API_URL}/conversations/${selectedId}/messages`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-user-id": MY_ID,
-      },
-      body: JSON.stringify({
-        content: content,
-      }),
-    }
-  );
+  if(!socket || !socket.connected)
+  {
+    throw new Error("Not connected to chat server")
+  }
+
+  const response = await socket.timeout(5000).emitWithAck("message:send",{conversationId:selectedId,content:content})
 
   if (!response.ok) {
     throw new Error("Failed to send message");
   }
 
-  const newMessage: ApiMessage = await response.json();
-
-  setMessages((prevMessages) => [
-    ...prevMessages,
-    newMessage,
-  ]);
 }
+
+
+function handleNewMessages(data:{conversationId:string,message:ApiMessage})
+{
+    const isSelected = data.conversationId === selectedId;
+    const isFromMe = data.message.senderId === MY_ID;
+
+    if (isSelected) {
+      setMessages((prevMessages) => [...prevMessages, data.message]);
+      if (!isFromMe) 
+        markConversationAsRead(data.conversationId);
+    }
+
+  setConversations((prev) => {
+    const current = prev.find(
+      (c) => c.id === data.conversationId
+    )
+
+    // Existing conversation
+    if (current) {
+      const updated = {
+        ...current,
+        lastMessage: data.message.content,
+        lastMessageTime: formatTime(data.message.sentAt),
+        unreadCount: isSelected
+          ? 0
+          : !isFromMe
+            ? current.unreadCount + 1
+            : current.unreadCount,
+      }
+
+      return [
+        updated,
+        ...prev.filter((c) => c.id !== data.conversationId),
+      ]
+    }
+
+    if (draftPeer?.id === data.conversationId) {
+      return [
+        {
+          ...draftPeer,
+          lastMessage: data.message.content,
+          lastMessageTime: formatTime(data.message.sentAt),
+          unreadCount: isSelected || isFromMe ? 0 : 1,
+        },
+        ...prev,
+      ]
+    }
+
+    return prev;
+  })
+}
+
+
+
+async function markConversationAsRead(conversationId: string) {
+  if (!socket || !socket.connected) return;
+
+  try {
+    const response = await socket
+      .timeout(5000)
+      .emitWithAck("conversation:mark-read", conversationId);
+
+    if (!response.ok) {
+      console.error("Failed to mark conversation as read:", response.error);
+      return;
+    }
+
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === conversationId
+          ? { ...c, unreadCount: 0 }
+          : c
+      )
+    );
+  } catch (error) {
+    console.error("Mark as read failed:", error);
+  }
+}
+
+  
+
+  useEffect(()=>{
+
+    if(!socket)
+      return
+
+    socket.on("message:new",handleNewMessages)
+
+    socket.on("conversation:read", (conversationId: string) => {
+    setConversations((prevConversations) =>
+      prevConversations.map((conversation) =>
+        conversation.id === conversationId
+          ? { ...conversation, unreadCount: 0 }
+          : conversation
+      )
+    );
+  });
+
+    return ()=>{
+      socket.off("message:new",handleNewMessages)
+      socket.off("conversation:read")
+    }
+
+  },[socket,selectedId,draftPeer])
+
+
 
   // Load conversations when the page appears
   useEffect(() => {
@@ -184,7 +347,7 @@ export default function ChatPage() {
       try {
         const response = await fetch(`${API_URL}/conversations`, {
           headers: {
-            "x-user-id": MY_ID,
+            Authorization: `Bearer ${accessToken}`,
           },
         });
         const data = await response.json();
@@ -207,7 +370,7 @@ export default function ChatPage() {
             avatar: other?.avatarUrl ?? undefined,
             lastMessage: lastMessage?.content ?? "",
             lastMessageTime: lastMessage ? formatTime(lastMessage.sentAt) : "",
-            unreadCount: 0,
+            unreadCount: conversation.unreadCount ?? 0,
             isOnline: false,
           };
         });
@@ -226,7 +389,7 @@ export default function ChatPage() {
     }
 
     loadConversations();
-  }, []);
+  }, [accessToken]);
 
   // Load messages whenever selectedId changes
   useEffect(() => {
@@ -245,7 +408,7 @@ export default function ChatPage() {
           `${API_URL}/conversations/${selectedId}/messages?page=1&limit=20`,
           {
             headers: {
-              "x-user-id": MY_ID,
+              Authorization: `Bearer ${accessToken}`,
             },
           },
         );
@@ -270,7 +433,27 @@ export default function ChatPage() {
       }
     }
     loadMessages();
-  }, [selectedId]);
+  }, [selectedId,accessToken]);
+
+  useEffect(() => {
+  if (!selectedId || !socket) return;
+
+  const conversationId = selectedId;
+
+  function markRead() {
+    markConversationAsRead(conversationId);
+  }
+
+  if (socket.connected) {
+    markRead();
+  }
+
+  socket.on("connect", markRead);
+
+  return () => {
+    socket.off("connect", markRead);
+  };
+}, [selectedId, socket]);
 
   // Select a conversation
   function handleSelect(id: string) {
@@ -280,9 +463,8 @@ export default function ChatPage() {
   }
 
   // Find the selected conversation
-  const selectedConversation = conversations.find(
-    (conversation) => conversation.id === selectedId,
-  );
+  const selectedConversation = conversations.find((c) => c.id === selectedId) ??
+  (draftPeer?.id === selectedId ? draftPeer : undefined);
 
   return (
     <div className="flex h-screen flex-col">
@@ -298,6 +480,7 @@ export default function ChatPage() {
         />
 
         <Right_side
+          id_me={MY_ID}
           conversation={selectedConversation}
           messages={messages}
           isLoading={isMessagesLoading}

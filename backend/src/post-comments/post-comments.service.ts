@@ -1,6 +1,6 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateCommentDto } from './dto/create-post-comment.dto';
-import { CommunityRequestStatus, ParticipantStatus } from '../generated/prisma/enums';
+import { ParticipantStatus } from '../generated/prisma/enums';
 import { BadRequestException, Injectable,NotFoundException, ForbiddenException } from '@nestjs/common';
 import { UpdateCommentDto } from './dto/update-post-comment.dto';
 
@@ -21,13 +21,6 @@ export class PostCommentsService {
 					id : true,
 					tripId : true,
 					trip : {
-						select : {
-							creatorId : true,
-							id : true,
-						},
-					},
-					communityId : true,
-					community : {
 						select : {
 							creatorId : true,
 							id : true,
@@ -54,24 +47,6 @@ export class PostCommentsService {
 						},
 					});
 					if (!participant || participant.status !== ParticipantStatus.ACCEPTED)
-					{
-						throw new ForbiddenException(`You cannot ${action} `);
-					}
-				}
-			}
-			if (post.community)
-			{
-				if (requesterId !== post.community.creatorId)
-				{
-					const member = await this.prisma.communityMember.findUnique({
-						where : {
-							userId_communityId : {
-								userId : requesterId,
-								communityId : post.community.id,
-							},
-						},
-					});
-					if (!member || member.status !== CommunityRequestStatus.ACCEPTED)
 					{
 						throw new ForbiddenException(`You cannot ${action} `);
 					}
@@ -116,8 +91,10 @@ export class PostCommentsService {
 				id : true,
 				content : true,
 				createdAt : true,
+				userId : true,
 				user : {
 					select : {
+						id : true,
 						profile : {
 							select : {
 								userName : true,
@@ -148,8 +125,10 @@ export class PostCommentsService {
 				select : {
 					id : true,
 					content : true,
+					userId : true,
 					user : {
 						select : {
+							id : true,
 							profile : {
 								select : {
 									userName : true,
@@ -243,19 +222,13 @@ export class PostCommentsService {
 							creatorId : true,
 						},
 					},
-					community : {
-						select : {
-							creatorId : true,
-						},
-					},
 				},
 			});
 
 		const isCommentAuthor = existingcoment.userId === requesterId;
 		const isTripOwner = post?.trip?.creatorId === requesterId;
-		const isCommunityOwner = post?.community?.creatorId === requesterId;
 
-		if (!isCommentAuthor && ! isTripOwner && !isCommunityOwner)
+		if (!isCommentAuthor && ! isTripOwner)
 		{
 			throw new ForbiddenException('You are not allowed to delete this comment');
 		}

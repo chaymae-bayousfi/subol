@@ -7,6 +7,7 @@ import { AuthModule } from '../auth/auth.module';
 @Module({
   imports : [PrismaModule, AuthModule],
   controllers: [PostsController],
-  providers: [PostsService]
+  providers: [PostsService],
+  exports : [PostsService]
 })
 export class PostsModule {}

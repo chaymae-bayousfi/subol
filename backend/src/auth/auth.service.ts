@@ -1,7 +1,7 @@
 import { ConflictException, Injectable, InternalServerErrorException, UnauthorizedException } from "@nestjs/common";
 import { RegisterDto } from "./dto/register.dto";
 import { LoginDto } from "./dto/login.dto";
-
+import { GoogleProfile } from "./authenticated-request.interface";
 import { PrismaService } from "../prisma/prisma.service";
 import * as bcrypt from 'bcrypt';
 import { JwtService } from "@nestjs/jwt";
@@ -13,6 +13,118 @@ export class AuthService {
     constructor(private readonly prisma: PrismaService,
                 private readonly jwtService: JwtService,
     ){}
+
+    private async createSessionTokens(userId: string){
+        const accessToken = await this.jwtService.signAsync({
+            sub: userId,
+        });
+
+        //refreshToken
+        const refreshToken = randomBytes(32).toString("hex");
+        const tokenHash = createHash("sha256").update(refreshToken).digest("hex");
+        const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+        await this.prisma.session.create({
+            data: {
+                userId,
+                tokenHash,
+                expiresAt,
+            },
+        });
+
+        return {
+            access_token: accessToken,
+            refreshToken,
+        };
+    }
+
+    async googleLogin(profile: GoogleProfile){
+
+        if(!profile.emailVerified || !profile.email)
+            throw new UnauthorizedException('Google email is not verified');
+
+        const oauthAccount = await this.prisma.oAuthAccount.findUnique({
+            where: {
+                provider_providerAccountId: {
+                    provider: 'google',
+                    providerAccountId: profile.googleId,
+                },
+            },
+            include: {
+                user: true,
+            },
+        });
+
+        if(oauthAccount){
+            if(!oauthAccount.user.isActive)
+                throw new UnauthorizedException('Account is inactive');
+
+            return this.createSessionTokens(oauthAccount.user.id);
+        }
+
+        const existingUser = await this.prisma.user.findUnique({
+            where: {
+                email: profile.email,
+            },
+        });
+
+        if(existingUser){
+            if(!existingUser.isActive)
+                throw new UnauthorizedException('Account is inactive');
+
+            await this.prisma.oAuthAccount.create({
+                data: {
+                    provider: 'google',
+                    providerAccountId: profile.googleId,
+                    userId: existingUser.id,
+                },
+            });
+
+            return this.createSessionTokens(existingUser.id);
+        }
+
+        const userRole = await this.prisma.role.findUnique({
+            where: {
+                name: 'USER',
+            },
+        });
+
+        if(!userRole)
+            throw new InternalServerErrorException('Default USER role not found');
+
+        const baseUsername = profile.email.split('@')[0];
+
+        let userName = baseUsername;
+        let counter = 1;
+
+        while(await this.prisma.profile.findUnique({where: {userName}})) {
+            userName = `${baseUsername}${counter}`;
+            counter++;
+        }
+        const newUser = await this.prisma.user.create({
+            data: {
+                email: profile.email,
+                roleId: userRole.id,
+                isActive: true,
+
+                profile: {
+                    create: {
+                        firstName: profile.firstName,
+                        lastName: profile.lastName,
+                        userName,
+                    },
+                },
+
+                oauthAccounts: {
+                    create: {
+                        provider: 'google',
+                        providerAccountId: profile.googleId,
+                    },
+                },
+            },
+        });
+
+        return this.createSessionTokens(newUser.id);
+    }
 
     async register(data: RegisterDto){
 
@@ -88,6 +200,8 @@ export class AuthService {
             throw new UnauthorizedException('Invalide credentials');
         }
 
+        if(!user || !user.passwordHash)
+            throw new UnauthorizedException('Invalide credentials');
         const isPasswordValid = await bcrypt.compare(data.password, user.passwordHash);
         if(!isPasswordValid){
             throw new UnauthorizedException('Invalide credentials');
@@ -97,28 +211,10 @@ export class AuthService {
             throw new UnauthorizedException('Invalide credentials');
         }
 
-        //accessToken
-        const payload = {
-            sub: user.id,
-        };
-        const accessToken = await this.jwtService.signAsync(payload);
-
-        //refreshToken
-        const refreshToken = randomBytes(32).toString("hex");
-        const tokenHash = createHash("sha256").update(refreshToken).digest("hex");
-        const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-        await this.prisma.session.create({
-            data: {
-                userId: user.id,
-                tokenHash,
-                expiresAt,
-            },
-        });
-
+        const tokens = await this.createSessionTokens(user.id);
         return {
             message: 'Login successful',
-            access_token: accessToken,
-            refreshToken,
+            ...tokens,
         };
     }
 

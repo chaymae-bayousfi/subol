@@ -1,0 +1,177 @@
+import { Crown, Eye, Mail, CalendarDays, UserRound, Trash2 , Ban, CheckCircle} from "lucide-react";
+import { LiaUserEditSolid } from "react-icons/lia";
+import { useState, useContext } from "react";
+import DeleteConfirm from "./deleteconfirm";
+import BanConfirm from "./banUser";
+import { MdOutlineManageAccounts } from "react-icons/md";
+import { AuthContext } from "../../../context/AuthContext";
+
+interface profile{
+  id: string;
+  firstName: string;
+  lastName: string;
+  userName: string;
+  avatarUrl: string;
+}
+
+export interface User {
+  id: string;
+  profile: profile;
+  email: string;
+  role: {
+    name: string;
+  };
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface Props {
+  user: User;
+  onProfile?: (user: User) => void;
+  onEdit?: (user: User) => void;
+  onBan?: (id: string, isActive: boolean) => void;
+  onDelete?: (id: string) => void;
+}
+
+export default function UserProfileCard({ user, onProfile, onEdit, onBan, onDelete }: Props) {
+  const auth = useContext(AuthContext);
+  if (!auth) throw new Error("AuthContext is missing");
+  const { accessToken } = auth;
+  const [selectedUserDelete, setSelectedUserDelete] = useState<User | null>(null);
+  const [selectedUserBan, setSelectedUserBan] = useState<User | null>(null);
+  const admin = user.role.name === "ADMIN";
+  const moderator = user.role.name === "MODERATOR";
+  const roleLabel = user.role.name;
+  const username = user.profile.userName;
+  const status = user.isActive ? "Active" : "Banned";
+  const action = !user.isActive ? "Activate" : "Suspend";
+  const displayName = user.profile.firstName + ' ' + user.profile.lastName;
+  const buttonStyle ="flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-2 py-2.5 text-xs font-medium text-gray-300 transition-all duration-200 hover:border-white/20 hover:bg-white/10 hover:text-white";
+  return (
+    <div className="group relative overflow-hidden rounded-2xl border p-5  transition-all border-white/10 
+     bg-gradient-to-br from-[#092B24]/20 to-[#092B24]/60 hover:border-white/20">
+      <div className={`pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full blur-3xl ${
+          admin ? "bg-emerald-500/10" : "bg-blue-500/10"}`}/>
+      <div className="relative flex items-center gap-4">
+        <div className="relative shrink-0">
+          <img src={ user.profile.avatarUrl ||
+              `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}`}
+            alt={displayName}
+            className="h-16 w-16 rounded-full border-2 border-white/10 object-cover shadow-lg"/>
+          <span className={`absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-[#17202e] ${
+              user.isActive ? "bg-emerald-400" : "bg-red-400"}`}/>
+        </div>
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-base font-semibold text-white">
+            {username}
+          </h3>
+          <p className="truncate text-sm text-gray-400">{displayName}</p>
+          <p className="mt-2 flex min-w-0 items-center gap-2 text-xs text-gray-400">
+            <Mail size={14} className="shrink-0 text-gray-500" />
+            <span className="truncate">{user.email}</span>
+          </p>
+        </div>
+      </div>
+      <div className="relative justify-center mt-5 flex flex-nowrap items-center gap-2">
+        <span className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+            admin ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
+              : "border-blue-500/20 bg-blue-500/10 text-blue-400"}`}>
+          {admin || moderator ? <Crown size={14} /> : <UserRound size={14} />}
+          {roleLabel}
+        </span>
+        <span className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+            status === "Banned" ? "border-red-500/20 bg-red-500/10 text-red-400"
+              : "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"}`}>
+          {status === "Banned" ? (<Ban size={14} />) : (<CheckCircle size={14} />)}
+          {status}
+        </span>
+      </div>
+      <div className="relative mt-4 flex items-center gap-2 border-t border-white/[0.07] pt-4 text-xs text-gray-400">
+        <CalendarDays size={15} className="text-gray-500" />
+        <span>
+          Joined: {new Date(user.createdAt).toLocaleDateString()}
+        </span>
+      </div>
+      <div className="relative mt-5 flex gap-2">
+        <button onClick={() => onProfile?.(user)}
+          className={buttonStyle}>
+          <Eye size={15} />
+          Profile
+        </button>
+        <button onClick={() => onEdit?.(user)}
+          className={buttonStyle}>
+          <LiaUserEditSolid size={17} />
+          Edit
+        </button>
+        <button disabled={admin || moderator}
+          onClick={() => setSelectedUserBan(user)}
+          className={`${buttonStyle} disabled:cursor-not-allowed disabled:opacity-30`}>
+          <MdOutlineManageAccounts size={17} />
+          {action}
+        </button>
+        <button disabled={admin || moderator}
+          onClick={() => setSelectedUserDelete(user)}
+          className="rounded-xl border border-red-500/20 bg-red-500/10 p-2.5 text-red-400 transition-all hover:border-red-500/40 hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-30"
+          title="Delete user">
+          <Trash2 size={16} />
+        </button>
+        {selectedUserDelete && (<DeleteConfirm
+            username={selectedUserDelete.profile.userName}
+            onCancel={() => setSelectedUserDelete(null)}
+            onConfirm={async () => {
+              try {
+                if (!accessToken) throw new Error("No access token available");
+                const response = await fetch(
+                  `http://localhost:3000/admin/users/${selectedUserDelete.id}`,
+                  {
+                    method: "DELETE",
+                    headers: {
+                      Authorization: `Bearer ${accessToken}`,
+                    },
+                  }
+                );
+                if (!response.ok) {
+                  const error = await response.text();
+                  throw new Error(error);
+                }
+                onDelete?.(selectedUserDelete.id);
+                setSelectedUserDelete(null);
+              } catch (error) {
+                console.error("Error deleting user:", error);
+              }
+            }}
+          />
+        )}
+        {selectedUserBan && (<BanConfirm 
+            action = {action}
+            username={selectedUserBan.profile.userName}
+            onCancel={() => setSelectedUserBan(null)}
+            onConfirm={async () => {
+              try {
+                if (!accessToken) throw new Error("No access token available");
+                const response = await fetch(
+                  `http://localhost:3000/admin/users/${selectedUserBan.id}`,
+                  {
+                    method: "PATCH",
+                    headers: {
+                      Authorization: `Bearer ${accessToken}`,
+                    },
+                  }
+                );
+                if (!response.ok) {
+                  const error = await response.text();
+                  throw new Error(error);
+                }
+                onBan?.(selectedUserBan.id, !selectedUserBan.isActive);
+                setSelectedUserBan(null);
+              } catch (error) {
+                console.error("Error updating user status:", error);
+              }
+            }}
+          />
+        )}
+      </div>
+    </div>
+  );
+}

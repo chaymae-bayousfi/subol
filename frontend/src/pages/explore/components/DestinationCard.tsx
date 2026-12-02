@@ -1,7 +1,7 @@
 //import { url } from "inspector";
 import { MapPin } from 'lucide-react';
 import { Link } from "react-router-dom";
-
+//change
 type DestinationCardProps={
     isAdmin?: boolean;
     destinations: {
@@ -37,6 +37,7 @@ console.log("Destination link:", isAdmin
         <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-3 gap-6">
             {destinations.map((destination) => (
         <Link key={destination.id}
+        //change 
         
         to={`${isAdmin ?"/admin": ""}/destinations/${destination.id}`}
         className="block w-full min-w-0 overflow-hidden rounded-3xl bg-[#181c1a] border border-white/5 pb-5"
@@ -48,6 +49,7 @@ console.log("Destination link:", isAdmin
         <span className="rounded-md bg-[#202322]/95 px-3 py-1 text-[11px] font-medium tracking-wider text-white uppercase">
             {destination.category}
         </span>
+        {/*<span className="rounded-md bg-orange-500/80 px-3 py-1 text-[10px] font-medium tracking-wider text-orange-100 uppercase"></span>*/}
         <span className="rounded-md bg-orange-500/80 px-3 py-1 text-[10px] font-medium tracking-wider text-orange-100 uppercase">
             {destination.region}
         </span>

@@ -1,14 +1,7 @@
 import { MapPin, ArrowUpRight } from "lucide-react";
 import {Link} from "react-router-dom";
+import type { DestinationPreview } from "../DashboardPage";
 
-export type DestinationPreview = {
-    id: string;
-    name: string;
-    location: string;
-    description: string;
-    image: string;
-    category: string;
-};
 
 type DestinationCardProps = {
     destination: DestinationPreview;

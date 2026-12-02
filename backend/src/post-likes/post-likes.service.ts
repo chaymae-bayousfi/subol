@@ -1,6 +1,6 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { CommunityRequestStatus, ParticipantStatus } from '../generated/prisma/enums';
+import { ParticipantStatus } from '../generated/prisma/enums';
 
 
 @Injectable()
@@ -18,13 +18,6 @@ export class PostLikesService {
 				id : true,
 				tripId : true,
 				trip : {
-					select : {
-						creatorId : true,
-						id : true,
-					},
-				},
-				communityId : true,
-				community : {
 					select : {
 						creatorId : true,
 						id : true,
@@ -51,24 +44,6 @@ export class PostLikesService {
 					},
 				});
 				if (!participant || participant.status !== ParticipantStatus.ACCEPTED)
-				{
-					throw new ForbiddenException(`You cannot ${action} this post`);
-				}
-			}
-		}
-		if (post.community)
-		{
-			if (requesterId !== post.community.creatorId)
-			{
-				const member = await this.prisma.communityMember.findUnique({
-					where : {
-						userId_communityId : {
-							userId : requesterId,
-							communityId : post.community.id,
-						},
-					},
-				});
-				if (!member || member.status !== CommunityRequestStatus.ACCEPTED)
 				{
 					throw new ForbiddenException(`You cannot ${action} this post`);
 				}

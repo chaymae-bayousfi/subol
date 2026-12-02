@@ -7,7 +7,6 @@ import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { BadRequestException , UseInterceptors, UploadedFile} from '@nestjs/common';
 import { createFileInterceptor } from '../files/file-upload.interceptor';
-import { retry } from 'rxjs';
 
 
 
@@ -25,7 +24,7 @@ export class TripsController {
 
 	@Post(':id/cover')
 	@UseInterceptors(
-			createFileInterceptor('trip',
+			createFileInterceptor('public/trip',
 				['image/jpeg', 'image/png', 'image/webp',]
 			)
 		)
@@ -46,13 +45,6 @@ export class TripsController {
 		return this.tripsService.findAll();
 	}
 
-	@Get('community/:communityId')
-	getCommunitytrips(@Param('communityId') communityId : string, @Req() request : AuthenticatedRequest)
-	{
-		return this.tripsService.getCommunitytrips(communityId, request.user!.id);
-	}
-
-
 	@Get(':id')
 	findOne(@Param('id') id: string) {
 		return this.tripsService.findOne(id);
@@ -69,8 +61,14 @@ export class TripsController {
 	}
 	@Delete(':id/cover')
 	removeCover(@Param('id') tripId : string, @Req() request : AuthenticatedRequest)
-		{
+	{
 			return this.tripsService.removeCover(tripId, request.user!.id);
-		}
+	}
+
+	@Patch(':id/publish')
+	async publishTrip(@Param('id') id : string, @Req() request : AuthenticatedRequest ) {
+		return this.tripsService.publishTrip(id, request.user!.id);
+	}
+
 
 }

@@ -1,6 +1,6 @@
 import { MessageSquare } from "lucide-react";
 import { Link } from "react-router-dom";
-import type { FriendPreview } from "../data/friends";
+import type { FriendPreview } from "../DashboardPage";
 
 type FriendPreviewCardProps = {
     friend: FriendPreview;

@@ -108,7 +108,7 @@ function ExplorePage(){
     return (
     <>
         <ExploreHero />
-        <DestinationFilters 
+        <DestinationFilters
             destination={destination}
             setDestination={setDestination}
             activity={activity}

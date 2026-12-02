@@ -3,12 +3,17 @@ import { AppModule, ObserveInstrument } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
 import { PrismaClientExceptionFilter } from './prisma/prisma-client-exception.filter';
+import { AuthIoAdapter } from './common/socket-io.adapter';
+
+
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     instrument: ObserveInstrument,
   });
 
+  app.useWebSocketAdapter(new AuthIoAdapter(app));
+  
   app.use(cookieParser());
   
   app.useGlobalPipes(new ValidationPipe({
