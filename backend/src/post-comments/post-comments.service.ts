@@ -1,14 +1,15 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateCommentDto } from './dto/create-post-comment.dto';
-import { ParticipantStatus } from '../generated/prisma/enums';
+import { ParticipantStatus, NotificationType  } from '../generated/prisma/enums';
 import { BadRequestException, Injectable,NotFoundException, ForbiddenException } from '@nestjs/common';
 import { UpdateCommentDto } from './dto/update-post-comment.dto';
-
+import { NotificationsService } from '../notifications/notifications.service';
 
 
 @Injectable()
 export class PostCommentsService {
-	constructor (private readonly prisma : PrismaService) {}
+	constructor (private readonly prisma : PrismaService,
+				private readonly notificationsService : NotificationsService) {}
 
 
 	private async checkAccess(postId : string, requesterId : string, action : 'add comment' | 'see comments' | 'see this comment' | 'update this comment' | 'delete this comment')
@@ -73,6 +74,52 @@ export class PostCommentsService {
 				postId : postId,
 			},
 		});
+
+		const post = await this.prisma.post.findUnique({
+			where : {
+				id  : postId
+			},
+			select : {
+				id : true,
+				authorId : true,
+			},
+		});
+		if (!post) {
+			throw new NotFoundException('Post not found');
+		}
+		const user = await this.prisma.user.findUnique({
+			where : {id : requesterId},
+			select : {
+				profile : {
+					select : {
+						userName : true,
+					},
+				},
+			},
+		});
+
+		if (!user)
+		{
+			throw new NotFoundException('user not found');
+		}
+		if (!user.profile)
+		{
+			throw new NotFoundException('user not found');
+		}
+
+		if (post.authorId !== requesterId)
+		{
+			await this.notificationsService.createNotif({
+				userId: post.authorId,
+				actorId: requesterId,
+				type: NotificationType.POST_COMMENTED,
+				title: 'New comment on your post',
+				message: `${user.profile.userName} commented on your post.`,
+				entityType: 'POST',
+				entityId: post.id,
+				});
+		}
+
 		return ({
 			message : 'comment created successfully',
 			comment,
@@ -105,7 +152,7 @@ export class PostCommentsService {
 				},
 			},
 			orderBy : {
-				createdAt : 'desc',
+				createdAt : 'asc',
 			},
 		});
 	}

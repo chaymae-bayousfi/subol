@@ -49,7 +49,7 @@ export default function UserProfilePage(){
 
 		if(action !== "add" && !friendshipId){
 			setError("Friendship ID is missing.");
-    		return;
+			return;
 		}
 
 		let endpoint = "";
@@ -83,10 +83,10 @@ export default function UserProfilePage(){
 				},
 				...(body ? {body} : {}),
 			});
-			
-			
+
+
 			const data = await response.json();
-			
+
 			if(!response.ok)
 				throw new Error(data.message || "Friend action failed.");
 			setProfileRefresh((previous) => previous + 1);

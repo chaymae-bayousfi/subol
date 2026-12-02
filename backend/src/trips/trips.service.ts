@@ -5,12 +5,13 @@ import { UpdateTripDto } from './dto/update-trip.dto';
 import { unlink } from 'fs/promises';
 import { basename,extname, join } from 'path';
 import {Cron, CronExpression} from "@nestjs/schedule";
-
+import { NotificationsService } from './../notifications/notifications.service';
 
 
 @Injectable()
 export class TripsService {
-	constructor(private readonly prisma: PrismaService) {}
+	constructor(private readonly prisma: PrismaService,
+			private readonly notificationsService : NotificationsService) {}
 
 	@Cron(CronExpression.EVERY_HOUR)
 	async updateTripStatuses(){

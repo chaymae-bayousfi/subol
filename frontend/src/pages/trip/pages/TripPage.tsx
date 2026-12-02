@@ -21,19 +21,6 @@ import SearchBar from "@/components/ui/SearchBar";
 const API_URL = "http://localhost:3000";
 
 
-
-// interface trip {
-//  id: string;
-//  title: string;
-//  startDate: string;
-//  endDate: string;
-
-//  mainDestination?: {
-//     name: string;
-//     region?: string;
-//  };
-// }
-
 export interface trip {
 
     id: string;
@@ -50,20 +37,22 @@ export interface trip {
 	};
 
 
-    coverImageUrl?: string;
-    difficulty: "BEGINNER" | "INTERMEDIATE" | "EXPERT";
-    maxParticipants: number;
+	coverImageUrl?: string;
+	difficulty: "BEGINNER" | "INTERMEDIATE" | "EXPERT";
+	maxParticipants: number;
 
-    participants?: {
-        id: string;
+	participants?: {
+		id: string;
 		userId : string;
 		status : "PENDING" | "ACCEPTED" | "REJECTED";
-    }[];
+	}[];
 
-    mainDestination?: {
-        name: string;
-        region?: string;
-    };
+	mainDestination?: {
+		name: string;
+		region?: string;
+	};
+
+	status: "DRAFT" | "PLANNED" | "IN_PROGRESS" | "COMPLETED";
 }
 
 function TripsPage() {
@@ -482,16 +471,28 @@ const [joinError, setJoinError] = useState("");
 						)}
 
 						<div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-							{filteredTrips.map((trip) => (
-								<TripCard
-									userId={user?.id}
-									key={trip.id}
-									trip={trip}
-									onJoin={() => handleJoinRequest(trip.id)}
-									membershipStatus={membershipStatus}
-									isJoining = {joiningTripId === trip.id}
-								/>
-							))}
+							{filteredTrips.map((trip) => {
+								const today = new Date();
+								today.setHours(0, 0, 0, 0);
+
+								const tripEndDate = new Date(trip.endDate);
+								tripEndDate.setHours(0, 0, 0, 0);
+
+								const isCompleted =
+									trip.status === "COMPLETED" || tripEndDate < today;
+
+								return (
+									<TripCard
+										userId={user?.id}
+										key={trip.id}
+										trip={trip}
+										onJoin={() => handleJoinRequest(trip.id)}
+										membershipStatus={membershipStatus}
+										isJoining={joiningTripId === trip.id}
+										isCompleted={isCompleted}
+									/>
+								);
+								})}
 						</div>
 					</>
 				)}
