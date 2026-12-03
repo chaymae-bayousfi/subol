@@ -469,6 +469,50 @@ async function main() {
     });
   }
 
+    // ==========================================
+  // 6. EXTRA FRIENDS (to test friends list pagination)
+  // ==========================================
+
+  for (let i = 1; i <= 50; i++) {
+    const email = `friend${i}@example.com`;
+
+    const friend = await prisma.user.upsert({
+      where: { email },
+      update: {},
+      create: {
+        email,
+        passwordHash,
+        roleId: userRole.id,
+        isActive: true,
+      },
+    });
+
+    await prisma.profile.upsert({
+      where: { userId: friend.id },
+      update: {},
+      create: {
+        userId: friend.id,
+        firstName: 'Friend',
+        lastName: `${i}`,
+        userName: `friend_${i}`,
+      },
+    });
+
+    await prisma.friendship.upsert({
+      where: {
+        senderId_receiverId: { senderId: mainId, receiverId: friend.id },
+      },
+      update: { status: 'ACCEPTED' },
+      create: {
+        senderId: mainId,
+        receiverId: friend.id,
+        status: 'ACCEPTED',
+      },
+    });
+  }
+
+  console.log('🤝 Added 50 extra friends to', MAIN_EMAIL);
+
 
   // ==========================================
   // 7. TRIPS
@@ -894,7 +938,7 @@ const pid = (content: string) => {
 
   async function directConversation(email: string) {
     const otherId = uid(email);
-    const directKey = [mainId, otherId].sort().join('_');
+    const directKey = [mainId, otherId].sort().join(':');
 
     const conversation = await prisma.conversation.upsert({
       where: { directKey },

@@ -9,7 +9,7 @@ import { NotificationType } from "../generated/prisma/enums";
 export class FriendsService {
     constructor(private readonly prisma:PrismaService,private readonly presence:PresenceUserService,private notif: NotificationsService){}
 
-    async list_friends_acc(me:string){
+    async list_friends_acc(me:string,skip: number){
         const rows = await this.prisma.friendship.findMany({
       where: {
         status: 'ACCEPTED',
@@ -19,6 +19,9 @@ export class FriendsService {
         sender: { include: { profile: true } },
         receiver: { include: { profile: true } },
       },
+      orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+      skip,
+      take: 20,
     });
 
     return rows.map((fs) => {
@@ -35,12 +38,15 @@ export class FriendsService {
     });
     }
 
-    async listPendingRequests(me:string){
+    async listPendingRequests(me:string,skip: number){
         const rows = await this.prisma.friendship.findMany({
             where:{receiverId:me,status:"PENDING"},
             include:{
                 sender: {include:{profile: true}}
-            }
+            },
+            orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+            skip,
+            take: 20,
         })
 
         return rows.map((fs)=>({
@@ -55,7 +61,7 @@ export class FriendsService {
 
     }
 
-    async listSuggestions(me:string){
+    async listSuggestions(me:string,skip: number){
     const friendships = await this.prisma.friendship.findMany({
         where: {
             OR: [
@@ -84,7 +90,10 @@ export class FriendsService {
         },
         include: {
             profile: true
-        }
+        },
+        orderBy: { id: 'asc' },
+        skip,
+        take: 20,
     });
 
     return users.map((user) => ({
@@ -97,6 +106,7 @@ export class FriendsService {
 
     }
 
+  
     async sendRequest(me:string,receiver:string){
         if (me === receiver) {
           throw new BadRequestException("You can't befriend yourself");

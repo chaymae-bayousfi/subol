@@ -62,8 +62,7 @@ export function MessageList({
             messages={group.items.map((message) => ({
               id: message.id,
               text: message.content,
-              time: formatTime(message.sentAt),
-              status: isMine && message.readAt ? "Read" : undefined,
+              time: formatTime(message.sentAt)
             }))}
           />
         );

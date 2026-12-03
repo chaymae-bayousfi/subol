@@ -52,7 +52,7 @@ export class ChatService{
         }
     }
 
-    async get_convs(me: string) {
+    async get_convs(me: string,skip = 0, take = 20) {
         const conversations = await this.prisma.conversation.findMany({
             where: {
             type: 'DIRECT',
@@ -102,9 +102,12 @@ export class ChatService{
             },
             },
 
-            orderBy: {
+            orderBy: [{
             updatedAt: 'desc',
             },
+            { id: 'desc' }],
+            skip,
+            take
         });
             const result = await Promise.all(
             conversations.map(async (conversation) => {

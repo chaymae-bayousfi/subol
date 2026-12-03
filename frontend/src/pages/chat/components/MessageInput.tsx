@@ -22,7 +22,7 @@ export function InputBasic({ onSend }: InputBasicProps) {
 
   return (
     <div className="flex items-center gap-2">
-      <Input placeholder="Enter text" value={text} onChange={(event)=>setText(event.target.value) }
+      <Input placeholder="Write a message..." value={text} onChange={(event)=>setText(event.target.value) }
       onKeyDown={(event)=>
       {
         if(event.key === "Enter")
@@ -34,7 +34,7 @@ export function InputBasic({ onSend }: InputBasicProps) {
       }
       />
 
-      <Button onClick={handleSend} disabled={!text.trim()}
+      <Button onClick={handleSend} 
       className="h-9 font-mono rounded-xl  px-6 py-3 text-base bg-[#1f3d2b] hover:bg-[#2a5139]">
         Send
       </Button>

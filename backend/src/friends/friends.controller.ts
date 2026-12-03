@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Get, Param,UseGuards,Req } from '@nestjs/common';
+import { Body, Controller, Post, Get, Param,UseGuards,Req,Query} from '@nestjs/common';
 import { FriendsService } from './friends.service';
 import { SendRequestDto } from '../chat/dto/send-request.dto';
 import type { AuthenticatedRequest } from '../auth/authenticated-request.interface';
@@ -12,18 +12,18 @@ export class FriendsController {
     constructor(private readonly friends:FriendsService){}
 
     @Get()
-    list_friends(@Req() request: AuthenticatedRequest){
-        return this.friends.list_friends_acc(request.user?.id!)
+    list_friends(@Req() request: AuthenticatedRequest,@Query('skip') skip = '0'){
+        return this.friends.list_friends_acc(request.user?.id!,Math.max(0, Number(skip) || 0))
     }
     @Get('requests')
-    list_requests(@Req() request: AuthenticatedRequest)
+    list_requests(@Req() request: AuthenticatedRequest,@Query('skip') skip = '0')
     {
-        return this.friends.listPendingRequests(request.user?.id!)
+        return this.friends.listPendingRequests(request.user?.id!,Math.max(0, Number(skip) || 0))
     }
     @Get('suggestions')
-    suggestions(@Req() request: AuthenticatedRequest) 
+    suggestions(@Req() request: AuthenticatedRequest,@Query('skip') skip = '0') 
     {
-        return this.friends.listSuggestions(request.user?.id!);
+        return this.friends.listSuggestions(request.user?.id!,Math.max(0, Number(skip) || 0));
     }
     @Post('request')
     request(@Req() request: AuthenticatedRequest,@Body() dto: SendRequestDto)

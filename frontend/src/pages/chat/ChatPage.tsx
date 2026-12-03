@@ -1,10 +1,8 @@
-import Navbar from "./components/navbar";
 import ChatHeader from "./components/ChatHeader";
 import { MessageList, type ApiMessage } from "./components/MessageList";
 import { InputBasic } from "./components/MessageInput";
-import { InputSearch } from "./components/SearchInput";
 import { ButtonsD } from "./components/SearchInput";
-import { useState, useEffect } from "react";
+import { useState, useEffect,useRef } from "react";
 import { ConversationsList } from "./components/ConversationList";
 import type { Conversation } from "./components/ConversationItem";
 import { formatTime } from "./utils";
@@ -44,6 +42,8 @@ interface LeftSideProps {
   onSelect: (id: string) => void;
   isLoading: boolean;
   error: string;
+  onLoadMore: () => void;
+  isLoadingMore: boolean;
 }
 
 interface RightSideProps {
@@ -61,11 +61,12 @@ function Left_side({
   onSelect,
   isLoading,
   error,
+  onLoadMore,
+  isLoadingMore
 }: LeftSideProps) {
   return (
-    <aside className="flex h-full w-1/4 min-w-0 flex-col overflow-hidden rounded-xl border border-white/10">
-      <div className="shrink-0 border-b border-white/10 pb-2">
-        <InputSearch />
+    <aside className="flex h-full w-[340px] shrink-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#171C1A]">
+      <div className="shrink-0 space-y-3 border-b border-white/10 p-4">
         <ButtonsD />
       </div>
       {isLoading && (
@@ -85,6 +86,8 @@ function Left_side({
         conversations={conversations}
         selectedId={selectedId}
         onSelect={onSelect}
+        onLoadMore={onLoadMore}
+        isLoadingMore={isLoadingMore}
       />
     </aside>
   );
@@ -98,24 +101,30 @@ function Right_side({
   error,
   onSend
 }: RightSideProps) {
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+  }, [messages, isLoading, conversation?.id]);
+
   if (!conversation)
     return (
-      <main className="flex h-full w-3/4 min-w-0 items-center justify-center rounded-xl border border-white/10">
+      <main className="flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-2 rounded-2xl border border-white/10 bg-[#171C1A]">
         <p className="text-muted-foreground">Select a conversation</p>
       </main>
     );
 
   return (
-    <main className="flex h-full w-3/4 min-w-0 flex-col overflow-hidden rounded-xl border border-white/10">
+    <main className="flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#171C1A]">
       <ChatHeader
         name={conversation.name}
         avatar={conversation.avatar}
-        status={conversation.isOnline ? "Online" : "Offline"}
-        isOnline={conversation.isOnline}
-        onAboutClick={() => console.log("Open conversation info")}
       />
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto p-4">
         {isLoading ? (
           <p className="p-4 text-center text-sm text-muted-foreground">
             Loading messages...
@@ -162,6 +171,9 @@ export default function ChatPage() {
 
   const [draftPeer, setDraftPeer] = useState<Conversation | null>(null);
 
+  const [hasMoreConvs, setHasMoreConvs] = useState(true);
+  const [loadingMoreConvs, setLoadingMoreConvs] = useState(false);
+
 useEffect(() => {
   if (!targetUserId || !accessToken) return;
 
@@ -198,8 +210,7 @@ useEffect(() => {
         avatar: profile?.avatarUrl ?? undefined,
         lastMessage: "",
         lastMessageTime: "",
-        unreadCount: 0,
-        isOnline: false,
+        unreadCount: 0
       };
 
       // Keep the conversation available for the right-side window
@@ -345,7 +356,7 @@ async function markConversationAsRead(conversationId: string) {
       setError("");
 
       try {
-        const response = await fetch(`${API_URL}/conversations`, {
+        const response = await fetch(`${API_URL}/conversations?skip=0&take=20`, {
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
@@ -356,25 +367,9 @@ async function markConversationAsRead(conversationId: string) {
           throw new Error(data.message || "Cannot load conversations");
         }
 
-        const formattedConversations: Conversation[] = (
-          data as ApiConversation[]
-        ).map((conversation) => {
-          const other = conversation.members[0]?.user.profile;
-          const lastMessage = conversation.messages[0];
-          const fullName = other
-            ? `${other.firstName ?? ""} ${other.lastName ?? ""}`.trim()
-            : "";
-          return {
-            id: conversation.id,
-            name: fullName || other?.userName || "Unknown user",
-            avatar: other?.avatarUrl ?? undefined,
-            lastMessage: lastMessage?.content ?? "",
-            lastMessageTime: lastMessage ? formatTime(lastMessage.sentAt) : "",
-            unreadCount: conversation.unreadCount ?? 0,
-            isOnline: false,
-          };
-        });
-        setConversations(formattedConversations);
+        const formatted = (data as ApiConversation[]).map(toConversation);
+        setConversations(formatted);
+        setHasMoreConvs(formatted.length === 20);
       } catch (err) {
         console.error("Error loading conversations:", err);
 
@@ -462,21 +457,61 @@ async function markConversationAsRead(conversationId: string) {
     setSelectedId(id);
   }
 
+  function toConversation(conversation: ApiConversation): Conversation {
+  const other = conversation.members[0]?.user.profile;
+  const lastMessage = conversation.messages[0];
+  const fullName = other
+    ? `${other.firstName ?? ""} ${other.lastName ?? ""}`.trim()
+    : "";
+  return {
+    id: conversation.id,
+    name: fullName || other?.userName || "Unknown user",
+    avatar: other?.avatarUrl ?? undefined,
+    lastMessage: lastMessage?.content ?? "",
+    lastMessageTime: lastMessage ? formatTime(lastMessage.sentAt) : "",
+    unreadCount: conversation.unreadCount ?? 0
+  };
+}
+
+  async function loadMoreConversations() {
+  if (loadingMoreConvs || !hasMoreConvs) return;
+  setLoadingMoreConvs(true);
+  try {
+    const res = await fetch(
+      `${API_URL}/conversations?skip=${conversations.length}&take=20`,
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+    );
+    if (!res.ok) throw new Error("Failed to load conversations");
+    const data: ApiConversation[] = await res.json();
+
+    setConversations((prev) => {
+      const ids = new Set(prev.map((c) => c.id));
+      return [...prev, ...data.map(toConversation).filter((c) => !ids.has(c.id))];
+    });
+    setHasMoreConvs(data.length === 20);
+  } catch (err) {
+    console.error(err);
+  } finally {
+    setLoadingMoreConvs(false);
+  }
+}
+
   // Find the selected conversation
   const selectedConversation = conversations.find((c) => c.id === selectedId) ??
   (draftPeer?.id === selectedId ? draftPeer : undefined);
 
   return (
-    <div className="flex h-screen flex-col">
-      <Navbar />
 
-      <div className="flex h-[calc(100vh-80px)] min-h-0 gap-4 p-4">
+      <div className="flex h-[calc(100dvh-9rem)] min-h-0 gap-5 overflow-hidden">
         <Left_side
           conversations={conversations}
           selectedId={selectedId}
           onSelect={handleSelect}
           isLoading={isLoading}
           error={error}
+          onLoadMore={loadMoreConversations}
+          isLoadingMore={loadingMoreConvs}
+
         />
 
         <Right_side
@@ -488,6 +523,5 @@ async function markConversationAsRead(conversationId: string) {
           onSend={handleSendMessage}
         />
       </div>
-    </div>
   );
 }

@@ -9,7 +9,6 @@ export interface Conversation {
   lastMessage: string;
   lastMessageTime: string;
   unreadCount: number;
-  isOnline: boolean;
 }
 
 interface ConversationItemProps {
@@ -27,7 +26,7 @@ export function ConversationItem({
     <div
       className={`group flex w-full items-center gap-2 rounded-xl p-2
         transition-colors ${
-          isSelected ? "bg-[#1f3d2b]/10" : "hover:bg-muted/70"
+          isSelected ? "bg-[#1f3d2b] ring-1 ring-[#D9A477]" : "hover:bg-white/5"
         }`}
     >
       {/* Select conversation */}
@@ -43,21 +42,11 @@ export function ConversationItem({
           <Avatar className="h-12 w-12">
             <AvatarImage src={conversation.avatar} alt={conversation.name} />
             <AvatarFallback
-              className="bg-[#1f3d2b]/10
-              font-semibold text-[#1f3d2b]"
+              className="bg-[#315C45]/40 font-semibold text-[#A8B89A]"
             >
               {conversation.name.charAt(0).toUpperCase()}
             </AvatarFallback>
           </Avatar>
-
-          {conversation.isOnline && (
-            <span
-              className="absolute bottom-0 right-0 h-3.5 w-3.5
-                rounded-full border-2 border-background bg-green-500"
-              title="Online"
-              aria-label="Online"
-            />
-          )}
         </div>
 
         {/* Conversation details */}
