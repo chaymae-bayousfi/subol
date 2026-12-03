@@ -38,6 +38,7 @@ function DestinationDetailsPage(){
     const location = useLocation();
     console.log("Current URL:", window.location.pathname);
     console.log("Navigation state:", location.state);
+     const isAdmin = location.pathname.startsWith("/admin");
     const fromTripCreation = location.state?.fromTripCreation === true;
     const[allActivities, setAllActivities] = useState<Activity[]>([]);
     useEffect(()=>{

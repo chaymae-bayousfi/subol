@@ -81,8 +81,8 @@ function App() {
             <Route path="/admin/safety" element={<FirstAidsPage />} />
             <Route path="/admin/trips/create" element= {<CreateTripPage />} />
             <Route path="/admin/trips" element={< TripPage />} />
-
-            <Route path="/admin/chat" element={<ChatPage />} />
+            <Route path="/admin/destinations/:id" element={<DestinationDetailsPage />} />
+            <Route path="/admin/activity" element={<ActivitiesPage />} />
             <Route path="/admin/profile" element={<ProfilePage />} />
             <Route path="/admin/chat" element={<ChatPage />} />
             <Route path="/admin/settings" element={<SettingsPage />} />
@@ -90,6 +90,8 @@ function App() {
             <Route path="/admin/feed" element={<FeedPage />} />
             <Route path="/admin/friends" element={<FriendsPage />} />
             <Route path="/admin/notifications" element={<NotifPage />} />
+            <Route path="/admin/destinations/" element={<Destinationpage />}/>
+            
             <Route path="/admin/trips/:id" element={<TripDetailsLayout />} >
               <Route index element={<OverviewTrip />} />
               <Route path="itinerary" element={<ItineraryTrip />} />

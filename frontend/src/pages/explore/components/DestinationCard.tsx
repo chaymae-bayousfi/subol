@@ -3,6 +3,7 @@ import { MapPin } from 'lucide-react';
 import { Link } from "react-router-dom";
 //change
 type DestinationCardProps={
+    fromTripCreation?: boolean;
     isAdmin?: boolean;
     destinations: {
         id: string;
@@ -18,7 +19,7 @@ type DestinationCardProps={
     }[];
 };
 
-function DestinationCard({ destinations, isAdmin =false }: DestinationCardProps){
+function DestinationCard({ destinations, isAdmin =false, fromTripCreation = false }: DestinationCardProps){
     console.log("isAdmin:", isAdmin);
 console.log("Destination link:", isAdmin
   ? `/admin/destinations/${destinations[0]?.id}`
@@ -40,6 +41,7 @@ console.log("Destination link:", isAdmin
         //change 
         
         to={`${isAdmin ?"/admin": ""}/destinations/${destination.id}`}
+        state={fromTripCreation ? {fromTripCreation: true } : undefined}
         className="block w-full min-w-0 overflow-hidden rounded-3xl bg-[#181c1a] border border-white/5 pb-5"
         >
         <div className="relative h-[240px] w-full bg-cover bg-center flex flex-col justify-between p-4"
