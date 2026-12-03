@@ -724,6 +724,10 @@ export class PostsService {
 			await this.removeStoredFile(file.storagePath);
 		}
 
+		await this.prisma.post.delete({
+			where : {id : postId},
+		});
+
 		return ({
 			message : "Post removed successfully",
 		});
