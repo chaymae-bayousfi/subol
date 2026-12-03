@@ -45,7 +45,7 @@ function DestinationCard({ destinations, isAdmin=false, onEdit }: DestinationCar
         <span className="rounded-md bg-[#202322]/95 px-3 py-1 text-[11px] font-medium tracking-wider text-white uppercase">
             {destination.category}
         </span>
-    
+        {/*<span className="rounded-md bg-orange-500/80 px-3 py-1 text-[10px] font-medium tracking-wider text-orange-100 uppercase"></span>*/}
         <span className="rounded-md bg-orange-500/80 px-3 py-1 text-[10px] font-medium tracking-wider text-orange-100 uppercase">
             {destination.region}
         </span>
