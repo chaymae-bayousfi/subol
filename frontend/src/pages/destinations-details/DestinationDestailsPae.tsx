@@ -1,0 +1,186 @@
+import { useParams, useNavigate, useLocation } from "react-router-dom";
+import { useState, useEffect} from "react"
+import { MapPin } from 'lucide-react';
+import ActivitiesCard from "../activities-card/CardsOfActivities";
+import DestinationMap from "./Map/DestinationMap";
+
+type Destination={
+    name: string;
+    description: string;
+    id: string;
+    mainImageUrl:string | null;
+    location: string
+    activities: string[];
+    images?:{
+        id: string;
+        imageUrl: string;
+    }[] | null;
+    latitude: number | null;
+    longitude: number | null;
+};
+
+type Activity={
+        id: string;
+        name: string;
+        description: string | null;
+        imageUrl: string | null;
+        category: string | null;
+        difficulty: string | null;
+        location: string | null;
+};
+
+function DestinationDetailsPage(){
+    const { id } = useParams();
+    const [destination, setDestination] = useState<Destination | null>(null);
+    const[loading, setLoading]= useState(true);
+    const[error, setError] = useState("");
+    const navigate = useNavigate();
+    const location = useLocation();
+    console.log("Current URL:", window.location.pathname);
+    console.log("Navigation state:", location.state);
+     const isAdmin = location.pathname.startsWith("/admin");
+    const fromTripCreation = location.state?.fromTripCreation === true;
+    const[allActivities, setAllActivities] = useState<Activity[]>([]);
+    useEffect(()=>{
+        fetch("http://localhost:3000/activities")
+        .then((response) => response.json())
+        .then((data) => {
+            if(Array.isArray(data)){
+                setAllActivities(data);
+            }
+            else{
+                console.error("Activities API did not return an array:", data);
+            }
+        })
+        .catch((error) => {
+            console.error("Error fetching activities:", error);
+        });
+    }, []);
+    const destinationActivities = allActivities.filter((activity) =>
+        destination?.activities?.some(
+            (name) => name.toLocaleLowerCase() === activity.name.toLowerCase()
+        )
+    );
+    console.log(id);
+    useEffect(() => {
+        setLoading(true);
+        setError("");
+        fetch(`http://localhost:3000/destinations/${id}`)
+        .then((response) => {
+            if(!response.ok){
+                if(response.status === 404){
+                    throw new Error("Destination not found");
+                }
+                throw new Error("Something went wrong");
+            }
+            return response.json();
+        })
+        .then((data) => {
+            if(data && data.id){
+                setDestination(data);
+            }
+            else{
+                throw new Error("Invalid destination data");
+            }
+        })
+        .catch((error) => {
+            setError(error.message)
+        })
+        .finally(() => {
+            setLoading(false);
+        });
+    },[id]);
+    return(
+        <div className="min-h-screen bg-[#101311] px-6 py-8">
+            <div className="flex items-center gap-3">
+            <button onClick={() => navigate(-1)} 
+            className="flex items-center gap-3 bg-[#181c1a] border border-white/10 rounded-2xl px-4 py-3 text-[#F0A477] hover:bg-[#202522] transition-colors">
+               ←  Back To Destinations
+            </button>
+            </div>  
+            {destination && (
+                <div className="w-full max-w-[1700px] mx-auto mt-8 flex flex-col gap-4">
+                <div className="grid grid-cols-[1.1fr_1fr] gap-4 h-[500px] w-full">
+                {destination.mainImageUrl ? (
+                <img
+                src={`http://localhost:3000${destination.mainImageUrl}`}
+                alt={destination.name}
+                className="w-full h-full object-cover rounded-3xl" 
+                />
+                ) : (
+                    <div className="w-full h-full rounded-3xl bg-[#181c1a] flex items-center justify-center text-gray-400">
+                        NO main image available
+                    </div>
+                )}
+                <div className="grid grid-cols-2 grid-rows-2 gap-5 min-h-0">
+                {destination.images && destination.images.length > 0 ?(
+                    destination.images.map((image) => (
+                <img
+                key={image.id}
+                src={`http://localhost:3000${image.imageUrl}`}
+                alt={destination.name}
+                className="w-full h-full min-h-0 object-cover rounded-2xl"
+                />
+                ))
+            ) : (
+                <div className="col-span-2 row-span-2 flex items-center justify-center rounded-2xl bg-[#181c1a] text-gray-400">
+                    No gallery images available
+                </div>
+            )}
+                </div>
+                </div>
+                <div className="mt-8 bg-[#181c1a] border border-white/5 rounded-3xl p-6 space-y-5">
+                <h1 className="text-2xl font-semibold text-white">
+                    {destination.name}
+                </h1>
+                <p className="inline-flex items-center gap-2 text-l text-orange-300">
+                <MapPin size={20} />
+                    {destination.location}
+                </p>
+                <div className="border-t border-white/10 pt-5">
+                <p className="text-gray-300 leading-8">
+                    {destination.description}
+                </p>
+            </div>
+            </div>
+                <p className="leading-8 text-orange-300">
+                    "EXPLORATION MODALITIES"
+                </p>
+                <p className="text-2xl font-normal text-white">
+                    Activities Available at this Destination
+                </p>
+                        <ActivitiesCard activities={destinationActivities} />
+                        {fromTripCreation && (
+            <button onClick={() => navigate("/trips/create",{
+                state: { selectedDestinationId: destination.id }
+            })} 
+            className="bg-[#1c3024] text-[#a8d5ba] text-white px-6 py-3 rounded-2xl font-semibold hover:bg-orange-500 transition-colors ml-190">
+                Select For Trip
+            </button>
+            )}
+            {destination.latitude !== null && destination.longitude !== null && (
+                <div className="mt-8  bg-[#181c1a] border border-white/5 rounded-3xl p-6 space-y-5">
+                    <p className="text-orange-300 tracking-widest text-2xl font-semibold">
+                        Destination Location & Interactive Map
+                    </p>
+                <DestinationMap
+                    latitude={destination.latitude}
+                    longitude={destination.longitude}
+                    name={destination.name}
+                    />
+                    </div>
+            )}
+                </div>
+
+            )}
+            {loading && <p className="text-white" > Loading destination ...</p>}
+            {error && (
+                <p className="text-red-400 text-center mt-8">
+                    {error}
+                </p>
+            )}
+        </div>
+    
+    );
+}
+export default DestinationDetailsPage;

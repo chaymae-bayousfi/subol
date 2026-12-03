@@ -1,7 +1,12 @@
 //import { url } from "inspector";
 import { MapPin } from 'lucide-react';
+import { Link } from "react-router-dom";
+//change
 type DestinationCardProps={
+    fromTripCreation?: boolean;
+    isAdmin?: boolean;
     destinations: {
+        id: string;
         name: string;
         description: string;
         season: string;
@@ -11,23 +16,34 @@ type DestinationCardProps={
         category: string;
         region: string;
         duration:string;
-
-
     }[];
 };
 
-function DestinationCard({ destinations }: DestinationCardProps){
-    
+function DestinationCard({ destinations, isAdmin =false, fromTripCreation = false }: DestinationCardProps){
+    console.log("isAdmin:", isAdmin);
+console.log("Destination link:", isAdmin
+  ? `/admin/destinations/${destinations[0]?.id}`
+  : `/destinations/${destinations[0]?.id}`);
     return(
         <section className="mt-6 mx-8" >
-
-            <h1 className="font-bold leading-tight md:text-3xl mx-3 mb-4">
+            <div className="flex items-center justify-between mx-3 mb-4">
+               <h1 className="font-bold leading-tight md:text-3xl mx-3 mb-4">
                 Featured bivouac Destination 
             </h1>
-        
+            <Link to="/destinations" className="text-[#b9d8b1] hover:text-white text-sm font-semibold">
+                View All Destinations →
+            </Link>
+            </div>
+            
         <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-3 gap-6">
             {destinations.map((destination) => (
-        <div key={destination.name} className="w-full min-w-0 overflow-hidden rounded-3xl bg-[#181c1a] border border-white/5 pb-5">
+        <Link key={destination.id}
+        //change 
+        
+        to={`${isAdmin ?"/admin": ""}/destinations/${destination.id}`}
+        state={fromTripCreation ? {fromTripCreation: true } : undefined}
+        className="block w-full min-w-0 overflow-hidden rounded-3xl bg-[#181c1a] border border-white/5 pb-5"
+        >
         <div className="relative h-[240px] w-full bg-cover bg-center flex flex-col justify-between p-4"
         style={{backgroundImage:`url(${destination.image})`}}>
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
@@ -66,7 +82,7 @@ function DestinationCard({ destinations }: DestinationCardProps){
         <span className="bg-[#1c3024] mx-5 mb-8 font-semibold  text-[#a8d5ba] px-4 py-2.5 rounded-xl font-semibold text-xs tracking-wider uppercase">
             {destination.season}</span>
         </div>
-        </div>
+        </Link>
             ))}
             </div>
         </section>

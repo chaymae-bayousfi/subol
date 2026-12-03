@@ -10,6 +10,7 @@ interface TripCardActionsProps {
 	isMember? : boolean;
 	isPending? : boolean;
 	isJoining: boolean;
+	isCompleted : boolean;
 }
 
 function TripCardActions({
@@ -21,6 +22,7 @@ function TripCardActions({
 	isMember = false,
 	isPending = false,
 	isJoining,
+	isCompleted,
 	}: TripCardActionsProps) {
 
 	return (
@@ -42,6 +44,7 @@ function TripCardActions({
 				isFull={isFull}
 				onJoin={onJoin}
 				isJoining={isJoining}
+				isCompleted={isCompleted}
 			/>
 
 
