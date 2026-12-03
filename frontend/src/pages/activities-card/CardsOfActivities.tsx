@@ -1,7 +1,9 @@
 import { MapPin } from 'lucide-react';
 
 type ActivityCardProps={
+    idAdmin?:boolean;
     activities: {
+        id:string;
         name: string;
         description: string | null;
         imageUrl: string | null;
@@ -9,6 +11,7 @@ type ActivityCardProps={
         difficulty: string | null;
         location: string | null;
     }[];
+    onEdit: (activity: ActivityCardProps["activities"][number]) => void;
 };
 
 function ActivitiesCard({activities}:ActivityCardProps){

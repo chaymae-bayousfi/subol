@@ -4,7 +4,7 @@ import {
 	Controller, Get, Patch, Query, Body, Post, Req,Param,Delete,
 	UseInterceptors, UploadedFile, BadRequestException, UseGuards
 } from '@nestjs/common';
-// import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { createFileInterceptor } from '../files/file-upload.interceptor';
 import { CreateActivityDto } from './dto/create-activity.dto';
 import { AdminGuard } from '../auth/guards/admin.guard';
@@ -12,7 +12,7 @@ import { UpdateActivityDto } from './dto/update-activity.dto';
 
 
 @Controller('activities')
-// @UseGuards(JwtAuthGuard)
+ @UseGuards(JwtAuthGuard)
 
 export class ActivityController {
 

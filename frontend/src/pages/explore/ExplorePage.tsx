@@ -4,10 +4,13 @@ import DestinationCard from "./components/DestinationCard";
 import ActivitiesCard from "./components/ActivitiesCard";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { useAuth } from "@/context/useAuth";
+
 
 function ExplorePage(){
     
     const location = useLocation();
+    const {accessToken } = useAuth();
     const fromTripCreation = location.state?.fromTripCreation === true;
     const[destination, setDestination] = useState("");
     const[activity, setActivity] = useState("");
@@ -35,7 +38,11 @@ function ExplorePage(){
         difficulty: string | null;
     }[]>([]);
     useEffect(() => {
-        fetch('http://localhost:3000/destinations')
+        if(!accessToken)
+            return;
+        fetch('http://localhost:3000/destinations',{
+            headers:{authorization:`Bearer ${accessToken}`,},
+        })
         .then((response) => response.json())
         .then((data) =>{
             console.log("Destinationd from API:", data); 
@@ -45,7 +52,11 @@ function ExplorePage(){
         .catch((error) => console.error('Error fetcheing destinations', error));
     },[]);
     useEffect(() => {
-        fetch('http://localhost:3000/activities')
+        if(!accessToken)
+            return;
+        fetch('http://localhost:3000/activities',{
+            headers:{authorization:`Bearer ${accessToken}`,},
+        })
         .then((response) => response.json())
         .then((data) =>{
             console.log("Activities from API:", data); 

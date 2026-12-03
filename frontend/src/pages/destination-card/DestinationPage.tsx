@@ -3,9 +3,11 @@ import DestinationCard from "./cardsOfDestinations";
 import { useEffect, useState } from "react"
 import { useLocation } from "react-router-dom";
 import CreateDestinationPage from "../create-destination/CreateDestinationPage";
+import { useAuth } from "@/context/useAuth"
 
 function Destinationpage(){
     
+    const { accessToken }= useAuth();
     const[destination, setDestination] = useState("");
     const[activity, setActivity] = useState("");
     const[direction, setDirection] = useState("");
@@ -31,7 +33,11 @@ function Destinationpage(){
      const [selectedDestination, setSelectedDestination] = useState<
      (typeof apiDestinations)[number] | undefined > (undefined);
     const fetchDestinations =() => {
-        fetch('http://localhost:3000/destinations')
+        if(!accessToken)
+            return;
+        fetch('http://localhost:3000/destinations',{
+            headers:{authorization:`Bearer ${accessToken}`,},
+        })
         .then((response) => response.json())
         .then((data) =>{
             console.log("Destinationd from API:", data); 
@@ -44,8 +50,35 @@ function Destinationpage(){
     }
     useEffect(() => {
         fetchDestinations();
-    },[]);
+    },[accessToken]);
 
+    const handleDeleteDestination = async(id:string) => {
+        if(!window.confirm("are you sure you want to delete this destination??")){
+            return;
+        }
+        if(!accessToken){
+            alert("you must be logged in.");
+            return;
+        }
+        try{
+            const response = await fetch(
+                `http://localhost:3000/destinations/${id}`,
+                {
+                    method:"DELETE",
+                    headers:{authorization:`Bearer ${accessToken}`,},
+                }
+            );
+            if(!response.ok){
+                const data= await response.json();
+                alert(data.message || "failed to delete destination.");
+                return;
+            }
+            await fetchDestinations();
+        }catch(error){
+            console.error("Delete destination error:", error);
+            alert("something went wrong while deleting the destination.");
+        }
+    };
     const destinationsImages = apiDestinations.map((item) => ({
         ...item,
         image: item.mainImageUrl
@@ -94,7 +127,7 @@ function Destinationpage(){
         {isAdmin && ( 
             <div className="mb-6 flex justify-end">
                 <button onClick={() => setIsCreateModalOpen(true)}
-                className="riunded-lg bg-[#b9d8b1] px-5 py-3 rounded-2xl font-semibold text-[#101311] hover:bg-[#a5c99b]"
+                className="rounded-2xl bg-[#b9d8b1] px-5 py-3 rounded-2xl font-semibold text-[#101311] hover:bg-[#a5c99b]"
                 >
                 + Add Destination
                 </button>
@@ -111,6 +144,7 @@ function Destinationpage(){
             setSeason={setSeason}
         />
         <DestinationCard destinations={filterDestinations}
+        onDelete={handleDeleteDestination}
         isAdmin={isAdmin}
         onEdit={(destination) => {
             setSelectedDestination(destination);

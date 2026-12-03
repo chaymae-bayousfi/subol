@@ -1,5 +1,5 @@
 //import { url } from "inspector";
-import { MapPin, Pencil } from 'lucide-react';
+import { MapPin, Pencil,Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 type DestinationCardProps={
     isAdmin?: boolean;
@@ -20,9 +20,10 @@ type DestinationCardProps={
         mainImageUrl:string | null;
     }[];
     onEdit?: (destination: DestinationCardProps["destinations"][number]) => void;
+    onDelete?: (destinationID: string) => void;
 };
 
-function DestinationCard({ destinations, isAdmin=false, onEdit }: DestinationCardProps){
+function DestinationCard({ destinations, isAdmin=false, onEdit, onDelete }: DestinationCardProps){
     return(
         <section className="mt-6 mx-8" >
                <h1 className="font-bold leading-tight md:text-3xl mx-3 mb-4">
@@ -33,7 +34,7 @@ function DestinationCard({ destinations, isAdmin=false, onEdit }: DestinationCar
             {destinations.map((destination) => (
         <div
         key={destination.id}
-        className="w-full min-w-0 overflow-hidden rounded-3xl bg-[#181c1a] border border-white/5 pb-5"
+        className="w-full min-w-0 h-full flex flex-col overflow-hidden rounded-3xl bg-[#181c1a] border border-white/5 pb-5"
         >
         <Link 
         to={`/destinations/${destination.id}`}
@@ -64,14 +65,24 @@ function DestinationCard({ destinations, isAdmin=false, onEdit }: DestinationCar
         </h2>
         </Link>
         {isAdmin && (
+            <div className="flex shrink-0 items-center gap-2">
                 <button 
                 type="button"
                 onClick={() => onEdit?.(destination)}
                 className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-[#b9d8b1]/30 bg-[#b9d8b1] px-3 py-2 text-xs font-semibold text-[#101311] transition hover:bg-[#b9d8b1] hover:text-[#101311]"
                 >
                     <Pencil size={14} />
-                    Edit Destination
+                    Edit
                 </button>
+
+                <button type="button"
+                onClick={() => onDelete?.(destination.id)}
+                className="inline-flex items-center gap-2 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2 text-xs font-semibold text-red-300 transition hover-red-400 hover:text-white"
+                >
+                    <Trash2 size={14} />
+                    Delete
+                </button>
+                </div>
 )}
                 </div>
         <p className="mx-4 mt-2 mb-4 text-sm leading-6 text-white/90">
@@ -84,14 +95,15 @@ function DestinationCard({ destinations, isAdmin=false, onEdit }: DestinationCar
             </span>
         ))}
         </div>
-        <div>
-        <span className="block text-xs mx-4 mt-3 uppercase tracking-wider text-white/50 font-medium"> 
+        <div className="mt-auto mx-4 pt-5 flex items-center justify-between gap-3">
+            <div className="flex flex-col gap-1">
+        <span className="text-xs uppercase tracking-wider text-white/50 font-medium"> 
             Duration
         </span>
-        
-        <span className="text-white mx-4 font-semibold flex inline-flex my-2 text-sm whitespace-nowrap"> 
+        <span className="text-sm font semibold text-white"> 
             {destination.duration}</span>
-        <span className="bg-[#1c3024] mx-5 mb-8 font-semibold  text-[#a8d5ba] px-4 py-2.5 rounded-xl font-semibold text-xs tracking-wider uppercase">
+            </div>
+        <span className="inline-block w-fit shrink-0 rounded-xl bg-[#1c3024] px-3 py-2.5 text-[#a8d5ba] text-xs font-semibold tracking-wide uppercase">
             {destination.season}</span>
         </div>
         </div>

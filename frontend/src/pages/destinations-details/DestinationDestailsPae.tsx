@@ -3,6 +3,8 @@ import { useState, useEffect} from "react"
 import { MapPin } from 'lucide-react';
 import ActivitiesCard from "../activities-card/CardsOfActivities";
 import DestinationMap from "./Map/DestinationMap";
+import { useAuth } from "@/context/useAuth";
+
 
 type Destination={
     name: string;
@@ -30,7 +32,9 @@ type Activity={
 };
 
 function DestinationDetailsPage(){
+
     const { id } = useParams();
+    const {accessToken } = useAuth();
     const [destination, setDestination] = useState<Destination | null>(null);
     const[loading, setLoading]= useState(true);
     const[error, setError] = useState("");
@@ -42,7 +46,11 @@ function DestinationDetailsPage(){
     const fromTripCreation = location.state?.fromTripCreation === true;
     const[allActivities, setAllActivities] = useState<Activity[]>([]);
     useEffect(()=>{
-        fetch("http://localhost:3000/activities")
+        if(!accessToken)
+            return;
+        fetch("http://localhost:3000/activities",{
+            headers:{authorization:`Bearer ${accessToken}`,},
+        })
         .then((response) => response.json())
         .then((data) => {
             if(Array.isArray(data)){
@@ -63,9 +71,13 @@ function DestinationDetailsPage(){
     );
     console.log(id);
     useEffect(() => {
+        if(!accessToken)
+            return;
         setLoading(true);
         setError("");
-        fetch(`http://localhost:3000/destinations/${id}`)
+        fetch(`http://localhost:3000/destinations/${id}`,{
+            headers:{authorization:`Bearer ${accessToken}`,},
+        })
         .then((response) => {
             if(!response.ok){
                 if(response.status === 404){
