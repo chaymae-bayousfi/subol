@@ -1,7 +1,6 @@
 
 import { useFormContext, useFieldArray } from "react-hook-form";
 import type { ChangeEvent } from "react";
-import type { Destination } from "./TripInformationForm";
 import type { CreateTripFormData } from "../types/trip";
 
 import { Trash2, Plus, CalendarDays, MapPin } from "lucide-react";
@@ -13,18 +12,35 @@ const labelClass =
   "mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-[#c2c8c1]";
 
 const inputClass =   "w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-4 py-3 text-sm text-[#e1e3e1] outline-none transition focus:border-[#accfb6] focus:ring-2 focus:ring-[#accfb6]/10 disabled:opacity-50";
-  //"w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-4 py-3 text-sm text-[#e1e3e1] outline-none transition focus:border-[#accfb6] focus:ring-2 focus:ring-[#accfb6]/10 disabled:opacity-50";
 
 // --------------------------------------------------
 // One itinerary day
 // --------------------------------------------------
 
+export interface Activity {
+	id : string;
+	name : string;
+	description? : string | null;
+	imageUrl ?: string | null;
+	difficulty ?: string | null;
+}
+
+export interface Destination{
+	id : string;
+	name: string;
+	region:string;
+	description?: string | null;
+	mainImageUrl?: string | null;
+	difficulty?: string | null;
+	activities : Activity[];
+}
+
 interface ItineraryDayCardProps {
-  dayIndex: number;
-  destinations: Destination[];
-  loading: boolean;
-  totalActivities: number;
-  onRemoveDay: (index: number) => void;
+		dayIndex: number;
+		destinations: Destination[];
+		loading: boolean;
+		totalActivities: number;
+		onRemoveDay: (index: number) => void;
 }
 
 function ItineraryDayCard({

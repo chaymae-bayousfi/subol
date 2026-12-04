@@ -1,3 +1,4 @@
+import { NotificationType } from './../generated/prisma/enums';
 import { PrismaService } from '../prisma/prisma.service';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreatePostDto } from './dto/create-post.dto';
@@ -5,11 +6,16 @@ import { ParticipantStatus } from '../generated/prisma/enums';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { join, basename } from 'path';
 import { unlink } from 'fs/promises';
+import { NotificationsService } from '../notifications/notifications.service';
+
+
+
 
 @Injectable()
 export class PostsService {
 
-	constructor ( private readonly prisma : PrismaService) {}
+	constructor ( private readonly prisma : PrismaService,
+				private readonly notificationsService : NotificationsService) {}
 
 	async create(data : CreatePostDto, requesterId : string)
 	{
@@ -88,6 +94,44 @@ export class PostsService {
 				}
 			}
 
+			if (post.tripId)
+			{
+				const tripInfo = await this.prisma.trip.findUnique(
+					{where : {id : post.tripId}},
+				);
+
+
+
+				const participants = await this.prisma.tripParticipant.findMany({
+					where: {
+						tripId: post.tripId,
+						status: 'ACCEPTED',
+						userId: {
+							not: requesterId,
+						},
+					},
+					select: {
+						userId: true,
+					},
+				});
+
+				await Promise.all(
+					participants.map((participant) =>
+					this.notificationsService.createNotif({
+							userId: participant.userId,
+							actorId: requesterId,
+							type: NotificationType.TRIP_POST,
+							title: 'New trip post',
+							message: `A new post was shared in the trip "${tripInfo?.title}".`,
+							entityType: 'POST',
+							entityId: post.id,
+						}),
+					),
+				);
+			}
+
+
+
 			return tx.post.findUniqueOrThrow({
 				where: {
 					id: post.id,
@@ -116,7 +160,10 @@ export class PostsService {
 					},
 				},
 			});
+
+
 		});
+
 	}
 
 
@@ -723,6 +770,10 @@ export class PostsService {
 		for (const file of post.files) {
 			await this.removeStoredFile(file.storagePath);
 		}
+
+		await this.prisma.post.delete({
+			where : {id : postId},
+		});
 
 		return ({
 			message : "Post removed successfully",
