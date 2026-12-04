@@ -6,6 +6,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import * as bcrypt from 'bcrypt';
 import { JwtService } from "@nestjs/jwt";
 import { randomBytes, createHash } from "node:crypto";
+import {forgetPasswordDto} from "./dto/forgetPassword";
 
 @Injectable()
 export class AuthService {
@@ -312,5 +313,49 @@ export class AuthService {
             throw new UnauthorizedException('User not found or inactive');
 
         return user;
+    }
+
+    async forgetPassword(data: forgetPasswordDto){
+
+        const genericMessage = 'If an account exists with this email, you will receive a password reset link.';
+
+        const user = await this.prisma.user.findUnique({
+            where: {
+                email: data.email
+            },
+            select: {
+                id: true,
+            }
+        });
+
+        if(!user){
+           return {
+                message: genericMessage
+            };
+        }
+
+        const restToken = randomBytes(32).toString('hex');
+        const tokenHash = createHash("sha256").update(restToken).digest("hex");
+        const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+
+         // 6. Save or replace the user's reset token
+        await this.prisma.passwordResetToken.upsert({
+            where: {
+                userId: user.id,
+            },
+            update: {
+                tokenHash,
+                expiresAt,
+            },
+            create: {
+                userId: user.id,
+                tokenHash,
+                expiresAt,
+            },
+        });
+
+        return {
+            message: genericMessage,
+        }
     }
 }

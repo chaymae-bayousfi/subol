@@ -38,6 +38,11 @@ export type User = Prisma.UserModel
  */
 export type OAuthAccount = Prisma.OAuthAccountModel
 /**
+ * Model PasswordResetToken
+ * 
+ */
+export type PasswordResetToken = Prisma.PasswordResetTokenModel
+/**
  * Model Profile
  * 
  */

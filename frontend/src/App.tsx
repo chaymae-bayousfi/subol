@@ -33,6 +33,7 @@ import ChatPage from "./pages/chat/ChatPage";
 import RoleBasedLayout from "./components/layout/RoleBasedLayout";
 import TermsOfServicePage from "./pages/legal/TermsOfServicePage";
 import PrivacyPolicyPage from "./pages/legal/PrivacyPolicyPage";
+import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 
 function App() {
   return (
@@ -44,6 +45,7 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/terms" element={<TermsOfServicePage />} />
         <Route path="/privacy" element={<PrivacyPolicyPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         
         <Route element={<ProtectedRoute allowedRoles={["USER"]} />}>
           <Route element={<RoleBasedLayout />} >
