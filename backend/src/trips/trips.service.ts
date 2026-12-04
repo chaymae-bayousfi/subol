@@ -1,3 +1,4 @@
+import { NotificationType } from './../generated/prisma/enums';
 import { CreateTripDto } from './dto/create-trip.dto';
 import { Injectable, NotFoundException , BadRequestException, ForbiddenException} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
@@ -403,6 +404,33 @@ export class TripsService {
 				maxParticipants: updatedData.maxParticipants,
 			},
 		});
+
+		const participants = await this.prisma.tripParticipant.findMany({
+			where: {
+				tripId: id,
+				status: 'ACCEPTED',
+				userId: {
+					not: trip.creatorId,
+				},
+			},
+			select: {
+				userId: true,
+			},
+		});
+
+		await Promise.all(
+		participants.map((participant) =>
+			this.notificationsService.createNotif({
+			userId: participant.userId,
+			actorId: requesterId,
+			type: NotificationType.TRIP_UPDATED,
+			title: 'Trip updated',
+			message: `The trip "${updated_trip.title}" has been updated by its creator.`,
+			entityType: 'TRIP',
+			entityId: id,
+			}),
+		),
+		);
 
 		return ({
 			message : "Trip updated successfuly",

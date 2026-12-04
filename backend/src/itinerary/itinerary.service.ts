@@ -1,11 +1,15 @@
+import { NotificationsService } from './../notifications/notifications.service';
 import { UpdateItineraryItemDto } from './dto/update-itinerary-item.dto';
 import { CreateItineraryItemDto } from './dto/create-itinerary-item.dto';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationType } from '../generated/prisma/enums';
+
 
 @Injectable()
 export class ItineraryService {
-	constructor(private readonly prisma:PrismaService) {}
+	constructor(private readonly prisma:PrismaService,
+		private readonly notificationsService : NotificationsService) {}
 
 
 	private async findTrip (tripid : string) {
@@ -43,6 +47,7 @@ export class ItineraryService {
 
 		// check first if the trip exist
 		const trip =  await this.findTrip(tripid);
+
 		if (trip.creatorId !== requesterId)
 		{
 			throw new ForbiddenException('Your are not allowed to create an itinerary');
@@ -216,6 +221,33 @@ export class ItineraryService {
 				destination: true,
 			},
 		});
+
+		const participants = await this.prisma.tripParticipant.findMany({
+			where: {
+				tripId: id,
+				status: 'ACCEPTED',
+				userId: {
+					not: trip.creatorId,
+				},
+			},
+			select: {
+				userId: true,
+			},
+		});
+
+		await Promise.all(
+		participants.map((participant) =>
+			this.notificationsService.createNotif({
+			userId: participant.userId,
+			actorId: requesterId,
+			type: NotificationType.TRIP_ITINERARY_UPDATED,
+			title: 'Trip Itinerary updated',
+			message: `The itinerary of trip "${trip.title}" has been updated by its creator.`,
+			entityType: 'TRIP',
+			entityId: id,
+			}),
+		),
+		);
 
 		return ({
 			message : "Itinerary Item updated successfully",
