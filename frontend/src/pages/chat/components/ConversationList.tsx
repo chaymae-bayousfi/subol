@@ -35,11 +35,6 @@ export function ConversationsList({
           <p className="p-3 text-center text-sm text-white/50">Loading...</p>
         )}
 
-         {conversations.length === 0 && (
-          <p className="px-3 py-8 text-center text-sm text-muted-foreground">
-            No conversations yet.
-          </p>
-        )}
       </div>
     </div>
   );

@@ -39,7 +39,7 @@ export default function NotifPage() {
         return () => {
             socket.off("notification:new", handleNotification);
         }
-    }, [])
+    }, [socket])
 
     useEffect(() => {
         async function fetchNotifications() {
@@ -69,8 +69,22 @@ export default function NotifPage() {
         }
     }, [accessToken]);
 
-    function handleNotificationClick(id: string) {
-        console.log("Clicked notification:", id)
+    async function handleNotificationClick(id: string) {
+        const notif = notifications.find((n) => n.id === id);
+        if (!notif || notif.isRead) return;
+
+        setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)));
+
+        try {
+            const res = await fetch(`${API_URL}/notifications/${id}/read`, {
+                method: "PATCH",
+                headers: { Authorization: `Bearer ${accessToken}` },
+            });
+            if (!res.ok) throw new Error("Failed to mark as read");
+        } catch (error) {
+            console.error(error);
+            setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: false } : n)));
+        }
     }
 
 

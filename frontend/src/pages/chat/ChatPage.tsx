@@ -154,7 +154,7 @@ export default function ChatPage() {
   const { accessToken, user } = useAuth();
   const MY_ID = user?.id ?? "";
   const [conversations, setConversations] = useState<Conversation[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+
   const [messages, setMessages] = useState<ApiMessage[]>([]);
 
   // Conversation-list loading and error
@@ -169,10 +169,38 @@ export default function ChatPage() {
 
   const targetUserId = searchParams.get("userId");
 
+  const selectedId = searchParams.get("c");
+  function setSelectedId(id: string) {
+    setSearchParams({ c: id }, { replace: true });
+  }
+  
+
   const [draftPeer, setDraftPeer] = useState<Conversation | null>(null);
 
   const [hasMoreConvs, setHasMoreConvs] = useState(true);
   const [loadingMoreConvs, setLoadingMoreConvs] = useState(false);
+
+  const knownIdsRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    knownIdsRef.current = new Set(conversations.map((c) => c.id));
+  }, [conversations]);
+
+  async function refreshFirstPage() {
+    try {
+      const res = await fetch(`${API_URL}/conversations?skip=0&take=20`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (!res.ok) return;
+      const fresh = ((await res.json()) as ApiConversation[]).map(toConversation);
+      setConversations((prev) => {
+        const ids = new Set(fresh.map((c) => c.id));
+        return [...fresh, ...prev.filter((c) => !ids.has(c.id))];
+      });
+    } catch (err) {
+      console.error("Cannot refresh conversations:", err);
+    }
+  }
+
 
 useEffect(() => {
   if (!targetUserId || !accessToken) return;
@@ -217,7 +245,6 @@ useEffect(() => {
       setDraftPeer(newConversation);
       setSelectedId(data.id);
 
-      setSearchParams({}, { replace: true });
     } catch (err) {
       console.error("Cannot open direct conversation:", err);
     }
@@ -245,6 +272,13 @@ useEffect(() => {
 
 function handleNewMessages(data:{conversationId:string,message:ApiMessage})
 {
+    const isKnown =
+    knownIdsRef.current.has(data.conversationId) || draftPeer?.id === data.conversationId;
+
+    if (!isKnown) {
+      refreshFirstPage();
+      return;
+    }
     const isSelected = data.conversationId === selectedId;
     const isFromMe = data.message.senderId === MY_ID;
 
@@ -327,25 +361,27 @@ async function markConversationAsRead(conversationId: string) {
 
     if(!socket)
       return
-
-    socket.on("message:new",handleNewMessages)
-
-    socket.on("conversation:read", (conversationId: string) => {
-    setConversations((prevConversations) =>
+    function handleREadConv(conversationId: string)
+    {
+      setConversations((prevConversations) =>
       prevConversations.map((conversation) =>
         conversation.id === conversationId
           ? { ...conversation, unreadCount: 0 }
           : conversation
       )
     );
-  });
+    }
+
+    socket.on("message:new",handleNewMessages)
+
+    socket.on("conversation:read",handleREadConv);
 
     return ()=>{
       socket.off("message:new",handleNewMessages)
-      socket.off("conversation:read")
+      socket.off("conversation:read",handleREadConv)
     }
 
-  },[socket,selectedId,draftPeer])
+  },[socket,selectedId,draftPeer,accessToken])
 
 
 
