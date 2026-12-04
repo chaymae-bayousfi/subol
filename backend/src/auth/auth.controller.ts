@@ -115,6 +115,6 @@ export class AuthController {
 
     @Post('forgot-password')
     async forgetPassword(@Body() data: forgetPasswordDto){
-        this.authservice.forgetPassword(data);
+        return await this.authservice.forgetPassword(data);
     }
 }

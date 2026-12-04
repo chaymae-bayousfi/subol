@@ -7,12 +7,14 @@ import * as bcrypt from 'bcrypt';
 import { JwtService } from "@nestjs/jwt";
 import { randomBytes, createHash } from "node:crypto";
 import {forgetPasswordDto} from "./dto/forgetPassword";
+import { EmailService } from "../email/email.service";
 
 @Injectable()
 export class AuthService {
 
     constructor(private readonly prisma: PrismaService,
                 private readonly jwtService: JwtService,
+                private readonly emailService: EmailService,
     ){}
 
     private async createSessionTokens(userId: string){
@@ -323,9 +325,6 @@ export class AuthService {
             where: {
                 email: data.email
             },
-            select: {
-                id: true,
-            }
         });
 
         if(!user){
@@ -354,6 +353,10 @@ export class AuthService {
             },
         });
 
+        const resetLink = `http://localhost:2000/reset-password?token=${restToken}`;
+
+        await this.emailService.sendPasswordResetEmail(user.email, resetLink);
+        
         return {
             message: genericMessage,
         }
