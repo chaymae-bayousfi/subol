@@ -9,6 +9,8 @@ import type { Request, Response } from "express";
 import { AdminGuard } from './guards/admin.guard';
 import { GoogleAuthGuard } from './guards/google-auth.guard';
 import type { GoogleProfile } from './authenticated-request.interface';
+import {forgetPasswordDto} from './dto/forgetPassword.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -110,5 +112,15 @@ export class AuthController {
         return {
             message: 'Logged out successfully'
         };
+    }
+
+    @Post('forgot-password')
+    async forgetPassword(@Body() data: forgetPasswordDto){
+        return await this.authservice.forgetPassword(data);
+    }
+
+    @Post('reset-password')
+    async resetPassword(@Body() data: ResetPasswordDto){
+        return await this.authservice.resetPassword(data);
     }
 }

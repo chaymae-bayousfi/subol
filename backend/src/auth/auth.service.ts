@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, InternalServerErrorException, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, ConflictException, Injectable, InternalServerErrorException, UnauthorizedException } from "@nestjs/common";
 import { RegisterDto } from "./dto/register.dto";
 import { LoginDto } from "./dto/login.dto";
 import { GoogleProfile } from "./authenticated-request.interface";
@@ -6,12 +6,16 @@ import { PrismaService } from "../prisma/prisma.service";
 import * as bcrypt from 'bcrypt';
 import { JwtService } from "@nestjs/jwt";
 import { randomBytes, createHash } from "node:crypto";
+import {forgetPasswordDto} from "./dto/forgetPassword.dto";
+import { EmailService } from "../email/email.service";
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 @Injectable()
 export class AuthService {
 
     constructor(private readonly prisma: PrismaService,
                 private readonly jwtService: JwtService,
+                private readonly emailService: EmailService,
     ){}
 
     private async createSessionTokens(userId: string){
@@ -312,5 +316,94 @@ export class AuthService {
             throw new UnauthorizedException('User not found or inactive');
 
         return user;
+    }
+
+    async forgetPassword(data: forgetPasswordDto){
+
+        const genericMessage = 'If an account exists with this email, you will receive a password reset link.';
+
+        const user = await this.prisma.user.findUnique({
+            where: {
+                email: data.email
+            },
+        });
+
+        if(!user){
+           return {
+                message: genericMessage
+            };
+        }
+
+        const restToken = randomBytes(32).toString('hex');
+        const tokenHash = createHash("sha256").update(restToken).digest("hex");
+        const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+
+         // 6. Save or replace the user's reset token
+        await this.prisma.passwordResetToken.upsert({
+            where: {
+                userId: user.id,
+            },
+            update: {
+                tokenHash,
+                expiresAt,
+            },
+            create: {
+                userId: user.id,
+                tokenHash,
+                expiresAt,
+            },
+        });
+
+        const resetLink = `http://localhost:2000/reset-password?token=${restToken}`;
+
+        await this.emailService.sendPasswordResetEmail(user.email, resetLink);
+        
+        return {
+            message: genericMessage,
+        }
+    }
+
+    async resetPassword(data: ResetPasswordDto){
+        const tokenHash = createHash('sha256').update(data.token).digest('hex');
+
+        const resetToken = await this.prisma.passwordResetToken.findUnique({
+            where: {
+                tokenHash,
+            },
+            include: {
+                user: true,
+            } 
+        });
+
+        if(!resetToken){
+            throw new BadRequestException('Invalid  reset link.');
+        }
+
+        if(resetToken.expiresAt < new Date()){
+            await this.prisma.passwordResetToken.delete({
+                where:{
+                    userId: resetToken.userId
+                },
+            });
+
+            throw new BadRequestException('expired reset link.');
+        }
+
+        const passwordHash = await bcrypt.hash(data.newPassword, 12);
+
+        await this.prisma.$transaction([
+            this.prisma.user.update({
+                where: {id: resetToken.userId},
+                data: {passwordHash},
+            }),
+
+            this.prisma.passwordResetToken.delete({
+                where: {userId: resetToken.userId},
+            }),
+        ]);
+
+        return {
+            message: 'Your password has been reset successfully.'
+        };
     }
 }

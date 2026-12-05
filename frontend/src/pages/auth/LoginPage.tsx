@@ -9,7 +9,7 @@ import { useAuth } from "@/context/useAuth";
 
 import { ArrowRight, Mail, LockKeyhole, Info, X} from 'lucide-react';
 
-import { Checkbox } from "@/components/ui/checkbox";
+// import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 
 type LoginForm = {
@@ -26,7 +26,7 @@ export default function LoginPage(){
         password: "",
     });
 
-    const [rememberMe, setRememberMe] = useState(false);
+    // const [rememberMe, setRememberMe] = useState(false);
 
     const [errors, setErrors] = useState<
         Partial<Record<keyof LoginForm , string>>
@@ -101,11 +101,19 @@ export default function LoginPage(){
                 setAuthError("Invalid authentication response.");
                 return;
             }
-            await login(accessToken);
-            navigate("/dashboard", {replace: true});
+            const currentUser = await login(accessToken);
+            const role = currentUser.role.name;
 
+            if(role === "USER"){
+                navigate("/dashboard", {replace: true});
+            } else if (role === "ADMIN" || role === "MODERATOR"){
+                navigate("/admin/dashboard", {replace: true});
+            } else {
+                setAuthError("Unknown user role. Please contact support.");
+            }
+            
             ///handel
-            console.log(rememberMe);
+            // console.log(rememberMe);
 
         } catch (error){
             console.error("error connecting to backend: ", error);
@@ -192,7 +200,7 @@ export default function LoginPage(){
                     />
 
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div className="flex items-center gap-2">
+                        {/* <div className="flex items-center gap-2">
                             <Checkbox 
                                 id="remember-me"
                                 onCheckedChange={(checked: boolean | "indeterminate")=>{
@@ -203,7 +211,7 @@ export default function LoginPage(){
                             <label htmlFor="remember-me" className="cursor-pointer text-[#b1bab3]">
                                 Remember me
                             </label>
-                        </div>
+                        </div> */}
 
                         <Link 
                             to="/forgot-password" 
