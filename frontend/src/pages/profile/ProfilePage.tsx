@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import { Pencil, Plus, Settings } from "lucide-react";
 import ProfilePosts from "./ProfilePosts";
 import PostComposer from "../posts/components/composer/PostComposer";
-
+import { toast } from "sonner";
 
 
 export type ProfileData = {
@@ -212,6 +212,8 @@ export default function ProfilePage(){
 						...previous,
 						...updatedProfile,
 					}));
+
+					toast.success("Profile updated successfully!");
 				}}
 			/>
 			<section className="px-4 py-8 md:px-8">

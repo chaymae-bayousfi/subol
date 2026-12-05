@@ -9,7 +9,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AuthProvider>
       <SocketProvider>
-      <App />
+        <App />
       </SocketProvider>
     </AuthProvider>
   </StrictMode>,
