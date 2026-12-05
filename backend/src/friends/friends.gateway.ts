@@ -1,7 +1,6 @@
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway,WebSocketServer } from '@nestjs/websockets';
 import { FriendsService } from './friends.service';
 import { Server,Socket} from 'socket.io';
-import { HttpException } from '@nestjs/common';
 
 
 
@@ -34,7 +33,7 @@ export class FriendsGateway {
       catch(error)
       {
         console.error('Error: sending a request',error)
-        return{ok:false,error: error instanceof HttpException ? error.message : "Sending request failed"}
+        return{ok:false,error: error instanceof Error ? error.message : "Sending request failed"}
       }
       return{ok:true}
     }

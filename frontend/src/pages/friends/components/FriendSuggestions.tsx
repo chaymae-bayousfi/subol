@@ -8,15 +8,11 @@ import type { Suggestion } from "../types/friends_type";
 type SuggestedFriendsProps = {
     suggestions: Suggestion[];
     onAdd: (userId: string) => void;
-    onLoadMore: () => void;
-    isLoadingMore: boolean;
 };
 
 export default function SuggestedFriends({
     suggestions,
     onAdd,
-    onLoadMore,
-    isLoadingMore
 }: SuggestedFriendsProps) {
     return (
         <section className="rounded-2xl border border-white/10 bg-[#171C1A] p-5">
@@ -31,13 +27,7 @@ export default function SuggestedFriends({
             </div>
 
             {suggestions.length > 0 ? (
-                    <div
-                    className="max-h-[600px] overflow-y-auto space-y-3 pr-2"
-                    onScroll={(e) => {
-                        const el = e.currentTarget;
-                        if (el.scrollTop + el.clientHeight >= el.scrollHeight - 50) onLoadMore();
-                    }}
-                >
+                <div className="space-y-3">
                     {suggestions.map((suggestion) => (
                         <FriendSuggestionCard
                             key={suggestion.userId}
@@ -45,9 +35,6 @@ export default function SuggestedFriends({
                             onAdd={onAdd}
                         />
                     ))}
-                    {isLoadingMore && (
-                    <p className="p-3 text-center text-sm text-white/50">Loading...</p>
-                )}
                 </div>
             ) : (
                 <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#35271C] px-4 py-10 text-center">

@@ -1,8 +1,6 @@
 import { SubscribeMessage, WebSocketGateway, WebSocketServer, ConnectedSocket, MessageBody } from '@nestjs/websockets';
 import { Server,Socket} from 'socket.io';
 import { ChatService } from './chat.service';
-import { HttpException } from '@nestjs/common';
-import { isUUID } from "class-validator";
 
 
 
@@ -35,12 +33,10 @@ export class ChatGateway{
         return{ok:false, error:'Unauthorized'}
       }
 
-      if(!payload || typeof payload.content !== 'string' || typeof payload.conversationId !== 'string' || !payload.content.trim() || payload.content.length > 2000)
+      if(!payload || typeof payload.content !== 'string' || typeof payload.conversationId !== 'string' || !payload.content.trim())
       {
         return{ok: false,error:'Invalid message data'}
       }
-      if (typeof payload.conversationId !== "string" || !isUUID(payload.conversationId))
-        return { ok: false, error: "Invalid conversation id" };
 
 
 
@@ -61,15 +57,14 @@ export class ChatGateway{
     catch(error)
     {
       console.error('Error: sending a msg',error)
-      return{ok:false,error: error instanceof HttpException ? error.message : "Sending msg failed"}
+      return{ok:false,error: error instanceof Error ? error.message : "Sending msg failed"}
     }
   }
 
   @SubscribeMessage("conversation:mark-read")
   async handleMarkConvRead(@ConnectedSocket() client:Socket,@MessageBody() conversationId: string)
   {
-    if (typeof conversationId !== "string" || !isUUID(conversationId))
-      return { ok: false, error: "Invalid conversation id" };
+
     try
     {
       const userid = client.data.userId
@@ -86,7 +81,7 @@ export class ChatGateway{
     catch (error)
     {
       console.error('Error: marking conversation as read',error)
-      return{ok:false,error: error instanceof HttpException ? error.message : "Failed to mark conversation as read"}
+      return{ok:false,error: error instanceof Error ? error.message : "Failed to mark conversation as read"}
     }
 
   }

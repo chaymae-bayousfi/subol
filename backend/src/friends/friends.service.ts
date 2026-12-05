@@ -1,16 +1,15 @@
-import { BadRequestException, Injectable, NotFoundException} from "@nestjs/common";
+import { BadRequestException, Injectable, NotFoundException,ForbiddenException} from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { PresenceUserService } from "../PresenceUser/presence-user/presence-user.service";
 import { NotificationsService } from "../notifications/notifications.service";
 import { NotificationType } from "../generated/prisma/enums";
-import { isUUID } from "class-validator";
 
 
 @Injectable()
 export class FriendsService {
     constructor(private readonly prisma:PrismaService,private readonly presence:PresenceUserService,private notif: NotificationsService){}
 
-    async list_friends_acc(me:string,skip: number){
+    async list_friends_acc(me:string){
         const rows = await this.prisma.friendship.findMany({
       where: {
         status: 'ACCEPTED',
@@ -20,9 +19,6 @@ export class FriendsService {
         sender: { include: { profile: true } },
         receiver: { include: { profile: true } },
       },
-      orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
-      skip,
-      take: 20,
     });
 
     return rows.map((fs) => {
@@ -39,15 +35,12 @@ export class FriendsService {
     });
     }
 
-    async listPendingRequests(me:string,skip: number){
+    async listPendingRequests(me:string){
         const rows = await this.prisma.friendship.findMany({
             where:{receiverId:me,status:"PENDING"},
             include:{
                 sender: {include:{profile: true}}
-            },
-            orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
-            skip,
-            take: 20,
+            }
         })
 
         return rows.map((fs)=>({
@@ -62,7 +55,7 @@ export class FriendsService {
 
     }
 
-    async listSuggestions(me:string,skip: number){
+    async listSuggestions(me:string){
     const friendships = await this.prisma.friendship.findMany({
         where: {
             OR: [
@@ -91,10 +84,7 @@ export class FriendsService {
         },
         include: {
             profile: true
-        },
-        orderBy: { id: 'asc' },
-        skip,
-        take: 20,
+        }
     });
 
     return users.map((user) => ({
@@ -107,11 +97,7 @@ export class FriendsService {
 
     }
 
-  
     async sendRequest(me:string,receiver:string){
-        if (typeof receiver !== "string" || !isUUID(receiver)) {
-          throw new BadRequestException("Invalid user id");
-        }
         if (me === receiver) {
           throw new BadRequestException("You can't befriend yourself");
         }
@@ -121,17 +107,7 @@ export class FriendsService {
           throw new NotFoundException("User not found");
         }
 
-        const existing = await this.prisma.friendship.findFirst({
-          where: {
-            OR: [
-              { senderId: me, receiverId: receiver },
-              { senderId: receiver, receiverId: me },
-            ],
-          },
-        });
-        if (existing)
-          throw new BadRequestException(existing.status === "ACCEPTED" ? "You are already friends" : "A request is already pending");
-
+        
         const fs = await this.prisma.friendship.create({
           data: {
               senderId: me,
@@ -255,11 +231,12 @@ export class FriendsService {
       if(!fs)
         throw new NotFoundException("friendship not found")
       if(fs.senderId !== me && fs.receiverId !==me)
-        throw new NotFoundException("this friendship isnt urs")
+        throw new BadRequestException("Not ur friendship")
 
       await this.prisma.friendship.delete({
         where:{id:friendshipId}
       })
+      //i have to add notifications things here also
       return{ok:true}
     }
 

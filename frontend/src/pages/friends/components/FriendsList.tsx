@@ -5,11 +5,9 @@ import type { Friend } from "../types/friends_type";
 type FriendsListProps = {
     friends: Friend[];
     onRemove: (userId: string) => void;
-    onLoadMore: () => void;
-    isLoadingMore: boolean;
 };
 
-export default function FriendsList({ friends ,onRemove, onLoadMore, isLoadingMore}: FriendsListProps) {
+export default function FriendsList({ friends ,onRemove}: FriendsListProps) {
 
 
     return (
@@ -24,23 +22,18 @@ export default function FriendsList({ friends ,onRemove, onLoadMore, isLoadingMo
                         Friends List
                     </h2>
                 </div>
+
+                <span className="rounded-full bg-[#315C45]/40 px-3 py-1 text-xs font-semibold text-[#A8B89A]">
+                    {friends.length} Friends
+                </span>
             </div>
 
             {/* Friends */}
             {friends.length > 0 ? (
-                <div
-                    className="max-h-[600px] overflow-y-auto space-y-3 pr-2"
-                    onScroll={(e) => {
-                        const el = e.currentTarget;
-                        if (el.scrollTop + el.clientHeight >= el.scrollHeight - 50) onLoadMore();
-                    }}
-                >
+                <div className="space-y-3">
                     {friends.map((friend) => (
-                        <FriendCard key={friend.friendshipId} friend={friend} onRemove={onRemove} />
+                        <FriendCard key={friend.friendshipId} friend={friend} onRemove={onRemove}/>
                     ))}
-                    {isLoadingMore && (
-                        <p className="p-3 text-center text-sm text-white/50">Loading...</p>
-                    )}
                 </div>
             ) : (
                 <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-4 py-10 text-center">

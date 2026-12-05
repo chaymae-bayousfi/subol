@@ -43,29 +43,22 @@ export class PresenceGateway implements OnGatewayConnection,OnGatewayDisconnect 
 
     async handleDisconnect(client:Socket)
     {
-      try
-      {
-        const userId = client.data.userId;
+      const userId = client.data.userId;
 
-        if (!userId)
-          return;
+      if (!userId)
+        return;
 
-        console.log(`disconnected ${client.id}`)
-        const becameOffline = this.presenceService.removeSocket(userId, client.id);
+      console.log(`disconnected ${client.id}`)
+      const becameOffline = this.presenceService.removeSocket(userId, client.id);
 
-        if (becameOffline) {
-            const friendIds = await this.friendsService.getAcceptedFriendIds(userId);
+      if (becameOffline) {
+          const friendIds = await this.friendsService.getAcceptedFriendIds(userId);
 
-            for (const friendId of friendIds) {
-                this.server.to(`user:${friendId}`).emit("friend:offline", {userId});
-            }
-        }
+          for (const friendId of friendIds) {
+              this.server.to(`user:${friendId}`).emit("friend:offline", {userId});
+          }
       }
-      catch(error)
-      {
-        console.error('Error: handling connection', error)
-        client.disconnect()
-      }
+
     }
 }
 
