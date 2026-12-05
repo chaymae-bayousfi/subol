@@ -428,6 +428,48 @@ export class TripParticipantService {
 			},
 		});
 
+		const user = await this.prisma.user.findUnique({
+					where : {id : userId},
+					select : {
+						profile : {
+							select : {
+								userName : true,
+							},
+						},
+					},
+			});
+
+		if (!user)
+		{
+			throw new NotFoundException('user not found');
+		}
+		if (!user.profile)
+		{
+			throw new NotFoundException('user not found');
+		}
+		if (requesterId === userId) {
+			await this.notificationsService.createNotif({
+				userId: trip.creatorId,
+				actorId: userId,
+				type: NotificationType.TRIP_PARTICIPANT_LEFT,
+				title: 'Participant left the trip',
+				message: `${user.profile.userName} has left your trip "${trip.title}".`,
+				entityType: 'TRIP',
+				entityId: tripId,
+			});
+		}
+		else if (requesterId === trip.creatorId) {
+				await this.notificationsService.createNotif({
+					userId: userId,
+					actorId: requesterId,
+					type: NotificationType.TRIP_PARTICIPANT_REMOVED,
+					title: 'Removed from trip',
+					message: `You have been removed from the trip "${trip.title}".`,
+					entityType: 'TRIP',
+					entityId: tripId,
+				});
+			}
+
 		return {
 			message: 'Participant removed successfully',
 		};

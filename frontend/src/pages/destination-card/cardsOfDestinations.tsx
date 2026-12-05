@@ -26,16 +26,16 @@ function DestinationCard({ destinations, isAdmin=false, onEdit }: DestinationCar
     return(
         <section className="mt-6 mx-8" >
                <h1 className="font-bold leading-tight md:text-3xl mx-3 mb-4">
-                Featured bivouac Destination 
+                Featured bivouac Destination
             </h1>
-            
+
         <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-3 gap-6">
             {destinations.map((destination) => (
         <div
         key={destination.id}
         className="w-full min-w-0 overflow-hidden rounded-3xl bg-[#181c1a] border border-white/5 pb-5"
         >
-        <Link 
+        <Link
         to={`/destinations/${destination.id}`}
         className="block">
         <div className="relative h-[240px] w-full bg-cover bg-center flex flex-col justify-between p-4"
@@ -64,7 +64,7 @@ function DestinationCard({ destinations, isAdmin=false, onEdit }: DestinationCar
         </h2>
         </Link>
         {isAdmin && (
-                <button 
+                <button
                 type="button"
                 onClick={() => onEdit?.(destination)}
                 className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-[#b9d8b1]/30 bg-[#b9d8b1] px-3 py-2 text-xs font-semibold text-[#101311] transition hover:bg-[#b9d8b1] hover:text-[#101311]"
@@ -85,11 +85,11 @@ function DestinationCard({ destinations, isAdmin=false, onEdit }: DestinationCar
         ))}
         </div>
         <div>
-        <span className="block text-xs mx-4 mt-3 uppercase tracking-wider text-white/50 font-medium"> 
+        <span className="block text-xs mx-4 mt-3 uppercase tracking-wider text-white/50 font-medium">
             Duration
         </span>
-        
-        <span className="text-white mx-4 font-semibold flex inline-flex my-2 text-sm whitespace-nowrap"> 
+
+        <span className="text-white mx-4 font-semibold flex inline-flex my-2 text-sm whitespace-nowrap">
             {destination.duration}</span>
         <span className="bg-[#1c3024] mx-5 mb-8 font-semibold  text-[#a8d5ba] px-4 py-2.5 rounded-xl font-semibold text-xs tracking-wider uppercase">
             {destination.season}</span>

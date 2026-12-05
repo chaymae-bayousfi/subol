@@ -24,7 +24,7 @@ import type {
 	TripDetails,
 } from "../types/trip";
 import TripInformationForm from "../components/TripInformationForm";
-import TripDetailsLayout from "./TripDetailsLayout";
+
 
 const API_URL = "http://localhost:3000";
 
@@ -229,7 +229,7 @@ const API_URL = "http://localhost:3000";
 			}
 		}
 		await refreshTrip();
-		
+
 		navigate(`/trips/${id}`);
 		} catch (err) {
 		setError(
