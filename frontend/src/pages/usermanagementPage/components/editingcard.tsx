@@ -118,12 +118,14 @@ export default function EditProfileDialog({id, open, onClose, profile, onProfile
                     userName: form.userName.trim(),
                 }),
             });
-
-            if(!response.ok)
-                throw new Error("Failed to update profile.");
-
+            if (!response.ok) {
+                const errData = await response.json().catch(() => null);
+                const msg = Array.isArray(errData?.message)
+                    ? errData.message.join(", ")
+                    : errData?.message;
+                throw new Error(msg || `Error ${response.status}: Failed to update profile.`);
+            }
             let updatedProfile: Profile= await response.json();
-
             if (avatarFile) {
                 const formData = new FormData();
                 formData.append("file", avatarFile);

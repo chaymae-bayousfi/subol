@@ -104,7 +104,6 @@ export default function PostFeed({
 				key={post.id}
 				post={post}
 				accessToken={accessToken}
-				userId={userId}
 				onPostUpdated={loadPosts}
 				tripCreatorId = {tripCreatorId}
 				showFriendButton={showFriendButton}

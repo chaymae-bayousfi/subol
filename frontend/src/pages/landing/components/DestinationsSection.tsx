@@ -1,10 +1,11 @@
-// import { useNavigate } from "react-router-dom";
-// import { useAuth } from "../../../context/AuthContext";
+import { useNavigate } from "react-router-dom";
+
 import { ArrowRight } from "lucide-react";
 import highAtlasImage from "@/images/hero-camping.jpg";
 import saharaImage from "@/images/sahara.png";
 import akchourImage from "@/images/akchour.png";
 import ifraneImage from "@/images/ifrane.png";
+import { useAuth } from "@/context/useAuth";
 
 const destinations = [
   {
@@ -50,24 +51,23 @@ const destinations = [
 ];
 
 export default function DestinationsSection() {
-  // const navigate = useNavigate();
-  // const { user } = useAuth();
+  const navigate = useNavigate();
+  const { user } = useAuth();
 
-  // const handleExploreAll = () => {
-  //   if (!user) {
-  //     navigate("/login");
-  //     return;
-  //   }
+  const handleExploreAll = () => {
+    if (!user) {
+      navigate("/login");
+      return;
+    }
 
-  //   navigate("/destinations");
-  // };
+    navigate("/destinations");
+  };
 
   return (
     <section
       id="destinations"
       className="relative overflow-hidden border-y border-[#35483a]/60  from-[#17221a] via-[#131b15] to-[#101612] px-6 py-20 text-[#e5e7e3] sm:px-10 lg:px-[4.3%] lg:py-24"
     >
-      {/* Subtle background glow */}
       <div className="pointer-events-none absolute -top-32 left-1/3 h-80 w-80 rounded-full bg-[#344d39]/15 blur-3xl" />
 
       <div className="relative mx-auto max-w-[1400px]">
@@ -86,7 +86,6 @@ export default function DestinationsSection() {
           </p>
         </div>
 
-        {/* Four destination cards: two per row */}
         <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
           {destinations.map((destination) => (
             <article
@@ -100,7 +99,6 @@ export default function DestinationsSection() {
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
 
-              {/* Dark overlay makes text readable */}
               <div className="absolute inset-0 bg-gradient-to-t from-[#080c09] via-[#080c09]/35 to-black/10" />
 
               <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-5 sm:p-6">
@@ -126,11 +124,10 @@ export default function DestinationsSection() {
           ))}
         </div>
 
-        {/* Explore all destinations */}
         <div className="mt-10 flex justify-center">
           <button
             type="button"
-            // onClick={handleExploreAll}
+            onClick={handleExploreAll}
             className="inline-flex w-full items-center justify-center gap-3 rounded-xl border border-[#526b56]/50 bg-[#26372b] px-6 py-4 text-sm font-semibold tracking-wide text-[#e0e9e1] transition-colors hover:border-[#76917a] hover:bg-[#344b38] focus:outline-none focus:ring-2 focus:ring-[#b5d8c0] focus:ring-offset-2 focus:ring-offset-[#131b15] sm:w-auto sm:min-w-[360px]"
           >
             EXPLORE ALL MOROCCAN DESTINATIONS

@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect, useContext, use } from "react";
 import { Search, X } from "lucide-react";
 import { AuthContext } from "../../../context/AuthContext";
 import type { User } from "./ProfileCards";
@@ -10,6 +10,7 @@ export default function SearchUser() {
     const { accessToken, isInitializing } = auth;
     const [search, setSearch] = useState("");
     const [users, setUsers] = useState<User[]>([]);
+    const [RoleError, setRoleError] = useState<Record<string, string>>({});
     useEffect(() => {
         if (isInitializing || !accessToken) return;
         fetch("http://localhost:3000/admin/users/profilecontent", {
@@ -36,18 +37,32 @@ export default function SearchUser() {
             .toLowerCase()
             .includes(search.toLowerCase()) );
     const handleRoleChange = async (id: string, newRole: string) => {
-        const res = await fetch(`http://localhost:3000/admin/rbac/users/${id}`, {
-        method: "PATCH",
-        headers: {
+    try {
+        setRoleError((prev) => ({ ...prev, [id]: "" }));
+        const res = await fetch(
+        `http://localhost:3000/admin/rbac/users/${id}`,
+        {
+            method: "PATCH",
+            headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${accessToken}`
-        },
-        body: JSON.stringify({ role: newRole })});
-        if (!res.ok) throw new Error("Failed");
+            Authorization: `Bearer ${accessToken}`,
+            },
+            body: JSON.stringify({ role: newRole }),
+        });
+        if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        const message = Array.isArray(errData?.message)
+            ? errData.message.join(", ")
+            : errData?.message;
+        throw new Error(message || "Failed to update role");
+        }
         setUsers((prev) =>
-        prev.map((u) =>
-            u.id === id ? { ...u, role: { ...u.role, name: newRole } } : u));
-    }
+        prev.map((u) => u.id === id ? { ...u, role: { ...u.role, name: newRole }} : u));
+    }catch (error) {
+  const message = error instanceof Error ? error.message : "Something went wrong";
+    setRoleError(prev => ({ ...prev, [id]: message }));
+    setTimeout(() => {setRoleError(prev => ({ ...prev, [id]: "" }));}, 2000);
+    }}
     return (
         <section className="mt-7 space-y-4 overflow-hidden">
             <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
@@ -73,6 +88,7 @@ export default function SearchUser() {
                 {filteredUsers.length > 0 ? (
                     filteredUsers.map(user => (
                         <UserProfileCard
+                            err={RoleError[user.id] || ""}
                             key={user.id}
                             user={user}
                             onProfile={user => console.log("View", user)}

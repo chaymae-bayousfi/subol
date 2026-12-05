@@ -1,10 +1,11 @@
 interface ConfirmProps {
   username: string;
+  error: string;
   onConfirm: () => void | Promise<void>;
   onCancel: () => void;
 }
 
-export default function DeleteConfirm({ username, onCancel, onConfirm,}: ConfirmProps) {
+export default function DeleteConfirm({ username, error, onCancel, onConfirm,}: ConfirmProps) {
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
       <div className="bg-gradient-to-br from-[#06130F] to-[#040F07] border border-white/10 p-6 rounded-2xl max-w-xl w-full shadow-2xl">
@@ -23,6 +24,11 @@ export default function DeleteConfirm({ username, onCancel, onConfirm,}: Confirm
               active:scale-95">
             Cancel
           </button>
+          {error && (
+            <div className="mt-3 text-sm text-red-400">
+              {error}
+            </div>
+          )}
           <button
             onClick={onConfirm}
             className="text-white px-5 py-2.5 rounded-xl

@@ -1,6 +1,8 @@
 import DestinationFilters from "../explore/components/DestinationFilters";
 import DestinationCard from "./cardsOfDestinations";
 import { useEffect, useState } from "react"
+import { useLocation } from "react-router-dom";
+import CreateDestinationPage from "../create-destination/CreateDestinationPage";
 
 function Destinationpage(){
     
@@ -8,6 +10,9 @@ function Destinationpage(){
     const[activity, setActivity] = useState("");
     const[direction, setDirection] = useState("");
     const[season, setSeason] = useState("");
+    const location = useLocation();
+    const isAdmin = location.pathname.startsWith("/admin");
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const[apiDestinations, setApiDestinations] = useState<{
         id: string;
         name: string;
@@ -17,19 +22,30 @@ function Destinationpage(){
         category: string | null;
         season: string | null;
         duration: string | null;
+        difficulty: string | null;
         mainImageUrl: string | null;
+        latitude: number | null;
+        longitude: number | null;
         activities: string[];
     }[]>([]);
-    useEffect(() => {
+     const [selectedDestination, setSelectedDestination] = useState<
+     (typeof apiDestinations)[number] | undefined > (undefined);
+    const fetchDestinations =() => {
         fetch('http://localhost:3000/destinations')
         .then((response) => response.json())
         .then((data) =>{
             console.log("Destinationd from API:", data); 
             console.log("First destination activities:", data[0]?.activities);
+            console.log("First activity:",data[0]?.activities?.[0]
+);
             setApiDestinations(data);
         })
         .catch((error) => console.error('Error fetcheing destinations', error));
+    }
+    useEffect(() => {
+        fetchDestinations();
     },[]);
+
     const destinationsImages = apiDestinations.map((item) => ({
         ...item,
         image: item.mainImageUrl
@@ -42,6 +58,7 @@ function Destinationpage(){
         duration: item.duration ?? "",
     }));
     const filterDestinations = destinationsImages.filter((item) => {
+        console.log("ID sent to DestinationCard:", apiDestinations[0]?.id);
         return (
             (
             item.name.toLowerCase().includes(destination.toLowerCase()) ||
@@ -74,6 +91,15 @@ function Destinationpage(){
     });
     return (
     <>
+        {isAdmin && ( 
+            <div className="mb-6 flex justify-end">
+                <button onClick={() => setIsCreateModalOpen(true)}
+                className="riunded-lg bg-[#b9d8b1] px-5 py-3 rounded-2xl font-semibold text-[#101311] hover:bg-[#a5c99b]"
+                >
+                + Add Destination
+                </button>
+            </div>
+        )}
         <DestinationFilters 
             destination={destination}
             setDestination={setDestination}
@@ -84,7 +110,18 @@ function Destinationpage(){
             season={season}
             setSeason={setSeason}
         />
-        <DestinationCard destinations={filterDestinations}/>
+        <DestinationCard destinations={filterDestinations}
+        isAdmin={isAdmin}
+        onEdit={(destination) => {
+            setSelectedDestination(destination);
+            setIsCreateModalOpen(true);
+        }}
+        />
+        {isCreateModalOpen && (
+            <CreateDestinationPage onClose={() => {setIsCreateModalOpen(false); setSelectedDestination(undefined);}}
+            onCreated={fetchDestinations}
+            destination={selectedDestination} />
+        )}
         {filterDestinations.length === 0 && (
             <p className= "text-center text-lg font-semibold"> No destination found. Try another name</p>
         )}

@@ -31,6 +31,7 @@ export interface User {
 }
 
 interface Props {
+  err: string;
   user: User;
   onProfile?: (user: User) => void;
   onRolechange?: (id: string, newRole: string) => void;
@@ -39,11 +40,12 @@ interface Props {
   onDelete?: (id: string) => void;
 }
 
-export default function UserProfileCard({ user, onProfile, onRolechange, onEdit, onBan, onDelete }: Props) {
+export default function UserProfileCard({ err, user, onProfile, onRolechange, onEdit, onBan, onDelete }: Props) {
   const auth = useContext(AuthContext);
   if (!auth) throw new Error("AuthContext is missing");
   const { accessToken } = auth;
   const [profile, setProfile]=useState<Profile>(user.profile);
+  const [saveError, setSaveError] = useState("");
 
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [selectedUserDelete, setSelectedUserDelete] = useState<User | null>(null);
@@ -82,25 +84,31 @@ export default function UserProfileCard({ user, onProfile, onRolechange, onEdit,
         </div>
       </div>
       <div className="relative px-9 mt-5 flex flex-nowrap items-center gap-2">
+        <div className="flex flex-col items-start gap-2">
         <div className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${
-            admin ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
-              : "border-blue-500/20 bg-blue-500/10 text-blue-400"}`}>
+          admin ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
+          : "border-blue-500/20 bg-blue-500/10 text-blue-400"}`}>
           {admin || moderator ? <Crown size={14} /> : <UserRound size={14} />}
-          <select value={roleLabel} disabled={admin} onChange={(e) => {
-            const newRole = e.target.value;
-            onRolechange?.(user.id, newRole);}}
-            className="cursor-pointer bg-transparent outline-none disabled:cursor-not-allowed">
+          {admin ? (<span>ADMIN</span>) 
+          :(<select value={roleLabel} onChange={(e) => onRolechange?.(user.id, e.target.value)}
+          className="cursor-pointer bg-transparent outline-none disabled:cursor-not-allowed">
             <option value="MODERATOR" className="bg-[#17202e] text-white">MODERATOR</option>
             <option value="USER" className="bg-[#17202e] text-white">USER</option>
-          </select>
+        </select>)}
+        </div>
         </div>
         <span className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold ${
-            status === "Banned" ? "border-red-500/20 bg-red-500/10 text-red-400"
-              : "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"}`}>
+          status === "Banned" ? "border-red-500/20 bg-red-500/10 text-red-400"
+          : "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"}`}>
           {status === "Banned" ? (<Ban size={14} />) : (<CheckCircle size={14} />)}
           {status}
         </span>
       </div>
+      {err && (
+        <p className=" pl-14 max-w-40 break-words text-xs font-normal text-red-400">
+          {err}
+        </p>
+      )}
       <div className="relative mt-4 flex items-center gap-2 border-t border-white/[0.07] pt-4 text-xs text-gray-400">
         <CalendarDays size={15} className="text-gray-500" />
         <span>
@@ -130,12 +138,20 @@ export default function UserProfileCard({ user, onProfile, onRolechange, onEdit,
           title="Delete user">
           <Trash2 size={16} />
         </button>
-        {selectedUserDelete && (<DeleteConfirm
+        {selectedUserDelete && (
+          <DeleteConfirm
             username={selectedUserDelete.profile.userName}
-            onCancel={() => setSelectedUserDelete(null)}
+            error={saveError}
+            onCancel={() => {
+              setSelectedUserDelete(null);
+              setSaveError("");
+            }}
             onConfirm={async () => {
               try {
-                if (!accessToken) throw new Error("No access token available");
+                setSaveError("");
+                if (!accessToken) {
+                  throw new Error("No access token available");
+                }
                 const response = await fetch(
                   `http://localhost:3000/admin/users/${selectedUserDelete.id}`,
                   {
@@ -146,13 +162,20 @@ export default function UserProfileCard({ user, onProfile, onRolechange, onEdit,
                   }
                 );
                 if (!response.ok) {
-                  const error = await response.text();
-                  throw new Error(error);
+                  const errData = await response.json().catch(() => null);
+                  const msg = Array.isArray(errData?.message)
+                    ? errData.message.join(", ")
+                    : errData?.message;
+                  throw new Error(msg || `Request failed (${response.status})`);
                 }
                 onDelete?.(selectedUserDelete.id);
                 setSelectedUserDelete(null);
               } catch (error) {
-                console.error("Error deleting user:", error);
+                setSaveError(
+                  error instanceof Error
+                    ? error.message
+                    : "Something went wrong while deleting the user."
+                );
               }
             }}
           />
@@ -174,8 +197,11 @@ export default function UserProfileCard({ user, onProfile, onRolechange, onEdit,
                   }
                 );
                 if (!response.ok) {
-                  const error = await response.text();
-                  throw new Error(error);
+                  const errData = await response.json().catch(() => null);
+                  const msg = Array.isArray(errData?.message)
+                      ? errData.message.join(", ")
+                      : errData?.message;
+                  throw new Error(msg || `Error ${response.status}: Failed to update profile.`);
                 }
                 onBan?.(selectedUserBan.id, !selectedUserBan.isActive);
                 setSelectedUserBan(null);
@@ -190,10 +216,11 @@ export default function UserProfileCard({ user, onProfile, onRolechange, onEdit,
             onClose={()=> setIsEditOpen(false)}
             profile={profile}
             onProfileUpdated={(updatedProfile) => {
-            setProfile((previous) => {
-              const next = { ...previous, ...updatedProfile };
+              const next = { ...profile, ...updatedProfile };
+              setProfile(next);
               onEdit?.({ ...user, profile: next });
-              return next;});
+              setIsEditOpen(false);
+              setSaveError("");
             }}
           />
         )}

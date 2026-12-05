@@ -37,7 +37,7 @@ export class PostsController {
 		return this.postsService.getTripPosts(tripId, request.user!.id);
 	}
 
-	// this is for the post of the user in general
+	// this is for the post of the user in general in his profile page 
 	@Get('user/:userId')
 	getPostsOfUser(@Param('userId') userId : string, @Req() request : AuthenticatedRequest)
 	{

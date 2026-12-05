@@ -1,11 +1,14 @@
+import { Profile } from 'passport-google-oauth20';
+import { NotificationsService } from './../notifications/notifications.service';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { ParticipantStatus } from '../generated/prisma/enums';
+import { NotificationType , ParticipantStatus} from '../generated/prisma/enums';
 
 
 @Injectable()
 export class PostLikesService {
-	constructor (private readonly prisma : PrismaService) {}
+	constructor (private readonly prisma : PrismaService,
+		private readonly notificationsService : NotificationsService) {}
 
 
 	private async checkAccess(postId : string, requesterId : string, action : string)
@@ -79,6 +82,51 @@ export class PostLikesService {
 				postId : postId,
 			},
 		});
+
+		const post = await this.prisma.post.findUnique({
+			where : {
+				id  : postId
+			},
+			select : {
+				id : true,
+				authorId : true,
+			},
+		});
+		if (!post) {
+			throw new NotFoundException('Post not found');
+		}
+		const user = await this.prisma.user.findUnique({
+			where : {id : requesterId},
+			select : {
+				profile : {
+					select : {
+						userName : true,
+					},
+				},
+			},
+		});
+
+		if (!user)
+		{
+			throw new NotFoundException('user not found');
+		}
+		if (!user.profile)
+		{
+			throw new NotFoundException('user not found');
+		}
+		if (post.authorId !== requesterId)
+		{
+			await this.notificationsService.createNotif({
+				userId: post.authorId,
+				actorId: requesterId,
+				type: NotificationType.POST_LIKED,
+				title: 'New like on your post',
+				message:  `${user.profile.userName} liked your post.`,
+				entityType: 'POST',
+				entityId: post.id,
+			});
+		}
+
 		return ({
 			message : 'Post liked successfully',
 			like,
