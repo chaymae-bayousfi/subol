@@ -6,7 +6,6 @@ import {
   ArrowRight,
   Check,
 } from "lucide-react";
-// import { useNavigate } from "react-router-dom";
 
 const features = [
   {

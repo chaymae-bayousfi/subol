@@ -1,5 +1,6 @@
 import Logo from "@/components/logo";
 import { Camera, AtSign, SquarePlay } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const footerGroups = [
   {
@@ -22,8 +23,8 @@ const footerGroups = [
     links: [
       { label: "contact", href: "##" },
       { label: "help", href: "##" },
-      { label: "Privacy Policy", href: "/privacy-policy" },
-      { label: "Terms of Service", href: "/terms-of-service" },
+      { label: "Privacy Policy", href: "/privacy" },
+      { label: "Terms of Service", href: "/terms" },
     ],
   },
 ];
@@ -73,12 +74,12 @@ export default function Footer() {
               <ul className="flex flex-col gap-2.5">
                 {group.links.map((link) => (
                   <li key={link.label}>
-                    <a
-                      href={link.href}
+                    <Link 
+                      to={link.href}
                       className="text-sm text-[#b7bdb8] transition-colors hover:text-white"
                     >
                       {link.label}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>

@@ -8,17 +8,17 @@ import { Map,HomeIcon, LayoutDashboard, MessageCircle, Settings, ShieldCheck, Us
 
 const navigationItems = [
     { label: "Admin Dashboard", path: "/admin/dashboard", icon: LayoutDashboard },
-    {label: "Home", path: "/admin/feed", icon : HomeIcon},
-    { label: "Trips", path: "/admin/trips", icon: Map },
-    { label: "Messages", path: "/admin/chat", icon: MessageCircle },
-    { label: "Friends", path: "/admin/friends", icon: Users },
-    { label: "Notifications", path: "/admin/notifications", icon: Bell },
-    { label: "Safety", path: "/admin/safety", icon: ShieldCheck },
+    {label: "Home", path: "/feed", icon : HomeIcon},
+    { label: "Trips", path: "/trips", icon: Map },
+    { label: "Messages", path: "/chat", icon: MessageCircle },
+    { label: "Friends", path: "/friends", icon: Users },
+    { label: "Notifications", path: "/notifications", icon: Bell },
+    { label: "Safety", path: "/safety", icon: ShieldCheck },
     { label: "User Management", path: "/admin/user-management", icon: Users },
     { label: "Destinations", path: "/admin/destinations", icon: Map },
     { label: "Activity", path: "/admin/activity", icon: GiHiking },
-    { label: "Profile", path: "/admin/profile", icon: CircleUserRound },
-    { label: "Settings", path: "/admin/settings", icon: Settings },
+    { label: "Profile", path: "/profile", icon: CircleUserRound },
+    { label: "Settings", path: "/settings", icon: Settings },
 ];
 
 export default function Sidebar() {

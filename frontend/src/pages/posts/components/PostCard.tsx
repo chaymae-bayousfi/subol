@@ -9,8 +9,7 @@ import EditPostForm from "./EditPostForm";
 import  ConfirmDeleteModal from "../../../components/ui/DeleteConfirm";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/context/useAuth";
-import { sendFriendRequest } from "../services/friendRequests";
-
+import { useSocket } from "@/context/SocketProvider";
 
 const API_URL = "http://localhost:3000";
 
@@ -18,7 +17,6 @@ const API_URL = "http://localhost:3000";
 interface PostCardProps{
 	post: Post;
 	accessToken : string;
-	userId : string;
 	onPostUpdated : () => void | Promise<void>;
 	tripCreatorId? : string;
 	showFriendButton?: boolean;
@@ -30,7 +28,6 @@ interface PostCardProps{
 export default function PostCard({
 	post,
 	accessToken,
-	userId,
 	onPostUpdated,
 	tripCreatorId,
 	showFriendButton = false,
@@ -53,11 +50,13 @@ export default function PostCard({
 	const [isSendingRequest, setIsSendingRequest] = useState(false);
 	const [friendRequestError, setFriendRequestError] = useState<string | null>(null);
 
-	const isAuthor = userId === post.authorId;
-	const isTripCreator =  tripCreatorId !== undefined && userId === tripCreatorId;
+	const { user } = useAuth();
+
+	const isAuthor = user?.id === post.authorId;
+	const isTripCreator = tripCreatorId !== undefined && user?.id === tripCreatorId;
 	const canDelete = isAuthor || isTripCreator;
 
-	const {user} = useAuth();
+	const socket = useSocket();
 
 	const [friendshipStatus, setFriendshipStatus] = useState(post.author.friendship?.status ?? "NONE");
 
@@ -117,23 +116,35 @@ export default function PostCard({
 
 	async function handleAddFriend()
 	{
-
 		if (isSendingRequest)
 			return;
+
+		if (!socket || !socket.connected) {
+			setFriendRequestError("Connection unavailable. Please try again.");
+			return;
+		}
 
 		setIsSendingRequest(true);
 		setFriendRequestError(null);
 
 		try {
-			await sendFriendRequest(post.author.id, accessToken);
+			const response = await socket
+				.timeout(5000)
+				.emitWithAck("request_friendship", post.author.id);
+
+			if (!response.ok) {
+				throw new Error(response.error || "Failed to send friend request.");
+			}
 
 			setFriendshipStatus("PENDING");
 			setFriendshipDirection("SENT");
 
-			void onPostUpdated();
-
 		} catch (error) {
-			setFriendRequestError(error instanceof Error ? error.message : "Could not send friend request.");
+			setFriendRequestError(
+				error instanceof Error
+					? error.message
+					: "Could not send friend request."
+			);
 		} finally {
 			setIsSendingRequest(false);
 		}
@@ -223,6 +234,13 @@ export default function PostCard({
 								bg-[#282b29] px-3 py-1.5 text-xs text-[#8c928c]">
 								Request Sent
 								</span>
+						)}
+						{friendshipStatus === "PENDING" &&
+						friendshipDirection === "RECEIVED" && (
+							<span className="rounded-full border border-[#323534]
+								bg-[#282b29] px-3 py-1.5 text-xs text-[#8c928c]">
+								Request Received
+							</span>
 						)}
 					</>
 					)}
@@ -362,7 +380,7 @@ export default function PostCard({
 					onCommentAdded={() => {
 						setCommentsCount((previous) => previous + 1);
 					}}
-					currentUserId={userId}
+					currentUserId={user?.id ?? ""}
 					onCommentRemoved={() => {
 						setCommentsCount((previous) => Math.max(0, previous - 1));
 					}}

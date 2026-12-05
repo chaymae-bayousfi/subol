@@ -203,12 +203,19 @@ export default function TripDetailsLayout() {
 
 	const isFull = acceptedParticipants.length >= trip.maxParticipants;
 
+	const today = new Date();
+	today.setHours(0, 0, 0, 0);
+
+	const tripEndDate = new Date(trip.endDate);
+	tripEndDate.setHours(0, 0, 0, 0);
+
+	const isCompleted = trip.status === "COMPLETED" || tripEndDate < today;
+
 	const canJoin =
 	!isCreator &&
 	!isAcceptedParticipant &&
 	!isPending &&
 	!isFull;
-
 
 const canAccessChat = isCreator || isAcceptedParticipant;
   const coverImage = getImageUrl(trip.coverImageUrl);
@@ -230,6 +237,9 @@ const canAccessChat = isCreator || isAcceptedParticipant;
 
 
   const handleJoinTrip = async () => {
+	if (isCompleted || !accessToken || !trip)
+		return;
+
 	if (!accessToken || !trip)
 		return;
 
@@ -477,28 +487,19 @@ const canAccessChat = isCreator || isAcceptedParticipant;
 				<Share2 size={18} />
 				Share trip
 				</button>
-				{/* Join trip */}
 				{canJoin && (
-				<button
-					type="button"
-					onClick={handleJoinTrip}
-					disabled={isJoining || trip.status === "COMPLETED"}
-					className="inline-flex items-center gap-2 rounded-xl
-					bg-[#accfb6] px-5 py-3
-					text-sm font-semibold text-[#111413]
-					transition hover:bg-[#c1ddc8]
-					disabled:cursor-not-allowed
-					disabled:opacity-40
-					disabled:hover:bg-[#accfb6]"
-				>
-					<Users size={17} />
-
-					{trip.status === "COMPLETED"
-					? "Trip completed"
-					: isJoining
-						? "Sending request..."
-						: "Join trip"}
-				</button>
+					<button
+						type="button"
+						onClick={handleJoinTrip}
+						disabled={isCompleted || isJoining}
+						className={`rounded-xl px-5 py-3 text-sm font-medium transition-all ${
+						isCompleted
+							? "cursor-not-allowed bg-[#323534] text-[#8c928c]"
+							: "bg-[#accfb6] text-[#111413] hover:bg-[#c0ddc8]"
+						}`}
+					>
+						Join Trip
+					</button>
 				)}
 
 				{/* Pending request */}
