@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, InternalServerErrorException, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, ConflictException, Injectable, InternalServerErrorException, UnauthorizedException } from "@nestjs/common";
 import { RegisterDto } from "./dto/register.dto";
 import { LoginDto } from "./dto/login.dto";
 import { GoogleProfile } from "./authenticated-request.interface";
@@ -6,8 +6,9 @@ import { PrismaService } from "../prisma/prisma.service";
 import * as bcrypt from 'bcrypt';
 import { JwtService } from "@nestjs/jwt";
 import { randomBytes, createHash } from "node:crypto";
-import {forgetPasswordDto} from "./dto/forgetPassword";
+import {forgetPasswordDto} from "./dto/forgetPassword.dto";
 import { EmailService } from "../email/email.service";
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 @Injectable()
 export class AuthService {
@@ -360,5 +361,49 @@ export class AuthService {
         return {
             message: genericMessage,
         }
+    }
+
+    async resetPassword(data: ResetPasswordDto){
+        const tokenHash = createHash('sha256').update(data.token).digest('hex');
+
+        const resetToken = await this.prisma.passwordResetToken.findUnique({
+            where: {
+                tokenHash,
+            },
+            include: {
+                user: true,
+            } 
+        });
+
+        if(!resetToken){
+            throw new BadRequestException('Invalid  reset link.');
+        }
+
+        if(resetToken.expiresAt < new Date()){
+            await this.prisma.passwordResetToken.delete({
+                where:{
+                    userId: resetToken.userId
+                },
+            });
+
+            throw new BadRequestException('expired reset link.');
+        }
+
+        const passwordHash = await bcrypt.hash(data.newPassword, 12);
+
+        await this.prisma.$transaction([
+            this.prisma.user.update({
+                where: {id: resetToken.userId},
+                data: {passwordHash},
+            }),
+
+            this.prisma.passwordResetToken.delete({
+                where: {userId: resetToken.userId},
+            }),
+        ]);
+
+        return {
+            message: 'Your password has been reset successfully.'
+        };
     }
 }

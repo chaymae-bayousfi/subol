@@ -34,18 +34,24 @@ import RoleBasedLayout from "./components/layout/RoleBasedLayout";
 import TermsOfServicePage from "./pages/legal/TermsOfServicePage";
 import PrivacyPolicyPage from "./pages/legal/PrivacyPolicyPage";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
+import  ResetPasswordPage from "./pages/auth/ResetPasswordPage";
+import { Toaster } from "sonner";
 
 function App() {
   return (
     <BrowserRouter>
     <ScrollToTop />
+      <Toaster position="top-right" richColors />
+      
       <Routes>
+        
         <Route path="/" element={<LandingPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/terms" element={<TermsOfServicePage />} />
         <Route path="/privacy" element={<PrivacyPolicyPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="reset-password" element={<ResetPasswordPage />} />
         
         <Route element={<ProtectedRoute allowedRoles={["USER"]} />}>
           <Route element={<RoleBasedLayout />} >
