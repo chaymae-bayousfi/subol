@@ -6,6 +6,7 @@ import { X, Upload, RotateCw, Trash2 } from "lucide-react";
 import type { Post } from "../types/post";
 import { updatePost } from "../services/post.service";
 import { useUploadPostFiles } from "../hooks/useUploadPostFiles";
+import { toast } from "sonner";
 
 interface EditPostFormProps {
 	post: Post;
@@ -113,8 +114,10 @@ function EditPostForm({
 
 		//if an upload failed, do not update the post.
 		if (newFileIds === null) {
-			setError("Some files could not be uploaded. Please retry them.");
-			return;
+			const message = "Some files could not be uploaded. Please retry them.";
+
+			setError(message);
+			toast.error(message);
 		}
 
 		//update the post text and its attachments.
@@ -129,14 +132,16 @@ function EditPostForm({
 		);
 
 		resetUploads();
-
+		toast.success("Post updated successfully!");
 		await onSuccess();
 	} catch (err) {
-		setError(err instanceof Error ? err.message : "Could not update the post.");
-	} finally {
+		const message = err instanceof Error ? err.message : "Could not update the post.";
+
+		setError(message);
+		toast.error(message);
 		setIsSaving(false);
 	}
-	};
+};
 
 	return (
 		<form

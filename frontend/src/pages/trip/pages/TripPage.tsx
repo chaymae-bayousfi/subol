@@ -72,47 +72,34 @@ const [joinError, setJoinError] = useState("");
 
 	useEffect(() => {
 
-		if (isInitializing) return;
+		if (isInitializing || !accessToken) return;
 
-
-		if (!accessToken)
-		{
-			setLoading(false);
-			return;
-		}
 
 		const controller = new AbortController();
-
 		async function fetchTrips() {
 			try {
-					setLoading(true);
-					setError("");
+				setError("");
 
-					const response = await fetch(`${API_URL}/trips`, {
-						method: "GET",
-						headers: {
-							Authorization: `Bearer ${accessToken}`,
-						},
-						signal: controller.signal,
-					});
+				const response = await fetch(`${API_URL}/trips`, {
+					method: "GET",
+					headers: {
+						Authorization: `Bearer ${accessToken}`,
+					},
+					signal: controller.signal,
+				});
 
-					if (!response.ok) {
+				if (!response.ok) {
 					throw new Error("Failed to load trips. Please try again.");
-					}
-
-					const data = await response.json();
-
-					setTrips(data);
-			}
-			catch (err) {
-				if (err instanceof Error )
-				{
-					if (err.name !== "AbortError") {
-						setError(err.message);
-					}
 				}
-				else {
-					setError("An unexpected error occured.");
+
+				const data = await response.json();
+
+				setTrips(data);
+			} catch (err) {
+				if (err instanceof Error && err.name !== "AbortError") {
+					setError(err.message);
+				} else if (!(err instanceof Error)) {
+					setError("An unexpected error occurred.");
 				}
 			} finally {
 				if (!controller.signal.aborted) {
@@ -123,12 +110,10 @@ const [joinError, setJoinError] = useState("");
 
 			fetchTrips();
 
-
-
 			return () => {
-			controller.abort();
+				controller.abort();
 			};
-		}, [accessToken, isInitializing]);
+	}, [accessToken, isInitializing]);
 		// Wait for authentication restoration.
 		if (isInitializing) {
 		return (

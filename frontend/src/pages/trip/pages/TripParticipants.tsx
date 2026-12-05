@@ -64,6 +64,56 @@ function getInitial(name: string) {
   return name.charAt(0).toUpperCase();
 }
 
+async function getTripParticipants(
+  tripId: string,
+  accessToken: string,
+  isCreator: boolean
+): Promise<{
+  participants: Participant[];
+  pendingRequests: Participant[];
+  }> {
+    const headers = {
+      Authorization: `Bearer ${accessToken}`,
+    };
+
+    const participantsResponse = await fetch(
+      `${API_URL}/trips/${tripId}/participants`,
+      { headers }
+    );
+
+    const participantsData = await participantsResponse.json();
+
+    if (!participantsResponse.ok) {
+      throw new Error(
+        participantsData.message || "Unable to load participants."
+      );
+    }
+
+    let pendingRequests: Participant[] = [];
+
+    if (isCreator) {
+      const requestsResponse = await fetch(
+        `${API_URL}/trips/${tripId}/participants/requests`,
+        { headers }
+      );
+
+      const requestsData = await requestsResponse.json();
+
+      if (!requestsResponse.ok) {
+        throw new Error(
+          requestsData.message || "Unable to load pending requests."
+        );
+      }
+
+      pendingRequests = requestsData;
+    }
+
+    return {
+      participants: participantsData,
+      pendingRequests,
+    };
+}
+
 export default function ParticipantsTrips() {
   const { trip, refreshTrip } = useOutletContext<TripOutletContext>();
   const { user, accessToken } = useAuth();
@@ -87,51 +137,20 @@ export default function ParticipantsTrips() {
 
   const [successMessage, setSuccessMessage] = useState("");
 
-  // Fetch accepted participants and, for the creator, pending requests.
-  const fetchParticipants = useCallback(async () => {
+  // Refresh participants after an action.
+  const refreshParticipants = useCallback(async () => {
     if (!accessToken) return;
 
     try {
-      setError(null);
-
-      const headers = {
-        Authorization: `Bearer ${accessToken}`,
-      };
-
-      const participantsResponse = await fetch(
-        `${API_URL}/trips/${trip.id}/participants`,
-        { headers }
+      const result = await getTripParticipants(
+        trip.id,
+        accessToken,
+        isCreator
       );
 
-      const participantsData = await participantsResponse.json();
-
-      if (!participantsResponse.ok) {
-        throw new Error(
-          participantsData.message || "Unable to load participants."
-        );
-      }
-
-      setParticipants(participantsData);
-
-      // Only the trip creator can fetch pending requests.
-      if (isCreator) {
-        const requestsResponse = await fetch(
-          `${API_URL}/trips/${trip.id}/participants/requests`,
-          { headers }
-        );
-
-        const requestsData = await requestsResponse.json();
-
-        if (!requestsResponse.ok) {
-          throw new Error(
-            requestsData.message || "Unable to load pending requests."
-          );
-        }
-
-        setPendingRequests(requestsData);
-      } else {
-        setPendingRequests([]);
-      }
+      setParticipants(result.participants);
+      setPendingRequests(result.pendingRequests);
+      setError(null);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Something went wrong."
@@ -141,9 +160,38 @@ export default function ParticipantsTrips() {
     }
   }, [trip.id, accessToken, isCreator]);
 
+// Initial loading when the component mounts or its dependencies change.
   useEffect(() => {
-    fetchParticipants();
-  }, [fetchParticipants]);
+    if (!accessToken) return;
+
+    let cancelled = false;
+
+    getTripParticipants(trip.id, accessToken, isCreator)
+      .then((result) => {
+        if (cancelled) return;
+
+        setParticipants(result.participants);
+        setPendingRequests(result.pendingRequests);
+        setError(null);
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+
+        setError(
+          err instanceof Error ? err.message : "Something went wrong."
+        );
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+}, [trip.id, accessToken, isCreator]);
+
 
   // Approve or reject a pending request.
   const handleRequest = async (
@@ -175,7 +223,7 @@ export default function ParticipantsTrips() {
         throw new Error(data.message || "Unable to update request.");
       }
 
-      await fetchParticipants();
+     await refreshParticipants();
       await refreshTrip();
 
       setSuccessMessage(
@@ -219,7 +267,7 @@ export default function ParticipantsTrips() {
       setParticipantToRemove(null);
       setSuccessMessage("Participant removed successfully.");
 
-      await fetchParticipants();
+      await refreshParticipants();
       await refreshTrip();
     } catch (err) {
       setRemoveError(
@@ -230,13 +278,21 @@ export default function ParticipantsTrips() {
     }
   };
 
-
   const creatorName = getPersonName(trip.creator);
   const creatorAvatar = getImageUrl(trip.creator.profile?.avatarUrl);
 
+  // User must be authenticated.
+  if (!accessToken) {
+    return (
+      <div className="py-20 text-center text-sm text-[#8c928c]">
+        Please log in to view trip participants.
+      </div>
+    );
+  }
+
   if (loading) {
     return (
-      <div className="flex justify-center items-center py-20 text-[#accfb6]">
+      <div className="flex items-center justify-center py-20 text-[#accfb6]">
         <LoaderCircle size={28} className="animate-spin" />
         <span className="ml-3 text-sm text-[#8c928c]">
           Loading participants...
@@ -249,10 +305,11 @@ export default function ParticipantsTrips() {
     return (
       <div className="rounded-2xl border border-red-500/20 bg-[#191c1b] p-6 text-center">
         <p className="text-sm text-red-400">{error}</p>
+
         <button
           onClick={() => {
             setLoading(true);
-            fetchParticipants();
+            refreshParticipants();
           }}
           className="mt-4 inline-flex items-center gap-2 text-sm text-[#accfb6]"
         >
@@ -272,6 +329,7 @@ export default function ParticipantsTrips() {
           <h2 className="text-2xl font-serif text-[#e1e3e1]">
             Trip participants
           </h2>
+
           <p className="mt-2 text-sm text-[#8c928c]">
             Meet the people joining this adventure.
           </p>
@@ -279,6 +337,7 @@ export default function ParticipantsTrips() {
 
         <div className="flex items-center gap-2 rounded-xl border border-[#accfb6]/20 bg-[#accfb6]/10 px-4 py-2">
           <Users size={17} className="text-[#accfb6]" />
+
           <span className="text-sm text-[#accfb6]">
             {participants.length + 1} / {trip.maxParticipants} members
           </span>
@@ -320,18 +379,19 @@ export default function ParticipantsTrips() {
           </div>
 
           <div className="min-w-0 flex-1">
-           <Link
+            <Link
               to={`/users/${trip.creator.id}`}
               className="font-medium text-[#e1e3e1] transition hover:text-[#accfb6]"
-               >
-                {creatorName}
+            >
+              {creatorName}
 
               {isCreator && (
                 <span className="ml-2 text-xs text-[#8c928c]">
                   (You)
                 </span>
               )}
-             </Link>
+            </Link>
+
             <p className="mt-1 text-xs text-[#8c928c]">
               Trip creator
             </p>
@@ -355,9 +415,11 @@ export default function ParticipantsTrips() {
         {participants.length === 0 ? (
           <div className="rounded-2xl border border-[#282b29] bg-[#191c1b] p-8 text-center">
             <Users size={30} className="mx-auto mb-3 text-[#8c928c]" />
+
             <p className="text-sm text-[#e1e3e1]">
               No participants have joined yet.
             </p>
+
             <p className="mt-1 text-xs text-[#8c928c]">
               Accepted members will appear here.
             </p>
@@ -366,6 +428,7 @@ export default function ParticipantsTrips() {
           <div className="flex flex-col gap-3">
             {participants.map((participant) => {
               const name = getPersonName(participant.user);
+
               const avatar = getImageUrl(
                 participant.user.profile?.avatarUrl
               );
@@ -388,6 +451,7 @@ export default function ParticipantsTrips() {
                       </span>
                     )}
                   </div>
+
                   <div className="min-w-0 flex-1">
                     <Link
                       to={`/users/${participant.userId}`}
@@ -401,22 +465,22 @@ export default function ParticipantsTrips() {
                     </p>
                   </div>
 
-                 <div className="flex shrink-0 items-center gap-2">
-                  {isCreator &&
-                    participant.userId !== trip.creator.id &&
-                    participant.userId !== user?.id && (
-                      <button
-                        onClick={() => {
-                          setRemoveError(null);
-                          setParticipantToRemove(participant);
-                        }}
-                        className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs text-red-400 transition hover:bg-red-500/20"
-                      >
-                        Remove
-                      </button>
-                    )}
+                  <div className="flex shrink-0 items-center gap-2">
+                    {isCreator &&
+                      participant.userId !== trip.creator.id &&
+                      participant.userId !== user?.id && (
+                        <button
+                          onClick={() => {
+                            setRemoveError(null);
+                            setParticipantToRemove(participant);
+                          }}
+                          className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs text-red-400 transition hover:bg-red-500/20"
+                        >
+                          Remove
+                        </button>
+                      )}
+                  </div>
                 </div>
-              </div>
               );
             })}
           </div>
@@ -438,9 +502,11 @@ export default function ParticipantsTrips() {
                 size={28}
                 className="mx-auto mb-3 text-[#8c928c]"
               />
+
               <p className="text-sm text-[#e1e3e1]">
                 No pending join requests.
               </p>
+
               <p className="mt-1 text-xs text-[#8c928c]">
                 New requests will appear here.
               </p>
@@ -449,6 +515,7 @@ export default function ParticipantsTrips() {
             <div className="space-y-3">
               {pendingRequests.map((request) => {
                 const name = getPersonName(request.user);
+
                 const avatar = getImageUrl(
                   request.user.profile?.avatarUrl
                 );
@@ -479,6 +546,7 @@ export default function ParticipantsTrips() {
                       <p className="truncate text-sm font-medium text-[#e1e3e1]">
                         {name}
                       </p>
+
                       <p className="mt-1 text-xs text-[#8c928c]">
                         Requested to join this trip
                       </p>
@@ -493,7 +561,10 @@ export default function ParticipantsTrips() {
                         className="inline-flex items-center gap-1.5 rounded-lg bg-[#accfb6] px-3 py-2 text-xs font-medium text-[#111413] transition hover:bg-[#c1dfc8] disabled:opacity-50"
                       >
                         {isProcessing ? (
-                          <LoaderCircle size={14} className="animate-spin" />
+                          <LoaderCircle
+                            size={14}
+                            className="animate-spin"
+                          />
                         ) : (
                           <Check size={14} />
                         )}

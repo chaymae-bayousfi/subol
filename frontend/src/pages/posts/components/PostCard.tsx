@@ -10,6 +10,7 @@ import  ConfirmDeleteModal from "../../../components/ui/DeleteConfirm";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/context/useAuth";
 import { useSocket } from "@/context/SocketProvider";
+import { toast } from "sonner";
 
 const API_URL = "http://localhost:3000";
 
@@ -102,13 +103,15 @@ export default function PostCard({
 				await deletePost(post.id, accessToken);
 
 				setShowDeleteModal(false);
+				toast.success("Post deleted successfully!");
 				await onPostUpdated();
 			} catch (error) {
-				setDeleteError(
-					error instanceof Error
-						? error.message
-						: "Could not delete post."
-				);
+				const message = error instanceof Error
+					? error.message
+					: "Could not delete post.";
+
+				setDeleteError(message);
+				toast.error(message);
 			} finally {
 				setIsDeleting(false);
 			}
@@ -137,13 +140,16 @@ export default function PostCard({
 			}
 
 			setFriendshipUpdate({status : "PENDING", direction : "SENT"});
+			toast.success("Friend request sent successfully!");
 
 		} catch (error) {
-			setFriendRequestError(
+			const message =
 				error instanceof Error
 					? error.message
-					: "Could not send friend request."
-			);
+					: "Could not send friend request.";
+			setFriendRequestError(message);
+			toast.error(message);
+
 		} finally {
 			setIsSendingRequest(false);
 		}

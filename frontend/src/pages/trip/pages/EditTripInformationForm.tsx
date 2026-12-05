@@ -1,7 +1,10 @@
 
 import { useEffect, useState } from "react";
+
 import { useFormContext } from "react-hook-form";
+
 import type { CreateTripFormData } from "../types/trip";
+
 import { useAuth } from "@/context/useAuth";
 
 interface Activity {
@@ -43,17 +46,17 @@ export default function EditTripInformationForm() {
   const [loadingDestinations, setLoadingDestinations] = useState(true);
   const [destinationError, setDestinationError] = useState("");
 
+  // Authentication error derived from authentication state
+  const authenticationError =
+    !isInitializing && !accessToken
+      ? "Please log in to load destinations."
+      : "";
+
   const startDate = watch("startDate");
 
-  // Fetch available destinations.
+  // Fetch available destinations
   useEffect(() => {
-    if (isInitializing) return;
-
-    if (!accessToken) {
-      setLoadingDestinations(false);
-      setDestinationError("Please log in to load destinations.");
-      return;
-    }
+    if (isInitializing || !accessToken) return;
 
     let cancelled = false;
 
@@ -113,7 +116,11 @@ export default function EditTripInformationForm() {
     };
   }, [accessToken, isInitializing]);
 
-  // End date must be at least one day after start date.
+  // Derive the loading state
+  const isLoadingDestinations =
+    isInitializing || (!!accessToken && loadingDestinations);
+
+  // End date must be at least one day after start date
   const minDate = startDate
     ? new Date(
         new Date(startDate).getTime() + 86400000
@@ -176,8 +183,8 @@ export default function EditTripInformationForm() {
         <select
           id="mainDestinationId"
           disabled={
-            isInitializing ||
-            loadingDestinations ||
+            isLoadingDestinations ||
+            !!authenticationError ||
             !!destinationError ||
             destinations.length === 0
           }
@@ -185,9 +192,11 @@ export default function EditTripInformationForm() {
           {...register("mainDestinationId")}
         >
           <option value="">
-            {isInitializing || loadingDestinations
+            {isLoadingDestinations
               ? "Loading destinations..."
-              : "Choose a destination"}
+              : authenticationError
+                ? "Login required"
+                : "Choose a destination"}
           </option>
 
           {destinations.map((destination) => (
@@ -203,13 +212,14 @@ export default function EditTripInformationForm() {
           </p>
         )}
 
-        {destinationError && (
+        {(authenticationError || destinationError) && (
           <p className="mt-2 text-sm text-red-400">
-            {destinationError}
+            {authenticationError || destinationError}
           </p>
         )}
 
-        {!loadingDestinations &&
+        {!isLoadingDestinations &&
+          !authenticationError &&
           !destinationError &&
           destinations.length === 0 && (
             <p className="mt-2 text-sm text-[#8c928c]">

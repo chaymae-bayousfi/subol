@@ -46,84 +46,101 @@ const inputClass = "w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px
 		navigationState?.selectedDestinationId;
 
 	const mainDestinationId = watch("mainDestinationId");
+	const destinationId = incomingDestinationId ?? mainDestinationId;
 
-		useEffect(() => {
-		const destinationId = incomingDestinationId ?? mainDestinationId;
+	// Only display the destination if it matches the current form/navigation ID.
+	const displayedDestination = accessToken && destinationId && selectedDestination?.id === destinationId ? selectedDestination : null;
 
-		if (!destinationId || !accessToken) {
-			setSelectedDestination(null);
+	useEffect(() => {
+		if (!destinationId || !accessToken)
+			return;
+
+		// If the destination is already loaded, avoid another request.
+		if (selectedDestination?.id === destinationId) {
+			// Still process the destination if it came from Explore.
+			if (incomingDestinationId) {
+			setValue("mainDestinationId", destinationId, {
+				shouldValidate: true,
+				shouldDirty: true,
+			});
+
+			navigate(location.pathname, {
+				replace: true,
+				state: null,
+			});
+			}
+
 			return;
 		}
-
-		// Avoid fetching the same destination again.
-		if (selectedDestination?.id === destinationId) return;
 
 		let isMounted = true;
 
 		const fetchDestination = async () => {
 			try {
-				const response = await fetch(
-					`http://localhost:3000/destinations/${destinationId}`,
-					{
-						method: "GET",
-						headers: {
-							Authorization: `Bearer ${accessToken}`,
-						},
-					}
-				);
-
-				if (!response.ok) {
-					throw new Error("Could not fetch destination.");
+			const response = await fetch(
+				`http://localhost:3000/destinations/${destinationId}`,
+				{
+				method: "GET",
+				headers: {
+					Authorization: `Bearer ${accessToken}`,
+				},
 				}
+			);
 
-				const data = await response.json();
+			if (!response.ok) {
+				throw new Error("Could not fetch destination.");
+			}
 
-				if (!isMounted) return;
+			const data = await response.json();
 
-				const destination: SelectedDestination = {
-					id: data.id,
-					name: data.name,
-					region: data.region ?? "",
-					mainImageUrl: data.mainImageUrl
-						? data.mainImageUrl.startsWith("http")
-							? data.mainImageUrl
-							: `http://localhost:3000${data.mainImageUrl}`
-						: null,
-				};
+			if (!isMounted) return;
 
-				setSelectedDestination(destination);
+			const destination: SelectedDestination = {
+				id: data.id,
+				name: data.name,
+				region: data.region ?? "",
+				mainImageUrl: data.mainImageUrl
+				? data.mainImageUrl.startsWith("http")
+					? data.mainImageUrl
+					: `http://localhost:3000${data.mainImageUrl}`
+				: null,
+			};
 
-				// Only update the form when the destination comes from Explore.
-				if (incomingDestinationId) {
-					setValue("mainDestinationId", data.id, {
-						shouldValidate: true,
-						shouldDirty: true,
-					});
+			setSelectedDestination(destination);
 
-					navigate(location.pathname, {
-						replace: true,
-						state: null,
-					});
-				}
+			// Update the form only when the destination comes from Explore.
+			if (incomingDestinationId) {
+				setValue("mainDestinationId", data.id, {
+				shouldValidate: true,
+				shouldDirty: true,
+				});
+
+				navigate(location.pathname, {
+				replace: true,
+				state: null,
+				});
+			}
 			} catch (error) {
-				console.error("Error fetching destination:", error);
+			if (!isMounted) return;
+
+			console.error("Error fetching destination:", error);
 			}
 		};
 
-		fetchDestination();
+	fetchDestination();
 
-		return () => {
-			isMounted = false;
-		};
+	return () => {
+		isMounted = false;
+	};
 }, [
-		incomingDestinationId,
-		mainDestinationId,
-		accessToken,
-		selectedDestination?.id,
-		setValue,
-		navigate,
-		location.pathname,
-]);
+	destinationId,
+	incomingDestinationId,
+	accessToken,
+	selectedDestination?.id,
+	setValue,
+	navigate,
+	location.pathname,
+	]);
 
 
 	const startDate = watch("startDate");
@@ -196,48 +213,45 @@ const inputClass = "w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px
 					}
 					className="w-full rounded-xl border border-[#accfb6]/40 bg-[#1f3d2b]/40 px-5 py-3 text-sm font-semibold text-[#accfb6] transition hover:bg-[#1f3d2b]/70"
 				>
-					{selectedDestination
+					{displayedDestination
 						? "Change destination"
 						: "Choose destination"}
 				</button>
 
 				{/* Selected destination preview */}
-				{selectedDestination && (
-					<div className="relative mt-4 flex items-center gap-4 rounded-xl border border-[#424843] bg-[#191c1b] p-4">
+				{displayedDestination && (
+				<div className="relative mt-4 flex items-center gap-4 rounded-xl border border-[#424843] bg-[#191c1b] p-4">
+					<button
+					type="button"
+					onClick={handleRemoveDestination}
+					aria-label="Remove selected destination"
+					className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full text-[#8c928c] transition hover:bg-red-500/10 hover:text-red-400"
+					>
+					<span className="text-xl leading-none">&times;</span>
+					</button>
 
-						<button
-							type="button"
-							onClick={handleRemoveDestination}
-							aria-label="Remove selected destination"
-							className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full text-[#8c928c] transition hover:bg-red-500/10 hover:text-red-400"
-						>
-							<span className="text-xl leading-none">
-								&times;
-							</span>
-						</button>
+					{displayedDestination.mainImageUrl && (
+					<img
+						src={displayedDestination.mainImageUrl}
+						alt={displayedDestination.name}
+						className="h-20 w-24 rounded-lg object-cover"
+					/>
+					)}
 
-						{selectedDestination.mainImageUrl && (
-							<img
-								src={selectedDestination.mainImageUrl}
-								alt={selectedDestination.name}
-								className="h-20 w-24 rounded-lg object-cover"
-							/>
-						)}
+					<div>
+					<p className="text-xs uppercase tracking-wider text-[#8c928c]">
+						Selected destination
+					</p>
 
-						<div>
-							<p className="text-xs uppercase tracking-wider text-[#8c928c]">
-								Selected destination
-							</p>
+					<h3 className="mt-1 font-semibold text-[#e1e3e1]">
+						{displayedDestination.name}
+					</h3>
 
-							<h3 className="mt-1 font-semibold text-[#e1e3e1]">
-								{selectedDestination.name}
-							</h3>
-
-							<p className="mt-1 text-sm text-[#accfb6]">
-								{selectedDestination.region}
-							</p>
-						</div>
+					<p className="mt-1 text-sm text-[#accfb6]">
+						{displayedDestination.region}
+					</p>
 					</div>
+				</div>
 				)}
 
 				{errors.mainDestinationId && (

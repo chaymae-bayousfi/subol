@@ -73,9 +73,13 @@ export class TripsService {
 
 		const trip = await this.prisma.trip.create({
 			data: {
-				...createTripDto,
+				title: createTripDto.title,
+				description: createTripDto.description,
+				mainDestinationId: createTripDto.mainDestinationId,
 				startDate,
 				endDate,
+				maxParticipants: createTripDto.maxParticipants,
+				difficulty: createTripDto.difficulty,
 				creatorId: requesterId,
 			},
 		});
@@ -209,7 +213,7 @@ export class TripsService {
 			}
 			catch(error)
 			{
-				console.error("Could not delete the previous trip cover");
+				console.error("Could not delete the previous trip cover :", error);
 			}
 		}
 		return ({

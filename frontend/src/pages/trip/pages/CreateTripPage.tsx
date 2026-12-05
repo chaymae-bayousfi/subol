@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
 import CreateTripForm from "../components/CreateTripForm";
 import type { CreateTripFormData, Destination } from "../types/trip";
@@ -13,19 +13,19 @@ import { useAuth } from "@/context/useAuth";
 
 import { DestinationContext } from "../context/DestinationContext";
 import axios from "axios";
-
+import { toast } from "sonner";
 
 // Initial values for the form
 const initialFormData: CreateTripFormData = {
-    title: "",
-    description: "",
-    mainDestinationId: null,
-    startDate: "",
-    endDate: "",
-    maxParticipants: 15,
-    difficulty: "BEGINNER",
-    itineraryDays: [],
-    coverImage: null,
+  title: "",
+  description: "",
+  mainDestinationId: null,
+  startDate: "",
+  endDate: "",
+  maxParticipants: 15,
+  difficulty: "BEGINNER",
+  itineraryDays: [],
+  coverImage: null,
 };
 
 // The only information we need to save temporarily
@@ -64,8 +64,8 @@ async function getErrorMessage(response: Response): Promise<string> {
   }
 }
 
-function getSubmissionErrorMessage(error: unknown): string
-{
+// Extract a readable error from fetch or Axios requests
+function getSubmissionErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     const responseData = error.response?.data as
       | { message?: string | string[]; error?: string }
@@ -113,9 +113,7 @@ export default function CreateTripPage() {
   const watchedFormData = useWatch({ control });
 
   // Prevent saving before the correct user's form data is restored
-  const [draftReadyForUser, setDraftReadyForUser] = useState<string | null>(
-    null
-  );
+  const draftReadyForUser = useRef<string | null>(null);
 
   // Destinations
   const [destinations, setDestinations] = useState<Destination[]>([]);
@@ -128,9 +126,10 @@ export default function CreateTripPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
 
-// Cover upload progress (0–100, null means not uploading)
-  const [coverUploadProgress, setCoverUploadProgress] = useState<number | null>(null);
-
+  // Cover upload progress (0–100, null means not uploading)
+  const [coverUploadProgress, setCoverUploadProgress] = useState<number | null>(
+    null
+  );
 
   // Remove the old shared draft key
   useEffect(() => {
@@ -139,16 +138,15 @@ export default function CreateTripPage() {
 
   // Restore the correct user's form data
   useEffect(() => {
+    // Prevent saving while the current user's draft is being restored
+    draftReadyForUser.current = null;
+
     if (isInitializing) return;
 
     if (!user?.id) {
-      setDraftReadyForUser(null);
       reset(initialFormData);
       return;
     }
-
-    // Prevent saving until restoration is complete
-    setDraftReadyForUser(null);
 
     const savedDraft = getSavedDraft(TRIP_DRAFT_KEY);
 
@@ -162,22 +160,28 @@ export default function CreateTripPage() {
 
     reset(restoredFormData);
 
-    // The form is now ready for this user
-    setDraftReadyForUser(user.id);
+    // The current user's draft is now restored
+    draftReadyForUser.current = user.id;
   }, [user?.id, isInitializing, TRIP_DRAFT_KEY, reset]);
 
   // Fetch available destinations
   useEffect(() => {
+    let isMounted = true;
+
     const fetchDestinations = async () => {
       if (isInitializing) return;
 
       if (!accessToken) {
+        if (!isMounted) return;
+
         setDestinationError("You must be logged in to load destinations.");
         setLoadingDestinations(false);
         return;
       }
 
       try {
+        if (!isMounted) return;
+
         setLoadingDestinations(true);
         setDestinationError(null);
 
@@ -200,19 +204,29 @@ export default function CreateTripPage() {
           throw new Error("Unexpected destination response.");
         }
 
-        setDestinations(destinationList);
+        if (isMounted) {
+          setDestinations(destinationList);
+        }
       } catch (error) {
+        if (!isMounted) return;
+
         setDestinationError(
           error instanceof Error
             ? error.message
             : "Unable to load destinations."
         );
       } finally {
-        setLoadingDestinations(false);
+        if (isMounted) {
+          setLoadingDestinations(false);
+        }
       }
     };
 
     fetchDestinations();
+
+    return () => {
+      isMounted = false;
+    };
   }, [accessToken, isInitializing]);
 
   // Save form values whenever they change
@@ -220,7 +234,7 @@ export default function CreateTripPage() {
     if (
       !TRIP_DRAFT_KEY ||
       !user?.id ||
-      draftReadyForUser !== user.id ||
+      draftReadyForUser.current !== user.id ||
       isInitializing
     ) {
       return;
@@ -238,7 +252,6 @@ export default function CreateTripPage() {
   }, [
     watchedFormData,
     TRIP_DRAFT_KEY,
-    draftReadyForUser,
     user?.id,
     isInitializing,
   ]);
@@ -339,7 +352,6 @@ export default function CreateTripPage() {
       }
 
       // 3. Upload the cover image if one was selected
-
       if (formData.coverImage) {
         const coverData = new FormData();
 
@@ -372,6 +384,7 @@ export default function CreateTripPage() {
         // Upload completed successfully
         setCoverUploadProgress(100);
       }
+
       // 4. Publish the trip
       const publishResponse = await fetch(
         `http://localhost:3000/trips/${activeTripId}/publish`,
@@ -398,10 +411,12 @@ export default function CreateTripPage() {
       // 6. Navigate to the created trip
       navigate(`/trips/${activeTripId}`);
     } catch (error) {
-          const message = getSubmissionErrorMessage(error);
+      const message = getSubmissionErrorMessage(error);
+      
+       toast.error(message);
 
-        // Hide the progress bar if any part of trip creation fails
-        setCoverUploadProgress(null)
+      // Hide the progress bar if any part of trip creation fails
+      setCoverUploadProgress(null);
 
       // Rollback: delete the incomplete trip if it was created
       if (activeTripId) {
@@ -417,7 +432,11 @@ export default function CreateTripPage() {
           );
 
           if (!deleteResponse.ok) {
-            throw new Error(await getErrorMessage(deleteResponse));
+            const rollbackMessage = await getErrorMessage(deleteResponse);
+
+            throw new Error(rollbackMessage, {
+              cause: error,
+            });
           }
 
           setSubmissionError(
@@ -441,14 +460,15 @@ export default function CreateTripPage() {
     }
   });
 
-
+  // Cancel trip creation
   const handleCancel = () => {
     if (TRIP_DRAFT_KEY) {
-        sessionStorage.removeItem(TRIP_DRAFT_KEY);
-      }
+      sessionStorage.removeItem(TRIP_DRAFT_KEY);
+    }
 
-      methods.reset(initialFormData);
-      navigate("/trips");
+    methods.reset(initialFormData);
+    toast.success("Your trip has been created successfully!");
+    navigate("/trips");
   };
 
   return (
