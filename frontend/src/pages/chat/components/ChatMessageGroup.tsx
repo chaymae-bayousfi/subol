@@ -15,6 +15,7 @@ interface ChatMessage {
   id: string;
   text: string;
   time: string;
+  status?: "Sent" | "Delivered" | "Read";
 }
 
 interface MessageBubbleProps {
@@ -55,6 +56,10 @@ export function ChatMessageGroup({
                 <span className="font-semibold">
                   {isMine ? "You" : senderName}
                 </span>
+
+                <span className="font-normal text-muted-foreground">
+                  {message.time}
+                </span>
               </MessageHeader>
             )}
 
@@ -71,9 +76,8 @@ export function ChatMessageGroup({
               </BubbleContent>
             </Bubble>
 
-            <MessageFooter className={`gap-1.5 text-xs text-muted-foreground ${isMine ? "self-end" : "self-start"}`}>
-
-              <span className="text-[10px] leading-none">{message.time}</span>
+            <MessageFooter>
+              {isMine && message.status && <span>{message.status}</span>}
             </MessageFooter>
           </MessageContent>
         </Message>

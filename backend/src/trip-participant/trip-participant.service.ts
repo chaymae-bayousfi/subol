@@ -272,19 +272,6 @@ export class TripParticipantService {
 			},
 		});
 
-		//
-		if(updateData.status === ParticipantStatus.ACCEPTED)
-		{
-			const conv = await this.prisma.conversation.findUnique({
-				where:{tripId}
-			});
-			if(conv)
-			{
-				await this.prisma.conversationMember.createMany({
-					data: [{conversationId: conv.id,userId}],
-					skipDuplicates:true
-				});
-			}
 		if (updateData.status === ParticipantStatus.ACCEPTED) {
 			await this.notificationsService.createNotif({
 				userId: userId,
@@ -410,9 +397,6 @@ export class TripParticipantService {
 					},
 				});
 			});
-			await this.prisma.conversationMember.deleteMany({
-				where: { userId, conversation: { tripId } },
-			});
 
 			return {
 				message: 'Ownership transferred. Owner left successfully',
@@ -443,12 +427,6 @@ export class TripParticipantService {
 			},
 			},
 		});
-
-		//
-		await this.prisma.conversationMember.deleteMany({
-			where: { userId, conversation: { tripId } },
-		});
-		//
 
 		const user = await this.prisma.user.findUnique({
 					where : {id : userId},

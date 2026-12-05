@@ -50,10 +50,15 @@ enum ConversationType {
   GROUP
 }
 
+enum ConversationMemberRole {
+  ADMIN
+  MEMBER
+}
 
 enum NotificationType {
   FRIEND_REQUEST
   FRIEND_ACCEPTED
+  NEW_MESSAGE
   GROUP_ADDED
 
   TRIP_JOIN_REQUEST
@@ -193,10 +198,6 @@ model Conversation {
   updatedAt DateTime         @updatedAt
   iconUrl   String?
 
-  tripId String? @unique @db.Uuid
-  trip   Trip?   @relation(fields: [tripId], references: [id], onDelete: Cascade)
-
-
   members  ConversationMember[]
   messages Message[]
 
@@ -205,6 +206,7 @@ model Conversation {
 model ConversationMember {
   conversationId String                 @db.Uuid
   userId         String                 @db.Uuid
+  role           ConversationMemberRole @default(MEMBER)
   joinedAt       DateTime               @default(now())
   lastReadAt     DateTime?
 
@@ -278,8 +280,6 @@ model Trip {
   difficulty      TripDifficulty @default(BEGINNER)
 
   posts Post[]
-
-  conversation Conversation?
 
 
   @@index([creatorId])
