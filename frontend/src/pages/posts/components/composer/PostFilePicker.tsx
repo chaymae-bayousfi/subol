@@ -24,7 +24,7 @@ export default function PostFilePicker({
 	}: PostFilePickerProps)
 {
 
-	const [errors, setErrors] = useState<String[]>([]);
+	const [errors, setErrors] = useState<string[]>([]);
 
 	const inputRef = useRef<HTMLInputElement>(null);
 

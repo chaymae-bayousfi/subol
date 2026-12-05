@@ -75,10 +75,11 @@ const [joinError, setJoinError] = useState("");
 		if (isInitializing) return;
 
 
-		if (!accessToken) {
-				setLoading(false);
-		return;
-				}
+		if (!accessToken)
+		{
+			setLoading(false);
+			return;
+		}
 
 		const controller = new AbortController();
 

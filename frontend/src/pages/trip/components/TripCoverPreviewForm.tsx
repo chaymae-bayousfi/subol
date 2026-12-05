@@ -1,5 +1,5 @@
 
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, type ChangeEvent } from "react";
 import { useFormContext } from "react-hook-form";
 
 import {
@@ -47,21 +47,21 @@ export default function TripCoverPreviewForm() {
     destinationError,
   } = useDestinations();
 
-  const [preview, setPreview] = useState<string | null>(null);
+  const previewRef = useRef<HTMLImageElement>(null);
 
   // Generate a temporary URL for the selected cover image.
   useEffect(() => {
-    if (!coverImage) {
-      setPreview(null);
-      return;
-    }
+    const imageElement = previewRef.current;
+
+    if (!coverImage || !imageElement) return;
 
     const imageUrl = URL.createObjectURL(coverImage);
+    imageElement.src = imageUrl;
 
-    setPreview(imageUrl);
-
-    // Clean up the temporary URL when the image changes or component unmounts.
-    return () => URL.revokeObjectURL(imageUrl);
+    return () => {
+      URL.revokeObjectURL(imageUrl);
+      imageElement.removeAttribute("src");
+    };
   }, [coverImage]);
 
   // Handle image selection.
@@ -140,7 +140,7 @@ export default function TripCoverPreviewForm() {
           </div>
         </div>
 
-        {!preview ? (
+        {!coverImage ? (
           <label
             htmlFor="trip-cover"
             className="group flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-[#8c928c]/50 bg-[#191c1b] px-5 py-9 text-center transition hover:border-[#D9A477] hover:bg-[#D9A477]/5"
@@ -173,7 +173,7 @@ export default function TripCoverPreviewForm() {
           <div className="overflow-hidden rounded-2xl border border-[#424843] bg-[#191c1b]">
             <div className="relative">
               <img
-                src={preview}
+                ref={previewRef}
                 alt="Selected trip cover"
                 className="h-56 w-full object-cover sm:h-72"
               />

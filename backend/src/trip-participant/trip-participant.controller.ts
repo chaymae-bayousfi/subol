@@ -1,5 +1,5 @@
 
-import { Controller, Delete, Query, UseGuards } from '@nestjs/common';
+import { Controller, Delete, UseGuards } from '@nestjs/common';
 import { Post, Param , Get, Body, Patch, Req} from '@nestjs/common';
 import {TripParticipantService} from "./trip-participant.service";
 import { UpdateTripParticipantDto } from './dto/update-trip-participant.dto';
@@ -21,9 +21,9 @@ export class TripParticipantController {
 	}
 
 	@Get()
-	listParticipants(@Param('tripId') tripId : string, @Req() request: AuthenticatedRequest)
+	listParticipants(@Param('tripId') tripId : string)
 	{
-		return this.tripParticipantService.listParticipants(tripId,request.user!.id);
+		return this.tripParticipantService.listParticipants(tripId);
 	}
 
 	@Get('requests')

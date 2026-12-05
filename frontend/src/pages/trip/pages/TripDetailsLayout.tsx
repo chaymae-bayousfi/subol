@@ -619,6 +619,7 @@ const canAccessChat = isCreator || isAcceptedParticipant;
         isDeleting={isLeaving}
         error={leaveError}
         onConfirm={handleLeaveTrip}
+		confirmLabel="Leave"
         onCancel={() => {
           if (!isLeaving) {
             setShowLeaveModal(false);

@@ -35,71 +35,96 @@ const inputClass = "w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px
 
 		const [selectedDestination, setSelectedDestination] = useState<SelectedDestination | null>(null);
 
-		const incomingDestinationId = (location.state as { selectedDestinationId?: string } | null )?.selectedDestinationId;
+		const navigationState = location.state as {
+			selectedDestinationId?: string;
+			selectedDestination?: {
+				id: string;
+			}; } | null;
 
+		const incomingDestinationId =
+		navigationState?.selectedDestination?.id ??
+		navigationState?.selectedDestinationId;
+
+	const mainDestinationId = watch("mainDestinationId");
 
 		useEffect(() => {
-			if (!incomingDestinationId || !accessToken)
-				return;
+		const destinationId = incomingDestinationId ?? mainDestinationId;
 
-			let isMounted = true;
+		if (!destinationId || !accessToken) {
+			setSelectedDestination(null);
+			return;
+		}
 
-			const fetchSelectedDestination = async () => {
-				try {
-						setValue("mainDestinationId", incomingDestinationId, {
-							shouldValidate: true,
-							shouldDirty: true,
-						});
+		// Avoid fetching the same destination again.
+		if (selectedDestination?.id === destinationId) return;
 
+		let isMounted = true;
 
-						const response = await fetch(`http://localhost:3000/destinations/${incomingDestinationId}`,
-							{
-								method: "GET",
-								headers: {
-									Authorization: `Bearer ${accessToken}`,
-								},
-							}
-						);
-
-						if (!response.ok) {
-							throw new Error("Could not fetch destination");
-						}
-
-						const data = await response.json();
-
-						if (!isMounted)
-							return;
-
-						setSelectedDestination({
-							id: data.id,
-							name: data.name,
-							region: data.region ?? "",
-							mainImageUrl: data.mainImageUrl
-								? data.mainImageUrl.startsWith("http")
-									? data.mainImageUrl
-									: `http://localhost:3000${data.mainImageUrl}`
-								: null,
-						});
-
-				} catch (error) {
-					console.error("Error fetching selected destination:", error);
-				} finally {
-					if (isMounted) {
-						navigate(location.pathname, {
-							replace: true,
-							state: null,
-						});
+		const fetchDestination = async () => {
+			try {
+				const response = await fetch(
+					`http://localhost:3000/destinations/${destinationId}`,
+					{
+						method: "GET",
+						headers: {
+							Authorization: `Bearer ${accessToken}`,
+						},
 					}
+				);
+
+				if (!response.ok) {
+					throw new Error("Could not fetch destination.");
 				}
-			};
 
-			fetchSelectedDestination();
+				const data = await response.json();
 
-			return () => {
-				isMounted = false;
-			};
+				if (!isMounted) return;
 
-	}, [incomingDestinationId,accessToken,setValue,navigate,location.pathname]);
+				const destination: SelectedDestination = {
+					id: data.id,
+					name: data.name,
+					region: data.region ?? "",
+					mainImageUrl: data.mainImageUrl
+						? data.mainImageUrl.startsWith("http")
+							? data.mainImageUrl
+							: `http://localhost:3000${data.mainImageUrl}`
+						: null,
+				};
+
+				setSelectedDestination(destination);
+
+				// Only update the form when the destination comes from Explore.
+				if (incomingDestinationId) {
+					setValue("mainDestinationId", data.id, {
+						shouldValidate: true,
+						shouldDirty: true,
+					});
+
+					navigate(location.pathname, {
+						replace: true,
+						state: null,
+					});
+				}
+			} catch (error) {
+				console.error("Error fetching destination:", error);
+			}
+		};
+
+		fetchDestination();
+
+		return () => {
+			isMounted = false;
+		};
+}, [
+		incomingDestinationId,
+		mainDestinationId,
+		accessToken,
+		selectedDestination?.id,
+		setValue,
+		navigate,
+		location.pathname,
+]);
+
 
 	const startDate = watch("startDate");
 

@@ -46,21 +46,20 @@ export default function PostFeed({
 
 			if (context.type === "personal") {
 				result = await getPersonalPosts(accessToken);
-			} else if (context.type === "trip")
-				{
-				result = await getTripPosts(context.id, accessToken);
-			}
-			else if (context.type ===  "otherUser")
-			{
-				result = await getUserPosts(userId, accessToken)
-			}
-			else {
+			} else if (context.type === "trip") {
+				result = await getTripPosts(contextId, accessToken);
+			} else if (context.type === "otherUser") {
+				result = await getUserPosts(userId, accessToken);
+			} else {
 				result = await getFeedPosts(accessToken);
 			}
 
 			setPosts(result);
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Something went wrong while loading posts."
+			setError(
+				err instanceof Error
+					? err.message
+					: "Something went wrong while loading posts."
 			);
 		} finally {
 			setLoading(false);
@@ -68,11 +67,47 @@ export default function PostFeed({
 	}, [context.type, contextId, accessToken, userId]);
 
 	useEffect(() => {
+	let cancelled = false;
 
-		loadPosts();
+	async function fetchPosts() {
+			try {
+				setLoading(true);
+				setError(null);
 
-	}, [loadPosts, refreshTrigger]);
+				let result: Post[];
 
+				if (context.type === "personal") {
+					result = await getPersonalPosts(accessToken);
+				} else if (context.type === "trip") {
+					result = await getTripPosts(contextId, accessToken);
+				} else if (context.type === "otherUser") {
+					result = await getUserPosts(userId, accessToken);
+				} else {
+					result = await getFeedPosts(accessToken);
+				}
+
+				if (!cancelled) {
+					setPosts(result);
+				}
+			} catch (err) {
+				if (!cancelled) {
+					setError(
+						err instanceof Error ? err.message : "Something went wrong while loading posts."
+					);
+				}
+			} finally {
+				if (!cancelled) {
+					setLoading(false);
+				}
+			}
+		}
+
+		fetchPosts();
+
+		return () => {
+			cancelled = true;
+		};
+	}, [context.type, contextId, accessToken, userId, refreshTrigger]);
 	if (loading) {
 		return (
 			<p className="py-8 text-center text-[#8c928c]">

@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect,useMemo, useState } from "react";
 import { getPostFile } from "../services/post.service";
 import type { PostAttachment } from "../types/post";
 
@@ -13,11 +13,13 @@ export default function PostAttachments({
 		postId,
 		files,
 		accessToken,
- 	}: PostAttachmentsProps)
+	}: PostAttachmentsProps)
 {
-	const imageFiles = files.filter((file) => file.mimeType.startsWith("image/"));
+	const imageFiles = useMemo(
+		() => files.filter((file) => file.mimeType.startsWith("image/")), [files]);
 
-	const documentFiles = files.filter((file) => !file.mimeType.startsWith("image/"));
+	const documentFiles = useMemo(
+			() => files.filter((file) => !file.mimeType.startsWith("image/")),[files]);
 
 	const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
 	const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
@@ -28,35 +30,35 @@ export default function PostAttachments({
 		let cancelled = false;
 		const createdUrls: string[] = [];
 
-		setImageUrls({});
-		setImageErrors({});
-
 		async function loadImages() {
+			const urls: Record<string, string> = {};
+			const errors: Record<string, boolean> = {};
+
 			await Promise.all(
 				imageFiles.map(async (file) => {
 					try {
-						const blob = await getPostFile(postId, file.id, accessToken);
+						const blob = await getPostFile(
+							postId,
+							file.id,
+							accessToken
+						);
 
 						if (cancelled)
 							return;
 
 						const url = URL.createObjectURL(blob);
 						createdUrls.push(url);
-
-						setImageUrls((previous) => ({
-							...previous,
-							[file.id]: url,
-						}));
+						urls[file.id] = url;
 					} catch {
-						if (!cancelled) {
-							setImageErrors((previous) => ({
-								...previous,
-								[file.id]: true,
-							}));
-						}
+						errors[file.id] = true;
 					}
-					})
+				})
 			);
+
+			if (!cancelled) {
+				setImageUrls(urls);
+				setImageErrors(errors);
+			}
 		}
 
 		loadImages();
@@ -65,7 +67,7 @@ export default function PostAttachments({
 			cancelled = true;
 			createdUrls.forEach((url) => URL.revokeObjectURL(url));
 		};
-	}, [postId, accessToken, files]);
+	}, [postId, accessToken, imageFiles]);
 
 	//close preview with Escape and navigate with arrow keys
 	useEffect(() => {
@@ -162,7 +164,7 @@ export default function PostAttachments({
 				<div className="flex flex-col gap-2">
 					{documentFiles.map((file) => (
 						<PostAttachmentItem
-							key={file.id}
+							key={`${postId}-${file.id}`}
 							postId={postId}
 							file={file}
 							accessToken={accessToken}
@@ -262,9 +264,6 @@ function PostAttachmentItem({
 
 		async function loadFile() {
 			try {
-				setLoading(true);
-				setError(false);
-
 				const blob = await getPostFile(postId, file.id, accessToken);
 
 				if (cancelled)

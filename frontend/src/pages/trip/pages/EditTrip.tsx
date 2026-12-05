@@ -23,7 +23,7 @@ import type {
 	CreateTripFormData,
 	TripDetails,
 } from "../types/trip";
-import TripInformationForm from "../components/TripInformationForm";
+import EditTripInformationForm from "./EditTripInformationForm";
 
 
 const API_URL = "http://localhost:3000";
@@ -64,7 +64,9 @@ const API_URL = "http://localhost:3000";
 
 	// Load the existing trip and fill the form.
 	useEffect(() => {
-		if (isInitializing) return;
+		if (isInitializing)
+			return;
+
 
 		if (!accessToken || !id) {
 		setLoading(false);
@@ -101,15 +103,15 @@ const API_URL = "http://localhost:3000";
 
 			// Populate the form with existing trip information.
 			reset({
-			title: data.title,
-			description: data.description ?? "",
-			mainDestinationId: data.mainDestination.id,
-			startDate: data.startDate.slice(0, 10),
-			endDate: data.endDate.slice(0, 10),
-			maxParticipants: data.maxParticipants,
-			difficulty: data.difficulty,
-			itineraryDays: [],
-			coverImage: null,
+				title: data.title,
+				description: data.description ?? "",
+				mainDestinationId: data.mainDestination.id ?? "",
+				startDate: data.startDate.slice(0, 10),
+				endDate: data.endDate.slice(0, 10),
+				maxParticipants: data.maxParticipants,
+				difficulty: data.difficulty,
+				itineraryDays: [],
+				coverImage: null,
 			});
 		} catch (err) {
 			if (err instanceof Error && err.name !== "AbortError") {
@@ -331,7 +333,7 @@ const API_URL = "http://localhost:3000";
 					Trip Information
 				</h2>
 
-				<TripInformationForm />
+				<EditTripInformationForm />
 				</section>
 
 				<div className="border-t border-white/10" />

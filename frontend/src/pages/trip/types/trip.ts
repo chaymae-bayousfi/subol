@@ -9,7 +9,7 @@ export interface Trip {
 	id: string;
 	title: string;
 	coverImageUrl?: string | null;
-	mainDestinationId: string | null; 
+	mainDestinationId: string | null;
 
 	description?: string | null;
 
@@ -191,4 +191,23 @@ export interface UpdateItineraryItemDto {
 export interface TripOutletContext {
 	trip: TripDetails;
 	refreshTrip: () => Promise<void>;
+}
+
+
+export interface Activity {
+	id: string;
+	name: string;
+	description?: string | null;
+	imageUrl?: string | null;
+	difficulty?: string | null;
+}
+
+export interface Destination {
+	id: string;
+	name: string;
+	region: string;
+	description?: string | null;
+	mainImageUrl?: string | null;
+	difficulty?: string | null;
+	activities: Activity[];
 }

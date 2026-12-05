@@ -2,37 +2,38 @@
 import { useEffect, useState } from "react";
 
 import CreateTripForm from "../components/CreateTripForm";
-import type { CreateTripFormData } from "../types/trip";
+import type { CreateTripFormData, Destination } from "../types/trip";
 
-import { useForm, FormProvider } from "react-hook-form";
+import { useForm, FormProvider, useWatch } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { tripSchema } from "../validations/tripSchema";
 
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/useAuth";
 
-import type { Destination } from "../components/TripInformationForm";
 import { DestinationContext } from "../context/DestinationContext";
+import axios from "axios";
 
+
+// Initial values for the form
 const initialFormData: CreateTripFormData = {
-  title: "",
-  description: "",
-  mainDestinationId: null,
-  startDate: "",
-  endDate: "",
-  maxParticipants: 15,
-  difficulty: "BEGINNER",
-  itineraryDays: [],
-  coverImage: null,
+    title: "",
+    description: "",
+    mainDestinationId: null,
+    startDate: "",
+    endDate: "",
+    maxParticipants: 15,
+    difficulty: "BEGINNER",
+    itineraryDays: [],
+    coverImage: null,
 };
 
+// The only information we need to save temporarily
 interface SavedTripDraft {
   formData: CreateTripFormData;
-  currentStep: number;
-  createdTripId?: string | null;
 }
 
-// Read a saved draft for a particular user
+// Read the saved form data for a particular user
 function getSavedDraft(storageKey: string | null): SavedTripDraft | null {
   if (!storageKey) return null;
 
@@ -63,31 +64,55 @@ async function getErrorMessage(response: Response): Promise<string> {
   }
 }
 
+function getSubmissionErrorMessage(error: unknown): string
+{
+  if (axios.isAxiosError(error)) {
+    const responseData = error.response?.data as
+      | { message?: string | string[]; error?: string }
+      | undefined;
+
+    const message = responseData?.message || responseData?.error;
+
+    if (Array.isArray(message)) {
+      return message.join(", ");
+    }
+
+    if (typeof message === "string") {
+      return message;
+    }
+
+    return error.message || "Something went wrong. Please try again.";
+  }
+
+  return error instanceof Error
+    ? error.message
+    : "Unable to create trip.";
+}
+
 export default function CreateTripPage() {
   // Authentication
   const { accessToken, user, isInitializing } = useAuth();
 
-  // Each authenticated user has their own draft
+  // Each authenticated user has their own temporary form data
   const TRIP_DRAFT_KEY = user?.id
     ? `trip-creation-draft-${user.id}`
     : null;
 
-  const location = useLocation();
   const navigate = useNavigate();
 
-  // Form
+  // React Hook Form
   const methods = useForm<CreateTripFormData>({
     resolver: yupResolver(tripSchema),
     defaultValues: initialFormData,
     mode: "onTouched",
   });
 
-  const { setValue } = methods;
+  const { reset, control } = methods;
 
-  const [currentStep, setCurrentStep] = useState(1);
+  // Watch form values so we can preserve them during navigation
+  const watchedFormData = useWatch({ control });
 
-  // Tracks which user's draft has been loaded.
-  // This prevents saving data before the correct draft is restored.
+  // Prevent saving before the correct user's form data is restored
   const [draftReadyForUser, setDraftReadyForUser] = useState<string | null>(
     null
   );
@@ -103,33 +128,29 @@ export default function CreateTripPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
 
+// Cover upload progress (0–100, null means not uploading)
+  const [coverUploadProgress, setCoverUploadProgress] = useState<number | null>(null);
 
-  	// track form progeresion
-	const [createdTripId, setCreatedTripId] = useState<string | null>(null);
-  // Remove the old shared draft key.
-  // It may contain data saved before drafts became user-specific.
+
+  // Remove the old shared draft key
   useEffect(() => {
     sessionStorage.removeItem("trip-creation-draft");
   }, []);
 
-  // Restore the correct user's draft whenever the authenticated user changes
+  // Restore the correct user's form data
   useEffect(() => {
     if (isInitializing) return;
 
     if (!user?.id) {
-		setDraftReadyForUser(null);
-		methods.reset(initialFormData);
-		setCurrentStep(1);
-		setCreatedTripId(null);
-		return;
-	}
+      setDraftReadyForUser(null);
+      reset(initialFormData);
+      return;
+    }
 
-    // Do not save until this user's draft has been restored.
+    // Prevent saving until restoration is complete
     setDraftReadyForUser(null);
 
     const savedDraft = getSavedDraft(TRIP_DRAFT_KEY);
-
-	setCreatedTripId(savedDraft?.createdTripId ?? null);
 
     const restoredFormData = savedDraft?.formData
       ? {
@@ -139,15 +160,13 @@ export default function CreateTripPage() {
         }
       : initialFormData;
 
-    methods.reset(restoredFormData);
+    reset(restoredFormData);
 
-    setCurrentStep(savedDraft?.currentStep ?? 1);
-
-    // Mark this user's draft as ready
+    // The form is now ready for this user
     setDraftReadyForUser(user.id);
-  }, [user?.id, isInitializing, TRIP_DRAFT_KEY, methods.reset]);
+  }, [user?.id, isInitializing, TRIP_DRAFT_KEY, reset]);
 
-  // Fetch destinations
+  // Fetch available destinations
   useEffect(() => {
     const fetchDestinations = async () => {
       if (isInitializing) return;
@@ -207,370 +226,229 @@ export default function CreateTripPage() {
       return;
     }
 
-    const subscription = methods.watch((formData) => {
-      sessionStorage.setItem(
-        TRIP_DRAFT_KEY,
-        JSON.stringify({
-          formData: {
-            ...formData,
-            coverImage: null,
-          },
-          currentStep,
-		  createdTripId,
-        })
-      );
-    });
-
-    return () => subscription.unsubscribe();
-  }, [
-    methods,
-    currentStep,
-    TRIP_DRAFT_KEY,
-    draftReadyForUser,
-    user?.id,
-    isInitializing,
-  ]);
-
-  // Save the current step when the user changes steps
-  useEffect(() => {
-    if (
-      !TRIP_DRAFT_KEY ||
-      !user?.id ||
-      draftReadyForUser !== user.id ||
-      isInitializing
-    ) {
-      return;
-    }
-
-    const currentData = methods.getValues();
-
     sessionStorage.setItem(
       TRIP_DRAFT_KEY,
       JSON.stringify({
         formData: {
-          ...currentData,
+          ...watchedFormData,
           coverImage: null,
         },
-        currentStep,
-		createdTripId,
       })
     );
   }, [
-    currentStep,
-    methods,
+    watchedFormData,
     TRIP_DRAFT_KEY,
     draftReadyForUser,
     user?.id,
     isInitializing,
   ]);
 
-  // Receive a selected destination from another page
-  useEffect(() => {
-    const selectedDestinationId =
-      location.state?.selectedDestination?.id ??
-      location.state?.selectedDestinationId;
+  // Create the trip after validating the complete form
+  const handleCreateTrip = methods.handleSubmit(async (formData) => {
+    if (isSubmitting) return;
 
-    if (!selectedDestinationId) return;
+    if (!accessToken || !user?.id) {
+      setSubmissionError("You must be logged in to create a trip.");
+      return;
+    }
 
-    setValue("mainDestinationId", selectedDestinationId, {
-      shouldValidate: true,
-      shouldDirty: true,
-    });
+    setIsSubmitting(true);
+    setSubmissionError(null);
+    setCoverUploadProgress(null);
 
-    // Clear navigation state after receiving the destination
-    navigate(location.pathname, {
-      replace: true,
-      state: null,
-    });
-  }, [location.state, location.pathname, navigate, setValue]);
+    let activeTripId: string | null = null;
 
-  // Handle Next / Create trip
-
-
-
-
-
-  const handleNext = async () => {
-	// Step 1: Validate trip information
-	if (currentStep === 1) {
-	  const isValid = await methods.trigger([
-		"title",
-		"description",
-		"mainDestinationId",
-		"startDate",
-		"endDate",
-		"maxParticipants",
-		"difficulty",
-	  ]);
-
-	  if (!isValid) return;
-	}
-
-	// Step 2: Validate itinerary
-	if (currentStep === 2) {
-	  const isValid = await methods.trigger("itineraryDays");
-
-	  if (!isValid) return;
-	}
-
-	// Move to the next step
-	if (currentStep < 3) {
-	  setCurrentStep((previousStep) => previousStep + 1);
-	  return;
-	}
-
-	// Step 3: Validate the complete form
-	const isValidForm = await methods.trigger();
-
-	if (!isValidForm || isSubmitting) return;
-
-	if (!accessToken || !user?.id) {
-	  setSubmissionError("You must be logged in to create a trip.");
-	  return;
-	}
-
-	setIsSubmitting(true);
-	setSubmissionError(null);
-
-	// This variable stores the newly created trip ID.
-	// We need it in the catch block if something fails.
-	let activeTripId: string | null = null;
-
-	try {
-      const formData = methods.getValues();
-
+    try {
       // 1. Create the trip
       const tripData = {
-      title: formData.title,
-      description: formData.description,
-      mainDestinationId: formData.mainDestinationId,
-      startDate: formData.startDate,
-      endDate: formData.endDate,
-      maxParticipants: formData.maxParticipants,
-      difficulty: formData.difficulty,
-	  };
+        title: formData.title,
+        description: formData.description,
+        mainDestinationId: formData.mainDestinationId,
+        startDate: formData.startDate,
+        endDate: formData.endDate,
+        maxParticipants: formData.maxParticipants,
+        difficulty: formData.difficulty,
+      };
 
-	  const tripResponse = await fetch(
-		"http://localhost:3000/trips",
-		{
-		  method: "POST",
-		  headers: {
-			"Content-Type": "application/json",
-			Authorization: `Bearer ${accessToken}`,
-		  },
-		  body: JSON.stringify(tripData),
-		}
-	  );
+      const tripResponse = await fetch("http://localhost:3000/trips", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify(tripData),
+      });
 
-	  if (!tripResponse.ok) {
-		throw new Error(await getErrorMessage(tripResponse));
-	  }
+      if (!tripResponse.ok) {
+        throw new Error(await getErrorMessage(tripResponse));
+      }
 
-	  const tripResult = await tripResponse.json();
-	  activeTripId = tripResult.trip?.id;
+      const tripResult = await tripResponse.json();
+      activeTripId = tripResult.trip?.id;
 
-	  if (!activeTripId) {
-		throw new Error(
-		  "Trip was created but its ID was not returned."
-		);
-	  }
+      if (!activeTripId) {
+        throw new Error(
+          "Trip was created but its ID was not returned."
+        );
+      }
 
-	  // Save the ID immediately so it is available if the page
-	  // needs to be recovered after a failed submission.
-	  setCreatedTripId(activeTripId);
+      // 2. Create itinerary activities
+      let order = 1;
 
-	  if (TRIP_DRAFT_KEY) {
-		sessionStorage.setItem(
-		  TRIP_DRAFT_KEY,
-		  JSON.stringify({
-			formData: {
-			  ...formData,
-			  coverImage: null,
-			},
-			currentStep,
-			createdTripId: activeTripId,
-		  })
-		);
-	  }
+      for (const day of formData.itineraryDays) {
+        for (const activity of day.activities) {
+          const itineraryItem = {
+            title: activity.title,
+            description: activity.description || undefined,
+            destinationId: day.destinationId,
+            activityId: activity.activityId,
 
-	  // 2. Create itinerary activities
-	  let order = 1;
+            startAt: new Date(
+              `${day.date}T${activity.startTime}:00`
+            ).toISOString(),
 
-	  for (const day of formData.itineraryDays) {
-		for (const activity of day.activities) {
-		  const itineraryItem = {
-			title: activity.title,
-			description: activity.description || undefined,
-			destinationId: day.destinationId,
-			activityId: activity.activityId,
+            endAt: new Date(
+              `${day.date}T${activity.endTime}:00`
+            ).toISOString(),
 
-			startAt: new Date(
-			  `${day.date}T${activity.startTime}:00`
-			).toISOString(),
+            order,
+          };
 
-			endAt: new Date(
-			  `${day.date}T${activity.endTime}:00`
-			).toISOString(),
+          const itineraryResponse = await fetch(
+            `http://localhost:3000/trips/${activeTripId}/itinerary`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${accessToken}`,
+              },
+              body: JSON.stringify(itineraryItem),
+            }
+          );
 
-			order,
-		  };
+          if (!itineraryResponse.ok) {
+            throw new Error(
+              `Failed to create itinerary activity "${activity.title}": ${
+                await getErrorMessage(itineraryResponse)
+              }`
+            );
+          }
 
-		  const itineraryResponse = await fetch(
-			`http://localhost:3000/trips/${activeTripId}/itinerary`,
-			{
-			  method: "POST",
-			  headers: {
-				"Content-Type": "application/json",
-				Authorization: `Bearer ${accessToken}`,
-			  },
-			  body: JSON.stringify(itineraryItem),
-			}
-		  );
+          order++;
+        }
+      }
 
-		  if (!itineraryResponse.ok) {
-			throw new Error(
-			  `Failed to create itinerary activity "${activity.title}": ${
-				await getErrorMessage(itineraryResponse)
-			  }`
-			);
-		  }
+      // 3. Upload the cover image if one was selected
 
-		  order++;
-		}
-	  }
+      if (formData.coverImage) {
+        const coverData = new FormData();
 
-	  // 3. Upload cover image if one was selected
-	  if (formData.coverImage) {
-		const coverData = new FormData();
+        coverData.append("file", formData.coverImage);
 
-		coverData.append("file", formData.coverImage);
+        // Start tracking the upload
+        setCoverUploadProgress(0);
 
-		const coverResponse = await fetch(
-		  `http://localhost:3000/trips/${activeTripId}/cover`,
-		  {
-			method: "POST",
-			headers: {
-			  Authorization: `Bearer ${accessToken}`,
-			},
-			body: coverData,
-		  }
-		);
-
-		if (!coverResponse.ok) {
-		  throw new Error(
-			`Failed to upload cover image: ${
-			  await getErrorMessage(coverResponse)
-			}`
-		  );
-		}
-	  }
-
-	  // 4. Everything succeeded: clear the user's draft
-
-    const response = await fetch(`http://localhost:3000/trips/${activeTripId}/publish`,
+        await axios.post(
+          `http://localhost:3000/trips/${activeTripId}/cover`,
+          coverData,
           {
-            method: 'PATCH',
             headers: {
               Authorization: `Bearer ${accessToken}`,
             },
-          },
+
+            // Track how much of the file has been uploaded
+            onUploadProgress: (progressEvent) => {
+              if (progressEvent.total) {
+                const percentage = Math.round(
+                  (progressEvent.loaded * 100) / progressEvent.total
+                );
+
+                setCoverUploadProgress(percentage);
+              }
+            },
+          }
         );
 
-        if (!response.ok) {
-          throw new Error('Failed to publish trip');
+        // Upload completed successfully
+        setCoverUploadProgress(100);
+      }
+      // 4. Publish the trip
+      const publishResponse = await fetch(
+        `http://localhost:3000/trips/${activeTripId}/publish`,
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
         }
+      );
 
+      if (!publishResponse.ok) {
+        throw new Error(await getErrorMessage(publishResponse));
+      }
 
-        if (TRIP_DRAFT_KEY) {
-		sessionStorage.removeItem(TRIP_DRAFT_KEY);
-	  }
+      // 5. Everything succeeded: clear temporary form data
+      if (TRIP_DRAFT_KEY) {
+        sessionStorage.removeItem(TRIP_DRAFT_KEY);
+      }
 
-	  setCreatedTripId(null);
+      // Reset the form
+      methods.reset(initialFormData);
 
-	  // Reset the form
-	  methods.reset(initialFormData);
-	  setCurrentStep(1);
+      // 6. Navigate to the created trip
+      navigate(`/trips/${activeTripId}`);
+    } catch (error) {
+          const message = getSubmissionErrorMessage(error);
 
-	  // 5. Navigate to the created trip
-	  navigate(`/trips/${activeTripId}`);
+        // Hide the progress bar if any part of trip creation fails
+        setCoverUploadProgress(null)
 
-	} catch (error) {
-	  const message =
-		error instanceof Error
-		  ? error.message
-		  : "Unable to create trip.";
+      // Rollback: delete the incomplete trip if it was created
+      if (activeTripId) {
+        try {
+          const deleteResponse = await fetch(
+            `http://localhost:3000/trips/${activeTripId}`,
+            {
+              method: "DELETE",
+              headers: {
+                Authorization: `Bearer ${accessToken}`,
+              },
+            }
+          );
 
-	  // 6. Rollback: delete the incomplete trip
-	  if (activeTripId) {
-		try {
-		  const deleteResponse = await fetch(
-			`http://localhost:3000/trips/${activeTripId}`,
-			{
-			  method: "DELETE",
-			  headers: {
-				Authorization: `Bearer ${accessToken}`,
-			  },
-			}
-		  );
+          if (!deleteResponse.ok) {
+            throw new Error(await getErrorMessage(deleteResponse));
+          }
 
-		  if (!deleteResponse.ok) {
-			throw new Error(
-			  await getErrorMessage(deleteResponse)
-			);
-		  }
+          setSubmissionError(
+            `${message}. The incomplete trip was deleted successfully. You can correct the problem and try again.`
+          );
+        } catch (rollbackError) {
+          const rollbackMessage =
+            rollbackError instanceof Error
+              ? rollbackError.message
+              : "Unknown rollback error.";
 
-		  // Rollback succeeded.
-		  setCreatedTripId(null);
-
-		  // Keep the user's form data so they can correct the error.
-		  if (TRIP_DRAFT_KEY) {
-			const currentData = methods.getValues();
-
-			sessionStorage.setItem(
-			  TRIP_DRAFT_KEY,
-			  JSON.stringify({
-				formData: {
-				  ...currentData,
-				  coverImage: null,
-				},
-				currentStep,
-				createdTripId: null,
-			  })
-			);
-		  }
-
-		  setSubmissionError(
-			`${message}. The incomplete trip and its related records were successfully deleted. You can correct the problem and try again.`
-		  );
-
-		} catch (rollbackError) {
-		  const rollbackMessage =
-			rollbackError instanceof Error
-			  ? rollbackError.message
-			  : "Unknown rollback error.";
-
-		  // Keep the ID so the incomplete trip can be identified.
-		  setSubmissionError(
-			`${message}. IMPORTANT: Automatic cleanup failed for trip ${activeTripId}. The incomplete trip may still exist. Cleanup error: ${rollbackMessage}`
-		  );
-		}
-	  } else {
-		// Trip creation itself failed before we obtained an ID.
-		setSubmissionError(message);
-	  }
-
-	} finally {
-	  setIsSubmitting(false);
-	}
-};
-
-
-
-  // Go back to the previous step
-  const handleBack = () => {
-    if (currentStep > 1) {
-      setCurrentStep((previousStep) => previousStep - 1);
+          setSubmissionError(
+            `${message}. IMPORTANT: Automatic cleanup failed for trip ${activeTripId}. The incomplete trip may still exist. Cleanup error: ${rollbackMessage}`
+          );
+        }
+      } else {
+        setSubmissionError(message);
+      }
+    } finally {
+      setIsSubmitting(false);
     }
+  });
+
+
+  const handleCancel = () => {
+    if (TRIP_DRAFT_KEY) {
+        sessionStorage.removeItem(TRIP_DRAFT_KEY);
+      }
+
+      methods.reset(initialFormData);
+      navigate("/trips");
   };
 
   return (
@@ -600,11 +478,11 @@ export default function CreateTripPage() {
             }}
           >
             <CreateTripForm
-              currentStep={currentStep}
-              onNext={handleNext}
-              onBack={handleBack}
+              onSubmit={handleCreateTrip}
+              onCancel={handleCancel}
               isSubmitting={isSubmitting}
               submissionError={submissionError}
+              coverUploadProgress={coverUploadProgress}
             />
           </DestinationContext.Provider>
         </FormProvider>

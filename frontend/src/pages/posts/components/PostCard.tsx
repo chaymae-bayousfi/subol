@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Post } from "../types/post";
 import PostAttachments from "./PostAttachments";
 import { Heart } from "lucide-react";
@@ -58,14 +58,14 @@ export default function PostCard({
 
 	const socket = useSocket();
 
-	const [friendshipStatus, setFriendshipStatus] = useState(post.author.friendship?.status ?? "NONE");
+	const [friendshipUpdate, setFriendshipUpdate] = useState<{
+		status: string;
+		direction: string;
+	} | null>(null);
 
-	const [friendshipDirection, setFriendshipDirection] = useState(post.author.friendship?.direction ?? "NONE");
+	const friendshipStatus = friendshipUpdate?.status ?? post.author.friendship?.status ?? "NONE";
 
-	useEffect(() => {
-			setFriendshipStatus(post.author.friendship?.status ?? "NONE");
-			setFriendshipDirection(post.author.friendship?.direction ?? "NONE");
-	}, [post.author.friendship?.status, post.author.friendship?.direction]);
+	const friendshipDirection = friendshipUpdate?.direction ?? post.author.friendship?.direction ?? "NONE";
 
 
 	async function handleLike()
@@ -136,8 +136,7 @@ export default function PostCard({
 				throw new Error(response.error || "Failed to send friend request.");
 			}
 
-			setFriendshipStatus("PENDING");
-			setFriendshipDirection("SENT");
+			setFriendshipUpdate({status : "PENDING", direction : "SENT"});
 
 		} catch (error) {
 			setFriendRequestError(

@@ -92,7 +92,6 @@ export default function ParticipantsTrips() {
     if (!accessToken) return;
 
     try {
-      setLoading(true);
       setError(null);
 
       const headers = {
@@ -251,7 +250,10 @@ export default function ParticipantsTrips() {
       <div className="rounded-2xl border border-red-500/20 bg-[#191c1b] p-6 text-center">
         <p className="text-sm text-red-400">{error}</p>
         <button
-          onClick={fetchParticipants}
+          onClick={() => {
+            setLoading(true);
+            fetchParticipants();
+          }}
           className="mt-4 inline-flex items-center gap-2 text-sm text-[#accfb6]"
         >
           <RefreshCw size={15} />

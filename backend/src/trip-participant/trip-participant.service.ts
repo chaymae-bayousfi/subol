@@ -149,7 +149,7 @@ export class TripParticipantService {
 	}
 
 	// list all the accepted requests
-	async listParticipants(tripId : string, requesterId : string) {
+	async listParticipants(tripId : string) {
 
 		const trip = await this.findTrip(tripId);
 
