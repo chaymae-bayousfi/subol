@@ -120,21 +120,20 @@ export class ChatService{
                 },
             });
 
-            const unreadCount = await this.prisma.message.count({
+            const unread = await this.prisma.message.findFirst({
                 where: {
-                conversationId: conversation.id,
-                senderId: { not: me },
-                sentAt: {
-                    gt: membership?.lastReadAt ?? new Date(0),
+                    conversationId: conversation.id,
+                    senderId: { not: me },
+                    sentAt: { gt: membership?.lastReadAt ?? new Date(0) },
                 },
-                },
+                select: { id: true },
             });
 
             return {
                 ...conversation,
-                unreadCount,
+                hasUnread: !!unread,
             };
-            }),
+        }),
         );
 
         return result;
@@ -226,11 +225,6 @@ export class ChatService{
             select: {
                 id: true,
                 type: true,
-                members: {
-                    select: {
-                        userId: true,
-                    },
-                },
             },
         });
 
@@ -255,19 +249,27 @@ export class ChatService{
 
         return this.prisma.$transaction(async (tx) => {
             const message = await tx.message.create({
-            data: {
-                conversationId,
-                senderId: me,
-                content: msg,
-            },
+                data: {
+                    conversationId,
+                    senderId: me,
+                    content: msg,
+                },
+                include: {
+                    sender: {
+                        select: {
+                            id: true,
+                            profile: { select: { userName: true, avatarUrl: true } },
+                        },
+                    },
+                },
             });
 
             await tx.conversation.update({
-            where: { id: conversationId },
-            data: {
-                updatedAt: new Date(),
-            },
-            });
+                where: { id: conversationId },
+                data: {
+                    updatedAt: new Date(),
+                },
+                });
 
             return message;
         });
@@ -324,6 +326,52 @@ export class ChatService{
             }
         })
     }
+
+    async get_group_convs(me :string,skip=0,take=20)
+    {
+        const convs = await this.prisma.conversation.findMany({
+            where:{
+                type: 'GROUP',
+                members: {some: {userId: me}},
+            },
+            include:{
+                messages:{
+                    take: 1,
+                    orderBy:{sentAt: 'desc'},
+                    select:{
+                        content:true,
+                        sentAt:true,
+                        sender:{
+                            select:{id:true,profile:{select:{userName:true}}}
+                        }
+                    }
+                }
+            },
+            orderBy:[{updatedAt:'desc'},{id:'desc'}],
+            skip,
+            take
+        });
+        const result = await Promise.all(
+            convs.map(async(conv)=>{
+                const membership = await this.prisma.conversationMember.findUnique({
+                    where:{
+                        conversationId_userId:{conversationId:conv.id,userId:me}
+                    }
+                })
+                const unread = await this.prisma.message.findFirst({
+                where: {
+                    conversationId: conv.id,
+                    senderId: { not: me },
+                    sentAt: { gt: membership?.lastReadAt ?? new Date(0) },
+                },
+                select: { id: true },
+                })
+                return{...conv,hasUnread: !!unread}
+            })
+        )
+        return result
+    }
 }
+
 
 

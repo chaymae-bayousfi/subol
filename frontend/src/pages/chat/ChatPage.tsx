@@ -1,7 +1,7 @@
 import ChatHeader from "./components/ChatHeader";
 import { MessageList, type ApiMessage } from "./components/MessageList";
 import { InputBasic } from "./components/MessageInput";
-import { ButtonsD } from "./components/SearchInput";
+import { ButtonsD ,type ChatTab} from "./components/SearchInput";
 import { useState, useEffect,useRef } from "react";
 import { ConversationsList } from "./components/ConversationList";
 import type { Conversation } from "./components/ConversationItem";
@@ -9,6 +9,8 @@ import { formatTime } from "./utils";
 import { useAuth } from "@/context/useAuth";
 import { useSocket } from "@/context/SocketProvider";
 import { useSearchParams } from "react-router-dom";
+import { toast } from "sonner";
+
 
 
 const API_URL = "http://localhost:3000";
@@ -16,7 +18,7 @@ const API_URL = "http://localhost:3000";
 
 interface ApiConversation {
   id: string;
-  unreadCount: number;
+  hasUnread: boolean;
 
   members: {
     user: {
@@ -36,6 +38,18 @@ interface ApiConversation {
   }[];
 }
 
+interface ApiGroupConversation {
+  id: string;
+  name: string | null;
+  iconUrl: string | null;
+  hasUnread: boolean;
+  messages: {
+    content: string;
+    sentAt: string;
+    sender: { id: string; profile: { userName: string } | null };
+  }[];
+}
+
 interface LeftSideProps {
   conversations: Conversation[];
   selectedId: string | null;
@@ -44,6 +58,8 @@ interface LeftSideProps {
   error: string;
   onLoadMore: () => void;
   isLoadingMore: boolean;
+  tab: ChatTab;
+  onTabChange: (tab: ChatTab) => void;
 }
 
 interface RightSideProps {
@@ -62,12 +78,14 @@ function Left_side({
   isLoading,
   error,
   onLoadMore,
-  isLoadingMore
+  isLoadingMore,
+  tab,
+  onTabChange,
 }: LeftSideProps) {
   return (
     <aside className="flex h-full w-[340px] shrink-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#171C1A]">
       <div className="shrink-0 space-y-3 border-b border-white/10 p-4">
-        <ButtonsD />
+        <ButtonsD active={tab} onChange={onTabChange}/>
       </div>
       {isLoading && (
         <p className="p-4 text-sm text-muted-foreground">
@@ -78,7 +96,7 @@ function Left_side({
 
       {!isLoading && !error && conversations.length === 0 && (
         <p className="p-4 text-center text-sm text-muted-foreground">
-          No conversations yet.
+          {tab === "GROUP" ? "No groups yet." : "No conversations yet."}
         </p>
       )}
 
@@ -155,6 +173,7 @@ export default function ChatPage() {
   const MY_ID = user?.id ?? "";
   const [conversations, setConversations] = useState<Conversation[]>([]);
 
+
   const [messages, setMessages] = useState<ApiMessage[]>([]);
 
   // Conversation-list loading and error
@@ -167,6 +186,9 @@ export default function ChatPage() {
   const socket = useSocket();
   const [searchParams, setSearchParams] = useSearchParams();
 
+
+  const [tab, setTab] = useState<ChatTab>(searchParams.get("tab") === "GROUP" ? "GROUP" : "DIRECT");
+
   const targetUserId = searchParams.get("userId");
 
   const selectedId = searchParams.get("c");
@@ -175,23 +197,54 @@ export default function ChatPage() {
   }
   
 
-  const [draftPeer, setDraftPeer] = useState<Conversation | null>(null);
 
   const [hasMoreConvs, setHasMoreConvs] = useState(true);
   const [loadingMoreConvs, setLoadingMoreConvs] = useState(false);
 
   const knownIdsRef = useRef<Set<string>>(new Set());
+
+
+  function convsUrl(skip: number) {
+    const path = tab === "GROUP" ? "/conversations/groups" : "/conversations";
+    return `${API_URL}${path}?skip=${skip}&take=20`;
+  }
+
+  function mapConvs(data: any[]): Conversation[] {
+    if (tab === "DIRECT") return data.map(toConversation);
+
+    return (data as ApiGroupConversation[]).map((g) => {
+      const last = g.messages[0];
+      const who = last?.sender.id === MY_ID ? "You" : last?.sender.profile?.userName ?? "";
+      return {
+        id: g.id,
+        name: g.name || "Group",
+        avatar: g.iconUrl ?? undefined,
+        lastMessage: last ? `${who}: ${last.content}` : "No messages yet",
+        lastMessageTime: last ? formatTime(last.sentAt) : "",
+        hasUnread: g.hasUnread ?? false,
+      };
+    });
+  }
+
+  function handleTabChange(next: ChatTab) {
+    if (next === tab) return;
+    setTab(next);
+    setConversations([]);
+    setHasMoreConvs(true);
+    setSearchParams({}, { replace: true });
+  }
+
   useEffect(() => {
     knownIdsRef.current = new Set(conversations.map((c) => c.id));
   }, [conversations]);
 
   async function refreshFirstPage() {
     try {
-      const res = await fetch(`${API_URL}/conversations?skip=0&take=20`, {
+      const res = await fetch(convsUrl(0), {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       if (!res.ok) return;
-      const fresh = ((await res.json()) as ApiConversation[]).map(toConversation);
+      const fresh = mapConvs(await res.json());
       setConversations((prev) => {
         const ids = new Set(fresh.map((c) => c.id));
         return [...fresh, ...prev.filter((c) => !ids.has(c.id))];
@@ -238,15 +291,16 @@ useEffect(() => {
         avatar: profile?.avatarUrl ?? undefined,
         lastMessage: "",
         lastMessageTime: "",
-        unreadCount: 0
+        hasUnread: false
       };
-
-      // Keep the conversation available for the right-side window
-      setDraftPeer(newConversation);
-      setSelectedId(data.id);
+      setTab("DIRECT");
+      setConversations((prev) =>
+        prev.some((c) => c.id === newConversation.id) ? prev : [newConversation, ...prev]
+      );
+      setSearchParams({ userId: targetUserId!, c: data.id }, { replace: true });
 
     } catch (err) {
-      console.error("Cannot open direct conversation:", err);
+      toast.error(err instanceof Error ? err.message : "Cannot open conversation")
     }
   }
 
@@ -264,7 +318,7 @@ useEffect(() => {
   const response = await socket.timeout(5000).emitWithAck("message:send",{conversationId:selectedId,content:content})
 
   if (!response.ok) {
-    throw new Error("Failed to send message");
+    throw new Error(response.error || "Failed to send message");
   }
 
 }
@@ -272,9 +326,7 @@ useEffect(() => {
 
 function handleNewMessages(data:{conversationId:string,message:ApiMessage})
 {
-    const isKnown =
-    knownIdsRef.current.has(data.conversationId) || draftPeer?.id === data.conversationId;
-
+    const isKnown = knownIdsRef.current.has(data.conversationId);
     if (!isKnown) {
       refreshFirstPage();
       return;
@@ -299,11 +351,7 @@ function handleNewMessages(data:{conversationId:string,message:ApiMessage})
         ...current,
         lastMessage: data.message.content,
         lastMessageTime: formatTime(data.message.sentAt),
-        unreadCount: isSelected
-          ? 0
-          : !isFromMe
-            ? current.unreadCount + 1
-            : current.unreadCount,
+        hasUnread: isSelected ? false : !isFromMe ? true : current.hasUnread,
       }
 
       return [
@@ -312,17 +360,6 @@ function handleNewMessages(data:{conversationId:string,message:ApiMessage})
       ]
     }
 
-    if (draftPeer?.id === data.conversationId) {
-      return [
-        {
-          ...draftPeer,
-          lastMessage: data.message.content,
-          lastMessageTime: formatTime(data.message.sentAt),
-          unreadCount: isSelected || isFromMe ? 0 : 1,
-        },
-        ...prev,
-      ]
-    }
 
     return prev;
   })
@@ -346,7 +383,7 @@ async function markConversationAsRead(conversationId: string) {
     setConversations((prev) =>
       prev.map((c) =>
         c.id === conversationId
-          ? { ...c, unreadCount: 0 }
+          ? { ...c, hasUnread: false }
           : c
       )
     );
@@ -366,7 +403,7 @@ async function markConversationAsRead(conversationId: string) {
       setConversations((prevConversations) =>
       prevConversations.map((conversation) =>
         conversation.id === conversationId
-          ? { ...conversation, unreadCount: 0 }
+          ? { ...conversation, hasUnread: false }
           : conversation
       )
     );
@@ -381,18 +418,20 @@ async function markConversationAsRead(conversationId: string) {
       socket.off("conversation:read",handleREadConv)
     }
 
-  },[socket,selectedId,draftPeer,accessToken])
+  },[socket,selectedId,accessToken])
 
 
 
   // Load conversations when the page appears
   useEffect(() => {
+    if(!accessToken)
+        return
     async function loadConversations() {
       setIsLoading(true);
       setError("");
 
       try {
-        const response = await fetch(`${API_URL}/conversations?skip=0&take=20`, {
+        const response = await fetch(convsUrl(0), {
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
@@ -403,8 +442,11 @@ async function markConversationAsRead(conversationId: string) {
           throw new Error(data.message || "Cannot load conversations");
         }
 
-        const formatted = (data as ApiConversation[]).map(toConversation);
-        setConversations(formatted);
+        const formatted = mapConvs(data);
+        setConversations((prev) => {
+          const ids = new Set(formatted.map((c) => c.id));
+          return [...prev.filter((c)=>!ids.has(c.id)), ...formatted];
+        });
         setHasMoreConvs(formatted.length === 20);
       } catch (err) {
         console.error("Error loading conversations:", err);
@@ -420,7 +462,7 @@ async function markConversationAsRead(conversationId: string) {
     }
 
     loadConversations();
-  }, [accessToken]);
+  }, [accessToken,tab]);
 
   // Load messages whenever selectedId changes
   useEffect(() => {
@@ -445,6 +487,7 @@ async function markConversationAsRead(conversationId: string) {
         );
 
         const data = await response.json();
+       
 
         if (!response.ok) {
           throw new Error(data.message || "Cannot load messages");
@@ -505,7 +548,7 @@ async function markConversationAsRead(conversationId: string) {
     avatar: other?.avatarUrl ?? undefined,
     lastMessage: lastMessage?.content ?? "",
     lastMessageTime: lastMessage ? formatTime(lastMessage.sentAt) : "",
-    unreadCount: conversation.unreadCount ?? 0
+    hasUnread: conversation.hasUnread ?? false
   };
 }
 
@@ -514,7 +557,7 @@ async function markConversationAsRead(conversationId: string) {
   setLoadingMoreConvs(true);
   try {
     const res = await fetch(
-      `${API_URL}/conversations?skip=${conversations.length}&take=20`,
+      convsUrl(conversations.length),
       { headers: { Authorization: `Bearer ${accessToken}` } },
     );
     if (!res.ok) throw new Error("Failed to load conversations");
@@ -522,19 +565,18 @@ async function markConversationAsRead(conversationId: string) {
 
     setConversations((prev) => {
       const ids = new Set(prev.map((c) => c.id));
-      return [...prev, ...data.map(toConversation).filter((c) => !ids.has(c.id))];
+      return [...prev, ...mapConvs(data).filter((c) => !ids.has(c.id))];
     });
     setHasMoreConvs(data.length === 20);
   } catch (err) {
-    console.error(err);
+    toast.error("Couldn't load more conversations")
   } finally {
     setLoadingMoreConvs(false);
   }
 }
 
   // Find the selected conversation
-  const selectedConversation = conversations.find((c) => c.id === selectedId) ??
-  (draftPeer?.id === selectedId ? draftPeer : undefined);
+  const selectedConversation = conversations.find((c) => c.id === selectedId)
 
   return (
 
@@ -547,6 +589,8 @@ async function markConversationAsRead(conversationId: string) {
           error={error}
           onLoadMore={loadMoreConversations}
           isLoadingMore={loadingMoreConvs}
+          tab={tab}
+          onTabChange={handleTabChange}
 
         />
 

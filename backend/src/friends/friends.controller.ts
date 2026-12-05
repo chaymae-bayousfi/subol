@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Get, Param,UseGuards,Req,Query} from '@nestjs/common';
+import { Body, Controller, Post, Get, Param,UseGuards,Req,Query,ParseUUIDPipe} from '@nestjs/common';
 import { FriendsService } from './friends.service';
 import { SendRequestDto } from '../chat/dto/send-request.dto';
 import type { AuthenticatedRequest } from '../auth/authenticated-request.interface';
@@ -31,18 +31,18 @@ export class FriendsController {
         return this.friends.sendRequest(request.user?.id!,dto.receiverId)
     }
     @Post(':id/accept')
-    accept(@Req() request: AuthenticatedRequest, @Param('id') id: string)
+    accept(@Req() request: AuthenticatedRequest, @Param('id',ParseUUIDPipe) id: string)
     {
         return this.friends.acceptRequest(request.user?.id!,id)
     }
     @Post(':id/decline')
-    decline(@Req() request: AuthenticatedRequest, @Param('id') id: string)
+    decline(@Req() request: AuthenticatedRequest, @Param('id',ParseUUIDPipe) id: string)
     {
         return this.friends.declineRequest(request.user?.id!,id)
     }
 
     @Post(':id/remove')
-    remove(@Req() request:AuthenticatedRequest, @Param('id') id: string)
+    remove(@Req() request:AuthenticatedRequest, @Param('id',ParseUUIDPipe) id: string)
     {
         return this.friends.removeFriend(request.user?.id!,id)
     }

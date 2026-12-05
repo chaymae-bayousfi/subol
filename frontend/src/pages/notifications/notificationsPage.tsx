@@ -2,6 +2,8 @@ import NotificationItem from "./components/notifItem";
 import { useAuth } from "@/context/useAuth";
 import { useEffect, useState } from "react"
 import { useSocket } from "@/context/SocketProvider";
+import { toast } from "sonner";
+
 
 const API_URL = 'http://localhost:3000';
 
@@ -82,7 +84,7 @@ export default function NotifPage() {
             });
             if (!res.ok) throw new Error("Failed to mark as read");
         } catch (error) {
-            console.error(error);
+            toast.error("Failed to mark as read")
             setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: false } : n)));
         }
     }

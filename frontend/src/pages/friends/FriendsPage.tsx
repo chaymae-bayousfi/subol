@@ -5,6 +5,8 @@ import FriendRequests from "./components/FriendRequests"
 import { useAuth } from "@/context/useAuth";
 import { useEffect, useState } from "react"
 import { useSocket } from "@/context/SocketProvider";
+import { toast } from "sonner";
+
 
 const API_URL = 'http://localhost:3000';
 
@@ -169,7 +171,7 @@ export default function FriendsPage(){
           });
           setHasMore(data.length === 20);
       } catch (err) {
-          console.error(err);
+          toast.error("Couldn't load more");
       } finally {
           setIsLoadingMore(false);
       }
@@ -191,7 +193,7 @@ export default function FriendsPage(){
         });
         setHasMoreRequests(data.length === 20);
     } catch (err) {
-        console.error(err);
+        toast.error("Couldn't load more");
     } finally {
         setLoadingRequests(false);
     }
@@ -213,7 +215,7 @@ async function loadMoreSuggestions() {
         });
         setHasMoreSuggestions(data.length === 20);
     } catch (err) {
-        console.error(err);
+        toast.error("Couldn't load more");
     } finally {
         setLoadingSuggestions(false);
     }
@@ -231,12 +233,13 @@ async function loadMoreSuggestions() {
         .emitWithAck("request_friendship", userId);
 
         if (!response.ok) {
-          console.error("Failed to send a request:", response.error);
+          toast.error(response.error || "Failed to send request")
           return;
         }
+        toast.success("Friend Request sent")
         
       } catch (err) {
-        console.error("Failed to send friend request:", err);
+        toast.error("Failed to send request")
       }
   }
 
@@ -254,10 +257,11 @@ async function loadMoreSuggestions() {
       }
       const data = await res.json()
       setFriends((prev) => [data.sender, ...prev])
+      toast.success("Request accepted")
 
     } catch (err) {
       setRequests(previous);
-      console.error("Failed to accept friend request:", err);
+      toast.error("Failed to accept request")
     }
   }
 
@@ -273,9 +277,11 @@ async function loadMoreSuggestions() {
       if (!res.ok) {
         throw new Error("Failed to decline request");
       }
+      toast.success("Request Declined")
+
     } catch (err) {
       setRequests(previous);
-      console.error("Failed to decline friend request:", err);
+      toast.error("Failed to decline request")
     }
   }
     
@@ -292,9 +298,11 @@ async function loadMoreSuggestions() {
       if (!res.ok) {
         throw new Error("Failed to remove friend");
       }
+      toast.success("Friend Removed")
+
     } catch (err) {
       setFriends(previous);
-      console.error("Failed to remove friend", err);
+      toast.error("Failed to remove friend")
     }
   }
     

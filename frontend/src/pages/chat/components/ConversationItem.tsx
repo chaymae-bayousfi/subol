@@ -1,4 +1,3 @@
-import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
@@ -8,7 +7,7 @@ export interface Conversation {
   avatar?: string;
   lastMessage: string;
   lastMessageTime: string;
-  unreadCount: number;
+  hasUnread: boolean;
 }
 
 interface ConversationItemProps {
@@ -70,38 +69,14 @@ export function ConversationItem({
               {conversation.lastMessage}
             </p>
 
-            {conversation.unreadCount > 0 && (
-              <span
-                className="flex h-5 min-w-5 shrink-0 items-center
-                  justify-center rounded-full bg-[#1f3d2b]
-                  px-1.5 text-xs font-medium text-white"
-                aria-label={`${conversation.unreadCount} unread messages`}
-              >
-                {conversation.unreadCount > 99
-                  ? "99+"
-                  : conversation.unreadCount}
-              </span>
-            )}
+            {conversation.hasUnread && (
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#D9A477]" aria-label="Unread messages" />
+        )}
           </div>
         </div>
       </Button>
 
-      {/* More actions */}
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={`More options for ${conversation.name}`}
-        title="More options"
-        onClick={() => {
-          // Add dropdown menu actions here later.
-        }}
-        className="h-8 w-8 shrink-0 text-muted-foreground
-          opacity-100 hover:bg-muted
-          md:opacity-0 md:group-hover:opacity-100
-          md:group-focus-within:opacity-100"
-      >
-        <MoreHorizontal size={19} />
-      </Button>
+      
     </div>
   );
 }
