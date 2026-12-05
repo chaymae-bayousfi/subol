@@ -230,8 +230,8 @@ const canAccessChat = isCreator || isAcceptedParticipant;
     { label: "Participants", path: `/trips/${trip.id}/participants` },
     { label: "Posts", path: `/trips/${trip.id}/posts` },
     { label: "CheckLists", path: `/trips/${trip.id}/checkList`},
-   ...(canAccessChat
-    ? [{ label: "Chat", path: `/trips/${trip.id}/chat` }]
+   ...(canAccessChat && trip.conversation
+    ? [{ label: "Chat", path: `/chat?c=${trip.conversation.id}&tab=GROUP` }]
     : []),
   ];
 
