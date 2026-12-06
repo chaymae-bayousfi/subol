@@ -1,5 +1,5 @@
 
-import { Bell, UserPlus, UserCheck } from "lucide-react";
+import { Bell, UserPlus, UserCheck ,Users} from "lucide-react";
 import type { AppNotification } from "../notificationsPage";
 
 interface NotificationItemProps {
@@ -19,7 +19,8 @@ export default function NotificationItem({
 
             case "FRIEND_ACCEPTED":
                 return <UserCheck size={20} />;
-
+            case "GROUP_ADDED":
+                return <Users size={20} />;
             default:
                 return <Bell size={20} />;
         }

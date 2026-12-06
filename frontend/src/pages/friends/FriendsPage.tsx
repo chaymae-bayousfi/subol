@@ -5,6 +5,8 @@ import FriendRequests from "./components/FriendRequests"
 import { useAuth } from "@/context/useAuth";
 import { useEffect, useState } from "react"
 import { useSocket } from "@/context/SocketProvider";
+import { toast } from "sonner";
+
 
 const API_URL = 'http://localhost:3000';
 
@@ -46,6 +48,15 @@ export default function FriendsPage(){
     const [error, setError] = useState("");
     const socket = useSocket();
 
+    const [hasMore, setHasMore] = useState(true)
+    const [isLoadingMore, setIsLoadingMore] = useState(false)
+
+    const [hasMoreRequests, setHasMoreRequests] = useState(true)
+    const [loadingRequests, setLoadingRequests] = useState(false)
+
+    const [hasMoreSuggestions, setHasMoreSuggestions] = useState(true)
+    const [loadingSuggestions, setLoadingSuggestions] = useState(false)
+
 
     useEffect(()=>{
         if(!accessToken)
@@ -75,8 +86,11 @@ export default function FriendsPage(){
                 suggestionsRes.json(),
                 ]);
                 setFriends(friendsData)
+                setHasMore(friendsData.length === 20)
                 setRequests(requestsData)
                 setSuggestions(suggestionsData)
+                setHasMoreRequests(requestsData.length === 20)
+                setHasMoreSuggestions(suggestionsData.length === 20)
                 
             }
             catch(error)
@@ -120,8 +134,8 @@ export default function FriendsPage(){
       }
 
        const handleRequestReceived = (newRequest: FriendRequest) =>{
+         setRequests((prev) => [newRequest, ...prev]);
          setSuggestions((prev) => prev.filter((s) => s.userId !== newRequest.fromUserId));
-         setRequests((prev) => [...prev, newRequest]);
        }
 
 
@@ -141,6 +155,74 @@ export default function FriendsPage(){
   }, [socket]);
 
 
+  async function loadMoreFriends() {
+      if (isLoadingMore || !hasMore) return;
+      setIsLoadingMore(true);
+      try {
+          const res = await fetch(`${API_URL}/friends?skip=${friends.length}`, {
+              headers: { Authorization: `Bearer ${accessToken}` },
+          });
+          if (!res.ok) throw new Error("Failed to load friends");
+          const data: Friend[] = await res.json();
+
+          setFriends(prev => {
+              const ids = new Set(prev.map(f => f.friendshipId));
+              return [...prev, ...data.filter(f => !ids.has(f.friendshipId))];
+          });
+          setHasMore(data.length === 20);
+      } catch (err) {
+          toast.error("Couldn't load more");
+      } finally {
+          setIsLoadingMore(false);
+      }
+  }
+
+  async function loadMoreRequests() {
+    if (loadingRequests || !hasMoreRequests) return;
+    setLoadingRequests(true);
+    try {
+        const res = await fetch(`${API_URL}/friends/requests?skip=${requests.length}`, {
+            headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        if (!res.ok) throw new Error("Failed to load requests");
+        const data: FriendRequest[] = await res.json();
+
+        setRequests(prev => {
+            const ids = new Set(prev.map(r => r.friendshipId));
+            return [...prev, ...data.filter(r => !ids.has(r.friendshipId))];
+        });
+        setHasMoreRequests(data.length === 20);
+    } catch (err) {
+        toast.error("Couldn't load more");
+    } finally {
+        setLoadingRequests(false);
+    }
+}
+
+async function loadMoreSuggestions() {
+    if (loadingSuggestions || !hasMoreSuggestions) return;
+    setLoadingSuggestions(true);
+    try {
+        const res = await fetch(`${API_URL}/friends/suggestions?skip=${suggestions.length}`, {
+            headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        if (!res.ok) throw new Error("Failed to load suggestions");
+        const data: Suggestion[] = await res.json();
+
+        setSuggestions(prev => {
+            const ids = new Set(prev.map(s => s.userId));
+            return [...prev, ...data.filter(s => !ids.has(s.userId))];
+        });
+        setHasMoreSuggestions(data.length === 20);
+    } catch (err) {
+        toast.error("Couldn't load more");
+    } finally {
+        setLoadingSuggestions(false);
+    }
+}
+
+
+
 
     async function handleAdd(userId: string) {
       if (!socket || !socket.connected) return;
@@ -151,12 +233,13 @@ export default function FriendsPage(){
         .emitWithAck("request_friendship", userId);
 
         if (!response.ok) {
-          console.error("Failed to send a request:", response.error);
+          toast.error(response.error || "Failed to send request")
           return;
         }
+        toast.success("Friend Request sent")
         
       } catch (err) {
-        console.error("Failed to send friend request:", err);
+        toast.error("Failed to send request")
       }
   }
 
@@ -173,11 +256,12 @@ export default function FriendsPage(){
         throw new Error("Failed to accept request");
       }
       const data = await res.json()
-      setFriends((prev) => [...prev, data.sender])
+      setFriends((prev) => [data.sender, ...prev])
+      toast.success("Request accepted")
 
     } catch (err) {
       setRequests(previous);
-      console.error("Failed to accept friend request:", err);
+      toast.error("Failed to accept request")
     }
   }
 
@@ -193,9 +277,11 @@ export default function FriendsPage(){
       if (!res.ok) {
         throw new Error("Failed to decline request");
       }
+      toast.success("Request Declined")
+
     } catch (err) {
       setRequests(previous);
-      console.error("Failed to decline friend request:", err);
+      toast.error("Failed to decline request")
     }
   }
     
@@ -212,9 +298,11 @@ export default function FriendsPage(){
       if (!res.ok) {
         throw new Error("Failed to remove friend");
       }
+      toast.success("Friend Removed")
+
     } catch (err) {
       setFriends(previous);
-      console.error("Failed to remove friend", err);
+      toast.error("Failed to remove friend")
     }
   }
     
@@ -251,13 +339,13 @@ export default function FriendsPage(){
 
             {/* Left column */}
             <div className="flex flex-col gap-7">
-                <FriendsList friends={friends} onRemove={handleRemove}/>
-                <SuggestedFriends suggestions={suggestions} onAdd={handleAdd}/>
+                <FriendsList friends={friends} onRemove={handleRemove} onLoadMore={loadMoreFriends} isLoadingMore={isLoadingMore}/>
+                <SuggestedFriends suggestions={suggestions} onAdd={handleAdd} onLoadMore={loadMoreSuggestions} isLoadingMore={loadingSuggestions}/>
             </div>
 
             {/* Right column */}
             <div>
-                <FriendRequests requests={requests} onAccept={handleAccept} onDecline={handleDecline}/>
+                <FriendRequests requests={requests} onAccept={handleAccept} onDecline={handleDecline} onLoadMore={loadMoreRequests} isLoadingMore={loadingRequests}/>
             </div>
 
         </div>

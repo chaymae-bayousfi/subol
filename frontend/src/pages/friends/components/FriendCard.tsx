@@ -2,6 +2,9 @@
 import { MessageSquare, UserMinus } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Friend } from "../types/friends_type";
+import ConfirmDeleteModal from "@/components/ui/DeleteConfirm";
+import { useState } from "react";
+import { createPortal } from "react-dom";
 
 type FriendCardProps = {
     friend: Friend;
@@ -11,7 +14,9 @@ type FriendCardProps = {
 
 
 export default function FriendCard({ friend ,onRemove}: FriendCardProps) {
-     const displayName = friend.firstName
+    const [showConfirm, setShowConfirm] = useState(false);
+
+    const displayName = friend.firstName
         ? `${friend.firstName} ${friend.lastName ?? ""}`.trim()
         : friend.userName;
     return (
@@ -64,11 +69,25 @@ export default function FriendCard({ friend ,onRemove}: FriendCardProps) {
             <button
                 title="Remove friend"
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/5 bg-white/5 text-white/70 transition hover:border-red-400/30 hover:bg-red-500/10 hover:text-red-400"
-                onClick={()=>onRemove(friend.friendshipId)}
+                onClick={()=>setShowConfirm(true)}
             >
                 <UserMinus size={17} />
             </button>
-
+            {showConfirm &&
+                createPortal(
+                    <ConfirmDeleteModal
+                        title="Remove friend"
+                        message={`Are you sure you want to remove ${displayName} from your friends?`}
+                        isDeleting={false}
+                        error={null}
+                        onCancel={() => setShowConfirm(false)}
+                        onConfirm={() => {
+                            setShowConfirm(false);
+                            onRemove(friend.friendshipId);
+                        }}
+                    />,
+                    document.body,
+                )}
         </article>
     );
 }
