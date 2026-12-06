@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Post } from "../types/post";
 import PostAttachments from "./PostAttachments";
 import { Heart } from "lucide-react";
@@ -10,6 +10,7 @@ import  ConfirmDeleteModal from "../../../components/ui/DeleteConfirm";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/context/useAuth";
 import { useSocket } from "@/context/SocketProvider";
+import { toast } from "sonner";
 
 const API_URL = "http://localhost:3000";
 
@@ -58,14 +59,14 @@ export default function PostCard({
 
 	const socket = useSocket();
 
-	const [friendshipStatus, setFriendshipStatus] = useState(post.author.friendship?.status ?? "NONE");
+	const [friendshipUpdate, setFriendshipUpdate] = useState<{
+		status: string;
+		direction: string;
+	} | null>(null);
 
-	const [friendshipDirection, setFriendshipDirection] = useState(post.author.friendship?.direction ?? "NONE");
+	const friendshipStatus = friendshipUpdate?.status ?? post.author.friendship?.status ?? "NONE";
 
-	useEffect(() => {
-			setFriendshipStatus(post.author.friendship?.status ?? "NONE");
-			setFriendshipDirection(post.author.friendship?.direction ?? "NONE");
-	}, [post.author.friendship?.status, post.author.friendship?.direction]);
+	const friendshipDirection = friendshipUpdate?.direction ?? post.author.friendship?.direction ?? "NONE";
 
 
 	async function handleLike()
@@ -102,13 +103,15 @@ export default function PostCard({
 				await deletePost(post.id, accessToken);
 
 				setShowDeleteModal(false);
+				toast.success("Post deleted successfully!");
 				await onPostUpdated();
 			} catch (error) {
-				setDeleteError(
-					error instanceof Error
-						? error.message
-						: "Could not delete post."
-				);
+				const message = error instanceof Error
+					? error.message
+					: "Could not delete post.";
+
+				setDeleteError(message);
+				toast.error(message);
 			} finally {
 				setIsDeleting(false);
 			}
@@ -136,15 +139,17 @@ export default function PostCard({
 				throw new Error(response.error || "Failed to send friend request.");
 			}
 
-			setFriendshipStatus("PENDING");
-			setFriendshipDirection("SENT");
+			setFriendshipUpdate({status : "PENDING", direction : "SENT"});
+			toast.success("Friend request sent successfully!");
 
 		} catch (error) {
-			setFriendRequestError(
+			const message =
 				error instanceof Error
 					? error.message
-					: "Could not send friend request."
-			);
+					: "Could not send friend request.";
+			setFriendRequestError(message);
+			toast.error(message);
+
 		} finally {
 			setIsSendingRequest(false);
 		}

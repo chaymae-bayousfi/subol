@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import type { FormEvent } from "react";
 import { Send, Pencil, Trash2, X, Check } from "lucide-react";
 
@@ -49,7 +49,7 @@ export default function PostComments({
 	const [error, setError] = useState<string | null>(null);
 	const [commentToDelete, setCommentToDelete] = useState<string | null>(null);
 	// Load comments.
-	async function loadComments() {
+	const loadComments = useCallback(async () => {
 		try {
 			setIsLoading(true);
 			setError(null);
@@ -63,10 +63,41 @@ export default function PostComments({
 		} finally {
 			setIsLoading(false);
 		}
-	}
+	}, [postId, accessToken]);
 
 	useEffect(() => {
-		loadComments();
+		let cancelled = false;
+
+		async function fetchComments() {
+			try {
+				setIsLoading(true);
+				setError(null);
+
+				const result = await getPostComments(postId, accessToken);
+
+				if (!cancelled) {
+					setComments(result);
+				}
+			} catch (error) {
+				if (!cancelled) {
+					setError(
+						error instanceof Error
+							? error.message
+							: "Could not load comments."
+					);
+				}
+			} finally {
+				if (!cancelled) {
+					setIsLoading(false);
+				}
+			}
+		}
+
+		fetchComments();
+
+		return () => {
+			cancelled = true;
+		};
 	}, [postId, accessToken]);
 
 	//add a comment.

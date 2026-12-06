@@ -96,10 +96,10 @@ export interface PostComment {
 	createdAt: string;
 	userId : string;
 	user: {
-		id?: String,
-		profile: {
-			userName: string;
-			avatarUrl: string | null;
+		id?: string;
+		profile:{
+				userName: string;
+				avatarUrl: string | null;
 		} | null;
 	};
 }

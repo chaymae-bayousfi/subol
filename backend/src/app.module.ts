@@ -79,6 +79,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     FriendsModule,
     NotificationsModule,
     DashboardModule,
+    ChecklistModule,
   ],
   controllers: [AppController, RbacController],
   providers: [AppService],

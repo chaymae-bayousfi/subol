@@ -35,71 +35,110 @@ const inputClass = "w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px
 
 		const [selectedDestination, setSelectedDestination] = useState<SelectedDestination | null>(null);
 
-		const incomingDestinationId = (location.state as { selectedDestinationId?: string } | null )?.selectedDestinationId;
+		const navigationState = location.state as {
+			selectedDestinationId?: string;
+			selectedDestination?: {
+				id: string;
+			}; } | null;
+
+		const incomingDestinationId =
+		navigationState?.selectedDestination?.id ??
+		navigationState?.selectedDestinationId;
+
+	const mainDestinationId = watch("mainDestinationId");
+	const destinationId = incomingDestinationId ?? mainDestinationId;
 
 
-		useEffect(() => {
-			if (!incomingDestinationId || !accessToken)
-				return;
+	const displayedDestination = accessToken && destinationId && selectedDestination?.id === destinationId ? selectedDestination : null;
 
-			let isMounted = true;
+	useEffect(() => {
+		if (!destinationId || !accessToken)
+			return;
 
-			const fetchSelectedDestination = async () => {
-				try {
-						setValue("mainDestinationId", incomingDestinationId, {
-							shouldValidate: true,
-							shouldDirty: true,
-						});
+		if (selectedDestination?.id === destinationId)
+		{
+			if (incomingDestinationId) {
+			setValue("mainDestinationId", destinationId, {
+				shouldValidate: true,
+				shouldDirty: true,
+			});
 
+			navigate(location.pathname, {
+				replace: true,
+				state: null,
+			});
+			}
+			return;
+		}
 
-						const response = await fetch(`http://localhost:3000/destinations/${incomingDestinationId}`,
-							{
-								method: "GET",
-								headers: {
-									Authorization: `Bearer ${accessToken}`,
-								},
-							}
-						);
+		let isMounted = true;
 
-						if (!response.ok) {
-							throw new Error("Could not fetch destination");
-						}
-
-						const data = await response.json();
-
-						if (!isMounted)
-							return;
-
-						setSelectedDestination({
-							id: data.id,
-							name: data.name,
-							region: data.region ?? "",
-							mainImageUrl: data.mainImageUrl
-								? data.mainImageUrl.startsWith("http")
-									? data.mainImageUrl
-									: `http://localhost:3000${data.mainImageUrl}`
-								: null,
-						});
-
-				} catch (error) {
-					console.error("Error fetching selected destination:", error);
-				} finally {
-					if (isMounted) {
-						navigate(location.pathname, {
-							replace: true,
-							state: null,
-						});
-					}
+		const fetchDestination = async () => {
+			try {
+			const response = await fetch(
+				`http://localhost:3000/destinations/${destinationId}`,
+				{
+				method: "GET",
+				headers: {
+					Authorization: `Bearer ${accessToken}`,
+				},
 				}
+			);
+
+			if (!response.ok) {
+				throw new Error("Could not fetch destination.");
+			}
+
+			const data = await response.json();
+
+			if (!isMounted) return;
+
+			const destination: SelectedDestination = {
+				id: data.id,
+				name: data.name,
+				region: data.region ?? "",
+				mainImageUrl: data.mainImageUrl
+				? data.mainImageUrl.startsWith("http")
+					? data.mainImageUrl
+					: `http://localhost:3000${data.mainImageUrl}`
+				: null,
 			};
 
-			fetchSelectedDestination();
+			setSelectedDestination(destination);
 
-			return () => {
-				isMounted = false;
-			};
+			if (incomingDestinationId) {
+				setValue("mainDestinationId", data.id, {
+				shouldValidate: true,
+				shouldDirty: true,
+				});
 
-	}, [incomingDestinationId,accessToken,setValue,navigate,location.pathname]);
+				navigate(location.pathname, {
+				replace: true,
+				state: null,
+				});
+			}
+			} catch (error) {
+			if (!isMounted) return;
+
+			console.error("Error fetching destination:", error);
+			}
+		};
+
+	fetchDestination();
+
+	return () => {
+		isMounted = false;
+	};
+}, [
+	destinationId,
+	incomingDestinationId,
+	accessToken,
+	selectedDestination?.id,
+	setValue,
+	navigate,
+	location.pathname,
+	]);
+
 
 	const startDate = watch("startDate");
 
@@ -171,48 +210,45 @@ const inputClass = "w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px
 					}
 					className="w-full rounded-xl border border-[#accfb6]/40 bg-[#1f3d2b]/40 px-5 py-3 text-sm font-semibold text-[#accfb6] transition hover:bg-[#1f3d2b]/70"
 				>
-					{selectedDestination
+					{displayedDestination
 						? "Change destination"
 						: "Choose destination"}
 				</button>
 
 				{/* Selected destination preview */}
-				{selectedDestination && (
-					<div className="relative mt-4 flex items-center gap-4 rounded-xl border border-[#424843] bg-[#191c1b] p-4">
+				{displayedDestination && (
+				<div className="relative mt-4 flex items-center gap-4 rounded-xl border border-[#424843] bg-[#191c1b] p-4">
+					<button
+					type="button"
+					onClick={handleRemoveDestination}
+					aria-label="Remove selected destination"
+					className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full text-[#8c928c] transition hover:bg-red-500/10 hover:text-red-400"
+					>
+					<span className="text-xl leading-none">&times;</span>
+					</button>
 
-						<button
-							type="button"
-							onClick={handleRemoveDestination}
-							aria-label="Remove selected destination"
-							className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full text-[#8c928c] transition hover:bg-red-500/10 hover:text-red-400"
-						>
-							<span className="text-xl leading-none">
-								&times;
-							</span>
-						</button>
+					{displayedDestination.mainImageUrl && (
+					<img
+						src={displayedDestination.mainImageUrl}
+						alt={displayedDestination.name}
+						className="h-20 w-24 rounded-lg object-cover"
+					/>
+					)}
 
-						{selectedDestination.mainImageUrl && (
-							<img
-								src={selectedDestination.mainImageUrl}
-								alt={selectedDestination.name}
-								className="h-20 w-24 rounded-lg object-cover"
-							/>
-						)}
+					<div>
+					<p className="text-xs uppercase tracking-wider text-[#8c928c]">
+						Selected destination
+					</p>
 
-						<div>
-							<p className="text-xs uppercase tracking-wider text-[#8c928c]">
-								Selected destination
-							</p>
+					<h3 className="mt-1 font-semibold text-[#e1e3e1]">
+						{displayedDestination.name}
+					</h3>
 
-							<h3 className="mt-1 font-semibold text-[#e1e3e1]">
-								{selectedDestination.name}
-							</h3>
-
-							<p className="mt-1 text-sm text-[#accfb6]">
-								{selectedDestination.region}
-							</p>
-						</div>
+					<p className="mt-1 text-sm text-[#accfb6]">
+						{displayedDestination.region}
+					</p>
 					</div>
+				</div>
 				)}
 
 				{errors.mainDestinationId && (

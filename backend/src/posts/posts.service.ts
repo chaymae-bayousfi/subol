@@ -679,11 +679,8 @@ export class PostsService {
 
 		const updated = await tx.post.update({
 			where: { id: postId },
-			data: {
-			...(hasContentUpdate
-				? { content: updatedData.content!.trim() }
-				: {}),
-			},
+			data: hasContentUpdate ? { content: updatedData.content!.trim() } : {},
+
 			include: {
 				author: {
 					include: {

@@ -10,9 +10,10 @@ export interface postProps
 	userId : string;
 	profile :ProfileData;
 	refreshTrigger : number;
-	setIsComposing: (value: boolean) => void;
+	setIsComposing?: (value: boolean) => void;
 	contex : PostContext;
 	showFriendButton?: boolean;
+	showComposer ? : boolean;
 
 }
 
@@ -27,6 +28,7 @@ export default function ProfilePosts(
 	setIsComposing,
 	refreshTrigger,
 	contex,
+	showComposer = true,
 } : postProps
 ) {
 
@@ -36,6 +38,7 @@ export default function ProfilePosts(
 		<main className="min-h-screen w-full bg-[#0c0f0e] text-[#e1e3e1]">
 			<div className="w-full px-6 py-8 lg:px-10">
 
+			{showComposer && (
 
 				<section className="mb-6 flex w-full max-w-xl items-center gap-3">
 
@@ -56,13 +59,15 @@ export default function ProfilePosts(
 				)}
 
 					<button
-						onClick={() => setIsComposing(true)}
+						onClick={() => setIsComposing?.(true)}
 						className="flex-1 rounded-full border border-[#323534] bg-[#191c1b] px-5 py-3 text-left text-sm text-[#8c928c] transition hover:border-[#accfb6] hover:bg-[#1d201f]"
 					>
 						What's on your mind?
 					</button>
 
 				</section>
+				)
+			}
 
 				{/* Existing posts */}
 				<section className="w-full">
