@@ -77,7 +77,19 @@ export class TripsService {
 				startDate,
 				endDate,
 				creatorId: requesterId,
+				//
+				conversation:{
+					create:{
+						type:'GROUP',
+						name:createTripDto.title,
+						members:{
+							create:{userId:requesterId}
+						}
+					}
+				}
 			},
+			include:{conversation:{select:{id:true}}}
+			//
 		});
 
 		return ({
@@ -348,6 +360,9 @@ export class TripsService {
 						userId : true,
 						status : true,
 					},
+				},
+				conversation: {
+					select: { id: true },
 				},
 			},
 	});
