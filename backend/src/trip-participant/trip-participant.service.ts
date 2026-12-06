@@ -285,7 +285,6 @@ export class TripParticipantService {
 					skipDuplicates:true
 				});
 			}
-		if (updateData.status === ParticipantStatus.ACCEPTED) {
 			await this.notificationsService.createNotif({
 				userId: userId,
 				actorId: requesterId,
