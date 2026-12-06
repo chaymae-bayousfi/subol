@@ -81,6 +81,7 @@ export class TripsService {
 				maxParticipants: createTripDto.maxParticipants,
 				difficulty: createTripDto.difficulty,
 				creatorId: requesterId,
+				//
 				conversation:{
 					create:{
 						type:'GROUP',
@@ -92,6 +93,7 @@ export class TripsService {
 				}
 			},
 			include:{conversation:{select:{id:true}}}
+			//
 		});
 
 		return ({

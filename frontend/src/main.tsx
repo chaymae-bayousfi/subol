@@ -12,7 +12,6 @@ createRoot(document.getElementById('root')!).render(
       <SocketProvider>
       <App />
       <Toaster position="top-right" richColors theme="dark" />
-        <App />
       </SocketProvider>
     </AuthProvider>
   </StrictMode>,

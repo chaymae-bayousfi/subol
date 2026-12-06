@@ -272,7 +272,6 @@ export class TripParticipantService {
 			},
 		});
 
-
 		if(updateData.status === ParticipantStatus.ACCEPTED)
 		{
 			const conv = await this.prisma.conversation.findUnique({
@@ -443,10 +442,12 @@ export class TripParticipantService {
 			},
 		});
 
+		//
 		await this.prisma.conversationMember.deleteMany({
 			where: { userId, conversation: { tripId } },
 		});
-	
+		//
+
 		const user = await this.prisma.user.findUnique({
 					where : {id : userId},
 					select : {
