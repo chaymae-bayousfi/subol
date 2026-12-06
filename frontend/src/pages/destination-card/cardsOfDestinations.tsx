@@ -60,7 +60,7 @@ function DestinationCard({ destinations, isAdmin=false, onEdit, onDelete }: Dest
         <div className="mx-4 mt-1 flex items-center justify-between gap-3">
             <Link to={`/destinations/${destination.id}`}
             className="min-w-0">
-        <h2 className="text-xl font-semibold leading-tight text-white">
+        <h2 className="min-w-0 flex-1 break-all text-xl font-semibold leading-tight text-white">
             {destination.name}
         </h2>
         </Link>
@@ -77,7 +77,7 @@ function DestinationCard({ destinations, isAdmin=false, onEdit, onDelete }: Dest
 
                 <button type="button"
                 onClick={() => onDelete?.(destination.id)}
-                className="inline-flex items-center gap-2 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2 text-xs font-semibold text-red-300 transition hover-red-400 hover:text-white"
+                className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2 text-xs font-semibold text-red-300"
                 >
                     <Trash2 size={14} />
                     Delete

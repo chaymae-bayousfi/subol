@@ -44,6 +44,33 @@ function ActivitiesPage(){
         fetchActivities();
     },[accessToken]);
 
+    const handleDeleteActivity = async(id:string) => {
+        if(!window.confirm("are you sure you want to delete this activity??")){
+            return;
+        }
+        if(!accessToken){
+            alert("you must be logged in.");
+            return;
+        }
+        try{
+            const response = await fetch(
+                `http://localhost:3000/activities/${id}`,
+                {
+                    method:"DELETE",
+                    headers:{authorization:`Bearer ${accessToken}`,},
+                }
+            );
+            if(!response.ok){
+                const data= await response.json();
+                alert(data.message || "failed to delete this activity.");
+                return;
+            }
+            await fetchActivities();
+        }catch(error){
+            console.error("Delete activity error:", error);
+            alert("something went wrong while deleting this activity.");
+        }
+    };
       const activitiesImages = apiActivities.map((item) => ({
         ...item,
         image: item.imageUrl
@@ -91,7 +118,8 @@ function ActivitiesPage(){
             difficulty={difficulty}
             setDifficulty={setDifficulty}
         />
-        <ActivitiesCard activities={filterActivities} 
+        <ActivitiesCard activities={filterActivities}
+        onDelete={handleDeleteActivity} 
         isAdmin={isAdmin}
         onEdit={(activity) => {
             setSelectedActivity(activity);

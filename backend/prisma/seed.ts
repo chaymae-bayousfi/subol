@@ -129,49 +129,41 @@ async function main() {
       {
         name: 'Hiking',
         description: 'Explore mountain trails on foot.',
-        category: 'Adventure',
         difficulty: TripDifficulty.BEGINNER,
       },
       {
         name: 'Camping',
         description: 'Spend a night outdoors in nature.',
-        category: 'Outdoor',
         difficulty: TripDifficulty.BEGINNER,
       },
       {
         name: 'Trekking',
         description: 'Long-distance walking through natural landscapes.',
-        category: 'Adventure',
         difficulty: TripDifficulty.INTERMEDIATE,
       },
       {
         name: 'Swimming',
         description: 'Enjoy swimming in natural water.',
-        category: 'Water',
         difficulty: TripDifficulty.BEGINNER,
       },
       {
         name: 'Climbing',
         description: 'Climb natural rock formations.',
-        category: 'Adventure',
         difficulty: TripDifficulty.EXPERT,
       },
       {
         name: 'Photography',
         description: 'Capture beautiful natural landscapes.',
-        category: 'Leisure',
         difficulty: TripDifficulty.BEGINNER,
       },
       {
         name: 'Camel Riding',
         description: 'Discover desert landscapes on camelback.',
-        category: 'Adventure',
         difficulty: TripDifficulty.BEGINNER,
       },
       {
         name: 'Kayaking',
         description: 'Explore rivers and lakes by kayak.',
-        category: 'Water',
         difficulty: TripDifficulty.INTERMEDIATE,
       },
     ];
@@ -209,6 +201,7 @@ async function main() {
         latitude: 31.1376,
         longitude: -7.9219,
         activityNames: ['Hiking', 'Camping', 'Trekking', 'Photography'],
+        mainImageUrl: '../frontend/images/destinations/imllil.png',
       },
       {
         name: 'Merzouga Desert',
@@ -277,9 +270,14 @@ async function main() {
 
       if (!destination) {
         destination = await prisma.destination.create({
-          data: destinationFields,
+            data: destinationFields,
         });
-      }
+    } else {
+        destination = await prisma.destination.update({
+            where: { id: destination.id },
+            data: destinationFields,
+        });
+    }
 
       for (const activityName of activityNames) {
         const activityId = activities[activityName];

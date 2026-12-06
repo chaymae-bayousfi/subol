@@ -188,7 +188,7 @@ export class DestinationsService {
 		}
 		const filename = basename(storagePath);
 
-		return join(process.cwd(), 'uploads', 'destinations', filename);
+		return join(process.cwd(), 'uploads','public', 'destinations', filename);
 	}
 
 

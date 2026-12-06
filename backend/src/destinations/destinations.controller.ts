@@ -46,7 +46,7 @@ export class DestinationsController {
 	 ///
 @Post('/:destinationId/main-image')
 @UseInterceptors(
-		createFileInterceptor('destinations',
+		createFileInterceptor('public/destinations',
 			['image/jpeg',
 			'image/png',
 			'image/webp',])
@@ -61,7 +61,7 @@ export class DestinationsController {
 	}
 	@Post('/:destinationId/images')
 	@UseInterceptors(
-		createFileInterceptor('destinations',
+		createFileInterceptor('public/destinations',
 			['image/jpeg',
 			'image/png',
 			'image/webp',])
@@ -83,7 +83,7 @@ export class DestinationsController {
 
 	@Patch(':destinationId/images/:imageId')
 	@UseInterceptors(
-		createFileInterceptor('destinations',
+		createFileInterceptor('public/destinations',
 			['image/jpeg',
 			'image/png',
 			'image/webp',]))

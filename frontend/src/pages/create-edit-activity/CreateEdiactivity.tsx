@@ -73,7 +73,7 @@ async function handleSubmit(){
         const formData = new FormData();
         formData.append("file", image);
         const imageResponse = await fetch(
-            `http://localhost:3000/activities/${activityId}/main-image`,
+            `http://localhost:3000/activities/${activityId}/image`,
             {
                 method: "POST",
                 headers:{

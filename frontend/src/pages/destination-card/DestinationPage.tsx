@@ -40,10 +40,12 @@ function Destinationpage(){
         })
         .then((response) => response.json())
         .then((data) =>{
-            console.log("Destinationd from API:", data); 
+            console.log("Destinations from API:", data);
+            console.log("First destination:", data[0]);
+            console.log("Main image URL:", data[0]?.mainImageUrl);
+            console.log("Description:", data[0]?.description);
             console.log("First destination activities:", data[0]?.activities);
-            console.log("First activity:",data[0]?.activities?.[0]
-);
+            console.log("First activity:", data[0]?.activities?.[0]);
             setApiDestinations(data);
         })
         .catch((error) => console.error('Error fetcheing destinations', error));

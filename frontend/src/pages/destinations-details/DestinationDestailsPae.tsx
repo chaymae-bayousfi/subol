@@ -112,26 +112,26 @@ function DestinationDetailsPage(){
             </div>  
             {destination && (
                 <div className="w-full max-w-[1700px] mx-auto mt-8 flex flex-col gap-4">
-                <div className="grid grid-cols-[1.1fr_1fr] gap-4 h-[500px] w-full">
+                <div className="grid grid-cols-[1.1fr_1fr] gap-4 h-[500px] min-h-0 w-full">
                 {destination.mainImageUrl ? (
                 <img
                 src={`http://localhost:3000${destination.mainImageUrl}`}
                 alt={destination.name}
-                className="w-full h-full object-cover rounded-3xl" 
+                className="block w-full h-full min-h-0 object-cover rounded-3xl" 
                 />
                 ) : (
                     <div className="w-full h-full rounded-3xl bg-[#181c1a] flex items-center justify-center text-gray-400">
                         NO main image available
                     </div>
                 )}
-                <div className="grid grid-cols-2 grid-rows-2 gap-5 min-h-0">
+                <div className="grid grid-cols-2 grid-rows-2 gap-5 h-full min-h-0 overflow-hidden">
                 {destination.images && destination.images.length > 0 ?(
                     destination.images.map((image) => (
                 <img
                 key={image.id}
                 src={`http://localhost:3000${image.imageUrl}`}
                 alt={destination.name}
-                className="w-full h-full min-h-0 object-cover rounded-2xl"
+                className="block w-full h-full min-h-0 object-cover rounded-2xl"
                 />
                 ))
             ) : (
