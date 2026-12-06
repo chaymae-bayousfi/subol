@@ -185,7 +185,8 @@ export const ConversationScalarFieldEnum = {
   directKey: 'directKey',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  iconUrl: 'iconUrl'
+  iconUrl: 'iconUrl',
+  tripId: 'tripId'
 } as const
 
 export type ConversationScalarFieldEnum = (typeof ConversationScalarFieldEnum)[keyof typeof ConversationScalarFieldEnum]
@@ -194,7 +195,6 @@ export type ConversationScalarFieldEnum = (typeof ConversationScalarFieldEnum)[k
 export const ConversationMemberScalarFieldEnum = {
   conversationId: 'conversationId',
   userId: 'userId',
-  role: 'role',
   joinedAt: 'joinedAt',
   lastReadAt: 'lastReadAt'
 } as const

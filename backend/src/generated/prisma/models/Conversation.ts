@@ -32,6 +32,7 @@ export type ConversationMinAggregateOutputType = {
   createdAt: Date | null
   updatedAt: Date | null
   iconUrl: string | null
+  tripId: string | null
 }
 
 export type ConversationMaxAggregateOutputType = {
@@ -42,6 +43,7 @@ export type ConversationMaxAggregateOutputType = {
   createdAt: Date | null
   updatedAt: Date | null
   iconUrl: string | null
+  tripId: string | null
 }
 
 export type ConversationCountAggregateOutputType = {
@@ -52,6 +54,7 @@ export type ConversationCountAggregateOutputType = {
   createdAt: number
   updatedAt: number
   iconUrl: number
+  tripId: number
   _all: number
 }
 
@@ -64,6 +67,7 @@ export type ConversationMinAggregateInputType = {
   createdAt?: true
   updatedAt?: true
   iconUrl?: true
+  tripId?: true
 }
 
 export type ConversationMaxAggregateInputType = {
@@ -74,6 +78,7 @@ export type ConversationMaxAggregateInputType = {
   createdAt?: true
   updatedAt?: true
   iconUrl?: true
+  tripId?: true
 }
 
 export type ConversationCountAggregateInputType = {
@@ -84,6 +89,7 @@ export type ConversationCountAggregateInputType = {
   createdAt?: true
   updatedAt?: true
   iconUrl?: true
+  tripId?: true
   _all?: true
 }
 
@@ -167,6 +173,7 @@ export type ConversationGroupByOutputType = {
   createdAt: Date
   updatedAt: Date
   iconUrl: string | null
+  tripId: string | null
   _count: ConversationCountAggregateOutputType | null
   _min: ConversationMinAggregateOutputType | null
   _max: ConversationMaxAggregateOutputType | null
@@ -198,6 +205,8 @@ export type ConversationWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   iconUrl?: Prisma.StringNullableFilter<"Conversation"> | string | null
+  tripId?: Prisma.UuidNullableFilter<"Conversation"> | string | null
+  trip?: Prisma.XOR<Prisma.TripNullableScalarRelationFilter, Prisma.TripWhereInput> | null
   members?: Prisma.ConversationMemberListRelationFilter
   messages?: Prisma.MessageListRelationFilter
 }
@@ -210,6 +219,8 @@ export type ConversationOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   iconUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  tripId?: Prisma.SortOrderInput | Prisma.SortOrder
+  trip?: Prisma.TripOrderByWithRelationInput
   members?: Prisma.ConversationMemberOrderByRelationAggregateInput
   messages?: Prisma.MessageOrderByRelationAggregateInput
 }
@@ -217,6 +228,7 @@ export type ConversationOrderByWithRelationInput = {
 export type ConversationWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   directKey?: string
+  tripId?: string
   AND?: Prisma.ConversationWhereInput | Prisma.ConversationWhereInput[]
   OR?: Prisma.ConversationWhereInput[]
   NOT?: Prisma.ConversationWhereInput | Prisma.ConversationWhereInput[]
@@ -225,9 +237,10 @@ export type ConversationWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   iconUrl?: Prisma.StringNullableFilter<"Conversation"> | string | null
+  trip?: Prisma.XOR<Prisma.TripNullableScalarRelationFilter, Prisma.TripWhereInput> | null
   members?: Prisma.ConversationMemberListRelationFilter
   messages?: Prisma.MessageListRelationFilter
-}, "id" | "directKey">
+}, "id" | "directKey" | "tripId">
 
 export type ConversationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -237,6 +250,7 @@ export type ConversationOrderByWithAggregationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   iconUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  tripId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ConversationCountOrderByAggregateInput
   _max?: Prisma.ConversationMaxOrderByAggregateInput
   _min?: Prisma.ConversationMinOrderByAggregateInput
@@ -253,6 +267,7 @@ export type ConversationScalarWhereWithAggregatesInput = {
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Conversation"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Conversation"> | Date | string
   iconUrl?: Prisma.StringNullableWithAggregatesFilter<"Conversation"> | string | null
+  tripId?: Prisma.UuidNullableWithAggregatesFilter<"Conversation"> | string | null
 }
 
 export type ConversationCreateInput = {
@@ -263,6 +278,7 @@ export type ConversationCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   iconUrl?: string | null
+  trip?: Prisma.TripCreateNestedOneWithoutConversationInput
   members?: Prisma.ConversationMemberCreateNestedManyWithoutConversationInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
 }
@@ -275,6 +291,7 @@ export type ConversationUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   iconUrl?: string | null
+  tripId?: string | null
   members?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutConversationInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
 }
@@ -287,6 +304,7 @@ export type ConversationUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trip?: Prisma.TripUpdateOneWithoutConversationNestedInput
   members?: Prisma.ConversationMemberUpdateManyWithoutConversationNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
 }
@@ -299,6 +317,7 @@ export type ConversationUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tripId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   members?: Prisma.ConversationMemberUncheckedUpdateManyWithoutConversationNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
 }
@@ -311,6 +330,7 @@ export type ConversationCreateManyInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   iconUrl?: string | null
+  tripId?: string | null
 }
 
 export type ConversationUpdateManyMutationInput = {
@@ -331,6 +351,7 @@ export type ConversationUncheckedUpdateManyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tripId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ConversationCountOrderByAggregateInput = {
@@ -341,6 +362,7 @@ export type ConversationCountOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   iconUrl?: Prisma.SortOrder
+  tripId?: Prisma.SortOrder
 }
 
 export type ConversationMaxOrderByAggregateInput = {
@@ -351,6 +373,7 @@ export type ConversationMaxOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   iconUrl?: Prisma.SortOrder
+  tripId?: Prisma.SortOrder
 }
 
 export type ConversationMinOrderByAggregateInput = {
@@ -361,11 +384,17 @@ export type ConversationMinOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   iconUrl?: Prisma.SortOrder
+  tripId?: Prisma.SortOrder
 }
 
 export type ConversationScalarRelationFilter = {
   is?: Prisma.ConversationWhereInput
   isNot?: Prisma.ConversationWhereInput
+}
+
+export type ConversationNullableScalarRelationFilter = {
+  is?: Prisma.ConversationWhereInput | null
+  isNot?: Prisma.ConversationWhereInput | null
 }
 
 export type EnumConversationTypeFieldUpdateOperationsInput = {
@@ -400,6 +429,38 @@ export type ConversationUpdateOneRequiredWithoutMessagesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ConversationUpdateToOneWithWhereWithoutMessagesInput, Prisma.ConversationUpdateWithoutMessagesInput>, Prisma.ConversationUncheckedUpdateWithoutMessagesInput>
 }
 
+export type ConversationCreateNestedOneWithoutTripInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutTripInput, Prisma.ConversationUncheckedCreateWithoutTripInput>
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutTripInput
+  connect?: Prisma.ConversationWhereUniqueInput
+}
+
+export type ConversationUncheckedCreateNestedOneWithoutTripInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutTripInput, Prisma.ConversationUncheckedCreateWithoutTripInput>
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutTripInput
+  connect?: Prisma.ConversationWhereUniqueInput
+}
+
+export type ConversationUpdateOneWithoutTripNestedInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutTripInput, Prisma.ConversationUncheckedCreateWithoutTripInput>
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutTripInput
+  upsert?: Prisma.ConversationUpsertWithoutTripInput
+  disconnect?: Prisma.ConversationWhereInput | boolean
+  delete?: Prisma.ConversationWhereInput | boolean
+  connect?: Prisma.ConversationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ConversationUpdateToOneWithWhereWithoutTripInput, Prisma.ConversationUpdateWithoutTripInput>, Prisma.ConversationUncheckedUpdateWithoutTripInput>
+}
+
+export type ConversationUncheckedUpdateOneWithoutTripNestedInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutTripInput, Prisma.ConversationUncheckedCreateWithoutTripInput>
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutTripInput
+  upsert?: Prisma.ConversationUpsertWithoutTripInput
+  disconnect?: Prisma.ConversationWhereInput | boolean
+  delete?: Prisma.ConversationWhereInput | boolean
+  connect?: Prisma.ConversationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ConversationUpdateToOneWithWhereWithoutTripInput, Prisma.ConversationUpdateWithoutTripInput>, Prisma.ConversationUncheckedUpdateWithoutTripInput>
+}
+
 export type ConversationCreateWithoutMembersInput = {
   id?: string
   type?: $Enums.ConversationType
@@ -408,6 +469,7 @@ export type ConversationCreateWithoutMembersInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   iconUrl?: string | null
+  trip?: Prisma.TripCreateNestedOneWithoutConversationInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
 }
 
@@ -419,6 +481,7 @@ export type ConversationUncheckedCreateWithoutMembersInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   iconUrl?: string | null
+  tripId?: string | null
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
 }
 
@@ -446,6 +509,7 @@ export type ConversationUpdateWithoutMembersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trip?: Prisma.TripUpdateOneWithoutConversationNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
 }
 
@@ -457,6 +521,7 @@ export type ConversationUncheckedUpdateWithoutMembersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tripId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
 }
 
@@ -468,6 +533,7 @@ export type ConversationCreateWithoutMessagesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   iconUrl?: string | null
+  trip?: Prisma.TripCreateNestedOneWithoutConversationInput
   members?: Prisma.ConversationMemberCreateNestedManyWithoutConversationInput
 }
 
@@ -479,6 +545,7 @@ export type ConversationUncheckedCreateWithoutMessagesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   iconUrl?: string | null
+  tripId?: string | null
   members?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutConversationInput
 }
 
@@ -506,6 +573,7 @@ export type ConversationUpdateWithoutMessagesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trip?: Prisma.TripUpdateOneWithoutConversationNestedInput
   members?: Prisma.ConversationMemberUpdateManyWithoutConversationNestedInput
 }
 
@@ -517,7 +585,72 @@ export type ConversationUncheckedUpdateWithoutMessagesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tripId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   members?: Prisma.ConversationMemberUncheckedUpdateManyWithoutConversationNestedInput
+}
+
+export type ConversationCreateWithoutTripInput = {
+  id?: string
+  type?: $Enums.ConversationType
+  name?: string | null
+  directKey?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  iconUrl?: string | null
+  members?: Prisma.ConversationMemberCreateNestedManyWithoutConversationInput
+  messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
+}
+
+export type ConversationUncheckedCreateWithoutTripInput = {
+  id?: string
+  type?: $Enums.ConversationType
+  name?: string | null
+  directKey?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  iconUrl?: string | null
+  members?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutConversationInput
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
+}
+
+export type ConversationCreateOrConnectWithoutTripInput = {
+  where: Prisma.ConversationWhereUniqueInput
+  create: Prisma.XOR<Prisma.ConversationCreateWithoutTripInput, Prisma.ConversationUncheckedCreateWithoutTripInput>
+}
+
+export type ConversationUpsertWithoutTripInput = {
+  update: Prisma.XOR<Prisma.ConversationUpdateWithoutTripInput, Prisma.ConversationUncheckedUpdateWithoutTripInput>
+  create: Prisma.XOR<Prisma.ConversationCreateWithoutTripInput, Prisma.ConversationUncheckedCreateWithoutTripInput>
+  where?: Prisma.ConversationWhereInput
+}
+
+export type ConversationUpdateToOneWithWhereWithoutTripInput = {
+  where?: Prisma.ConversationWhereInput
+  data: Prisma.XOR<Prisma.ConversationUpdateWithoutTripInput, Prisma.ConversationUncheckedUpdateWithoutTripInput>
+}
+
+export type ConversationUpdateWithoutTripInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumConversationTypeFieldUpdateOperationsInput | $Enums.ConversationType
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  directKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  members?: Prisma.ConversationMemberUpdateManyWithoutConversationNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
+}
+
+export type ConversationUncheckedUpdateWithoutTripInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumConversationTypeFieldUpdateOperationsInput | $Enums.ConversationType
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  directKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  members?: Prisma.ConversationMemberUncheckedUpdateManyWithoutConversationNestedInput
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
 }
 
 
@@ -568,6 +701,8 @@ export type ConversationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   createdAt?: boolean
   updatedAt?: boolean
   iconUrl?: boolean
+  tripId?: boolean
+  trip?: boolean | Prisma.Conversation$tripArgs<ExtArgs>
   members?: boolean | Prisma.Conversation$membersArgs<ExtArgs>
   messages?: boolean | Prisma.Conversation$messagesArgs<ExtArgs>
   _count?: boolean | Prisma.ConversationCountOutputTypeDefaultArgs<ExtArgs>
@@ -581,6 +716,8 @@ export type ConversationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   createdAt?: boolean
   updatedAt?: boolean
   iconUrl?: boolean
+  tripId?: boolean
+  trip?: boolean | Prisma.Conversation$tripArgs<ExtArgs>
 }, ExtArgs["result"]["conversation"]>
 
 export type ConversationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -591,6 +728,8 @@ export type ConversationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   createdAt?: boolean
   updatedAt?: boolean
   iconUrl?: boolean
+  tripId?: boolean
+  trip?: boolean | Prisma.Conversation$tripArgs<ExtArgs>
 }, ExtArgs["result"]["conversation"]>
 
 export type ConversationSelectScalar = {
@@ -601,20 +740,27 @@ export type ConversationSelectScalar = {
   createdAt?: boolean
   updatedAt?: boolean
   iconUrl?: boolean
+  tripId?: boolean
 }
 
-export type ConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "name" | "directKey" | "createdAt" | "updatedAt" | "iconUrl", ExtArgs["result"]["conversation"]>
+export type ConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "name" | "directKey" | "createdAt" | "updatedAt" | "iconUrl" | "tripId", ExtArgs["result"]["conversation"]>
 export type ConversationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  trip?: boolean | Prisma.Conversation$tripArgs<ExtArgs>
   members?: boolean | Prisma.Conversation$membersArgs<ExtArgs>
   messages?: boolean | Prisma.Conversation$messagesArgs<ExtArgs>
   _count?: boolean | Prisma.ConversationCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type ConversationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type ConversationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type ConversationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  trip?: boolean | Prisma.Conversation$tripArgs<ExtArgs>
+}
+export type ConversationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  trip?: boolean | Prisma.Conversation$tripArgs<ExtArgs>
+}
 
 export type $ConversationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Conversation"
   objects: {
+    trip: Prisma.$TripPayload<ExtArgs> | null
     members: Prisma.$ConversationMemberPayload<ExtArgs>[]
     messages: Prisma.$MessagePayload<ExtArgs>[]
   }
@@ -626,6 +772,7 @@ export type $ConversationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     createdAt: Date
     updatedAt: Date
     iconUrl: string | null
+    tripId: string | null
   }, ExtArgs["result"]["conversation"]>
   composites: {}
 }
@@ -1020,6 +1167,7 @@ readonly fields: ConversationFieldRefs;
  */
 export interface Prisma__ConversationClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  trip<T extends Prisma.Conversation$tripArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$tripArgs<ExtArgs>>): Prisma.Prisma__TripClient<runtime.Types.Result.GetResult<Prisma.$TripPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   members<T extends Prisma.Conversation$membersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$membersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   messages<T extends Prisma.Conversation$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1058,6 +1206,7 @@ export interface ConversationFieldRefs {
   readonly createdAt: Prisma.FieldRef<"Conversation", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Conversation", 'DateTime'>
   readonly iconUrl: Prisma.FieldRef<"Conversation", 'String'>
+  readonly tripId: Prisma.FieldRef<"Conversation", 'String'>
 }
     
 
@@ -1312,6 +1461,10 @@ export type ConversationCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Ex
    */
   data: Prisma.ConversationCreateManyInput | Prisma.ConversationCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConversationIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1382,6 +1535,10 @@ export type ConversationUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Ex
    * Limit how many Conversations to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConversationIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1448,6 +1605,25 @@ export type ConversationDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many Conversations to delete.
    */
   limit?: number
+}
+
+/**
+ * Conversation.trip
+ */
+export type Conversation$tripArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Trip
+   */
+  select?: Prisma.TripSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Trip
+   */
+  omit?: Prisma.TripOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TripInclude<ExtArgs> | null
+  where?: Prisma.TripWhereInput
 }
 
 /**
