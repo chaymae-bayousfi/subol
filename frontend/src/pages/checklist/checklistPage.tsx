@@ -1,7 +1,5 @@
-
 import { useEffect, useState, useContext } from "react";
 import { useParams } from "react-router-dom";
-
 import CategoryCard from "./components/categoryCard";
 import ChecklistCategory from "./components/checklistCategory";
 import Progress from "./components/progress";
@@ -27,50 +25,35 @@ interface ChecklistWithProgress {
 
 export default function ChecklistPage() {
     const { id } = useParams<{ id: string }>();
-
     const auth = useContext(AuthContext);
-
     if (!auth) {
         throw new Error("AuthContext is missing");
     }
-
     const { accessToken, isInitializing } = auth;
-
-    const [checklist, setChecklist] =
-        useState<ChecklistWithProgress | null>(null);
-
-    const [selectedCategory, setSelectedCategory] =
-        useState<number | null>(null);
-
+    const [checklist, setChecklist] =useState<ChecklistWithProgress | null>(null);
+    const [selectedCategory, setSelectedCategory] =useState<number | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [updatingItems, setUpdatingItems] = useState<string[]>([]);
-
-    // Fetch checklist
     useEffect(() => {
         const controller = new AbortController();
-
         const fetchChecklist = async () => {
             if (isInitializing) return;
-
             if (!id) {
                 setError("Trip ID is missing");
                 setLoading(false);
                 return;
             }
-
             if (!accessToken) {
                 setError("Please log in to view your checklist");
                 setLoading(false);
                 return;
             }
-
             try {
                 setLoading(true);
                 setError(null);
                 setChecklist(null);
                 setSelectedCategory(null);
-
                 const response = await fetch(
                     `http://localhost:3000/trips/${id}/checklist/data`,
                     {
@@ -82,7 +65,6 @@ export default function ChecklistPage() {
                         },
                     }
                 );
-
                 if (!response.ok) {
                     throw new Error(
                         response.status === 401
@@ -92,14 +74,10 @@ export default function ChecklistPage() {
                             : `Failed to fetch checklist (${response.status})`
                     );
                 }
-
-                const data: ChecklistWithProgress =
-                    await response.json();
-
+                const data: ChecklistWithProgress =await response.json();
                 if (!data || !Array.isArray(data.lineChecker)) {
                     throw new Error("Invalid checklist data");
                 }
-
                 setChecklist(data);
             } catch (err) {
                 if (
@@ -108,7 +86,6 @@ export default function ChecklistPage() {
                 ) {
                     return;
                 }
-
                 setError(
                     err instanceof Error
                         ? err.message
@@ -120,38 +97,25 @@ export default function ChecklistPage() {
                 }
             }
         };
-
         fetchChecklist();
-
         return () => controller.abort();
-
     }, [id, accessToken, isInitializing]);
-
-    // Toggle checklist item
     const handleToggle = async (
         categoryId: number,
         itemId: string
     ) => {
         if (!checklist || !id || !accessToken) return;
-
         const updateKey = `${categoryId}-${itemId}`;
-
         if (updatingItems.includes(updateKey)) return;
-
         const category = checklist.lineChecker.find(
             (cat) => cat.id === categoryId
         );
-
         const item = category?.addedChecks.find(
             (i) => i.id === itemId
         );
-
         if (!item) return;
-
         const newChecked = !item.checked;
-
         setUpdatingItems((prev) => [...prev, updateKey]);
-
         try {
             const response = await fetch(
                 `http://localhost:3000/trips/${id}/checklist/${categoryId}/items/${itemId}`,
@@ -166,7 +130,6 @@ export default function ChecklistPage() {
                     }),
                 }
             );
-
             if (!response.ok) {
                 throw new Error(
                     response.status === 401
@@ -176,10 +139,8 @@ export default function ChecklistPage() {
                         : `Failed to update checklist item (${response.status})`
                 );
             }
-
             setChecklist((prev) => {
                 if (!prev) return prev;
-
                 return {
                     ...prev,
                     lineChecker: prev.lineChecker.map((cat) =>
@@ -200,7 +161,6 @@ export default function ChecklistPage() {
                     ),
                 };
             });
-
         } catch (err) {
             setError(
                 err instanceof Error
@@ -213,8 +173,6 @@ export default function ChecklistPage() {
             );
         }
     };
-
-    // Loading state
     if (isInitializing || loading) {
         return (
             <p className="p-6 text-[#898D82]">
@@ -222,8 +180,6 @@ export default function ChecklistPage() {
             </p>
         );
     }
-
-    // Error state
     if (error && !checklist) {
         return (
             <div className="p-6">
@@ -238,7 +194,6 @@ export default function ChecklistPage() {
             </div>
         );
     }
-
     if (!checklist) {
         return (
             <p className="p-6">
@@ -246,63 +201,47 @@ export default function ChecklistPage() {
             </p>
         );
     }
-
-    // Calculate progress
     const totalItems = checklist.lineChecker.reduce(
         (sum, cat) => sum + cat.addedChecks.length,
         0
     );
-
     const completedItems = checklist.lineChecker.reduce(
         (sum, cat) =>
             sum +
             cat.addedChecks.filter((item) => item.checked).length,
         0
     );
-
     const selected = checklist.lineChecker.find(
         (cat) => cat.id === selectedCategory
     );
-
     return (
         <div className="mx-auto max-w-9xl space-y-8 px-6 py-8">
-
             <div>
                 <h1 className="text-3xl font-serif font-bold text-[#293D30]">
                     Trip Checklist
                 </h1>
-
                 <p className="mt-2 text-[#898D82]">
                     Prepare everything you need for your adventure.
                 </p>
             </div>
-
             {error && (
                 <div className="rounded-lg bg-red-50 p-4 text-sm text-red-600">
                     {error}
-
-                    <button
-                        onClick={() => setError(null)}
-                        className="ml-3 font-semibold underline"
-                    >
+                    <button onClick={() => setError(null)} className="ml-3 font-semibold underline">
                         Dismiss
                     </button>
                 </div>
             )}
-
             <SafetyNotice warning={checklist.warning} />
-
             <Progress
                 completed={completedItems}
                 total={totalItems}
             />
-
             {checklist.lineChecker.length === 0 ? (
                 <div className="rounded-xl border border-gray-200 p-8 text-center">
                     <h2 className="text-xl font-semibold text-[#293D30]">
                         No checklist categories
                     </h2>
-
                     <p className="mt-2 text-[#898D82]">
                         There are currently no checklist categories for this trip.
                     </p>
@@ -312,16 +251,14 @@ export default function ChecklistPage() {
                     <h2 className="mb-5 text-xl font-semibold text-[#293D30]">
                         Checklist Categories
                     </h2>
-
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {checklist.lineChecker.map((category) => {
                             const completed =
                                 category.addedChecks.filter(
                                     (item) => item.checked
                                 ).length;
-
                             return (
-                                <CategoryCard
+                                <CategoryCard 
                                     key={category.id}
                                     title={category.category}
                                     completed={completed}
@@ -336,13 +273,9 @@ export default function ChecklistPage() {
                 </div>
             ) : (
                 <div>
-                    <button
-                        onClick={() => setSelectedCategory(null)}
-                        className="mb-5 text-sm font-semibold text-[#628365] hover:underline"
-                    >
+                    <button onClick={() => setSelectedCategory(null)} className="mb-5 text-sm font-semibold text-[#628365] hover:underline">
                         ← Back to categories
                     </button>
-
                     <ChecklistCategory
                         title={selected.category}
                         items={selected.addedChecks}
@@ -352,8 +285,7 @@ export default function ChecklistPage() {
                         onToggle={(itemId) =>
                             handleToggle(selected.id, itemId)
                         }
-                        onClose={() =>
-                            setSelectedCategory(null)
+                        onClose={() => setSelectedCategory(null)
                         }
                     />
                 </div>
