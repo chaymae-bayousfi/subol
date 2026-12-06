@@ -219,16 +219,16 @@ export default function TripDetailsLayout() {
 	trip.difficulty.charAt(0) +
 	trip.difficulty.slice(1).toLowerCase();
 
-	const tabs = [
-	{ label: "Overview", path: `/trips/${trip.id}`, end: true },
-	{ label: "Itinerary", path: `/trips/${trip.id}/itinerary` },
-	{ label: "Participants", path: `/trips/${trip.id}/participants` },
-	{ label: "Posts", path: `/trips/${trip.id}/posts` },
-	{ label: "CheckLists", path: `/trips/${trip.id}/checkList`},
-	...(canAccessChat
-	? [{ label: "Chat", path: `/trips/${trip.id}/chat` }]
-	: []),
-	];
+  const tabs = [
+    { label: "Overview", path: `/trips/${trip.id}`, end: true },
+    { label: "Itinerary", path: `/trips/${trip.id}/itinerary` },
+    { label: "Participants", path: `/trips/${trip.id}/participants` },
+    { label: "Posts", path: `/trips/${trip.id}/posts` },
+    { label: "CheckLists", path: `/trips/${trip.id}/checkList`},
+   ...(canAccessChat && trip.conversation
+    ? [{ label: "Chat", path: `/chat?c=${trip.conversation.id}&tab=GROUP` }]
+    : []),
+  ];
 
 
 	const handleJoinTrip = async () => {

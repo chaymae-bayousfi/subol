@@ -17,10 +17,7 @@ CREATE TYPE "FriendshipStatus" AS ENUM ('PENDING', 'ACCEPTED');
 CREATE TYPE "ConversationType" AS ENUM ('DIRECT', 'GROUP');
 
 -- CreateEnum
-CREATE TYPE "ConversationMemberRole" AS ENUM ('ADMIN', 'MEMBER');
-
--- CreateEnum
-CREATE TYPE "NotificationType" AS ENUM ('FRIEND_REQUEST', 'FRIEND_ACCEPTED', 'NEW_MESSAGE', 'GROUP_ADDED', 'TRIP_JOIN_REQUEST', 'TRIP_JOIN_REQUEST_APPROVED', 'TRIP_JOIN_REQUEST_REJECTED', 'POST_LIKED', 'POST_COMMENTED');
+CREATE TYPE "NotificationType" AS ENUM ('FRIEND_REQUEST', 'FRIEND_ACCEPTED', 'GROUP_ADDED', 'TRIP_JOIN_REQUEST', 'TRIP_JOIN_REQUEST_APPROVED', 'TRIP_JOIN_REQUEST_REJECTED', 'POST_LIKED', 'POST_COMMENTED', 'TRIP_PARTICIPANT_LEFT', 'TRIP_PARTICIPANT_REMOVED', 'TRIP_UPDATED', 'TRIP_ITINERARY_UPDATED', 'TRIP_POST');
 
 -- CreateTable
 CREATE TABLE "Role" (
@@ -70,6 +67,17 @@ CREATE TABLE "OAuthAccount" (
 );
 
 -- CreateTable
+CREATE TABLE "PasswordResetToken" (
+    "id" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "tokenHash" TEXT NOT NULL,
+    "expiresAt" TIMESTAMP(3) NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "PasswordResetToken_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "Profile" (
     "id" UUID NOT NULL,
     "userId" UUID NOT NULL,
@@ -106,6 +114,7 @@ CREATE TABLE "Conversation" (
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
     "iconUrl" TEXT,
+    "tripId" UUID,
 
     CONSTRAINT "Conversation_pkey" PRIMARY KEY ("id")
 );
@@ -114,7 +123,6 @@ CREATE TABLE "Conversation" (
 CREATE TABLE "ConversationMember" (
     "conversationId" UUID NOT NULL,
     "userId" UUID NOT NULL,
-    "role" "ConversationMemberRole" NOT NULL DEFAULT 'MEMBER',
     "joinedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "lastReadAt" TIMESTAMP(3),
 
@@ -326,6 +334,15 @@ CREATE INDEX "OAuthAccount_userId_idx" ON "OAuthAccount"("userId");
 CREATE UNIQUE INDEX "OAuthAccount_provider_providerAccountId_key" ON "OAuthAccount"("provider", "providerAccountId");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "PasswordResetToken_userId_key" ON "PasswordResetToken"("userId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "PasswordResetToken_tokenHash_key" ON "PasswordResetToken"("tokenHash");
+
+-- CreateIndex
+CREATE INDEX "PasswordResetToken_expiresAt_idx" ON "PasswordResetToken"("expiresAt");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "Profile_userId_key" ON "Profile"("userId");
 
 -- CreateIndex
@@ -339,6 +356,9 @@ CREATE UNIQUE INDEX "Friendship_senderId_receiverId_key" ON "Friendship"("sender
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Conversation_directKey_key" ON "Conversation"("directKey");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Conversation_tripId_key" ON "Conversation"("tripId");
 
 -- CreateIndex
 CREATE INDEX "ConversationMember_userId_idx" ON "ConversationMember"("userId");
@@ -398,6 +418,9 @@ ALTER TABLE "User" ADD CONSTRAINT "User_roleId_fkey" FOREIGN KEY ("roleId") REFE
 ALTER TABLE "OAuthAccount" ADD CONSTRAINT "OAuthAccount_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "PasswordResetToken" ADD CONSTRAINT "PasswordResetToken_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "Profile" ADD CONSTRAINT "Profile_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -405,6 +428,9 @@ ALTER TABLE "Friendship" ADD CONSTRAINT "Friendship_senderId_fkey" FOREIGN KEY (
 
 -- AddForeignKey
 ALTER TABLE "Friendship" ADD CONSTRAINT "Friendship_receiverId_fkey" FOREIGN KEY ("receiverId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Conversation" ADD CONSTRAINT "Conversation_tripId_fkey" FOREIGN KEY ("tripId") REFERENCES "Trip"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "ConversationMember" ADD CONSTRAINT "ConversationMember_conversationId_fkey" FOREIGN KEY ("conversationId") REFERENCES "Conversation"("id") ON DELETE CASCADE ON UPDATE CASCADE;

@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect,useState, type FormEvent } from "react";
+import { Link, useLocation,useNavigate } from "react-router-dom";
 import {
   Bell,
   ChevronDown,
@@ -23,11 +23,20 @@ import {
 } from "./ui/dropdown-menu";
 import Dark_white from "./Dark_white";
 import SearchBar from "./ui/SearchBar";
+import { useSocket } from "@/context/SocketProvider";
+
 
 export default function Navebar(){
 
     const navigate = useNavigate();
-    const {user, logout} = useAuth();
+    const {user, logout,accessToken} = useAuth();
+
+    const socket = useSocket();
+    const location = useLocation();
+    const [hasUnread, setHasUnread] = useState(false);
+
+    const onNotifPage = location.pathname === "/notifications";
+    const seenKey = `notifSeenAt:${user?.id}`;
 
     const [search, setSearch] = useState("");
     const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -63,6 +72,39 @@ export default function Navebar(){
         }
     };
 
+     useEffect(() => {
+        if (!socket) return;
+        const showDot = () => {
+            if (!onNotifPage) setHasUnread(true);
+        };
+        socket.on("notification:new", showDot);
+        return () => {
+            socket.off("notification:new", showDot);
+        };
+    }, [socket, onNotifPage]);
+
+    useEffect(() => {
+        const saveSeen = () => localStorage.setItem(seenKey, new Date().toISOString());
+
+        if (onNotifPage) {
+            saveSeen();
+            setHasUnread(false);
+            return saveSeen; 
+        }
+
+        if (!accessToken) return;
+        fetch("http://localhost:3000/notifications", {
+            headers: { Authorization: `Bearer ${accessToken}` },
+        })
+            .then((res) => res.json())
+            .then((data) => {
+                const newest = data.notifications?.[0]?.createdAt ?? "";
+                const seenAt = localStorage.getItem(seenKey) ?? "";
+                setHasUnread(newest > seenAt);
+            })
+            .catch(console.error);
+    }, [onNotifPage, accessToken, seenKey]);
+
     return (
         <div className="flex h-full items-center justify-between gap-4 bg-[#0c100e] px-6">
             <form
@@ -80,10 +122,14 @@ export default function Navebar(){
 
                 <Link
                     to="/notifications"
+                    onClick={() => setHasUnread(false)}
                     title="Notifications"
                     className="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-300 transition-colors hover:bg-white/10 hover:text-white"
                 >
                     <Bell size={21} />
+                    {hasUnread && (
+                        <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-[#80b98b]" />
+                    )}
                 </Link>
 
                 <DropdownMenu>

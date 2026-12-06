@@ -4,3 +4,4 @@ export class SendRequestDto {
   @IsUUID()
   receiverId: string;
 }
+

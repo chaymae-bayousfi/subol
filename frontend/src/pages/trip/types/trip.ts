@@ -147,6 +147,8 @@ export interface TripDetails {
 		status: string;
 	}[];
 
+	conversation: { id: string } | null;
+	
 	itineraryItems:ItineraryItemDetails[];
 }
 
