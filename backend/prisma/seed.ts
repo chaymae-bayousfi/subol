@@ -476,6 +476,50 @@ async function main() {
     });
   }
 
+    // ==========================================
+  // 6. EXTRA FRIENDS (to test friends list pagination)
+  // ==========================================
+
+  for (let i = 1; i <= 50; i++) {
+    const email = `friend${i}@example.com`;
+
+    const friend = await prisma.user.upsert({
+      where: { email },
+      update: {},
+      create: {
+        email,
+        passwordHash,
+        roleId: userRole.id,
+        isActive: true,
+      },
+    });
+
+    await prisma.profile.upsert({
+      where: { userId: friend.id },
+      update: {},
+      create: {
+        userId: friend.id,
+        firstName: 'Friend',
+        lastName: `${i}`,
+        userName: `friend_${i}`,
+      },
+    });
+
+    await prisma.friendship.upsert({
+      where: {
+        senderId_receiverId: { senderId: mainId, receiverId: friend.id },
+      },
+      update: { status: 'ACCEPTED' },
+      create: {
+        senderId: mainId,
+        receiverId: friend.id,
+        status: 'ACCEPTED',
+      },
+    });
+  }
+
+  console.log('🤝 Added 50 extra friends to', MAIN_EMAIL);
+
 
   // ==========================================
   // 7. TRIPS
@@ -639,6 +683,34 @@ async function main() {
       },
     });
   }
+
+  // ==========================================
+// 8b. TRIP GROUP CHATS
+// ==========================================
+
+for (const data of tripData) {
+  const tripId = tid(data.title);
+
+  // group dyal trip (ila deja kayn, ma tcreéhch jdid)
+  const group = await prisma.conversation.upsert({
+    where: { tripId },
+    update: { name: data.title, iconUrl: data.image },
+    create: { type: 'GROUP', tripId, name: data.title, iconUrl: data.image },
+  });
+
+  // members: creator + participants ACCEPTED
+  const acceptedIds = participants
+    .filter(([, trip, status]) => trip === data.title && status === 'ACCEPTED')
+    .map(([email]) => uid(email));
+
+  await prisma.conversationMember.createMany({
+    data: [uid(data.creator), ...acceptedIds].map((userId) => ({
+      conversationId: group.id,
+      userId,
+    })),
+    skipDuplicates: true,
+  });
+}
 
   // ==========================================
   // 9. ITINERARY
@@ -869,7 +941,7 @@ const pid = (content: string) => {
 
   async function directConversation(email: string) {
     const otherId = uid(email);
-    const directKey = [mainId, otherId].sort().join('_');
+    const directKey = [mainId, otherId].sort().join(':');
 
     const conversation = await prisma.conversation.upsert({
       where: { directKey },
@@ -922,28 +994,27 @@ const pid = (content: string) => {
   });
 
   const groupMembers = [
-    { email: MAIN_EMAIL, role: 'ADMIN' as const },
-    { email: 'youssef@example.com', role: 'MEMBER' as const },
-    { email: 'lina@example.com', role: 'MEMBER' as const },
-    { email: 'omar@example.com', role: 'MEMBER' as const },
-  ];
+  MAIN_EMAIL,
+  'youssef@example.com',
+  'lina@example.com',
+  'omar@example.com',
+];
 
-  for (const member of groupMembers) {
-    await prisma.conversationMember.upsert({
-      where: {
-        conversationId_userId: {
-          conversationId: group.id,
-          userId: uid(member.email),
-        },
-      },
-      update: { role: member.role },
-      create: {
+for (const email of groupMembers) {
+  await prisma.conversationMember.upsert({
+    where: {
+      conversationId_userId: {
         conversationId: group.id,
-        userId: uid(member.email),
-        role: member.role,
+        userId: uid(email),
       },
-    });
-  }
+    },
+    update: {},
+    create: {
+      conversationId: group.id,
+      userId: uid(email),
+    },
+  });
+}
 
   // ==========================================
   // 18. MESSAGES
@@ -1044,24 +1115,6 @@ const pid = (content: string) => {
       entityType: 'FRIENDSHIP',
       entityId: null,
       isRead: true,
-    },
-    {
-      actor: 'youssef@example.com',
-      type: 'NEW_MESSAGE' as const,
-      title: 'New message',
-      message: 'Youssef sent you a message.',
-      entityType: 'CONVERSATION',
-      entityId: salmaYoussef,
-      isRead: false,
-    },
-    {
-      actor: 'lina@example.com',
-      type: 'NEW_MESSAGE' as const,
-      title: 'New message',
-      message: 'Lina sent you a message.',
-      entityType: 'CONVERSATION',
-      entityId: salmaLina,
-      isRead: false,
     },
     {
       actor: 'omar@example.com',

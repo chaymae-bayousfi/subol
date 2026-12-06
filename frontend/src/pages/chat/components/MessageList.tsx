@@ -8,6 +8,10 @@ export interface ApiMessage {
   senderId: string;
   sentAt: string;
   readAt: string | null;
+  sender?: {
+    id: string;
+    profile: { userName: string; avatarUrl: string | null } | null;
+  };
 }
 
 interface MessageListProps {
@@ -52,18 +56,20 @@ export function MessageList({
     <div className="flex flex-col gap-4 p-4">
       {groups.map((group) => {
         const isMine = group.senderId === myId;
+        const first = group.items[0];
 
+        const name = first.sender?.profile?.userName ?? otherName;
+        const avatar = first.sender ? first.sender.profile?.avatarUrl ?? undefined : otherAvatar;
         return (
           <ChatMessageGroup
-            key={group.items[0].id}
-            senderName={isMine ? "You" : otherName}
-            avatar={isMine ? undefined : otherAvatar}
+            key={first.id}
+            senderName={isMine ? "You" : name}
+            avatar={isMine ? undefined : avatar}
             isMine={isMine}
             messages={group.items.map((message) => ({
               id: message.id,
               text: message.content,
-              time: formatTime(message.sentAt),
-              status: isMine && message.readAt ? "Read" : undefined,
+              time: formatTime(message.sentAt)
             }))}
           />
         );
@@ -71,3 +77,4 @@ export function MessageList({
     </div>
   );
 }
+
