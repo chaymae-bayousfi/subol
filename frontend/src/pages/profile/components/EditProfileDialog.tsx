@@ -17,11 +17,11 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
     const {accessToken} = useAuth();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [form, setForm] = useState({
-        firstName: "",
-        lastName: "",
-        userName: "",
-        bio: "",
-        location: "",
+        firstName: profile.firstName,
+        lastName: profile.lastName,
+        userName: profile.userName,
+        bio: profile.bio ?? "",
+        location: profile.location ?? "",
     });
     const [avatarFile, setAvatarFile]= useState<File | null>(null);
     const [removeAvatar, setRemoveAvatar] = useState(false);
@@ -36,35 +36,19 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
             : `http://localhost:3000${profile.avatarUrl}`
         : null;
 
-    const [localPreview, setLocalPreview] = useState<string | null>(null);
-    useEffect(()=>{
-        if(!avatarFile){
-            setLocalPreview(null);
-            return;
-        }
-        const url = URL.createObjectURL(avatarFile);
-        setLocalPreview(url);
 
-        return () => URL.revokeObjectURL(url);
-   }, [avatarFile]);
+    const [localPreview, setLocalPreview] = useState<string | null>(null);
+
+    useEffect(() => {
+        return () => {
+            if (localPreview) {
+            URL.revokeObjectURL(localPreview);
+            }
+        };
+    }, [localPreview]);
 
    const avatarPreview = removeAvatar ? null : localPreview ?? currentAvatar;
 
-    useEffect(()=> {
-        if(!open)
-            return;
-        setForm({
-            firstName: profile.firstName,
-            lastName: profile.lastName,
-            userName: profile.userName,
-            bio: profile.bio ?? "",
-            location: profile.location ?? "",
-        });
-
-        setAvatarFile(null);
-        setRemoveAvatar(false);
-
-    }, [open, profile]);
 
     function handlePhotoChange(event: ChangeEvent<HTMLInputElement>){
         const file = event.target.files?.[0];
@@ -84,11 +68,13 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
         }
 
         setAvatarFile(file);
+        setLocalPreview(URL.createObjectURL(file));
         setRemoveAvatar(false);
     }
 
     function handleRemovePhoto(){
         setAvatarFile(null);
+        setLocalPreview(null);
         setRemoveAvatar(true);
 
         if(fileInputRef.current)

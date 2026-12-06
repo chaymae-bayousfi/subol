@@ -1,28 +1,6 @@
-import { createContext, useState, useEffect, type ReactNode } from "react";
-
-interface User {
-    id: string;
-    email: string;
-    isActive: boolean;
-    role: {
-        name: string;
-    };
-    profile: {
-        firstName: string,
-        lastName: string,
-        userName: string,
-        avatarUrl: string | null
-    } | null;
-}
-type AuthContextType = {
-    accessToken: string | null;
-    user: User | null;
-    isInitializing: boolean;
-    login: (token: string) => Promise<User> ;
-    logout: () => Promise<void>;
-}
-
-export const AuthContext = createContext<AuthContextType | null>(null);
+import { useState, useEffect, type ReactNode } from "react";
+import { AuthContext } from "./AuthContextValue";
+import type { User } from "./AuthContextValue";
 
 // Partager un seul refresh entre les appels simultanés
 let refreshPromise: Promise<string> | null = null;

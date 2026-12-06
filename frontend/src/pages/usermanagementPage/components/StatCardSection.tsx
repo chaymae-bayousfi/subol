@@ -1,9 +1,9 @@
 import { UsersRound } from "lucide-react";
 import { AiOutlineUserAdd } from "react-icons/ai";
 import { FaRegCheckCircle } from "react-icons/fa";
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect } from "react";
 import { RiAdminLine } from "react-icons/ri";
-import { AuthContext } from "../../../context/AuthContext";
+import { useAuth } from "@/context/useAuth";
 
 type DashboardStats = {
     TotalUsers: number;
@@ -13,11 +13,8 @@ type DashboardStats = {
 };
 
 export default function StatCards() {
-    const auth = useContext(AuthContext);
-    if (!auth) {
-        throw new Error("AuthContext is missing");
-    }
-    const { accessToken, isInitializing } = auth;
+
+    const { accessToken, isInitializing } = useAuth();
     const [data, setData] = useState<DashboardStats>({
         TotalUsers: 0,
         NewUsers: 0,

@@ -203,19 +203,21 @@ export default function ProfilePage(){
 					</div>
 				}
 			/>
-			<EditProfileDialog
-				open={isEditOpen}
-				onClose={()=> setIsEditOpen(false)}
-				profile={profile}
-				onProfileUpdated={(updatedProfile) => {
-					setProfile((previous)=> ({
+			{isEditOpen && (
+				<EditProfileDialog
+					open={isEditOpen}
+					onClose={() => setIsEditOpen(false)}
+					profile={profile}
+					onProfileUpdated={(updatedProfile) => {
+					setProfile((previous) => ({
 						...previous,
 						...updatedProfile,
 					}));
 
 					toast.success("Profile updated successfully!");
-				}}
-			/>
+					}}
+				/>
+			)}
 			<section className="px-4 py-8 md:px-8">
 				<div className="flex items-center justify-between">
 					<ProfilePosts

@@ -24,8 +24,8 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google'){
     // Passport calls this method automatically after successful Google authentication.
     // The object returned by validate() is assigned to request.user.
     async validate(accessToken: string,
-                    refreshToken: string,
-                    profile: Profile,
+                    _refreshToken: string,
+                    _profile: Profile,
     ){
       //Google OpenID Connect UserInfo Endpoint.
       const response = await fetch('https://openidconnect.googleapis.com/v1/userinfo',
