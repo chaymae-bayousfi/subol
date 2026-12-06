@@ -80,7 +80,7 @@ function TripCard({ userId, trip, onJoin, membershipStatus, isJoining, isComplet
 			<span>
 				{trip.mainDestination?.name}
 				{trip.mainDestination?.region &&
-				  `, ${trip.mainDestination.region}`}
+				`, ${trip.mainDestination.region}`}
 			</span>
 			</div>
 		</div>

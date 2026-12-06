@@ -143,7 +143,7 @@ export function useUploadPostFiles(accessToken: string | null) {
 
 				const fileIds = uploads.filter((item) =>item.status === "uploaded" && item.uploadedFile).map((item) => item.uploadedFile!.id);
 
-				//iploading  pending files one by one.
+				//uploading  pending files one by one.
 				for (const item of pendingUploads)
 				{
 					const uploadedFile = await uploadSingleFile(item);

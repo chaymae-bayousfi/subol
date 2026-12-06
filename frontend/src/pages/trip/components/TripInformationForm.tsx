@@ -48,16 +48,15 @@ const inputClass = "w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px
 	const mainDestinationId = watch("mainDestinationId");
 	const destinationId = incomingDestinationId ?? mainDestinationId;
 
-	// Only display the destination if it matches the current form/navigation ID.
+
 	const displayedDestination = accessToken && destinationId && selectedDestination?.id === destinationId ? selectedDestination : null;
 
 	useEffect(() => {
 		if (!destinationId || !accessToken)
 			return;
 
-		// If the destination is already loaded, avoid another request.
-		if (selectedDestination?.id === destinationId) {
-			// Still process the destination if it came from Explore.
+		if (selectedDestination?.id === destinationId)
+		{
 			if (incomingDestinationId) {
 			setValue("mainDestinationId", destinationId, {
 				shouldValidate: true,
@@ -69,7 +68,6 @@ const inputClass = "w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px
 				state: null,
 			});
 			}
-
 			return;
 		}
 
@@ -108,7 +106,6 @@ const inputClass = "w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px
 
 			setSelectedDestination(destination);
 
-			// Update the form only when the destination comes from Explore.
 			if (incomingDestinationId) {
 				setValue("mainDestinationId", data.id, {
 				shouldValidate: true,
