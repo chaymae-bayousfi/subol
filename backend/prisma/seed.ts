@@ -723,38 +723,6 @@ async function main() {
   }
 
   // ==========================================
-  // 10. TRIP CHECKLIST
-  // ==========================================
-
-  const checklist = [
-    { categoryId: 1, itemId: 'tent', checked: true },
-    { categoryId: 1, itemId: 'sleeping-bag', checked: true },
-    { categoryId: 1, itemId: 'backpack', checked: false },
-    { categoryId: 2, itemId: 'water', checked: true },
-    { categoryId: 2, itemId: 'food', checked: false },
-    { categoryId: 3, itemId: 'first-aid-kit', checked: false },
-    { categoryId: 3, itemId: 'flashlight', checked: true },
-  ];
-
-  for (const item of checklist) {
-    await prisma.tripChecklistItem.upsert({
-      where: {
-        tripId_categoryId_itemId: {
-          tripId: tid('Weekend in Akchour'),
-          categoryId: item.categoryId,
-          itemId: item.itemId,
-        },
-      },
-      update: { checked: item.checked },
-      create: {
-        tripId: tid('Weekend in Akchour'),
-        ...item,
-      },
-    });
-  }
-
-
-  // ==========================================
   // 13. POSTS
   // ==========================================
 

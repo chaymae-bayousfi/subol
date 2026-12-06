@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext, use } from "react";
+import { useState, useEffect, useContext } from "react";
 import { Search, X } from "lucide-react";
 import { AuthContext } from "../../../context/AuthContext";
 import type { User } from "./ProfileCards";
