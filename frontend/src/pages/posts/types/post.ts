@@ -90,6 +90,7 @@ export interface PostAttachment {
 }
 
 
+
 export interface PostComment {
 	id: string;
 	content: string;
@@ -102,6 +103,16 @@ export interface PostComment {
 				avatarUrl: string | null;
 		} | null;
 	};
+}
+
+export interface PaginatedCommentsResponse {
+	data: PostComment[];
+	pagination: PostPagination;
+}
+
+export interface CreateCommentResponse {
+	message: string;
+	comment: PostComment;
 }
 
 export interface Post {
@@ -119,4 +130,15 @@ export interface Post {
 	};
 
 	likedByMe : boolean;
+}
+
+export interface PostPagination {
+	limit: number;
+	hasNextPage: boolean;
+	nextCursor: string | null;
+}
+
+export interface PaginatedPostsResponse {
+	data: Post[];
+	pagination: PostPagination;
 }

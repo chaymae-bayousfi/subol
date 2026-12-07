@@ -884,6 +884,145 @@ const pid = (content: string) => {
   return value;
 };
 
+// ==========================================
+// 13b. EXTRA POSTS FOR PAGINATION TESTING
+// ==========================================
+
+const extraPostAuthors = [
+  MAIN_EMAIL,
+  'youssef@example.com',
+  'lina@example.com',
+  'omar@example.com',
+  'fatima.test@example.com',
+  'sara.test@example.com',
+];
+
+for (let i = 1; i <= 50; i++) {
+  const authorEmail =
+    extraPostAuthors[(i - 1) % extraPostAuthors.length];
+
+  const content = `Pagination test post #${i} - Exploring Morocco 🌿`;
+
+  const existing = await prisma.post.findFirst({
+    where: {
+      authorId: uid(authorEmail),
+      content,
+      tripId: null,
+    },
+  });
+
+  if (!existing) {
+    await prisma.post.create({
+      data: {
+        authorId: uid(authorEmail),
+        content,
+        tripId: null,
+      },
+    });
+  }
+}
+
+console.log('📝 Added 50 pagination test posts.');
+
+// ==========================================
+// 13c. EXTRA TRIP POSTS FOR PAGINATION TESTING
+// ==========================================
+
+const tripPostAuthors = [
+  MAIN_EMAIL,
+  'youssef@example.com',
+  'lina@example.com',
+  'omar@example.com',
+  'fatima.test@example.com',
+  'sara.test@example.com',
+];
+
+const testTripName = 'Atlas Mountain Memories';
+
+for (let i = 1; i <= 25; i++) {
+  const authorEmail =
+    tripPostAuthors[(i - 1) % tripPostAuthors.length];
+
+  const content = `Trip pagination test post #${i} 🏔️`;
+
+  const existing = await prisma.post.findFirst({
+    where: {
+      authorId: uid(authorEmail),
+      content,
+      tripId: tid(testTripName),
+    },
+  });
+
+  if (!existing) {
+    await prisma.post.create({
+      data: {
+        authorId: uid(authorEmail),
+        content,
+        tripId: tid(testTripName),
+      },
+    });
+  }
+}
+
+console.log('🏔️ Added 25 trip pagination test posts.');
+
+// ==========================================
+// 13d. EXTRA PERSONAL POSTS FOR PAGINATION TESTING
+// ==========================================
+
+for (let i = 1; i <= 25; i++) {
+  const content = `My profile pagination test post #${i} 🌿`;
+
+  const existing = await prisma.post.findFirst({
+    where: {
+      authorId: uid(MAIN_EMAIL),
+      content,
+      tripId: null,
+    },
+  });
+
+  if (!existing) {
+    await prisma.post.create({
+      data: {
+        authorId: uid(MAIN_EMAIL),
+        content,
+        tripId: null,
+      },
+    });
+  }
+}
+
+console.log('👤 Added 25 personal pagination test posts.');
+
+// ==========================================
+// 13e. EXTRA OTHER USER POSTS FOR PAGINATION TESTING
+// ==========================================
+
+const otherUserEmail = 'youssef@example.com';
+
+for (let i = 1; i <= 25; i++) {
+  const content = `Youssef profile pagination test post #${i} 🌍`;
+
+  const existing = await prisma.post.findFirst({
+    where: {
+      authorId: uid(otherUserEmail),
+      content,
+      tripId: null,
+    },
+  });
+
+  if (!existing) {
+    await prisma.post.create({
+      data: {
+        authorId: uid(otherUserEmail),
+        content,
+        tripId: null,
+      },
+    });
+  }
+}
+
+console.log('🌍 Added 25 other-user pagination test posts.');
   // ==========================================
   // 14. POST LIKES
   // ==========================================
@@ -921,6 +1060,11 @@ const pid = (content: string) => {
     {
       email: 'youssef@example.com',
       post: postData[0].content,
+      content: 'Amazing place!t again.',
+    },
+     {
+      email: 'youssef@example.com',
+      post: postData[0].content,
       content: 'Amazing place! I would love to visit again.',
     },
     {
@@ -928,12 +1072,32 @@ const pid = (content: string) => {
       post: postData[0].content,
       content: 'The views are incredible!',
     },
+     {
+      email: 'youssef@example.com',
+      post: postData[0].content,
+      content: 'Amazing place!.',
+    },
+     {
+      email: 'youssef@example.com',
+      post: postData[0].content,
+      content: 'Amazing place! I would love to visit again.',
+    },
     {
       email: MAIN_EMAIL,
       post: postData[1].content,
       content: 'Count me in!',
     },
     {
+      email: 'omar@example.com',
+      post: postData[1].content,
+      content: 'Let us plan something soon.',
+    },
+     {
+      email: 'youssef@example.com',
+      post: postData[0].content,
+      content: 'Amazing place! I would love to visit again.',
+    },
+     {
       email: 'omar@example.com',
       post: postData[1].content,
       content: 'Let us plan something soon.',
@@ -960,6 +1124,91 @@ const pid = (content: string) => {
     }
   }
 
+  // ==============================
+// COMMENTS SEED
+// ==============================
+
+// const commentUsers = [
+//   'youssef@example.com',
+//   'lina@example.com',
+//   'omar@example.com',
+//   MAIN_EMAIL,
+// ];
+
+// const commentMessages = [
+//   'Amazing place! I would love to visit again.',
+//   'The views are incredible!',
+//   'This destination looks beautiful.',
+//   'Count me in for the next adventure!',
+//   'I would definitely recommend this place.',
+//   'Adding this to my travel bucket list.',
+//   'The landscape looks absolutely stunning.',
+//   'What an unforgettable experience!',
+//   'I hope I can visit someday.',
+//   'This looks like the perfect weekend trip.',
+// ];
+
+// const targetPostId = pid(postData[0].content);
+
+// // Create 25 comments on the SAME post.
+// for (let i = 0; i < 25; i++) {
+//   const email = commentUsers[i % commentUsers.length];
+//   const message = commentMessages[i % commentMessages.length];
+
+//   // Unique content prevents the seed from skipping comments
+//   // that have the same user, post and message.
+//   const content = `${message} (Test comment ${i + 1})`;
+
+//   const existing = await prisma.postComment.findFirst({
+//     where: {
+//       userId: uid(email),
+//       postId: targetPostId,
+//       content,
+//     },
+//   });
+
+//   if (!existing) {
+//     await prisma.postComment.create({
+//       data: {
+//         userId: uid(email),
+//         postId: targetPostId,
+//         content,
+//       },
+//     });
+//   }
+// }
+
+
+const targetPostId = pid(postData[0].content);
+
+const commentUsers = [
+  'youssef@example.com',
+  'lina@example.com',
+  'omar@example.com',
+  MAIN_EMAIL,
+];
+
+for (let i = 0; i < 25; i++) {
+  const email = commentUsers[i % commentUsers.length];
+
+  const existing = await prisma.postComment.findFirst({
+    where: {
+      userId: uid(email),
+      postId: targetPostId,
+      content: `Test comment ${i + 1}`,
+    },
+  });
+
+  if (!existing) {
+    await prisma.postComment.create({
+      data: {
+        userId: uid(email),
+        postId: targetPostId,
+        content: `Test comment ${i + 1} - pagination test`,
+      },
+    });
+  }
+}
   // ==========================================
   // 16. DIRECT CONVERSATIONS
   // ==========================================
