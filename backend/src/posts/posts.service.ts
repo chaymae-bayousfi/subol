@@ -7,7 +7,6 @@ import { UpdatePostDto } from './dto/update-post.dto';
 import { join, basename } from 'path';
 import { unlink } from 'fs/promises';
 import { NotificationsService } from '../notifications/notifications.service';
-import { skip } from 'rxjs';
 
 
 

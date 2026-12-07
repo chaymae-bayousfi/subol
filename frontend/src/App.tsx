@@ -56,9 +56,6 @@ function App() {
         <Route element={<ProtectedRoute allowedRoles={["USER"]} />}>
           <Route element={<RoleBasedLayout />} >
             <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/explore" element={<ExplorePage />} />
-            <Route path="/destinations" element={<Destinationpage />} />
-            <Route path="/activities" element={<ActivitiesPage />} />
           </Route>
         </Route>
             
@@ -68,17 +65,20 @@ function App() {
           <Route element={<RoleBasedLayout />} >
             <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
             <Route path="/admin/User-Management" element={<UsermanagentPage />} />
-            <Route path="/admin/destinations/" element={<Destinationpage />}/>
-            <Route path="/admin/destinations/:id" element={<DestinationDetailsPage />} />
-            <Route path="/admin/activity" element={<ActivitiesPage />} />
+            {/*<Route path="/admin/destinations/" element={<Destinationpage />}/>*/}
+            {/*<Route path="/admin/destinations/:id" element={<DestinationDetailsPage />} />*/}
+            {/*<Route path="/admin/activity" element={<ActivitiesPage />} />*/}
           </Route>
         </Route>
 
         <Route element={<ProtectedRoute allowedRoles={["ADMIN", "MODERATOR", "USER"]} />}>
           <Route element={<RoleBasedLayout />} >
+            <Route path="/activities" element={<ActivitiesPage />} />
             <Route path="/safety" element={<FirstAidsPage />} />
+            <Route path="/explore" element={<ExplorePage />} />
             <Route path="/trips/create" element= {<CreateTripPage />} />
             <Route path="/trips" element={< TripPage />} />
+            <Route path="/destinations" element={<Destinationpage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/chat" element={<ChatPage />} />
             <Route path="/settings" element={<SettingsPage />} />

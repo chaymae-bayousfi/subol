@@ -55,9 +55,10 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
     ServeStaticModule.forRoot(
       {
-        rootPath : join(process.cwd(), 'uploads', 'public'),
-        serveRoot : '/uploads',
-      },),
+        rootPath: join(process.cwd(), 'uploads', 'public'),
+        serveRoot: '/uploads',
+      },
+    ),
       ScheduleModule.forRoot(),
     TripsModule,
     AuthModule,

@@ -3,6 +3,8 @@ import { useState, useEffect} from "react"
 import { MapPin } from 'lucide-react';
 import ActivitiesCard from "../activities-card/CardsOfActivities";
 import DestinationMap from "./Map/DestinationMap";
+import { useAuth } from "@/context/useAuth";
+
 
 type Destination={
     name: string;
@@ -30,7 +32,9 @@ type Activity={
 };
 
 function DestinationDetailsPage(){
+
     const { id } = useParams();
+    const {accessToken } = useAuth();
     const [destination, setDestination] = useState<Destination | null>(null);
     const[loading, setLoading]= useState(true);
     const[error, setError] = useState("");
@@ -38,11 +42,13 @@ function DestinationDetailsPage(){
     const location = useLocation();
     console.log("Current URL:", window.location.pathname);
     console.log("Navigation state:", location.state);
-     const isAdmin = location.pathname.startsWith("/admin");
-    const fromTripCreation = location.state?.fromTripCreation === true;
     const[allActivities, setAllActivities] = useState<Activity[]>([]);
     useEffect(()=>{
-        fetch("http://localhost:3000/activities")
+        if(!accessToken)
+            return;
+        fetch("http://localhost:3000/activities",{
+            headers:{authorization:`Bearer ${accessToken}`,},
+        })
         .then((response) => response.json())
         .then((data) => {
             if(Array.isArray(data)){
@@ -63,9 +69,13 @@ function DestinationDetailsPage(){
     );
     console.log(id);
     useEffect(() => {
+        if(!accessToken)
+            return;
         setLoading(true);
         setError("");
-        fetch(`http://localhost:3000/destinations/${id}`)
+        fetch(`http://localhost:3000/destinations/${id}`,{
+            headers:{authorization:`Bearer ${accessToken}`,},
+        })
         .then((response) => {
             if(!response.ok){
                 if(response.status === 404){
@@ -93,33 +103,47 @@ function DestinationDetailsPage(){
     return(
         <div className="min-h-screen bg-[#101311] px-6 py-8">
             <div className="flex items-center gap-3">
-            <button onClick={() => navigate(-1)} 
+            <button onClick={() => navigate(-1)}
             className="flex items-center gap-3 bg-[#181c1a] border border-white/10 rounded-2xl px-4 py-3 text-[#F0A477] hover:bg-[#202522] transition-colors">
                ←  Back To Destinations
             </button>
-            </div>  
+            {destination && (
+                <button
+                    onClick={() =>
+                        navigate("/trips/create", {
+                            state: {
+                                selectedDestinationId: destination.id,
+                            },
+                        })
+                    }
+                    className="bg-[#1c3024] text-[#a8d5ba] px-6 py-3 rounded-2xl font-semibold hover:bg-[#294a35] transition-colors ml-auto"
+                >
+                    Add to Trip
+                </button>
+            )}
+            </div>
             {destination && (
                 <div className="w-full max-w-[1700px] mx-auto mt-8 flex flex-col gap-4">
-                <div className="grid grid-cols-[1.1fr_1fr] gap-4 h-[500px] w-full">
+                <div className="grid grid-cols-[1.1fr_1fr] gap-4 h-[500px] min-h-0 w-full">
                 {destination.mainImageUrl ? (
                 <img
                 src={`http://localhost:3000${destination.mainImageUrl}`}
                 alt={destination.name}
-                className="w-full h-full object-cover rounded-3xl" 
+                className="block w-full h-full min-h-0 object-cover rounded-3xl"
                 />
                 ) : (
                     <div className="w-full h-full rounded-3xl bg-[#181c1a] flex items-center justify-center text-gray-400">
                         NO main image available
                     </div>
                 )}
-                <div className="grid grid-cols-2 grid-rows-2 gap-5 min-h-0">
+                <div className="grid grid-cols-2 grid-rows-2 gap-5 h-full min-h-0 overflow-hidden">
                 {destination.images && destination.images.length > 0 ?(
                     destination.images.map((image) => (
                 <img
                 key={image.id}
                 src={`http://localhost:3000${image.imageUrl}`}
                 alt={destination.name}
-                className="w-full h-full min-h-0 object-cover rounded-2xl"
+                className="block w-full h-full min-h-0 object-cover rounded-2xl"
                 />
                 ))
             ) : (
@@ -150,14 +174,6 @@ function DestinationDetailsPage(){
                     Activities Available at this Destination
                 </p>
                         <ActivitiesCard activities={destinationActivities} />
-                        {fromTripCreation && (
-            <button onClick={() => navigate("/trips/create",{
-                state: { selectedDestinationId: destination.id }
-            })} 
-            className="bg-[#1c3024] text-[#a8d5ba] text-white px-6 py-3 rounded-2xl font-semibold hover:bg-orange-500 transition-colors ml-190">
-                Select For Trip
-            </button>
-            )}
             {destination.latitude !== null && destination.longitude !== null && (
                 <div className="mt-8  bg-[#181c1a] border border-white/5 rounded-3xl p-6 space-y-5">
                     <p className="text-orange-300 tracking-widest text-2xl font-semibold">
@@ -180,7 +196,7 @@ function DestinationDetailsPage(){
                 </p>
             )}
         </div>
-    
+
     );
 }
 export default DestinationDetailsPage;
