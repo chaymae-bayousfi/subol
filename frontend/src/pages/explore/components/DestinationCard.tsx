@@ -1,9 +1,8 @@
 //import { url } from "inspector";
 import { MapPin } from 'lucide-react';
-import { Link, useLocation } from "react-router-dom";
+import { Link} from "react-router-dom";
 //change
 type DestinationCardProps={
-    fromTripCreation?: boolean;
     isAdmin?: boolean;
     destinations: {
         id: string;
@@ -19,12 +18,11 @@ type DestinationCardProps={
     }[];
 };
 
-function DestinationCard({ destinations, isAdmin =false, fromTripCreation = false }: DestinationCardProps){
+function DestinationCard({ destinations, isAdmin =false}: DestinationCardProps){
     console.log("isAdmin:", isAdmin);
 console.log("Destination link:", isAdmin
   ? `/admin/destinations/${destinations[0]?.id}`
   : `/destinations/${destinations[0]?.id}`);
-  const location = useLocation();  
   return(
         <section className="mt-6 mx-8" >
             <div className="flex items-center justify-between mx-3 mb-4">
@@ -32,7 +30,6 @@ console.log("Destination link:", isAdmin
                 Featured bivouac Destination 
             </h1>
             <Link to="/destinations" 
-            state={{fromTripCreation}}
             className="text-[#b9d8b1] hover:text-white text-sm font-semibold">
                 View All Destinations →
             </Link>
@@ -44,7 +41,6 @@ console.log("Destination link:", isAdmin
         //change 
         
         to={`${isAdmin ?"/admin": ""}/destinations/${destination.id}`}
-        state={fromTripCreation ? {fromTripCreation: true } : undefined}
         className="block w-full min-w-0 overflow-hidden rounded-3xl bg-[#181c1a] border border-white/5 pb-5"
         >
         <div className="relative h-[240px] w-full bg-cover bg-center flex flex-col justify-between p-4"

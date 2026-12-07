@@ -3,15 +3,12 @@ import DestinationFilters from "./components/DestinationFilters";
 import DestinationCard from "./components/DestinationCard";
 import ActivitiesCard from "./components/ActivitiesCard";
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
 import { useAuth } from "@/context/useAuth";
 
 
 function ExplorePage(){
     
-    const location = useLocation();
     const {accessToken } = useAuth();
-    const fromTripCreation = location.state?.fromTripCreation === true;
     const[destination, setDestination] = useState("");
     const[activity, setActivity] = useState("");
     const[direction, setDirection] = useState("");
@@ -132,8 +129,7 @@ function ExplorePage(){
             season={season}
             setSeason={setSeason}
         />
-        <DestinationCard destinations={displayedDestinations}
-        fromTripCreation={fromTripCreation} />
+        <DestinationCard destinations={displayedDestinations}/>
         {displayedDestinations.length === 0 && (
             <p className= "text-center text-lg font-semibold"> No destination found. Try another name</p>
         )}

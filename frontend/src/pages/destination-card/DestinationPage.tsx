@@ -2,19 +2,22 @@ import DestinationFilters from "../explore/components/DestinationFilters";
 import DestinationCard from "./cardsOfDestinations";
 import { useEffect, useState } from "react"
 import { useLocation } from "react-router-dom";
+import { ChevronDown} from "lucide-react"
 import CreateDestinationPage from "../create-destination/CreateDestinationPage";
 import { useAuth } from "@/context/useAuth"
 
 function Destinationpage(){
     
     const { accessToken }= useAuth();
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 6;
     const[destination, setDestination] = useState("");
     const[activity, setActivity] = useState("");
     const[direction, setDirection] = useState("");
     const[season, setSeason] = useState("");
+    const[sortBy, setSortBy] = useState("default");
     const location = useLocation();
     const isAdmin = location.pathname.startsWith("/admin");
-    const fromTripCreation = location.state?.fromTripCreation ===true;
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const[apiDestinations, setApiDestinations] = useState<{
         id: string;
@@ -125,6 +128,15 @@ function Destinationpage(){
             )
         );
     });
+    const sortedDestination = [...filterDestinations].sort((a,b) =>{
+        if(sortBy === "name-asc"){
+            return a.name.localeCompare(b.name);
+        }
+        if(sortBy == "name-desc"){
+            return b.name.localeCompare(a.name);
+        }
+        return 0;
+    });
     return (
     <>
         {isAdmin && ( 
@@ -136,6 +148,17 @@ function Destinationpage(){
                 </button>
             </div>
         )}
+        <div className="relative flex justify-end mx-8 mt-6 items-center">
+        <select value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="appearance-none rounded-xl outline-none bg-[#191e1b] px-4 py-3 pr-12 text-whitecursor-pointer"> 
+                    <option value="default"> Default order</option>
+                    <option value="name-asc">Name : A - Z</option>
+                    <option value="name-desc">Name : Z - A</option>
+                    </select>
+            <ChevronDown size={18} 
+            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white" />
+            </div>
         <DestinationFilters 
             destination={destination}
             setDestination={setDestination}
@@ -146,8 +169,7 @@ function Destinationpage(){
             season={season}
             setSeason={setSeason}
         />
-        <DestinationCard destinations={filterDestinations}
-        fromTripCreation={fromTripCreation}
+        <DestinationCard destinations={sortedDestination}
         onDelete={handleDeleteDestination}
         isAdmin={isAdmin}
         onEdit={(destination) => {

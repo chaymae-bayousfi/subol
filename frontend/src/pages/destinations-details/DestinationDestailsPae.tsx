@@ -42,8 +42,6 @@ function DestinationDetailsPage(){
     const location = useLocation();
     console.log("Current URL:", window.location.pathname);
     console.log("Navigation state:", location.state);
-     const isAdmin = location.pathname.startsWith("/admin");
-    const fromTripCreation = location.state?.fromTripCreation === true;
     const[allActivities, setAllActivities] = useState<Activity[]>([]);
     useEffect(()=>{
         if(!accessToken)
@@ -109,14 +107,12 @@ function DestinationDetailsPage(){
             className="flex items-center gap-3 bg-[#181c1a] border border-white/10 rounded-2xl px-4 py-3 text-[#F0A477] hover:bg-[#202522] transition-colors">
                ←  Back To Destinations
             </button>
-            {fromTripCreation && (
             <button onClick={() => navigate("/trips/create",{
-                state: { selectedDestinationId: destination.id }
-            })} 
-            className="bg-[#1c3024] text-[#a8d5ba] text-white px-6 py-3 rounded-2xl font-semibold hover:bg-orange-500 transition-colors ml-190">
-                Select For Trip
+                state: {selectedDestinationId: destination.id}
+            })}
+            className="bg-[#1c3024] text-[#a8d5ba] px-6 py-3 rounded-2xl font-semibold hover:bg-[#1c3024] transition-colors ml-190">
+                Create Trip
             </button>
-            )}
             </div>  
             {destination && (
                 <div className="w-full max-w-[1700px] mx-auto mt-8 flex flex-col gap-4">

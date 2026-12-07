@@ -15,8 +15,8 @@ const navigationItems = [
     { label: "Notifications", path: "/notifications", icon: Bell },
     { label: "Safety", path: "/safety", icon: ShieldCheck },
     { label: "User Management", path: "/admin/user-management", icon: Users },
-    { label: "Destinations", path: "/admin/destinations", icon: Map },
-    { label: "Activity", path: "/admin/activity", icon: GiHiking },
+    { label: "Destinations", path: "/destinations", icon: Map },
+    { label: "Activity", path: "/activities", icon: GiHiking },
     { label: "Profile", path: "/profile", icon: CircleUserRound },
     { label: "Settings", path: "/settings", icon: Settings },
 ];

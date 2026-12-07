@@ -2,8 +2,7 @@
 import { MapPin, Pencil,Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 type DestinationCardProps={
-    fromTripCreation?:boolean;
-    isAdmin?: boolean;
+    isAdmin?:boolean;
     destinations: {
         id: string;
         name: string;
@@ -24,7 +23,7 @@ type DestinationCardProps={
     onDelete?: (destinationID: string) => void;
 };
 
-function DestinationCard({ destinations, isAdmin=false, onEdit, onDelete, fromTripCreation= false }: DestinationCardProps){
+function DestinationCard({ destinations, isAdmin=false, onEdit, onDelete }: DestinationCardProps){
     return(
         <section className="mt-6 mx-8" >
                <h1 className="font-bold leading-tight md:text-3xl mx-3 mb-4">
@@ -39,7 +38,6 @@ function DestinationCard({ destinations, isAdmin=false, onEdit, onDelete, fromTr
         >
         <Link
         to={`/destinations/${destination.id}`}
-        state={fromTripCreation ? {fromTripCreation: true } : undefined}
         className="block">
         <div className="relative h-[240px] w-full bg-cover bg-center flex flex-col justify-between p-4"
         style={{backgroundImage:`url(${destination.image})`}}>
@@ -61,7 +59,6 @@ function DestinationCard({ destinations, isAdmin=false, onEdit, onDelete, fromTr
         </Link>
         <div className="mx-4 mt-1 flex items-center justify-between gap-3">
             <Link to={`/destinations/${destination.id}`}
-            state={fromTripCreation ? {fromTripCreation: true } : undefined}
             className="min-w-0">
         <h2 className="min-w-0 flex-1 break-all text-xl font-semibold leading-tight text-white">
             {destination.name}

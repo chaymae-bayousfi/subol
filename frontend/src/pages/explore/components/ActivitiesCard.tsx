@@ -13,7 +13,7 @@ type ActivityCardProps={
         difficulty: string;
         location: string;
     }[];
-    onEdit:(activity:ActivityCardProps["activities"][number]) => void;
+    onEdit?:(activity:ActivityCardProps["activities"][number]) => void;
 };
 
 function ActivitiesCard({activities, isAdmin=false, onEdit}:ActivityCardProps){
@@ -53,7 +53,7 @@ function ActivitiesCard({activities, isAdmin=false, onEdit}:ActivityCardProps){
         </h2>
         {isAdmin && (
             <div className="mx-4 mt-3">
-                <button onClick={() => onEdit?.(activivty)}
+                <button onClick={() => onEdit?.(activity)}
                 className="rounded-lg bg-[#b9d8b1] px-4 py2 text-sm font-semibold text-[#101311] hover:bg-[#a5c99b]">
                     Edit
                 </button>
