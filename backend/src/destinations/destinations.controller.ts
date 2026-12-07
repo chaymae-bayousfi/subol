@@ -20,6 +20,11 @@ export class DestinationsController {
      findAll(@Query('search') search?: string){
          return this.destinationService.findAll(search);
     }
+
+	@Get('for-trip')
+	findAllDestinations(){
+		return this.destinationService.findAllDestination();
+	}
 	@Get(':id')
 	findOne(@Param('id') id: string){
 		return this.destinationService.findOne(id);
@@ -36,7 +41,7 @@ export class DestinationsController {
 	UpdateDestination(@Param('id') id:string , @Body() dto: UpdateDestinationDto){
 		return this.destinationService.updateDestination(id, dto);
 	}
-	
+
 	@Delete(':id')
 	@UseGuards(AdminGuard)
 	DeleteDestination(@Param('id') id: string){

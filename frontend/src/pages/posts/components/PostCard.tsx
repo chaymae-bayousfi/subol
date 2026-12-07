@@ -21,6 +21,9 @@ interface PostCardProps{
 	onPostUpdated : () => void | Promise<void>;
 	tripCreatorId? : string;
 	showFriendButton?: boolean;
+	friendshipUpdates: Record<string, { status: string; direction: string }>;
+
+	onFriendshipUpdated: (authorId: string, friendship: { status: string; direction: string }) => void;
 }
 
 
@@ -32,6 +35,8 @@ export default function PostCard({
 	onPostUpdated,
 	tripCreatorId,
 	showFriendButton = false,
+	friendshipUpdates,
+	onFriendshipUpdated,
 	} : PostCardProps)
 {
 	const [isLiked, setIsLiked] = useState(post.likedByMe);
@@ -59,10 +64,8 @@ export default function PostCard({
 
 	const socket = useSocket();
 
-	const [friendshipUpdate, setFriendshipUpdate] = useState<{
-		status: string;
-		direction: string;
-	} | null>(null);
+
+	const friendshipUpdate = friendshipUpdates[post.author.id];
 
 	const friendshipStatus = friendshipUpdate?.status ?? post.author.friendship?.status ?? "NONE";
 
@@ -139,7 +142,7 @@ export default function PostCard({
 				throw new Error(response.error || "Failed to send friend request.");
 			}
 
-			setFriendshipUpdate({status : "PENDING", direction : "SENT"});
+			onFriendshipUpdated(post.author.id, {status: "PENDING", direction: "SENT",});
 			toast.success("Friend request sent successfully!");
 
 		} catch (error) {
@@ -198,7 +201,11 @@ export default function PostCard({
 					<div className="flex flex-wrap items-center gap-x-3 gap-y-2">
 					{/* Username link */}
 					<Link
-						to={`/users/${post.author.id}`}
+						to={
+							post.tripId
+								? `/users/${post.author.id}?tripId=${post.tripId}`
+								: `/users/${post.author.id}`
+						}
 						className="group inline-flex items-center
 							text-sm font-semibold tracking-wide
 							text-[#e1e3e1]
@@ -206,8 +213,7 @@ export default function PostCard({
 							hover:text-[#accfb6]
 							focus-visible:outline-none
 							focus-visible:ring-2 focus-visible:ring-[#accfb6]/60
-							rounded-sm
-						"
+							rounded-sm"
 					>
 						<span className="relative">
 						{post.author.profile?.userName || "Unknown user"}
@@ -215,7 +221,6 @@ export default function PostCard({
 
 
 					</Link>
-
 					{showFriendButton && user?.id !== post.author.id && (
 					<>
 						{friendshipStatus === "NONE" && (

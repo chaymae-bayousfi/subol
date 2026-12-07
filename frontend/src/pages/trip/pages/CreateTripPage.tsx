@@ -170,7 +170,7 @@ function getSubmissionErrorMessage(error: unknown): string {
 					setLoadingDestinations(true);
 					setDestinationError(null);
 
-					const response = await fetch("http://localhost:3000/destinations",
+					const response = await fetch("http://localhost:3000/destinations/for-trip",
 					{
 						method: "GET",
 						headers: {
