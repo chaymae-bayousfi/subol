@@ -1,3 +1,4 @@
+import { NotificationType } from './../generated/prisma/enums';
 import { CreateTripDto } from './dto/create-trip.dto';
 import { Injectable, NotFoundException , BadRequestException, ForbiddenException} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
@@ -5,12 +6,13 @@ import { UpdateTripDto } from './dto/update-trip.dto';
 import { unlink } from 'fs/promises';
 import { basename,extname, join } from 'path';
 import {Cron, CronExpression} from "@nestjs/schedule";
-
+import { NotificationsService } from './../notifications/notifications.service';
 
 
 @Injectable()
 export class TripsService {
-	constructor(private readonly prisma: PrismaService) {}
+	constructor(private readonly prisma: PrismaService,
+			private readonly notificationsService : NotificationsService) {}
 
 	@Cron(CronExpression.EVERY_HOUR)
 	async updateTripStatuses(){
@@ -71,11 +73,27 @@ export class TripsService {
 
 		const trip = await this.prisma.trip.create({
 			data: {
-				...createTripDto,
+				title: createTripDto.title,
+				description: createTripDto.description,
+				mainDestinationId: createTripDto.mainDestinationId,
 				startDate,
 				endDate,
+				maxParticipants: createTripDto.maxParticipants,
+				difficulty: createTripDto.difficulty,
 				creatorId: requesterId,
+				//
+				conversation:{
+					create:{
+						type:'GROUP',
+						name:createTripDto.title,
+						members:{
+							create:{userId:requesterId}
+						}
+					}
+				}
 			},
+			include:{conversation:{select:{id:true}}}
+			//
 		});
 
 		return ({
@@ -207,7 +225,7 @@ export class TripsService {
 			}
 			catch(error)
 			{
-				console.error("Could not delete the previous trip cover");
+				console.error("Could not delete the previous trip cover :", error);
 			}
 		}
 		return ({
@@ -347,6 +365,9 @@ export class TripsService {
 						status : true,
 					},
 				},
+				conversation: {
+					select: { id: true },
+				},
 			},
 	});
 
@@ -402,6 +423,33 @@ export class TripsService {
 				maxParticipants: updatedData.maxParticipants,
 			},
 		});
+
+		const participants = await this.prisma.tripParticipant.findMany({
+			where: {
+				tripId: id,
+				status: 'ACCEPTED',
+				userId: {
+					not: trip.creatorId,
+				},
+			},
+			select: {
+				userId: true,
+			},
+		});
+
+		await Promise.all(
+		participants.map((participant) =>
+			this.notificationsService.createNotif({
+			userId: participant.userId,
+			actorId: requesterId,
+			type: NotificationType.TRIP_UPDATED,
+			title: 'Trip updated',
+			message: `The trip "${updated_trip.title}" has been updated by its creator.`,
+			entityType: 'TRIP',
+			entityId: id,
+			}),
+		),
+		);
 
 		return ({
 			message : "Trip updated successfuly",

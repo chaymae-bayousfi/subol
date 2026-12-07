@@ -2,6 +2,7 @@
 import { MapPin, Pencil,Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 type DestinationCardProps={
+    fromTripCreation?:boolean;
     isAdmin?: boolean;
     destinations: {
         id: string;
@@ -23,21 +24,22 @@ type DestinationCardProps={
     onDelete?: (destinationID: string) => void;
 };
 
-function DestinationCard({ destinations, isAdmin=false, onEdit, onDelete }: DestinationCardProps){
+function DestinationCard({ destinations, isAdmin=false, onEdit, onDelete, fromTripCreation= false }: DestinationCardProps){
     return(
         <section className="mt-6 mx-8" >
                <h1 className="font-bold leading-tight md:text-3xl mx-3 mb-4">
-                Featured bivouac Destination 
+                Featured bivouac Destination
             </h1>
-            
+
         <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-3 gap-6">
             {destinations.map((destination) => (
         <div
         key={destination.id}
         className="w-full min-w-0 h-full flex flex-col overflow-hidden rounded-3xl bg-[#181c1a] border border-white/5 pb-5"
         >
-        <Link 
+        <Link
         to={`/destinations/${destination.id}`}
+        state={fromTripCreation ? {fromTripCreation: true } : undefined}
         className="block">
         <div className="relative h-[240px] w-full bg-cover bg-center flex flex-col justify-between p-4"
         style={{backgroundImage:`url(${destination.image})`}}>
@@ -59,6 +61,7 @@ function DestinationCard({ destinations, isAdmin=false, onEdit, onDelete }: Dest
         </Link>
         <div className="mx-4 mt-1 flex items-center justify-between gap-3">
             <Link to={`/destinations/${destination.id}`}
+            state={fromTripCreation ? {fromTripCreation: true } : undefined}
             className="min-w-0">
         <h2 className="min-w-0 flex-1 break-all text-xl font-semibold leading-tight text-white">
             {destination.name}

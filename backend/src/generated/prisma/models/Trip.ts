@@ -286,6 +286,7 @@ export type TripWhereInput = {
   participants?: Prisma.TripParticipantListRelationFilter
   checklistItems?: Prisma.TripChecklistItemListRelationFilter
   posts?: Prisma.PostListRelationFilter
+  conversation?: Prisma.XOR<Prisma.ConversationNullableScalarRelationFilter, Prisma.ConversationWhereInput> | null
 }
 
 export type TripOrderByWithRelationInput = {
@@ -308,6 +309,7 @@ export type TripOrderByWithRelationInput = {
   participants?: Prisma.TripParticipantOrderByRelationAggregateInput
   checklistItems?: Prisma.TripChecklistItemOrderByRelationAggregateInput
   posts?: Prisma.PostOrderByRelationAggregateInput
+  conversation?: Prisma.ConversationOrderByWithRelationInput
 }
 
 export type TripWhereUniqueInput = Prisma.AtLeast<{
@@ -333,6 +335,7 @@ export type TripWhereUniqueInput = Prisma.AtLeast<{
   participants?: Prisma.TripParticipantListRelationFilter
   checklistItems?: Prisma.TripChecklistItemListRelationFilter
   posts?: Prisma.PostListRelationFilter
+  conversation?: Prisma.XOR<Prisma.ConversationNullableScalarRelationFilter, Prisma.ConversationWhereInput> | null
 }, "id">
 
 export type TripOrderByWithAggregationInput = {
@@ -393,6 +396,7 @@ export type TripCreateInput = {
   participants?: Prisma.TripParticipantCreateNestedManyWithoutTripInput
   checklistItems?: Prisma.TripChecklistItemCreateNestedManyWithoutTripInput
   posts?: Prisma.PostCreateNestedManyWithoutTripInput
+  conversation?: Prisma.ConversationCreateNestedOneWithoutTripInput
 }
 
 export type TripUncheckedCreateInput = {
@@ -413,6 +417,7 @@ export type TripUncheckedCreateInput = {
   participants?: Prisma.TripParticipantUncheckedCreateNestedManyWithoutTripInput
   checklistItems?: Prisma.TripChecklistItemUncheckedCreateNestedManyWithoutTripInput
   posts?: Prisma.PostUncheckedCreateNestedManyWithoutTripInput
+  conversation?: Prisma.ConversationUncheckedCreateNestedOneWithoutTripInput
 }
 
 export type TripUpdateInput = {
@@ -433,6 +438,7 @@ export type TripUpdateInput = {
   participants?: Prisma.TripParticipantUpdateManyWithoutTripNestedInput
   checklistItems?: Prisma.TripChecklistItemUpdateManyWithoutTripNestedInput
   posts?: Prisma.PostUpdateManyWithoutTripNestedInput
+  conversation?: Prisma.ConversationUpdateOneWithoutTripNestedInput
 }
 
 export type TripUncheckedUpdateInput = {
@@ -453,6 +459,7 @@ export type TripUncheckedUpdateInput = {
   participants?: Prisma.TripParticipantUncheckedUpdateManyWithoutTripNestedInput
   checklistItems?: Prisma.TripChecklistItemUncheckedUpdateManyWithoutTripNestedInput
   posts?: Prisma.PostUncheckedUpdateManyWithoutTripNestedInput
+  conversation?: Prisma.ConversationUncheckedUpdateOneWithoutTripNestedInput
 }
 
 export type TripCreateManyInput = {
@@ -509,6 +516,11 @@ export type TripListRelationFilter = {
 
 export type TripOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type TripNullableScalarRelationFilter = {
+  is?: Prisma.TripWhereInput | null
+  isNot?: Prisma.TripWhereInput | null
 }
 
 export type TripCountOrderByAggregateInput = {
@@ -572,11 +584,6 @@ export type TripScalarRelationFilter = {
   isNot?: Prisma.TripWhereInput
 }
 
-export type TripNullableScalarRelationFilter = {
-  is?: Prisma.TripWhereInput | null
-  isNot?: Prisma.TripWhereInput | null
-}
-
 export type TripCreateNestedManyWithoutCreatorInput = {
   create?: Prisma.XOR<Prisma.TripCreateWithoutCreatorInput, Prisma.TripUncheckedCreateWithoutCreatorInput> | Prisma.TripCreateWithoutCreatorInput[] | Prisma.TripUncheckedCreateWithoutCreatorInput[]
   connectOrCreate?: Prisma.TripCreateOrConnectWithoutCreatorInput | Prisma.TripCreateOrConnectWithoutCreatorInput[]
@@ -617,6 +624,22 @@ export type TripUncheckedUpdateManyWithoutCreatorNestedInput = {
   update?: Prisma.TripUpdateWithWhereUniqueWithoutCreatorInput | Prisma.TripUpdateWithWhereUniqueWithoutCreatorInput[]
   updateMany?: Prisma.TripUpdateManyWithWhereWithoutCreatorInput | Prisma.TripUpdateManyWithWhereWithoutCreatorInput[]
   deleteMany?: Prisma.TripScalarWhereInput | Prisma.TripScalarWhereInput[]
+}
+
+export type TripCreateNestedOneWithoutConversationInput = {
+  create?: Prisma.XOR<Prisma.TripCreateWithoutConversationInput, Prisma.TripUncheckedCreateWithoutConversationInput>
+  connectOrCreate?: Prisma.TripCreateOrConnectWithoutConversationInput
+  connect?: Prisma.TripWhereUniqueInput
+}
+
+export type TripUpdateOneWithoutConversationNestedInput = {
+  create?: Prisma.XOR<Prisma.TripCreateWithoutConversationInput, Prisma.TripUncheckedCreateWithoutConversationInput>
+  connectOrCreate?: Prisma.TripCreateOrConnectWithoutConversationInput
+  upsert?: Prisma.TripUpsertWithoutConversationInput
+  disconnect?: Prisma.TripWhereInput | boolean
+  delete?: Prisma.TripWhereInput | boolean
+  connect?: Prisma.TripWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TripUpdateToOneWithWhereWithoutConversationInput, Prisma.TripUpdateWithoutConversationInput>, Prisma.TripUncheckedUpdateWithoutConversationInput>
 }
 
 export type EnumTripStatusFieldUpdateOperationsInput = {
@@ -752,6 +775,7 @@ export type TripCreateWithoutCreatorInput = {
   participants?: Prisma.TripParticipantCreateNestedManyWithoutTripInput
   checklistItems?: Prisma.TripChecklistItemCreateNestedManyWithoutTripInput
   posts?: Prisma.PostCreateNestedManyWithoutTripInput
+  conversation?: Prisma.ConversationCreateNestedOneWithoutTripInput
 }
 
 export type TripUncheckedCreateWithoutCreatorInput = {
@@ -771,6 +795,7 @@ export type TripUncheckedCreateWithoutCreatorInput = {
   participants?: Prisma.TripParticipantUncheckedCreateNestedManyWithoutTripInput
   checklistItems?: Prisma.TripChecklistItemUncheckedCreateNestedManyWithoutTripInput
   posts?: Prisma.PostUncheckedCreateNestedManyWithoutTripInput
+  conversation?: Prisma.ConversationUncheckedCreateNestedOneWithoutTripInput
 }
 
 export type TripCreateOrConnectWithoutCreatorInput = {
@@ -818,6 +843,102 @@ export type TripScalarWhereInput = {
   difficulty?: Prisma.EnumTripDifficultyFilter<"Trip"> | $Enums.TripDifficulty
 }
 
+export type TripCreateWithoutConversationInput = {
+  id?: string
+  title: string
+  coverImageUrl?: string | null
+  description?: string | null
+  startDate: Date | string
+  endDate: Date | string
+  status?: $Enums.TripStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  maxParticipants?: number
+  difficulty?: $Enums.TripDifficulty
+  mainDestination: Prisma.DestinationCreateNestedOneWithoutMainTripsInput
+  creator: Prisma.UserCreateNestedOneWithoutCreatedTripsInput
+  itineraryItems?: Prisma.ItineraryItemCreateNestedManyWithoutTripInput
+  participants?: Prisma.TripParticipantCreateNestedManyWithoutTripInput
+  checklistItems?: Prisma.TripChecklistItemCreateNestedManyWithoutTripInput
+  posts?: Prisma.PostCreateNestedManyWithoutTripInput
+}
+
+export type TripUncheckedCreateWithoutConversationInput = {
+  id?: string
+  title: string
+  coverImageUrl?: string | null
+  description?: string | null
+  startDate: Date | string
+  endDate: Date | string
+  status?: $Enums.TripStatus
+  mainDestinationId: string
+  creatorId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  maxParticipants?: number
+  difficulty?: $Enums.TripDifficulty
+  itineraryItems?: Prisma.ItineraryItemUncheckedCreateNestedManyWithoutTripInput
+  participants?: Prisma.TripParticipantUncheckedCreateNestedManyWithoutTripInput
+  checklistItems?: Prisma.TripChecklistItemUncheckedCreateNestedManyWithoutTripInput
+  posts?: Prisma.PostUncheckedCreateNestedManyWithoutTripInput
+}
+
+export type TripCreateOrConnectWithoutConversationInput = {
+  where: Prisma.TripWhereUniqueInput
+  create: Prisma.XOR<Prisma.TripCreateWithoutConversationInput, Prisma.TripUncheckedCreateWithoutConversationInput>
+}
+
+export type TripUpsertWithoutConversationInput = {
+  update: Prisma.XOR<Prisma.TripUpdateWithoutConversationInput, Prisma.TripUncheckedUpdateWithoutConversationInput>
+  create: Prisma.XOR<Prisma.TripCreateWithoutConversationInput, Prisma.TripUncheckedCreateWithoutConversationInput>
+  where?: Prisma.TripWhereInput
+}
+
+export type TripUpdateToOneWithWhereWithoutConversationInput = {
+  where?: Prisma.TripWhereInput
+  data: Prisma.XOR<Prisma.TripUpdateWithoutConversationInput, Prisma.TripUncheckedUpdateWithoutConversationInput>
+}
+
+export type TripUpdateWithoutConversationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumTripStatusFieldUpdateOperationsInput | $Enums.TripStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  maxParticipants?: Prisma.IntFieldUpdateOperationsInput | number
+  difficulty?: Prisma.EnumTripDifficultyFieldUpdateOperationsInput | $Enums.TripDifficulty
+  mainDestination?: Prisma.DestinationUpdateOneRequiredWithoutMainTripsNestedInput
+  creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTripsNestedInput
+  itineraryItems?: Prisma.ItineraryItemUpdateManyWithoutTripNestedInput
+  participants?: Prisma.TripParticipantUpdateManyWithoutTripNestedInput
+  checklistItems?: Prisma.TripChecklistItemUpdateManyWithoutTripNestedInput
+  posts?: Prisma.PostUpdateManyWithoutTripNestedInput
+}
+
+export type TripUncheckedUpdateWithoutConversationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumTripStatusFieldUpdateOperationsInput | $Enums.TripStatus
+  mainDestinationId?: Prisma.StringFieldUpdateOperationsInput | string
+  creatorId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  maxParticipants?: Prisma.IntFieldUpdateOperationsInput | number
+  difficulty?: Prisma.EnumTripDifficultyFieldUpdateOperationsInput | $Enums.TripDifficulty
+  itineraryItems?: Prisma.ItineraryItemUncheckedUpdateManyWithoutTripNestedInput
+  participants?: Prisma.TripParticipantUncheckedUpdateManyWithoutTripNestedInput
+  checklistItems?: Prisma.TripChecklistItemUncheckedUpdateManyWithoutTripNestedInput
+  posts?: Prisma.PostUncheckedUpdateManyWithoutTripNestedInput
+}
+
 export type TripCreateWithoutChecklistItemsInput = {
   id?: string
   title: string
@@ -835,6 +956,7 @@ export type TripCreateWithoutChecklistItemsInput = {
   itineraryItems?: Prisma.ItineraryItemCreateNestedManyWithoutTripInput
   participants?: Prisma.TripParticipantCreateNestedManyWithoutTripInput
   posts?: Prisma.PostCreateNestedManyWithoutTripInput
+  conversation?: Prisma.ConversationCreateNestedOneWithoutTripInput
 }
 
 export type TripUncheckedCreateWithoutChecklistItemsInput = {
@@ -854,6 +976,7 @@ export type TripUncheckedCreateWithoutChecklistItemsInput = {
   itineraryItems?: Prisma.ItineraryItemUncheckedCreateNestedManyWithoutTripInput
   participants?: Prisma.TripParticipantUncheckedCreateNestedManyWithoutTripInput
   posts?: Prisma.PostUncheckedCreateNestedManyWithoutTripInput
+  conversation?: Prisma.ConversationUncheckedCreateNestedOneWithoutTripInput
 }
 
 export type TripCreateOrConnectWithoutChecklistItemsInput = {
@@ -889,6 +1012,7 @@ export type TripUpdateWithoutChecklistItemsInput = {
   itineraryItems?: Prisma.ItineraryItemUpdateManyWithoutTripNestedInput
   participants?: Prisma.TripParticipantUpdateManyWithoutTripNestedInput
   posts?: Prisma.PostUpdateManyWithoutTripNestedInput
+  conversation?: Prisma.ConversationUpdateOneWithoutTripNestedInput
 }
 
 export type TripUncheckedUpdateWithoutChecklistItemsInput = {
@@ -908,6 +1032,7 @@ export type TripUncheckedUpdateWithoutChecklistItemsInput = {
   itineraryItems?: Prisma.ItineraryItemUncheckedUpdateManyWithoutTripNestedInput
   participants?: Prisma.TripParticipantUncheckedUpdateManyWithoutTripNestedInput
   posts?: Prisma.PostUncheckedUpdateManyWithoutTripNestedInput
+  conversation?: Prisma.ConversationUncheckedUpdateOneWithoutTripNestedInput
 }
 
 export type TripCreateWithoutMainDestinationInput = {
@@ -927,6 +1052,7 @@ export type TripCreateWithoutMainDestinationInput = {
   participants?: Prisma.TripParticipantCreateNestedManyWithoutTripInput
   checklistItems?: Prisma.TripChecklistItemCreateNestedManyWithoutTripInput
   posts?: Prisma.PostCreateNestedManyWithoutTripInput
+  conversation?: Prisma.ConversationCreateNestedOneWithoutTripInput
 }
 
 export type TripUncheckedCreateWithoutMainDestinationInput = {
@@ -946,6 +1072,7 @@ export type TripUncheckedCreateWithoutMainDestinationInput = {
   participants?: Prisma.TripParticipantUncheckedCreateNestedManyWithoutTripInput
   checklistItems?: Prisma.TripChecklistItemUncheckedCreateNestedManyWithoutTripInput
   posts?: Prisma.PostUncheckedCreateNestedManyWithoutTripInput
+  conversation?: Prisma.ConversationUncheckedCreateNestedOneWithoutTripInput
 }
 
 export type TripCreateOrConnectWithoutMainDestinationInput = {
@@ -991,6 +1118,7 @@ export type TripCreateWithoutItineraryItemsInput = {
   participants?: Prisma.TripParticipantCreateNestedManyWithoutTripInput
   checklistItems?: Prisma.TripChecklistItemCreateNestedManyWithoutTripInput
   posts?: Prisma.PostCreateNestedManyWithoutTripInput
+  conversation?: Prisma.ConversationCreateNestedOneWithoutTripInput
 }
 
 export type TripUncheckedCreateWithoutItineraryItemsInput = {
@@ -1010,6 +1138,7 @@ export type TripUncheckedCreateWithoutItineraryItemsInput = {
   participants?: Prisma.TripParticipantUncheckedCreateNestedManyWithoutTripInput
   checklistItems?: Prisma.TripChecklistItemUncheckedCreateNestedManyWithoutTripInput
   posts?: Prisma.PostUncheckedCreateNestedManyWithoutTripInput
+  conversation?: Prisma.ConversationUncheckedCreateNestedOneWithoutTripInput
 }
 
 export type TripCreateOrConnectWithoutItineraryItemsInput = {
@@ -1045,6 +1174,7 @@ export type TripUpdateWithoutItineraryItemsInput = {
   participants?: Prisma.TripParticipantUpdateManyWithoutTripNestedInput
   checklistItems?: Prisma.TripChecklistItemUpdateManyWithoutTripNestedInput
   posts?: Prisma.PostUpdateManyWithoutTripNestedInput
+  conversation?: Prisma.ConversationUpdateOneWithoutTripNestedInput
 }
 
 export type TripUncheckedUpdateWithoutItineraryItemsInput = {
@@ -1064,6 +1194,7 @@ export type TripUncheckedUpdateWithoutItineraryItemsInput = {
   participants?: Prisma.TripParticipantUncheckedUpdateManyWithoutTripNestedInput
   checklistItems?: Prisma.TripChecklistItemUncheckedUpdateManyWithoutTripNestedInput
   posts?: Prisma.PostUncheckedUpdateManyWithoutTripNestedInput
+  conversation?: Prisma.ConversationUncheckedUpdateOneWithoutTripNestedInput
 }
 
 export type TripCreateWithoutParticipantsInput = {
@@ -1083,6 +1214,7 @@ export type TripCreateWithoutParticipantsInput = {
   itineraryItems?: Prisma.ItineraryItemCreateNestedManyWithoutTripInput
   checklistItems?: Prisma.TripChecklistItemCreateNestedManyWithoutTripInput
   posts?: Prisma.PostCreateNestedManyWithoutTripInput
+  conversation?: Prisma.ConversationCreateNestedOneWithoutTripInput
 }
 
 export type TripUncheckedCreateWithoutParticipantsInput = {
@@ -1102,6 +1234,7 @@ export type TripUncheckedCreateWithoutParticipantsInput = {
   itineraryItems?: Prisma.ItineraryItemUncheckedCreateNestedManyWithoutTripInput
   checklistItems?: Prisma.TripChecklistItemUncheckedCreateNestedManyWithoutTripInput
   posts?: Prisma.PostUncheckedCreateNestedManyWithoutTripInput
+  conversation?: Prisma.ConversationUncheckedCreateNestedOneWithoutTripInput
 }
 
 export type TripCreateOrConnectWithoutParticipantsInput = {
@@ -1137,6 +1270,7 @@ export type TripUpdateWithoutParticipantsInput = {
   itineraryItems?: Prisma.ItineraryItemUpdateManyWithoutTripNestedInput
   checklistItems?: Prisma.TripChecklistItemUpdateManyWithoutTripNestedInput
   posts?: Prisma.PostUpdateManyWithoutTripNestedInput
+  conversation?: Prisma.ConversationUpdateOneWithoutTripNestedInput
 }
 
 export type TripUncheckedUpdateWithoutParticipantsInput = {
@@ -1156,6 +1290,7 @@ export type TripUncheckedUpdateWithoutParticipantsInput = {
   itineraryItems?: Prisma.ItineraryItemUncheckedUpdateManyWithoutTripNestedInput
   checklistItems?: Prisma.TripChecklistItemUncheckedUpdateManyWithoutTripNestedInput
   posts?: Prisma.PostUncheckedUpdateManyWithoutTripNestedInput
+  conversation?: Prisma.ConversationUncheckedUpdateOneWithoutTripNestedInput
 }
 
 export type TripCreateWithoutPostsInput = {
@@ -1175,6 +1310,7 @@ export type TripCreateWithoutPostsInput = {
   itineraryItems?: Prisma.ItineraryItemCreateNestedManyWithoutTripInput
   participants?: Prisma.TripParticipantCreateNestedManyWithoutTripInput
   checklistItems?: Prisma.TripChecklistItemCreateNestedManyWithoutTripInput
+  conversation?: Prisma.ConversationCreateNestedOneWithoutTripInput
 }
 
 export type TripUncheckedCreateWithoutPostsInput = {
@@ -1194,6 +1330,7 @@ export type TripUncheckedCreateWithoutPostsInput = {
   itineraryItems?: Prisma.ItineraryItemUncheckedCreateNestedManyWithoutTripInput
   participants?: Prisma.TripParticipantUncheckedCreateNestedManyWithoutTripInput
   checklistItems?: Prisma.TripChecklistItemUncheckedCreateNestedManyWithoutTripInput
+  conversation?: Prisma.ConversationUncheckedCreateNestedOneWithoutTripInput
 }
 
 export type TripCreateOrConnectWithoutPostsInput = {
@@ -1229,6 +1366,7 @@ export type TripUpdateWithoutPostsInput = {
   itineraryItems?: Prisma.ItineraryItemUpdateManyWithoutTripNestedInput
   participants?: Prisma.TripParticipantUpdateManyWithoutTripNestedInput
   checklistItems?: Prisma.TripChecklistItemUpdateManyWithoutTripNestedInput
+  conversation?: Prisma.ConversationUpdateOneWithoutTripNestedInput
 }
 
 export type TripUncheckedUpdateWithoutPostsInput = {
@@ -1248,6 +1386,7 @@ export type TripUncheckedUpdateWithoutPostsInput = {
   itineraryItems?: Prisma.ItineraryItemUncheckedUpdateManyWithoutTripNestedInput
   participants?: Prisma.TripParticipantUncheckedUpdateManyWithoutTripNestedInput
   checklistItems?: Prisma.TripChecklistItemUncheckedUpdateManyWithoutTripNestedInput
+  conversation?: Prisma.ConversationUncheckedUpdateOneWithoutTripNestedInput
 }
 
 export type TripCreateManyCreatorInput = {
@@ -1282,6 +1421,7 @@ export type TripUpdateWithoutCreatorInput = {
   participants?: Prisma.TripParticipantUpdateManyWithoutTripNestedInput
   checklistItems?: Prisma.TripChecklistItemUpdateManyWithoutTripNestedInput
   posts?: Prisma.PostUpdateManyWithoutTripNestedInput
+  conversation?: Prisma.ConversationUpdateOneWithoutTripNestedInput
 }
 
 export type TripUncheckedUpdateWithoutCreatorInput = {
@@ -1301,6 +1441,7 @@ export type TripUncheckedUpdateWithoutCreatorInput = {
   participants?: Prisma.TripParticipantUncheckedUpdateManyWithoutTripNestedInput
   checklistItems?: Prisma.TripChecklistItemUncheckedUpdateManyWithoutTripNestedInput
   posts?: Prisma.PostUncheckedUpdateManyWithoutTripNestedInput
+  conversation?: Prisma.ConversationUncheckedUpdateOneWithoutTripNestedInput
 }
 
 export type TripUncheckedUpdateManyWithoutCreatorInput = {
@@ -1350,6 +1491,7 @@ export type TripUpdateWithoutMainDestinationInput = {
   participants?: Prisma.TripParticipantUpdateManyWithoutTripNestedInput
   checklistItems?: Prisma.TripChecklistItemUpdateManyWithoutTripNestedInput
   posts?: Prisma.PostUpdateManyWithoutTripNestedInput
+  conversation?: Prisma.ConversationUpdateOneWithoutTripNestedInput
 }
 
 export type TripUncheckedUpdateWithoutMainDestinationInput = {
@@ -1369,6 +1511,7 @@ export type TripUncheckedUpdateWithoutMainDestinationInput = {
   participants?: Prisma.TripParticipantUncheckedUpdateManyWithoutTripNestedInput
   checklistItems?: Prisma.TripChecklistItemUncheckedUpdateManyWithoutTripNestedInput
   posts?: Prisma.PostUncheckedUpdateManyWithoutTripNestedInput
+  conversation?: Prisma.ConversationUncheckedUpdateOneWithoutTripNestedInput
 }
 
 export type TripUncheckedUpdateManyWithoutMainDestinationInput = {
@@ -1464,6 +1607,7 @@ export type TripSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   participants?: boolean | Prisma.Trip$participantsArgs<ExtArgs>
   checklistItems?: boolean | Prisma.Trip$checklistItemsArgs<ExtArgs>
   posts?: boolean | Prisma.Trip$postsArgs<ExtArgs>
+  conversation?: boolean | Prisma.Trip$conversationArgs<ExtArgs>
   _count?: boolean | Prisma.TripCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["trip"]>
 
@@ -1527,6 +1671,7 @@ export type TripInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   participants?: boolean | Prisma.Trip$participantsArgs<ExtArgs>
   checklistItems?: boolean | Prisma.Trip$checklistItemsArgs<ExtArgs>
   posts?: boolean | Prisma.Trip$postsArgs<ExtArgs>
+  conversation?: boolean | Prisma.Trip$conversationArgs<ExtArgs>
   _count?: boolean | Prisma.TripCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TripIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1547,6 +1692,7 @@ export type $TripPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     participants: Prisma.$TripParticipantPayload<ExtArgs>[]
     checklistItems: Prisma.$TripChecklistItemPayload<ExtArgs>[]
     posts: Prisma.$PostPayload<ExtArgs>[]
+    conversation: Prisma.$ConversationPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1962,6 +2108,7 @@ export interface Prisma__TripClient<T, Null = never, ExtArgs extends runtime.Typ
   participants<T extends Prisma.Trip$participantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Trip$participantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TripParticipantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   checklistItems<T extends Prisma.Trip$checklistItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Trip$checklistItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TripChecklistItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   posts<T extends Prisma.Trip$postsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Trip$postsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PostPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  conversation<T extends Prisma.Trip$conversationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Trip$conversationArgs<ExtArgs>>): Prisma.Prisma__ConversationClient<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2498,6 +2645,25 @@ export type Trip$postsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
   take?: number
   skip?: number
   distinct?: Prisma.PostScalarFieldEnum | Prisma.PostScalarFieldEnum[]
+}
+
+/**
+ * Trip.conversation
+ */
+export type Trip$conversationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Conversation
+   */
+  select?: Prisma.ConversationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Conversation
+   */
+  omit?: Prisma.ConversationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConversationInclude<ExtArgs> | null
+  where?: Prisma.ConversationWhereInput
 }
 
 /**

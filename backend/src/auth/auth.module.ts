@@ -11,8 +11,10 @@ import { AdminGuard } from './guards/admin.guard';
 
 import { GoogleStrategy } from "./strategies/google.strategy";
 import { GoogleAuthGuard } from "./guards/google-auth.guard";
+import { EmailModule } from "../email/email.module";
 @Module({
     imports: [PrismaModule,
+        EmailModule,
         ConfigModule.forRoot(),
         PassportModule.register({session: false}),
 

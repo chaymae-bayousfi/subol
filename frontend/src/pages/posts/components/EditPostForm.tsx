@@ -6,6 +6,7 @@ import { X, Upload, RotateCw, Trash2 } from "lucide-react";
 import type { Post } from "../types/post";
 import { updatePost } from "../services/post.service";
 import { useUploadPostFiles } from "../hooks/useUploadPostFiles";
+import { toast } from "sonner";
 
 interface EditPostFormProps {
 	post: Post;
@@ -71,20 +72,16 @@ function EditPostForm({
 	};
 
 
-
-	// mark an existing attachment for removal.
-	// It is not deleted from the database until Save is clicked.
 	const handleRemoveExistingFile = (fileId: string) =>
 	{
 		setRemovedFileIds((previous) => [...previous, fileId]);
 	};
 
-	// remove a newly selected or uploaded temporary file.
+
 	const handleRemoveNewFile = async (localId: string) => {
 		await removeFile(localId);
 	};
 
-	// Clean up temporary uploads if the user cancels editing.
 	const handleCancel = async () => {
 	if (isUploading || isSaving)
 		return;
@@ -108,16 +105,16 @@ function EditPostForm({
 	setIsSaving(true);
 
 	try {
-		//upload any new files that have not been uploaded yet.
 		const newFileIds = await uploadPendingFiles();
 
-		//if an upload failed, do not update the post.
 		if (newFileIds === null) {
-			setError("Some files could not be uploaded. Please retry them.");
+			const message = "Some files could not be uploaded. Please retry them.";
+
+			setError(message);
+			toast.error(message);
 			return;
 		}
 
-		//update the post text and its attachments.
 		await updatePost(
 			post.id,
 			{
@@ -129,14 +126,17 @@ function EditPostForm({
 		);
 
 		resetUploads();
-
+		toast.success("Post updated successfully!");
 		await onSuccess();
 	} catch (err) {
-		setError(err instanceof Error ? err.message : "Could not update the post.");
+		const message = err instanceof Error ? err.message : "Could not update the post.";
+
+		setError(message);
+		toast.error(message);
 	} finally {
 		setIsSaving(false);
 	}
-	};
+};
 
 	return (
 		<form

@@ -62,19 +62,20 @@ export const ConversationType = {
 export type ConversationType = (typeof ConversationType)[keyof typeof ConversationType]
 
 
-export const ConversationMemberRole = {
-  ADMIN: 'ADMIN',
-  MEMBER: 'MEMBER'
-} as const
-
-export type ConversationMemberRole = (typeof ConversationMemberRole)[keyof typeof ConversationMemberRole]
-
-
 export const NotificationType = {
   FRIEND_REQUEST: 'FRIEND_REQUEST',
   FRIEND_ACCEPTED: 'FRIEND_ACCEPTED',
-  NEW_MESSAGE: 'NEW_MESSAGE',
-  GROUP_ADDED: 'GROUP_ADDED'
+  GROUP_ADDED: 'GROUP_ADDED',
+  TRIP_JOIN_REQUEST: 'TRIP_JOIN_REQUEST',
+  TRIP_JOIN_REQUEST_APPROVED: 'TRIP_JOIN_REQUEST_APPROVED',
+  TRIP_JOIN_REQUEST_REJECTED: 'TRIP_JOIN_REQUEST_REJECTED',
+  POST_LIKED: 'POST_LIKED',
+  POST_COMMENTED: 'POST_COMMENTED',
+  TRIP_PARTICIPANT_LEFT: 'TRIP_PARTICIPANT_LEFT',
+  TRIP_PARTICIPANT_REMOVED: 'TRIP_PARTICIPANT_REMOVED',
+  TRIP_UPDATED: 'TRIP_UPDATED',
+  TRIP_ITINERARY_UPDATED: 'TRIP_ITINERARY_UPDATED',
+  TRIP_POST: 'TRIP_POST'
 } as const
 
 export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]

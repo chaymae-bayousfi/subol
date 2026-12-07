@@ -1,14 +1,17 @@
 
 import { UpdateTripParticipantDto } from './dto/update-trip-participant.dto';
-import { ConflictException, ForbiddenException, Injectable, HttpStatus } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotFoundException, BadRequestException } from '@nestjs/common';
-import { ParticipantStatus, TripStatus } from '../generated/prisma/enums';
+import { ParticipantStatus, TripStatus, NotificationType } from '../generated/prisma/enums';
 import { unlink } from 'node:fs/promises';
+import { NotificationsService } from '../notifications/notifications.service';
+
 @Injectable()
 export class TripParticipantService {
 
-	constructor (private readonly prisma : PrismaService) {}
+	constructor (private readonly prisma : PrismaService,
+				private readonly notificationsService : NotificationsService) {}
 
 
 
@@ -42,6 +45,25 @@ export class TripParticipantService {
 				}
 		});
 
+		const user = await this.prisma.user.findUnique({
+					where : {id : userId},
+					select : {
+						profile : {
+							select : {
+								userName : true,
+							},
+						},
+					},
+			});
+
+		if (!user)
+		{
+			throw new NotFoundException('user not found');
+		}
+		if (!user.profile)
+		{
+			throw new NotFoundException('user not found');
+		}
 		if (existing)
 		{
 			if (existing.status === ParticipantStatus.ACCEPTED)
@@ -70,7 +92,15 @@ export class TripParticipantService {
 								requestedAt : true,
 							},
 						});
-
+				await this.notificationsService.createNotif({
+					userId: trip.creatorId,
+					actorId: userId,
+					type: NotificationType.TRIP_JOIN_REQUEST,
+					title: 'New trip join request',
+					message: `${user.profile.userName} requested to join your trip "${trip.title}".`,
+					entityType: 'TRIP',
+					entityId: trip.id,
+				});
 				return ({
 					message : "Join Request submitted successfully",
 					request,
@@ -102,60 +132,24 @@ export class TripParticipantService {
 			}
 		});
 
+		await this.notificationsService.createNotif({
+				userId: trip.creatorId,
+				actorId: userId,
+				type: NotificationType.TRIP_JOIN_REQUEST,
+				title: 'New trip join request',
+				message: `${user.profile.userName} requested to join your trip "${trip.title}".`,
+				entityType: 'TRIP',
+				entityId: trip.id,
+			});
+
 		return ({
 			message : "Join Request submitted successfully",
 			request,
 		});
 	}
 
-
-	// async getFriendshipInfo(requesterId: string, otherUserId: string)
-	// {
-
-	// 	if (requesterId === otherUserId) {
-	// 		return {
-	// 		id: null,
-	// 		status: 'SELF',
-	// 		direction: 'NONE',
-	// 		};
-	// 	}
-
-	// 	const friendship = await this.prisma.friendship.findFirst({
-	// 		where: {
-	// 		OR: [
-	// 			{
-	// 			senderId: requesterId,
-	// 			receiverId: otherUserId,
-	// 			},
-	// 			{
-	// 			senderId: otherUserId,
-	// 			receiverId: requesterId,
-	// 			},
-	// 		],
-	// 		},
-	// 	});
-
-	// 	if (!friendship) {
-	// 		return {
-	// 		id: null,
-	// 		status: 'NONE',
-	// 		direction: 'NONE',
-	// 		};
-	// 	}
-
-
-	// 	const direction =
-	// 		friendship.senderId === requesterId ? 'SENT' : 'RECEIVED';
-
-	// 	return {
-	// 		id: friendship.id,
-	// 		status: friendship.status,
-	// 		direction: friendship.status === 'ACCEPTED' ? 'NONE' : direction,
-	// 	};
-	// }
-
 	// list all the accepted requests
-	async listParticipants(tripId : string, requesterId : string) {
+	async listParticipants(tripId : string) {
 
 		const trip = await this.findTrip(tripId);
 
@@ -188,15 +182,6 @@ export class TripParticipantService {
 			},
 		});
 		return participants;
-
-		// return Promise.all(
-		// participants.map(async (participant) => ({
-		// 	...participant,
-		// 	friendship: await this.getFriendshipInfo(requesterId,participant.userId,
-		// 	),
-		// })),
-		// );
-
 	}
 
 	async listPendingRequest(tripId : string, requesterId : string)
@@ -286,6 +271,40 @@ export class TripParticipantService {
 				status : updateData.status,
 			},
 		});
+
+		if(updateData.status === ParticipantStatus.ACCEPTED)
+		{
+			const conv = await this.prisma.conversation.findUnique({
+				where:{tripId}
+			});
+			if(conv)
+			{
+				await this.prisma.conversationMember.createMany({
+					data: [{conversationId: conv.id,userId}],
+					skipDuplicates:true
+				});
+			}
+			await this.notificationsService.createNotif({
+				userId: userId,
+				actorId: requesterId,
+				type: NotificationType.TRIP_JOIN_REQUEST_APPROVED,
+				title: 'Trip request approved!',
+				message: `Your request to join "${trip.title}" has been approved.`,
+				entityType: 'TRIP',
+				entityId: tripId,
+			});
+		}
+		else if (updateData.status === ParticipantStatus.REJECTED) {
+			await this.notificationsService.createNotif({
+				userId: userId,
+				actorId: requesterId,
+				type: NotificationType.TRIP_JOIN_REQUEST_REJECTED,
+				title: 'Trip request rejected!',
+				message: `Your request to join "${trip.title}" has been rejected.`,
+				entityType: 'TRIP',
+				entityId: tripId,
+			});
+		}
 
 		return ({
 			message : updateData.status === ParticipantStatus.ACCEPTED ? 'Join request approved successfully' : 'Join request rejected successfully',
@@ -389,6 +408,9 @@ export class TripParticipantService {
 					},
 				});
 			});
+			await this.prisma.conversationMember.deleteMany({
+				where: { userId, conversation: { tripId } },
+			});
 
 			return {
 				message: 'Ownership transferred. Owner left successfully',
@@ -419,6 +441,54 @@ export class TripParticipantService {
 			},
 			},
 		});
+
+		//
+		await this.prisma.conversationMember.deleteMany({
+			where: { userId, conversation: { tripId } },
+		});
+		//
+
+		const user = await this.prisma.user.findUnique({
+					where : {id : userId},
+					select : {
+						profile : {
+							select : {
+								userName : true,
+							},
+						},
+					},
+			});
+
+		if (!user)
+		{
+			throw new NotFoundException('user not found');
+		}
+		if (!user.profile)
+		{
+			throw new NotFoundException('user not found');
+		}
+		if (requesterId === userId) {
+			await this.notificationsService.createNotif({
+				userId: trip.creatorId,
+				actorId: userId,
+				type: NotificationType.TRIP_PARTICIPANT_LEFT,
+				title: 'Participant left the trip',
+				message: `${user.profile.userName} has left your trip "${trip.title}".`,
+				entityType: 'TRIP',
+				entityId: tripId,
+			});
+		}
+		else if (requesterId === trip.creatorId) {
+				await this.notificationsService.createNotif({
+					userId: userId,
+					actorId: requesterId,
+					type: NotificationType.TRIP_PARTICIPANT_REMOVED,
+					title: 'Removed from trip',
+					message: `You have been removed from the trip "${trip.title}".`,
+					entityType: 'TRIP',
+					entityId: tripId,
+				});
+			}
 
 		return {
 			message: 'Participant removed successfully',

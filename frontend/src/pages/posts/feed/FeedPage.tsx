@@ -21,6 +21,7 @@ const API_URL = "http://localhost:3000";
 		bio: "",
 		avatarUrl: null,
 		location: "",
+		isOnline: false,
 	});
 
 	useEffect(()=> {

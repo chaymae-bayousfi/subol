@@ -1,385 +1,544 @@
-import { useEffect, useState } from "react";
+
+import { useEffect, useState, useRef } from "react";
+
 import {
-  FormProvider,
-  useForm,
+	FormProvider,
+	useForm,
 } from "react-hook-form";
+
 import {
-  Link,
-  useNavigate,
-  useParams,
+	Link,
+	useNavigate,
+	useParams,
+	useOutletContext,
 } from "react-router-dom";
-import { ArrowLeft, Compass, ImagePlus, Trash2 } from "lucide-react";
+
+import {
+	Compass,
+	ImagePlus,
+	Trash2,
+	Check,
+	X,
+} from "lucide-react";
 
 import { useAuth } from "@/context/useAuth";
+
 import type {
-  CreateTripFormData,
-  TripDetails,
+	CreateTripFormData,
+	TripDetails,
 } from "../types/trip";
-import TripInformationForm from "../components/TripInformationForm";
+
+import EditTripInformationForm from "./EditTripInformationForm";
+import axios from "axios";
+import { toast } from "sonner";
 
 const API_URL = "http://localhost:3000";
 
-export default function EditTripPage() {
-  const { id } = useParams<{ id: string }>();
-  const { accessToken, user, isInitializing } = useAuth();
-  const navigate = useNavigate();
+	export default function EditTripPage() {
+	const { id } = useParams<{ id: string }>();
 
-  const [trip, setTrip] = useState<TripDetails | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
+	const { accessToken, user, isInitializing } = useAuth();
 
-  // The currently selected replacement image.
-  const [coverFile, setCoverFile] = useState<File | null>(null);
-  const [coverPreview, setCoverPreview] = useState<string | null>(null);
+	const navigate = useNavigate();
 
-  const methods = useForm<CreateTripFormData>({
-    defaultValues: {
-      title: "",
-      description: "",
-      mainDestinationId: null,
-      startDate: "",
-      endDate: "",
-      maxParticipants: 15,
-      difficulty: "BEGINNER",
-      itineraryDays: [],
-      coverImage: null,
-    },
-    mode: "onTouched",
-  });
+	const [trip, setTrip] = useState<TripDetails | null>(null);
+	const [loading, setLoading] = useState(true);
+	const [saving, setSaving] = useState(false);
+	const [error, setError] = useState("");
 
-  const { reset, handleSubmit } = methods;
+	const [coverFile, setCoverFile] = useState<File | null>(null);
+	const [coverPreview, setCoverPreview] = useState<string | null>(null);
+	const [coverUploadProgress, setCoverUploadProgress] = useState<number | null>(null);
 
-  // Load the existing trip and fill the form.
-  useEffect(() => {
-    if (isInitializing)
-		return;
-	if (!accessToken || !id) {
-		setLoading(false);
-		setError("Please log in to edit this trip.");
-		return;
+
+	const coverPreviewUrlRef = useRef<string | null>(null);
+
+	const authenticationError =!isInitializing && (!accessToken || !id) ? "Please log in to edit this trip." : "";
+
+	const { refreshTrip } = useOutletContext<{
+		trip: TripDetails;
+		refreshTrip: () => Promise<void>;
+	}>();
+
+
+	const methods = useForm<CreateTripFormData>({
+		defaultValues: {
+		title: "",
+		description: "",
+		mainDestinationId: null,
+		startDate: "",
+		endDate: "",
+		maxParticipants: 15,
+		difficulty: "BEGINNER",
+		itineraryDays: [],
+		coverImage: null,
+		},
+		mode: "onTouched",
+	});
+
+	const { reset, handleSubmit } = methods;
+
+
+	useEffect(() => {
+		if (isInitializing)
+			return;
+
+		if (!accessToken || !id)
+			return;
+
+		const controller = new AbortController();
+
+		const loadTrip = async () => {
+			try {
+					setLoading(true);
+					setError("");
+
+					const response = await fetch(`${API_URL}/trips/${id}`,
+					{
+						headers: {
+							Authorization: `Bearer ${accessToken}`,
+						},
+						signal: controller.signal,
+					});
+
+					if (!response.ok)
+					{
+						throw new Error("Unable to load this trip.");
+					}
+
+					const data: TripDetails = await response.json();
+
+
+					if (data.creator.id !== user?.id)
+					{
+						throw new Error("You are not allowed to edit this trip.");
+					}
+
+					setTrip(data);
+
+					reset({
+						title: data.title,
+						description: data.description ?? "",
+						mainDestinationId: data.mainDestination.id ?? "",
+						startDate: data.startDate.slice(0, 10),
+						endDate: data.endDate.slice(0, 10),
+						maxParticipants: data.maxParticipants,
+						difficulty: data.difficulty,
+						itineraryDays: [],
+						coverImage: null,
+					});
+				} catch (err)
+				{
+					if (err instanceof Error && err.name !== "AbortError") {
+					setError(err.message);
+				}
+			} finally {
+				if (!controller.signal.aborted)
+				{
+					setLoading(false);
+				}
+			}
+			};
+
+		loadTrip();
+
+		return () => controller.abort();
+	}, [id, accessToken, user?.id, isInitializing, reset]);
+
+	useEffect(() => {
+		return () => {
+		if (coverPreviewUrlRef.current) {
+			URL.revokeObjectURL(coverPreviewUrlRef.current);
+		}
+		};
+	}, []);
+
+	const handleCoverChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+		const file = event.target.files?.[0];
+
+		if (!file)
+			return;
+
+		const allowedTypes = [
+		"image/jpeg",
+		"image/png",
+		"image/webp",
+		];
+
+		if (!allowedTypes.includes(file.type))
+		{
+			const message = "Please choose a JPG, PNG, or WebP image.";
+
+			setError(message);
+			toast.error(message);
+			event.target.value = "";
+			return;
+		}
+
+		if (file.size > 5 * 1024 * 1024)
+		{
+			const message = "The cover image must be smaller than 5 MB.";
+			setError(message);
+			toast.error(message);
+
+			event.target.value = "";
+			return;
+		}
+
+		if (coverPreviewUrlRef.current)
+		{
+			URL.revokeObjectURL(coverPreviewUrlRef.current);
+		}
+
+		const previewUrl = URL.createObjectURL(file);
+		coverPreviewUrlRef.current = previewUrl;
+
+		setCoverFile(file);
+		setCoverPreview(previewUrl);
+		setError("");
+		event.target.value = "";
+	};
+
+	const handleCancelCoverReplacement = () => {
+		if (coverPreviewUrlRef.current)
+		{
+			URL.revokeObjectURL(coverPreviewUrlRef.current);
+			coverPreviewUrlRef.current = null;
+		}
+		setCoverFile(null);
+		setCoverPreview(null);
+	};
+
+
+	const handleSave = async (values: CreateTripFormData) => {
+		if (!id || !accessToken)
+			return;
+
+		try {
+				setSaving(true);
+				setError("");
+				setCoverUploadProgress(null);
+
+				const response = await fetch(`${API_URL}/trips/${id}`,
+				{
+					method: "PATCH",
+					headers: {
+						Authorization: `Bearer ${accessToken}`,
+						"Content-Type": "application/json",
+					},
+					body: JSON.stringify({
+						title: values.title,
+						description: values.description,
+						mainDestinationId: values.mainDestinationId,
+						startDate: values.startDate,
+						endDate: values.endDate,
+						maxParticipants: values.maxParticipants,
+						difficulty: values.difficulty,
+					}),
+				});
+
+				const data = await response.json().catch(() => null);
+
+				if (!response.ok)
+				{
+					throw new Error(data?.message || "Unable to update the trip.");
+				}
+
+					if (coverFile)
+					{
+						const formData = new FormData();
+
+						formData.append("file", coverFile);
+
+						setCoverUploadProgress(0);
+						await axios.post(`${API_URL}/trips/${id}/cover`,
+							formData,
+							{
+							headers: {
+								Authorization: `Bearer ${accessToken}`,
+							},
+
+							onUploadProgress: (progressEvent) => {
+									if (progressEvent.total)
+									{
+										const percentage = Math.round(
+											(progressEvent.loaded * 100) / progressEvent.total
+									);
+
+										setCoverUploadProgress(percentage);
+									}
+							},
+							}
+						);
+
+						setCoverUploadProgress(100);
+					}
+
+				await refreshTrip();
+				toast.success("Trip updated successfully!");
+				navigate(`/trips/${id}`);
+			} catch (err) {
+				setCoverUploadProgress(null);
+
+				const errorMessage = axios.isAxiosError(err)
+				? (err.response?.data?.message ||"Something went wrong while updating the trip.")
+				: err instanceof Error
+				? err.message
+				: "Something went wrong while updating the trip.";
+
+				setError(errorMessage);
+				toast.error(errorMessage);
+		} finally {
+			setSaving(false);
+		}
+	};
+
+	if (authenticationError) {
+		return (
+			<div className="min-h-screen bg-[#0c0f0e] flex flex-col items-center justify-center px-4">
+				<p className="text-red-400">{authenticationError}</p>
+
+				<Link
+				to="/trips"
+				className="mt-5 text-[#A8CBB4] hover:underline"
+				>
+				Back to trips
+				</Link>
+			</div>
+		);
 	}
 
-    const controller = new AbortController();
+	if (isInitializing || loading)
+	{
+		return (
+			<div className="min-h-screen bg-[#0c0f0e] flex items-center justify-center">
+				<div className="text-center">
+				<Compass
+					className="mx-auto mb-3 animate-pulse text-[#A8CBB4]"
+					size={32}
+				/>
 
-    const loadTrip = async () => {
-      try {
-        setLoading(true);
-        setError("");
+				<p className="text-sm text-white/45">
+					Loading trip information...
+				</p>
+				</div>
+			</div>
+		);
+	}
 
-        const response = await fetch(`${API_URL}/trips/${id}`, {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-          signal: controller.signal,
-        });
+	if (error && !trip) {
+		return (
+			<div className="min-h-screen bg-[#0c0f0e] flex flex-col items-center justify-center px-4">
+				<p className="text-red-400">{error}</p>
 
-        if (!response.ok) {
-          throw new Error("Unable to load this trip.");
-        }
+				<Link
+				to="/trips"
+				className="mt-5 text-[#A8CBB4] hover:underline"
+				>
+				Back to trips
+				</Link>
+			</div>
+		);
+	}
 
-        const data: TripDetails = await response.json();
+	if (!trip)
+		return null;
 
-        // Only the creator can edit this trip.
-        if (data.creator.id !== user?.id) {
-          throw new Error("You are not allowed to edit this trip.");
-        }
+	const existingCover = trip.coverImageUrl? trip.coverImageUrl.startsWith("http") ? trip.coverImageUrl
+		: `${API_URL}${trip.coverImageUrl}`
+		: null;
 
-        setTrip(data);
+	return (
 
-        // Populate the form with the existing trip information.
-        reset({
-          title: data.title,
-          description: data.description ?? "",
-          mainDestinationId: data.mainDestination.id,
-          startDate: data.startDate.slice(0, 10),
-          endDate: data.endDate.slice(0, 10),
-          maxParticipants: data.maxParticipants,
-          difficulty: data.difficulty,
-          itineraryDays: [],
-          coverImage: null,
-        });
-      } catch (err) {
-        if (err instanceof Error && err.name !== "AbortError") {
-          setError(err.message);
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    };
+			<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
 
-    loadTrip();
+			<div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/10 bg-[#151A17] p-6 text-white shadow-2xl sm:p-8">
 
-    return () => controller.abort();
-  }, [id, accessToken, user?.id, isInitializing, reset]);
+				{/* Header */}
+				<div className="flex items-start justify-between gap-4">
+					<div>
+						<div className="flex flex-wrap items-center gap-3">
+						<h1 className="text-2xl font-semibold">
+							Edit Trip
+						</h1>
 
-  // Create and clean up the temporary image preview.
-  useEffect(() => {
-    if (!coverFile) {
-      setCoverPreview(null);
-      return;
-    }
+						<span className="rounded-full border border-[#D9A477] bg-[#D9A477]/10 px-2 py-1 text-sm text-[#D9A477]">
+							Subol
+						</span>
+						</div>
 
-    const url = URL.createObjectURL(coverFile);
-    setCoverPreview(url);
+						<p className="mt-2 text-sm text-white/45">
+						Update your adventure details and trip cover.
+						</p>
+					</div>
 
-    return () => URL.revokeObjectURL(url);
-  }, [coverFile]);
+					<Link
+						to={`/trips/${id}`}
+						aria-label="Close edit trip"
+						className="shrink-0 text-white/50 transition hover:text-white"
+					>
+						<X size={20} />
+					</Link>
+				</div>
 
-  const handleCoverChange = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const file = event.target.files?.[0];
+				<div className="my-5 border-t border-white/10" />
 
-    if (!file) return;
+				<FormProvider {...methods}>
+					<form
+						onSubmit={handleSubmit(handleSave)}
+						className="space-y-6"
+					>
 
-    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+						{/* Trip information */}
+						<section>
+							<h2 className="mb-4 text-lg font-semibold">
+								Trip Information
+							</h2>
 
-    if (!allowedTypes.includes(file.type)) {
-      setError("Please choose a JPG, PNG, or WebP image.");
-      event.target.value = "";
-      return;
-    }
+							<EditTripInformationForm />
+						</section>
 
-    if (file.size > 5 * 1024 * 1024) {
-      setError("The cover image must be smaller than 5 MB.");
-      event.target.value = "";
-      return;
-    }
+						<div className="border-t border-white/10" />
 
-    setError("");
-    setCoverFile(file);
+						{/* Cover image */}
+						<section>
+							<div className="mb-4">
+								<h2 className="text-lg font-semibold">
+								Trip Cover
+								</h2>
 
-    // Allows selecting the same file again later.
-    event.target.value = "";
-  };
+								<p className="mt-1 text-sm text-white/45">
+								Change the image representing your adventure.
+								</p>
+							</div>
 
-  const handleSave = async (values: CreateTripFormData) => {
-    if (!id || !accessToken) return;
+							{coverPreview || existingCover ? (
+								<div className="overflow-hidden rounded-xl border border-white/10">
+									<img
+										src={coverPreview || existingCover || ""}
+										alt="Trip cover"
+										className="h-52 w-full object-cover"
+									/>
 
-    try {
-      setSaving(true);
-      setError("");
+									<div className="flex items-center justify-between gap-3 p-4">
+										<label
+										htmlFor="edit-trip-cover"
+										className="cursor-pointer text-sm text-[#A8CBB4] hover:underline"
+										>
+										Change Photo
+										</label>
 
-      // 1. Update the trip's ordinary information.
-      const response = await fetch(`${API_URL}/trips/${id}`, {
-        method: "PATCH",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          title: values.title,
-          description: values.description,
-          mainDestinationId: values.mainDestinationId,
-          startDate: values.startDate,
-          endDate: values.endDate,
-          maxParticipants: values.maxParticipants,
-          difficulty: values.difficulty,
-        }),
-      });
+										{coverFile && (
+										<button
+											type="button"
+											onClick={handleCancelCoverReplacement}
+											disabled={saving}
+											className="flex items-center gap-2 text-sm text-[#D9A477] hover:underline"
+										>
+											<Trash2 size={15} />
+											Cancel replacement
+										</button>
+										)}
+									</div>
+								</div>
+							) : (
+								<label
+								htmlFor="edit-trip-cover"
+								className="flex cursor-pointer flex-col items-center rounded-xl border border-dashed border-white/20 bg-[#0D1210] px-5 py-9 text-center transition hover:border-[#A8CBB4]"
+								>
+								<ImagePlus
+									size={30}
+									className="mb-3 text-[#A8CBB4]"
+								/>
 
-      const data = await response.json().catch(() => null);
+								<span className="text-sm font-medium">
+									Upload a cover image
+								</span>
 
-      if (!response.ok) {
-        throw new Error(data?.message || "Unable to update the trip.");
-      }
+								<span className="mt-2 text-xs text-white/40">
+									JPG, PNG or WebP · Maximum 5 MB
+								</span>
+								</label>
+							)}
 
-      // 2. Upload a replacement cover only if the user selected one.
-      if (coverFile) {
-        const formData = new FormData();
-        formData.append("file", coverFile);
+							<input
+								id="edit-trip-cover"
+								type="file"
+								accept="image/jpeg,image/png,image/webp"
+								onChange={handleCoverChange}
+								disabled={saving}
+								className="hidden"
+							/>
+						</section>
+						{/* Cover upload progress */}
+						{coverUploadProgress !== null && (
+							<div
+								className="space-y-2 rounded-xl border border-[#accfb6]/20 bg-[#accfb6]/5 p-4"
+								role="status"
+								aria-live="polite"
+							>
+								<div className="flex items-center justify-between gap-3">
+								<p className="text-sm font-medium text-[#e1e3e1]">
+									{coverUploadProgress === 100
+									? "Cover uploaded. Finishing trip update..."
+									: "Uploading trip cover..."}
+								</p>
 
-        const coverResponse = await fetch(
-          `${API_URL}/trips/${id}/cover`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-            },
-            body: formData,
-          }
-        );
+								<span className="text-sm font-semibold tabular-nums text-[#accfb6]">
+									{coverUploadProgress}%
+								</span>
+								</div>
 
-        const coverData = await coverResponse.json().catch(() => null);
+								<div
+								className="h-2 w-full overflow-hidden rounded-full bg-[#282b29]"
+								role="progressbar"
+								aria-label="Trip cover upload progress"
+								aria-valuemin={0}
+								aria-valuemax={100}
+								aria-valuenow={coverUploadProgress}
+								>
+								<div
+									className="h-full rounded-full bg-[#accfb6] transition-all duration-200"
+									style={{ width: `${coverUploadProgress}%` }}
+								/>
+								</div>
 
-        if (!coverResponse.ok) {
-          throw new Error(
-            coverData?.message ||
-              "Trip information was saved, but the cover image could not be uploaded."
-          );
-        }
-      }
+								<p className="text-xs text-[#8c928c]">
+								Please wait while your cover image is uploaded.
+								</p>
+							</div>
+						)}
 
-      navigate(`/trips/${id}`);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong while updating the trip."
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
+						{/* Error */}
+						{error && (
+						<p className="rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400">
+							{error}
+						</p>
+						)}
 
-  if (isInitializing || loading) {
-    return (
-      <div className="min-h-screen bg-[#0c0f0e] flex items-center justify-center">
-        <div className="text-center">
-          <Compass className="mx-auto mb-3 animate-pulse text-[#accfb6]" size={32} />
-          <p className="text-sm text-[#8c928c]">Loading trip information...</p>
-        </div>
-      </div>
-    );
-  }
+						{/* Actions */}
+						<div className="flex flex-col-reverse gap-3 border-t border-white/10 pt-5 sm:flex-row sm:justify-end">
 
-  if (error && !trip) {
-    return (
-      <div className="min-h-screen bg-[#0c0f0e] flex flex-col items-center justify-center px-4">
-        <p className="text-red-400">{error}</p>
-        <Link to="/trips" className="mt-5 text-[#accfb6] hover:underline">
-          Back to trips
-        </Link>
-      </div>
-    );
-  }
+						<Link
+							to={`/trips/${id}`}
+							className="rounded-xl border border-white/15 px-5 py-3 text-center text-sm text-white/80 transition hover:bg-white/5"
+						>
+							Cancel
+						</Link>
 
-  if (!trip) return null;
+						<button
+							type="submit"
+							disabled={saving}
+							className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#A8CBB4] px-5 py-3 text-sm font-semibold text-[#193526] transition hover:bg-[#bddbc6] disabled:cursor-not-allowed disabled:opacity-50"
+						>
+							<Check size={17} />
+							{saving ? "Saving..." : "Save Changes"}
+						</button>
 
-  const existingCover = trip.coverImageUrl
-    ? trip.coverImageUrl.startsWith("http")
-      ? trip.coverImageUrl
-      : `${API_URL}${trip.coverImageUrl}`
-    : null;
-
-  return (
-    <div className="min-h-screen bg-[#0c0f0e] px-4 py-8 text-[#e1e3e1]">
-      <div className="mx-auto max-w-3xl">
-
-        <Link
-          to={`/trips/${id}`}
-          className="mb-6 inline-flex items-center gap-2 text-sm text-[#8c928c] hover:text-[#accfb6]"
-        >
-          <ArrowLeft size={16} />
-          Back to trip
-        </Link>
-
-        <div className="mb-8">
-          <p className="text-xs uppercase tracking-[0.2em] text-[#D9A477]">
-            Trip settings
-          </p>
-          <h1 className="mt-2 font-serif text-3xl sm:text-4xl">
-            Edit your adventure
-          </h1>
-          <p className="mt-3 text-sm text-[#8c928c]">
-            Update the main information about {trip.title}.
-          </p>
-        </div>
-
-        <FormProvider {...methods}>
-          <form onSubmit={handleSubmit(handleSave)} className="space-y-8">
-
-            {/* General trip information */}
-            <section className="rounded-2xl border border-[#282b29] bg-[#191c1b] p-5 sm:p-7">
-              <h2 className="mb-6 font-serif text-xl">
-                Trip information
-              </h2>
-
-              <TripInformationForm />
-            </section>
-
-            {/* Cover image */}
-            <section className="rounded-2xl border border-[#282b29] bg-[#191c1b] p-5 sm:p-7">
-              <div className="mb-5 flex items-center gap-3">
-                <ImagePlus className="text-[#D9A477]" size={20} />
-                <div>
-                  <h2 className="font-serif text-xl">Trip cover</h2>
-                  <p className="text-xs text-[#8c928c]">
-                    Select a new image to replace the current cover.
-                  </p>
-                </div>
-              </div>
-
-              {coverPreview || existingCover ? (
-                <div className="overflow-hidden rounded-xl border border-[#424843]">
-                  <img
-                    src={coverPreview || existingCover || ""}
-                    alt="Trip cover"
-                    className="h-56 w-full object-cover"
-                  />
-
-                  <div className="flex items-center justify-between gap-3 p-4">
-                    <label
-                      htmlFor="edit-trip-cover"
-                      className="cursor-pointer text-sm text-[#accfb6] hover:text-white"
-                    >
-                      Choose another image
-                    </label>
-
-                    {coverFile && (
-                      <button
-                        type="button"
-                        onClick={() => setCoverFile(null)}
-                        className="flex items-center gap-2 text-sm text-red-400 hover:text-red-300"
-                      >
-                        <Trash2 size={15} />
-                        Cancel replacement
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <label
-                  htmlFor="edit-trip-cover"
-                  className="flex cursor-pointer flex-col items-center rounded-xl border border-dashed border-[#69766b] bg-[#111413] px-5 py-9 text-center hover:border-[#D9A477]"
-                >
-                  <ImagePlus size={28} className="mb-3 text-[#D9A477]" />
-                  <span className="text-sm font-medium">
-                    Upload a cover image
-                  </span>
-                  <span className="mt-2 text-xs text-[#8c928c]">
-                    JPG, PNG or WebP · Maximum 5 MB
-                  </span>
-                </label>
-              )}
-
-              <input
-                id="edit-trip-cover"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={handleCoverChange}
-                className="hidden"
-              />
-            </section>
-
-            {error && (
-              <p className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-400">
-                {error}
-              </p>
-            )}
-
-            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <Link
-                to={`/trips/${id}`}
-                className="rounded-xl border border-[#424843] px-6 py-3 text-center text-sm text-[#c2c8c1] hover:bg-[#191c1b]"
-              >
-                Cancel
-              </Link>
-
-              <button
-                type="submit"
-                disabled={saving}
-                className="rounded-xl bg-[#accfb6] px-6 py-3 text-sm font-semibold text-[#111413] transition hover:bg-[#c1dfc9] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {saving ? "Saving changes..." : "Save changes"}
-              </button>
-            </div>
-          </form>
-        </FormProvider>
-      </div>
-    </div>
-  );
+						</div>
+					</form>
+				</FormProvider>
+			</div>
+			</div>
+		);
 }

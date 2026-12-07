@@ -109,6 +109,14 @@ function DestinationDetailsPage(){
             className="flex items-center gap-3 bg-[#181c1a] border border-white/10 rounded-2xl px-4 py-3 text-[#F0A477] hover:bg-[#202522] transition-colors">
                ←  Back To Destinations
             </button>
+            {fromTripCreation && (
+            <button onClick={() => navigate("/trips/create",{
+                state: { selectedDestinationId: destination.id }
+            })} 
+            className="bg-[#1c3024] text-[#a8d5ba] text-white px-6 py-3 rounded-2xl font-semibold hover:bg-orange-500 transition-colors ml-190">
+                Select For Trip
+            </button>
+            )}
             </div>  
             {destination && (
                 <div className="w-full max-w-[1700px] mx-auto mt-8 flex flex-col gap-4">
@@ -162,14 +170,6 @@ function DestinationDetailsPage(){
                     Activities Available at this Destination
                 </p>
                         <ActivitiesCard activities={destinationActivities} />
-                        {fromTripCreation && (
-            <button onClick={() => navigate("/trips/create",{
-                state: { selectedDestinationId: destination.id }
-            })} 
-            className="bg-[#1c3024] text-[#a8d5ba] text-white px-6 py-3 rounded-2xl font-semibold hover:bg-orange-500 transition-colors ml-190">
-                Select For Trip
-            </button>
-            )}
             {destination.latitude !== null && destination.longitude !== null && (
                 <div className="mt-8  bg-[#181c1a] border border-white/5 rounded-3xl p-6 space-y-5">
                     <p className="text-orange-300 tracking-widest text-2xl font-semibold">

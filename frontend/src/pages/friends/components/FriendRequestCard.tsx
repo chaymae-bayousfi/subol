@@ -20,9 +20,17 @@ export default function FriendRequestCard({
 
     return (
         <article className="flex items-center gap-3 rounded-xl border border-white/5 bg-[#1B201E] p-3">
+            {request.avatarUrl ? (
+            <img
+                src={request.avatarUrl}
+                alt={displayName}
+                className="h-11 w-11 shrink-0 rounded-full object-cover"
+            />
+            ) : (
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#354439] text-sm font-semibold text-white">
                 {displayName.charAt(0).toUpperCase()}
             </div>
+            )}
 
             <div className="min-w-0 flex-1">
                 <h3 className="truncate text-sm font-semibold text-white">

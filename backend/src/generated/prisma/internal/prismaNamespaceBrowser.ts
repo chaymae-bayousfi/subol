@@ -55,6 +55,7 @@ export const ModelName = {
   Session: 'Session',
   User: 'User',
   OAuthAccount: 'OAuthAccount',
+  PasswordResetToken: 'PasswordResetToken',
   Profile: 'Profile',
   Friendship: 'Friendship',
   Conversation: 'Conversation',
@@ -138,6 +139,17 @@ export const OAuthAccountScalarFieldEnum = {
 export type OAuthAccountScalarFieldEnum = (typeof OAuthAccountScalarFieldEnum)[keyof typeof OAuthAccountScalarFieldEnum]
 
 
+export const PasswordResetTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  tokenHash: 'tokenHash',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PasswordResetTokenScalarFieldEnum = (typeof PasswordResetTokenScalarFieldEnum)[keyof typeof PasswordResetTokenScalarFieldEnum]
+
+
 export const ProfileScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -173,7 +185,8 @@ export const ConversationScalarFieldEnum = {
   directKey: 'directKey',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  iconUrl: 'iconUrl'
+  iconUrl: 'iconUrl',
+  tripId: 'tripId'
 } as const
 
 export type ConversationScalarFieldEnum = (typeof ConversationScalarFieldEnum)[keyof typeof ConversationScalarFieldEnum]
@@ -182,7 +195,6 @@ export type ConversationScalarFieldEnum = (typeof ConversationScalarFieldEnum)[k
 export const ConversationMemberScalarFieldEnum = {
   conversationId: 'conversationId',
   userId: 'userId',
-  role: 'role',
   joinedAt: 'joinedAt',
   lastReadAt: 'lastReadAt'
 } as const

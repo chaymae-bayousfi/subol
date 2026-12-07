@@ -1,6 +1,7 @@
 import {  useParams } from "react-router-dom";
 import type { ProfileData, ProfileStats } from "./ProfilePage";
 import ProfileHeader from "./components/ProfileHeader";
+import { useSocket } from "@/context/SocketProvider";
 import { useAuth } from "@/context/useAuth";
 import { useEffect, useState } from "react";
 import {
@@ -12,10 +13,9 @@ import {
 	X,
 	Flag,
 } from "lucide-react";
-import PostComposer from "../posts/components/composer/PostComposer";
 import ProfilePosts from "./ProfilePosts";
 import { useNavigate } from "react-router-dom";
-
+import { toast } from "sonner";
 
 type FriendshipInfo = {
 	friendshipId: string | null;
@@ -29,6 +29,8 @@ type UserProfileData = ProfileData & {
 
 export default function UserProfilePage(){
 
+	const socket = useSocket();
+
 	const navigate = useNavigate();
 	const {userId} = useParams<{userId: string}>();
 	const {accessToken} = useAuth();
@@ -37,10 +39,10 @@ export default function UserProfilePage(){
 	const [stats, setStats] = useState<ProfileStats | null>(null);
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState("");
-	const [isComposing, setIsComposing] = useState(false);
-	const [refreshTrigger, setRefreshTrigger] = useState(0);
 	const [actionLoading, setActionLoading] = useState(false);
 	const [profileRefresh, setProfileRefresh] = useState(0);
+
+	const { user } = useAuth();
 
 	async function handleFriendAction(action: "add" | "accept" | "decline" | "remove"){
 		if(!userId || !accessToken || actionLoading) return;
@@ -49,53 +51,59 @@ export default function UserProfilePage(){
 
 		if(action !== "add" && !friendshipId){
 			setError("Friendship ID is missing.");
-    		return;
+			return;
 		}
 
-		let endpoint = "";
-		let method = "POST";
-		let body: string | undefined;
-
-		switch(action){
-			case "add":
-				endpoint= "http://localhost:3000/friends/request";
-				body=JSON.stringify({receiverId: userId});
-				break;
-			case "accept":
-				endpoint=`http://localhost:3000/friends/${friendshipId}/accept`;
-				break;
-			case "decline":
-				endpoint = `http://localhost:3000/friends/${friendshipId}/decline`;
-				break;
-			case "remove":
-				endpoint = `http://localhost:3000/friends/${friendshipId}/remove`;
-				break;
-		}
+		const successMessages = {
+			add: "Friend request sent successfully!",
+			accept: "Friend request accepted!",
+			decline: "Friend request declined.",
+			remove: "Friend removed successfully.",
+		};
 
 		try{
 			setActionLoading(true);
 
-			const response = await fetch(endpoint, {
-				method,
-				headers: {
-					Authorization: `Bearer ${accessToken}`,
-					...(body ? {"Content-Type": "application/json"} : {}),
-				},
-				...(body ? {body} : {}),
-			});
-			
-			
-			const data = await response.json();
-			
-			if(!response.ok)
-				throw new Error(data.message || "Friend action failed.");
+			if(action === "add"){
+				if(!socket || !socket.connected){
+					throw new Error("Socket connection unavailable.");
+				}
+
+				const response = await socket.timeout(5000).emitWithAck("request_friendship", userId);
+
+				if(!response.ok)
+					throw new Error(response.error || "Friend request failed.");
+			} else {
+				const endpoints = {
+					accept: `http://localhost:3000/friends/${friendshipId}/accept`,
+					decline: `http://localhost:3000/friends/${friendshipId}/decline`,
+					remove: `http://localhost:3000/friends/${friendshipId}/remove`,
+				};
+
+				const response = await fetch(endpoints[action], {
+					method: "POST",
+					headers: {
+						Authorization: `Bearer ${accessToken}`,
+					},
+				});
+
+				const data = await response.json();
+
+				if(!response.ok)
+					throw new Error(data.message || "Friend action failed.");
+			}
+
+			toast.success(successMessages[action]);
 			setProfileRefresh((previous) => previous + 1);
+
 		} catch(error){
-			setError(error instanceof Error ? error.message : "Something went wrong.");
+			const message = error instanceof Error ? error.message : "Something went wrong.";
+			toast.error(message);
 		} finally {
 			setActionLoading(false);
 		}
 	}
+
 	useEffect(()=> {
 		const controller = new AbortController();
 
@@ -181,6 +189,12 @@ export default function UserProfilePage(){
 
 		return ()=> controller.abort();
 	}, [userId, accessToken, profileRefresh]);
+	
+	useEffect(() => {
+		if (user && userId === user.id) {
+			navigate("/profile", { replace: true });
+		}
+	}, [user, userId, navigate]);
 
 	if (loading) {
 		return (
@@ -202,44 +216,6 @@ export default function UserProfilePage(){
 	if (!accessToken || !userId) {
 		return <p className="p-8 text-center text-[#ffb68c]">Please log in to view the feed.</p>;
 	}
-
-	if (isComposing) {
-		return (
-			<main className="min-h-screen w-full bg-[#0c0f0e] text-[#e1e3e1]">
-
-				<div className="px-6 py-8">
-					<button
-					type="button"
-					onClick={() => setIsComposing(false)}
-					className="text-sm text-[#8c928c] hover:text-[#accfb6]"
-					>
-					← Back to profile
-					</button>
-				</div>
-
-				<div className="mx-auto w-full max-w-6xl px-6 pb-8">
-
-					<h1 className="mb-2 text-2xl font-semibold">
-					Create a post
-					</h1>
-
-					<p className="mb-8 text-sm text-[#8c928c]">
-					Share a moment from your journey with the community.
-					</p>
-
-					<PostComposer
-						context={{ type: "otherUser" }}
-						accessToken={accessToken}
-						initiallyExpanded={true}
-						onPostCreated={() => {
-							setRefreshTrigger((previous) => previous + 1);
-							setIsComposing(false);
-						}}
-					/>
-
-				</div>
-			</main>
-		);}
 
 	return (
 		<div>
@@ -337,12 +313,12 @@ export default function UserProfilePage(){
 			<section className="px-4 py-8 md:px-8">
 					<div className="flex items-center justify-between">
 						<ProfilePosts
-							contex={{ type: "otherUser" }}
+							contex={{type: "otherUser"}}
 							accessToken={accessToken}
 							userId={userId}
 							profile={profile}
-							setIsComposing={setIsComposing}
-							refreshTrigger={refreshTrigger}
+							refreshTrigger={0}
+							showComposer={false}
 						/>
 					</div>
 

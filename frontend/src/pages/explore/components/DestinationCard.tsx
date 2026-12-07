@@ -1,6 +1,6 @@
 //import { url } from "inspector";
 import { MapPin } from 'lucide-react';
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 //change
 type DestinationCardProps={
     fromTripCreation?: boolean;
@@ -24,13 +24,16 @@ function DestinationCard({ destinations, isAdmin =false, fromTripCreation = fals
 console.log("Destination link:", isAdmin
   ? `/admin/destinations/${destinations[0]?.id}`
   : `/destinations/${destinations[0]?.id}`);
-    return(
+  const location = useLocation();  
+  return(
         <section className="mt-6 mx-8" >
             <div className="flex items-center justify-between mx-3 mb-4">
                <h1 className="font-bold leading-tight md:text-3xl mx-3 mb-4">
                 Featured bivouac Destination 
             </h1>
-            <Link to="/destinations" className="text-[#b9d8b1] hover:text-white text-sm font-semibold">
+            <Link to="/destinations" 
+            state={{fromTripCreation}}
+            className="text-[#b9d8b1] hover:text-white text-sm font-semibold">
                 View All Destinations →
             </Link>
             </div>

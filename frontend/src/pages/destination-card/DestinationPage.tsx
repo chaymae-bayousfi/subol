@@ -14,6 +14,7 @@ function Destinationpage(){
     const[season, setSeason] = useState("");
     const location = useLocation();
     const isAdmin = location.pathname.startsWith("/admin");
+    const fromTripCreation = location.state?.fromTripCreation ===true;
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const[apiDestinations, setApiDestinations] = useState<{
         id: string;
@@ -146,6 +147,7 @@ function Destinationpage(){
             setSeason={setSeason}
         />
         <DestinationCard destinations={filterDestinations}
+        fromTripCreation={fromTripCreation}
         onDelete={handleDeleteDestination}
         isAdmin={isAdmin}
         onEdit={(destination) => {

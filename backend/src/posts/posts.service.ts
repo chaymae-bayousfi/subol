@@ -1,3 +1,4 @@
+import { NotificationType } from './../generated/prisma/enums';
 import { PrismaService } from '../prisma/prisma.service';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreatePostDto } from './dto/create-post.dto';
@@ -5,11 +6,16 @@ import { ParticipantStatus } from '../generated/prisma/enums';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { join, basename } from 'path';
 import { unlink } from 'fs/promises';
+import { NotificationsService } from '../notifications/notifications.service';
+
+
+
 
 @Injectable()
 export class PostsService {
 
-	constructor ( private readonly prisma : PrismaService) {}
+	constructor ( private readonly prisma : PrismaService,
+				private readonly notificationsService : NotificationsService) {}
 
 	async create(data : CreatePostDto, requesterId : string)
 	{
@@ -88,6 +94,44 @@ export class PostsService {
 				}
 			}
 
+			if (post.tripId)
+			{
+				const tripInfo = await this.prisma.trip.findUnique(
+					{where : {id : post.tripId}},
+				);
+
+
+
+				const participants = await this.prisma.tripParticipant.findMany({
+					where: {
+						tripId: post.tripId,
+						status: 'ACCEPTED',
+						userId: {
+							not: requesterId,
+						},
+					},
+					select: {
+						userId: true,
+					},
+				});
+
+				await Promise.all(
+					participants.map((participant) =>
+					this.notificationsService.createNotif({
+							userId: participant.userId,
+							actorId: requesterId,
+							type: NotificationType.TRIP_POST,
+							title: 'New trip post',
+							message: `A new post was shared in the trip "${tripInfo?.title}".`,
+							entityType: 'POST',
+							entityId: post.id,
+						}),
+					),
+				);
+			}
+
+
+
 			return tx.post.findUniqueOrThrow({
 				where: {
 					id: post.id,
@@ -116,7 +160,10 @@ export class PostsService {
 					},
 				},
 			});
+
+
 		});
+
 	}
 
 
@@ -210,12 +257,71 @@ export class PostsService {
 			},
 			orderBy : {createdAt : 'desc'},
 		});
+		const authorIds = [
+			...new Set(posts.map((post) => post.authorId)),
+		].filter((id) => id !== requesterId);
 
-		return posts.map(({likes, ...post}) => ({
+
+		const friendships = authorIds.length
+			? await this.prisma.friendship.findMany({
+				where: {
+				OR: [
+						{
+							senderId: requesterId,
+							receiverId: { in: authorIds },
+						},
+						{
+							senderId: { in: authorIds },
+							receiverId: requesterId,
+						},
+					],
+				},
+				select: {
+					senderId: true,
+					receiverId: true,
+					status: true,
+				},
+			})
+			: [];
+
+
+		const friendshipMap = new Map();
+
+		for (const friendship of friendships)
+		{
+			const authorId = friendship.senderId === requesterId ? friendship.receiverId : friendship.senderId;
+
+			friendshipMap.set(authorId, {
+				status: friendship.status,
+				direction:
+					friendship.senderId === requesterId
+					? "SENT"
+					: "RECEIVED",
+			});
+		}
+
+
+		return posts.map(({ likes, ...post }) => ({
 			...post,
-			likedByMe : likes.length > 0,
+
+			author: {
+			...post.author,
+			friendship:
+				post.authorId === requesterId
+				? {
+					status: "SELF",
+					direction: "NONE",
+					}
+				: friendshipMap.get(post.authorId) ?? {
+					status: "NONE",
+					direction: "NONE",
+					},
+			},
+
+			likedByMe: likes.length > 0,
 		}));
 	}
+
 
 	async getPostsOfUser(userId: string, requesterId : string)
 	{
@@ -573,11 +679,8 @@ export class PostsService {
 
 		const updated = await tx.post.update({
 			where: { id: postId },
-			data: {
-			...(hasContentUpdate
-				? { content: updatedData.content!.trim() }
-				: {}),
-			},
+			data: hasContentUpdate ? { content: updatedData.content!.trim() } : {},
+
 			include: {
 				author: {
 					include: {
@@ -665,51 +768,15 @@ export class PostsService {
 			await this.removeStoredFile(file.storagePath);
 		}
 
+		await this.prisma.post.delete({
+			where : {id : postId},
+		});
+
 		return ({
 			message : "Post removed successfully",
 		});
 	}
 
-
-	// private async getFriendshipInfo(currentUserId: string,otherUserId: string)
-	// {
-
-	// 	if (currentUserId === otherUserId) {
-	// 		return {
-	// 		status: "SELF",
-	// 		direction: "NONE",
-	// 		};
-	// 	}
-
-
-	// 	const friendship = await this.prisma.friendship.findFirst({
-	// 		where: {
-	// 		OR: [
-	// 			{
-	// 			senderId: currentUserId,
-	// 			receiverId: otherUserId,
-	// 			},
-	// 			{
-	// 			senderId: otherUserId,
-	// 			receiverId: currentUserId,
-	// 			},
-	// 		],
-	// 		},
-	// 		select: {
-	// 		status: true,
-	// 		senderId: true,
-	// 		},
-	// 	});
-
-	// 	return {
-	// 		status: friendship?.status ?? "NONE",
-	// 		direction: !friendship
-	// 		? "NONE"
-	// 		: friendship.senderId === currentUserId
-	// 			? "SENT"
-	// 			: "RECEIVED",
-	// 		};
-	// }
 
 	async getFeedPosts(requesterId: string)
 	{
