@@ -2,14 +2,20 @@ import DestinationFilters from "../explore/components/DestinationFilters";
 import DestinationCard from "./cardsOfDestinations";
 import { useEffect, useState } from "react"
 import { useLocation } from "react-router-dom";
+import { ChevronDown} from "lucide-react"
 import CreateDestinationPage from "../create-destination/CreateDestinationPage";
+import { useAuth } from "@/context/useAuth"
 
 function Destinationpage(){
     
+    const { accessToken }= useAuth();
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 6;
     const[destination, setDestination] = useState("");
     const[activity, setActivity] = useState("");
     const[direction, setDirection] = useState("");
     const[season, setSeason] = useState("");
+    const[sortBy, setSortBy] = useState("default");
     const location = useLocation();
     const isAdmin = location.pathname.startsWith("/admin");
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -31,21 +37,54 @@ function Destinationpage(){
      const [selectedDestination, setSelectedDestination] = useState<
      (typeof apiDestinations)[number] | undefined > (undefined);
     const fetchDestinations =() => {
-        fetch('http://localhost:3000/destinations')
+        if(!accessToken)
+            return;
+        fetch('http://localhost:3000/destinations',{
+            headers:{authorization:`Bearer ${accessToken}`,},
+        })
         .then((response) => response.json())
         .then((data) =>{
-            console.log("Destinationd from API:", data); 
+            console.log("Destinations from API:", data);
+            console.log("First destination:", data[0]);
+            console.log("Main image URL:", data[0]?.mainImageUrl);
+            console.log("Description:", data[0]?.description);
             console.log("First destination activities:", data[0]?.activities);
-            console.log("First activity:",data[0]?.activities?.[0]
-);
+            console.log("First activity:", data[0]?.activities?.[0]);
             setApiDestinations(data);
         })
         .catch((error) => console.error('Error fetcheing destinations', error));
     }
     useEffect(() => {
         fetchDestinations();
-    },[]);
+    },[accessToken]);
 
+    const handleDeleteDestination = async(id:string) => {
+        if(!window.confirm("are you sure you want to delete this destination??")){
+            return;
+        }
+        if(!accessToken){
+            alert("you must be logged in.");
+            return;
+        }
+        try{
+            const response = await fetch(
+                `http://localhost:3000/destinations/${id}`,
+                {
+                    method:"DELETE",
+                    headers:{authorization:`Bearer ${accessToken}`,},
+                }
+            );
+            if(!response.ok){
+                const data= await response.json();
+                alert(data.message || "failed to delete destination.");
+                return;
+            }
+            await fetchDestinations();
+        }catch(error){
+            console.error("Delete destination error:", error);
+            alert("something went wrong while deleting the destination.");
+        }
+    };
     const destinationsImages = apiDestinations.map((item) => ({
         ...item,
         image: item.mainImageUrl
@@ -89,17 +128,37 @@ function Destinationpage(){
             )
         );
     });
+    const sortedDestination = [...filterDestinations].sort((a,b) =>{
+        if(sortBy === "name-asc"){
+            return a.name.localeCompare(b.name);
+        }
+        if(sortBy == "name-desc"){
+            return b.name.localeCompare(a.name);
+        }
+        return 0;
+    });
     return (
     <>
         {isAdmin && ( 
             <div className="mb-6 flex justify-end">
                 <button onClick={() => setIsCreateModalOpen(true)}
-                className="riunded-lg bg-[#b9d8b1] px-5 py-3 rounded-2xl font-semibold text-[#101311] hover:bg-[#a5c99b]"
+                className="rounded-2xl bg-[#b9d8b1] px-5 py-3 rounded-2xl font-semibold text-[#101311] hover:bg-[#a5c99b]"
                 >
                 + Add Destination
                 </button>
             </div>
         )}
+        <div className="relative flex justify-end mx-8 mt-6 items-center">
+        <select value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="appearance-none rounded-xl outline-none bg-[#191e1b] px-4 py-3 pr-12 text-whitecursor-pointer"> 
+                    <option value="default"> Default order</option>
+                    <option value="name-asc">Name : A - Z</option>
+                    <option value="name-desc">Name : Z - A</option>
+                    </select>
+            <ChevronDown size={18} 
+            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white" />
+            </div>
         <DestinationFilters 
             destination={destination}
             setDestination={setDestination}
@@ -110,7 +169,8 @@ function Destinationpage(){
             season={season}
             setSeason={setSeason}
         />
-        <DestinationCard destinations={filterDestinations}
+        <DestinationCard destinations={sortedDestination}
+        onDelete={handleDeleteDestination}
         isAdmin={isAdmin}
         onEdit={(destination) => {
             setSelectedDestination(destination);
