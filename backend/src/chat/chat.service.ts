@@ -371,7 +371,29 @@ export class ChatService{
         )
         return result
     }
+
+    async hasUnread(me :string)
+    {
+        const membership = await this.prisma.conversationMember.findMany({
+            where:{userId:me},
+            select:{conversationId:true,lastReadAt:true}
+        });
+        if(membership.length === 0)
+            return false;
+        const unread = await this.prisma.message.findFirst({
+            where:{
+                senderId:{not:me},
+                OR: membership.map((m)=>({
+                    conversationId:m.conversationId,
+                    sentAt:{gt :m.lastReadAt ?? new Date(0)},
+                }))
+            },
+            select:{id:true}
+        })
+        return !!unread;
+    }
 }
+
 
 
 

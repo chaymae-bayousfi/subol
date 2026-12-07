@@ -1,9 +1,10 @@
 import {Map, Compass, LayoutDashboard, MessageCircle, Settings, ShieldCheck, Users, CircleUserRound, Bell, LogOut , HomeIcon} from "lucide-react";
 import Logo from "./logo";
-import { NavLink } from "react-router-dom";
+import { NavLink ,useNavigate} from "react-router-dom";
 
-import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/useAuth";
+import { useState,useEffect } from "react";
+import { useSocket } from "@/context/SocketProvider";
 
 
 
@@ -23,13 +24,64 @@ const navigationItems = [
 
 export default function Sidebar() {
 
-    const {logout}= useAuth();
+    const {logout,accessToken,user}= useAuth();
     const navigate = useNavigate();
+    const socket = useSocket();
+
+    const [chatDot,setChatDot] = useState(false);
+
 
     const handleLogout = async() => {
         await logout();
         navigate("/login", {replace: true});
     };
+
+    //check if kaynin msgs li ba9i mat9raw eww
+    async function checkChat(){
+        if(!accessToken)
+            return;
+        try
+        {
+            const res = await fetch("http://localhost:3000/conversations/unread",
+                {headers:{Authorization: `Bearer ${accessToken}`}}
+            )
+            if(!res.ok)
+                return;
+            const data = await res.json();
+            setChatDot(data.hasUnread);
+        }
+        catch(err)
+        {
+            console.error(err);
+        }
+    }
+
+    useEffect(()=>{
+        checkChat();
+
+    },[accessToken]);
+
+    useEffect(()=>{
+        if(!socket)
+            return;
+        function onNewMsg(data:{message:{senderId:string}})
+        {
+            if(data.message.senderId !== user?.id)
+                setChatDot(true);
+        }
+
+        function onRead()
+        {
+            checkChat();
+        }
+
+        socket.on("message:new",onNewMsg);
+        socket.on("conversation:read",onRead);
+        return()=>{
+            socket.off("message:new",onNewMsg);
+            socket.off("conversation:read",onRead);
+        };
+    },[socket,user?.id]);
 
     return (
         <div className="flex h-full min-h-0 flex-col p-4">
@@ -57,6 +109,9 @@ export default function Sidebar() {
                         >
                             <Icon className="h-5 w-5 shrink-0" />
                             <span className="truncate">{item.label}</span>
+                            {(item.path === "/chat" && chatDot)  && (
+                                <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-[#D9A477]" />
+                                )}
                         </NavLink>
                     );
                 })}
