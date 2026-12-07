@@ -1,4 +1,4 @@
-import {  useParams } from "react-router-dom";
+import {  useParams, useSearchParams } from "react-router-dom";
 import type { ProfileData, ProfileStats } from "./ProfilePage";
 import ProfileHeader from "./components/ProfileHeader";
 import { useSocket } from "@/context/SocketProvider";
@@ -42,7 +42,9 @@ export default function UserProfilePage(){
 	const [actionLoading, setActionLoading] = useState(false);
 	const [profileRefresh, setProfileRefresh] = useState(0);
 
-	const { user } = useAuth();
+
+	const [searchParams] = useSearchParams();
+	const tripId = searchParams.get("tripId");
 
 	async function handleFriendAction(action: "add" | "accept" | "decline" | "remove"){
 		if(!userId || !accessToken || actionLoading) return;
@@ -189,12 +191,6 @@ export default function UserProfilePage(){
 
 		return ()=> controller.abort();
 	}, [userId, accessToken, profileRefresh]);
-	
-	useEffect(() => {
-		if (user && userId === user.id) {
-			navigate("/profile", { replace: true });
-		}
-	}, [user, userId, navigate]);
 
 	if (loading) {
 		return (
@@ -313,7 +309,10 @@ export default function UserProfilePage(){
 			<section className="px-4 py-8 md:px-8">
 					<div className="flex items-center justify-between">
 						<ProfilePosts
-							contex={{type: "otherUser"}}
+							contex={
+									tripId ?  { type: "UserInTrip", id: tripId }
+											: {type: "otherUser"}
+									}
 							accessToken={accessToken}
 							userId={userId}
 							profile={profile}

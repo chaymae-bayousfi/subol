@@ -1,9 +1,9 @@
-
 export type PostContext =
-| { type: "personal" }
-| { type: "trip"; id: string }
-| {type : "otherUser"}
-| { type: "feed"};
+	| { type: "personal" }
+	| { type: "trip"; id: string }
+	| {type: "UserInTrip", id : string}
+	| {type : "otherUser"}
+	| { type: "feed"};
 
 export type FriendshipInfo = {
 	status: "SELF" | "NONE" | "PENDING" | "ACCEPTED";
@@ -130,6 +130,8 @@ export interface Post {
 	};
 
 	likedByMe : boolean;
+
+	tripId : string | null;
 }
 
 export interface PostPagination {

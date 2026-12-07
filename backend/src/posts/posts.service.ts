@@ -581,6 +581,11 @@ export class PostsService {
 				skip : 1,
 			}),
 			include : {
+				trip : {
+					select: {
+						id : true,
+					},
+				},
 				author :{
 					include : {
 						profile : true,

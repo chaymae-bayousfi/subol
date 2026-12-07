@@ -6,6 +6,7 @@ import {
 	getPersonalPosts,
 	getTripPosts,
 	getUserPosts,
+	getUserPostTrip,
 } from "../services/post.service";
 
 import type { Post, PostContext } from "../types/post";
@@ -35,12 +36,14 @@ export default function PostFeed({
 	const [nextCursor, setNextCursor] = useState<string | null>(null);
 	const [hasNextPage, setHasNextPage] = useState(false);
 	const [localRefreshTrigger, setLocalRefreshTrigger] = useState(0);
-
+	const [friendshipUpdates, setFriendshipUpdates] = useState<Record<string, { status: string; direction: string }>>({});
 	const observerTarget = useRef<HTMLDivElement | null>(null);
 
-	const contextId = context.type === "trip" ? context.id : "";
+	const contextId = context.type === "trip" || context.type === "UserInTrip"
+						? context.id : "";
 
 	const fetchPosts = useCallback(async (cursor?: string) => {
+
 		if (context.type === "personal") {
 			return getPersonalPosts(accessToken, cursor);
 		}
@@ -49,6 +52,10 @@ export default function PostFeed({
 		}
 		if (context.type === "otherUser") {
 			return getUserPosts(userId, accessToken, cursor);
+		}
+		if (context.type === "UserInTrip")
+		{
+			return getUserPostTrip(contextId,userId,accessToken, cursor)
 		}
 		return getFeedPosts(accessToken, cursor);
 	},
@@ -163,12 +170,19 @@ export default function PostFeed({
 			<div className="flex flex-col gap-4">
 			{posts.map((post) => (
 				<PostCard
-				key={post.id}
-				post={post}
-				accessToken={accessToken}
-				onPostUpdated={ () => setLocalRefreshTrigger((previous) => previous + 1)}
-				tripCreatorId={tripCreatorId}
-				showFriendButton={showFriendButton}
+					key={post.id}
+					post={post}
+					accessToken={accessToken}
+					onPostUpdated={ () => setLocalRefreshTrigger((previous) => previous + 1)}
+					tripCreatorId={tripCreatorId}
+					showFriendButton={showFriendButton}
+					friendshipUpdates={friendshipUpdates}
+					onFriendshipUpdated={(authorId, friendship) => {
+						setFriendshipUpdates(previous => ({
+							...previous,
+							[authorId]: friendship,
+						}));
+					}}
 				/>
 			))}
 

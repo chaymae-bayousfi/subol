@@ -347,3 +347,27 @@ export async function getUserPosts(userId: string, accessToken: string, cursor? 
 
 	return result;
 }
+
+
+export async function getUserPostTrip(tripId : string, userId: string, accessToken: string, cursor? : string, limit : number= 10): Promise<PaginatedPostsResponse>
+{
+	const query = buildPaginationQuery(cursor, limit);
+	const response = await fetch(`${API_URL}/posts/trip/${tripId}/${userId}?${query}`,
+		{
+			method: "GET",
+			headers: {
+			Authorization: `Bearer ${accessToken}`,
+			},
+		}
+	);
+
+	const result = await response.json();
+	console.log(result);
+
+	if (!response.ok) {
+		throw new Error(result.message || "Could not retrieve user posts in trip.");
+	}
+
+	return result;
+}
+
