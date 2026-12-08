@@ -188,7 +188,7 @@ export class AuthService {
                 role: user.role.name,
                 profile:{
                     firstName: user.profile?.firstName,
-                    lastNmae: user.profile?.lastName,
+                    lastName: user.profile?.lastName,
                     userName: user.profile?.userName,
                 }
             }
@@ -399,6 +399,10 @@ export class AuthService {
 
             this.prisma.passwordResetToken.delete({
                 where: {userId: resetToken.userId},
+            }),
+
+            this.prisma.session.deleteMany({
+                where: { userId: resetToken.userId },
             }),
         ]);
 

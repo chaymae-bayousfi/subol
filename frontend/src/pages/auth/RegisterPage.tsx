@@ -58,21 +58,35 @@ export default function RegisterPage(){
 
       const newErrors: typeof errors = {};
       
-      if(!form.firstName.trim())
+      if(!form.firstName.trim() )
          newErrors.firstName="Fisrt name is required";
+      if(form.firstName.length < 2)
+         newErrors.firstName="First name must be at least 2 characters long";
 
       if(!form.lastName.trim())
          newErrors.lastName="Last name is required";
-      
+      if(form.lastName.length < 2)
+         newErrors.lastName="Last name must be at least 2 characters long";
+
       if(!form.userName.trim())
          newErrors.userName="Username is required";
-      
+      if(form.userName.length < 3)
+         newErrors.userName="Username must be at least 3 characters long";
+      if(form.userName.length > 30)
+         newErrors.userName="Username must be no more than 20 characters long";
+
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
          newErrors.email="Enter a valid email address";
 
       if(form.password.length < 8)
          newErrors.password="Password must contain at least 8 characters";
-      
+      if(!/[0-9]/.test(form.password))
+         newErrors.password="Password must contain at least one number";
+      if(!/[^A-Za-z0-9]/.test(form.password))
+         newErrors.password="Password must contain at least one special character";
+      if(!form.password)
+         newErrors.password="Password is required";
+
       if(form.password !== form.confirmPassword)
          newErrors.confirmPassword="Passwords do not match";
       

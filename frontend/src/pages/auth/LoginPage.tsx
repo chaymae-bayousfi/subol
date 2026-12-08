@@ -34,7 +34,7 @@ export default function LoginPage(){
 
     const [authError, setAuthError] = useState("");
     const [isLoading, setIsLoading] = useState(false);
-    const {login} = useAuth();
+    const {login, isInitializing } = useAuth();
 
     function updateField(field: keyof LoginForm, value: string){
         setForm((previous)=>({
@@ -54,6 +54,9 @@ export default function LoginPage(){
     async function handelSubmit(event: FormEvent<HTMLFormElement>){
         event.preventDefault();
 
+        if (isInitializing || isLoading) {
+            return;
+        }
         const newErrors: typeof errors = {};
         if(!form.email.trim())
             newErrors.email = "Enter your email address";
@@ -222,9 +225,10 @@ export default function LoginPage(){
 
                     <Button 
                         type="submit"
-                        disabled= {isLoading}
+                        disabled= {isLoading || isInitializing}
                         className="h-12 w-full rounded-lg bg-[#204b32] font-semibold uppercase tracking-wide text-[#e7efe9] hover:bg-[#2c6343]"
                     >
+                        {isInitializing && !isLoading ? "Initializing..." : ""}
                         {isLoading ? "Login..." : "LOG IN"}
                         {!isLoading && <ArrowRight size={17} />}
                     </Button>

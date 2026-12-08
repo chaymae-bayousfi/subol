@@ -2,6 +2,7 @@ import { Injectable, UnauthorizedException } from "@nestjs/common";
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy, Profile } from 'passport-google-oauth20';
 import { ConfigService } from '@nestjs/config';
+import { CookieStateStore } from './cookie-state.store';
 
 @Injectable()
 export class GoogleStrategy extends PassportStrategy(Strategy, 'google'){
@@ -18,6 +19,9 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google'){
 
             // Permissions requesting the user's basic profile and email.
             scope: ['openid', 'email', 'profile'],
+
+            // Store for managing the OAuth state.
+            store: new CookieStateStore() as any,
         });
     }
 

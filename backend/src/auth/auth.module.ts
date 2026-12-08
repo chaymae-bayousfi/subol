@@ -24,7 +24,7 @@ import { EmailModule } from "../email/email.module";
             useFactory: (config: ConfigService) => ({
                 secret: config.getOrThrow<string>('JWT_SECRET'),
                 signOptions: {
-                    expiresIn: '1d',
+                    expiresIn: '5m',
                 },
             }),
         }),

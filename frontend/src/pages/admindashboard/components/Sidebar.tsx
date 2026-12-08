@@ -3,7 +3,7 @@ import { GiHiking } from "react-icons/gi";
 import { NavLink } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/useAuth";
-import { Map,HomeIcon, LayoutDashboard, MessageCircle, Settings, ShieldCheck, Users, CircleUserRound, Bell, LogOut } from "lucide-react";
+import { Map,HomeIcon, LayoutDashboard, MessageCircle, ShieldCheck, Users, CircleUserRound, Bell, LogOut } from "lucide-react";
 
 
 const navigationItems = [
@@ -18,10 +18,14 @@ const navigationItems = [
     { label: "Destinations", path: "/admin/destinations", icon: Map },
     { label: "Activity", path: "/admin/activity", icon: GiHiking },
     { label: "Profile", path: "/profile", icon: CircleUserRound },
-    { label: "Settings", path: "/settings", icon: Settings },
+    // { label: "Settings", path: "/settings", icon: Settings },
 ];
 
-export default function Sidebar() {
+type SidebarProps = {
+    onNavigate?: () => void;
+};
+
+export default function Sidebar({onNavigate}: SidebarProps) {
 
     const {logout}= useAuth();
     const navigate = useNavigate();
@@ -45,6 +49,7 @@ export default function Sidebar() {
                         <NavLink 
                             key={item.path}
                             to={item.path}
+                            onClick={onNavigate}
                             className={({isActive}) =>
                                 `flex items-center gap-3 rounded-lg px-4 py-3 text-sm transition-colors ${
                                     isActive

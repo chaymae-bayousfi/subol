@@ -21,6 +21,8 @@ export type AuthContextType = {
   isInitializing: boolean;
   login: (token: string) => Promise<User>;
   logout: () => Promise<void>;
+  apiFetch: (input: string, init?: RequestInit) => Promise<Response>;
+  updateUser: (updatedUser: User) => void;
 };
 
 export const AuthContext = createContext<AuthContextType | null>(null);

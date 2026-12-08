@@ -2,6 +2,11 @@ import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { PresenceUserService } from "../PresenceUser/presence-user/presence-user.service";
 
+function getTodayUtcStart(): Date {
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    return today;
+}
 
 @Injectable()
 export class DashboardService {
@@ -10,7 +15,7 @@ export class DashboardService {
     ){}
 
     async getStats(userId: string) {
-        const today = new Date();
+        const today = getTodayUtcStart();
 
         const myTripsFilter = {
             OR: [
@@ -95,7 +100,7 @@ export class DashboardService {
         }));
     }
     async getUpcomingTrips(userId: string) {
-        const today = new Date();
+        const today = getTodayUtcStart();
 
         const trips = await this.prisma.trip.findMany({
             where: {
