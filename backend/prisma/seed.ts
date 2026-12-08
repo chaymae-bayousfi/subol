@@ -83,7 +83,47 @@ async function main() {
   // 2. USERS AND PROFILES
   // ==========================================
 
-  const accounts = [
+  const firstNames = [
+    'Salma', 'Youssef', 'Lina', 'Omar', 'Fatima', 'Sara', 'Mehdi', 'Ines',
+    'Amine', 'Kenza', 'Hamza', 'Zineb', 'Ayoub', 'Meryem', 'Tarik', 'Nadia',
+    'Rachid', 'Hajar', 'Soufiane', 'Chaimae', 'Karim', 'Imane', 'Walid', 'Ghita',
+    'Anas', 'Rania', 'Othmane', 'Siham', 'Badr', 'Nour', 'Ilyas', 'Khadija'
+  ];
+
+  const lastNames = [
+    'Amrani', 'Alaoui', 'Bennani', 'Idrissi', 'Zahra', 'Karimi', 'Tazi', 'Fassi',
+    'Berrada', 'Mansouri', 'Chraibi', 'Benjelloun', 'El Ouazzani', 'Tahiri', 'Kabbaj',
+    'Bennis', 'Lahlou', 'Sefrioui', 'Filali', 'Chakir', 'Naciri', 'Rami', 'Benslimane'
+  ];
+
+  const cities = [
+    'Agadir, Morocco', 'Marrakech, Morocco', 'Casablanca, Morocco',
+    'Rabat, Morocco', 'Tangier, Morocco', 'Fes, Morocco',
+    'Chefchaouen, Morocco', 'Essaouira, Morocco', 'Ouarzazate, Morocco',
+    'Ifrane, Morocco', 'Khouribga, Morocco', 'Meknes, Morocco', 'Oujda, Morocco'
+  ];
+
+  const bios = [
+    'Adventure lover 🌿 Hiking, camping and discovering Morocco.',
+    'Mountain explorer and professional adventurer.',
+    'Nature, photography and weekend trips.',
+    'I love discovering new places.',
+    'Camping enthusiast and desert stargazer.',
+    'Travel, adventure and photography.',
+    'Atlas Mountains trekker 🏔️ Always ready for the next trail.',
+    'Surfing the Atlantic coast and exploring hidden gems.'
+  ];
+
+  const userAvatars = [
+    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400',
+    'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400',
+    'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=400',
+    'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400',
+    'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400',
+    'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400'
+  ];
+
+  const baseAccounts = [
     {
       email: 'test@example.com',
       firstName: 'Salma',
@@ -156,46 +196,69 @@ async function main() {
     },
   ];
 
+  // Generate 993 regular users to reach 1,000 total accounts (1 admin + 999 regular users)
+  const generatedUsers = Array.from({ length: 1000 - baseAccounts.length }, (_, i) => {
+    const firstName = firstNames[i % firstNames.length];
+    const lastName = lastNames[Math.floor(i / firstNames.length) % lastNames.length];
+    const index = i + 1;
+
+    return {
+      email: `${firstName.toLowerCase()}.${lastName.toLowerCase().replace(/\s+/g, '')}${index}@example.com`,
+      firstName,
+      lastName,
+      userName: `${firstName.toLowerCase()}_${index}`,
+      location: cities[i % cities.length],
+      bio: bios[i % bios.length],
+      avatarUrl: userAvatars[i % userAvatars.length],
+      roleId: userRole.id, // Always regular USER role (only 1 admin exists)
+    };
+  });
+
+  const accounts = [...baseAccounts, ...generatedUsers];
+
+  // 1. Bulk insert all 1,000 users in a single query
+  await prisma.user.createMany({
+    data: accounts.map((account) => ({
+      email: account.email,
+      passwordHash,
+      roleId: account.roleId,
+      isActive: true,
+    })),
+    skipDuplicates: true,
+  });
+
+  // 2. Fetch all user IDs in one query to populate the Map and link Profiles
+  const dbUsers = await prisma.user.findMany({
+    where: {
+      email: { in: accounts.map((a) => a.email) },
+    },
+    select: { id: true, email: true },
+  });
+
   const users = new Map<string, string>();
+  for (const u of dbUsers) {
+    users.set(u.email, u.id);
+  }
 
-  for (const account of accounts) {
-    const user = await prisma.user.upsert({
-      where: { email: account.email },
-      update: {
-        roleId: account.roleId,
-        isActive: true,
-      },
-      create: {
-        email: account.email,
-        passwordHash,
-        roleId: account.roleId,
-        isActive: true,
-      },
-    });
-
-    await prisma.profile.upsert({
-      where: { userId: user.id },
-      update: {
-        firstName: account.firstName,
-        lastName: account.lastName,
-        bio: account.bio,
-        avatarUrl: account.avatarUrl,
-        location: account.location,
-      },
-      create: {
-        userId: user.id,
+  // 3. Bulk insert all 1,000 profiles in a single query
+  await prisma.profile.createMany({
+    data: accounts.map((account) => {
+      const userId = users.get(account.email);
+      if (!userId) throw new Error(`Missing user ID for ${account.email}`);
+      return {
+        userId,
         firstName: account.firstName,
         lastName: account.lastName,
         userName: account.userName,
         location: account.location,
         bio: account.bio,
         avatarUrl: account.avatarUrl,
-      },
-    });
+      };
+    }),
+    skipDuplicates: true,
+  });
 
-    users.set(account.email, user.id);
-    console.log('👤 User:', account.email);
-  }
+  console.log(`👤 Seeded ${accounts.length} users and profiles (1 admin, ${accounts.length - 1} users).`);
 
   const uid = (email: string) => {
     const value = users.get(email);
