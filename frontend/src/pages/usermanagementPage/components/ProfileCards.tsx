@@ -69,8 +69,6 @@ export default function UserProfileCard({ err, user, onProfile, onRolechange, on
               `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}`}
             alt={displayName}
             className="h-16 w-16 rounded-full border-2 border-white/10 object-cover shadow-lg"/>
-          <span className={`absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-[#17202e] ${
-              user.isActive ? "bg-emerald-400" : "bg-red-400"}`}/>
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-base font-semibold text-white">
