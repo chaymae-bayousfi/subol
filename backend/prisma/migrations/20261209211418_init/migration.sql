@@ -2,6 +2,9 @@
 CREATE TYPE "TripDifficulty" AS ENUM ('BEGINNER', 'INTERMEDIATE', 'EXPERT');
 
 -- CreateEnum
+CREATE TYPE "ActivityCategory" AS ENUM ('WINTER_SPORTS', 'WATER_SPORTS', 'RELAXATION', 'DESERT_SPORTS', 'MOUNTAIN_SPORTS');
+
+-- CreateEnum
 CREATE TYPE "TripStatus" AS ENUM ('DRAFT', 'PLANNED', 'IN_PROGRESS', 'COMPLETED');
 
 -- CreateEnum
@@ -225,6 +228,8 @@ CREATE TABLE "Activity" (
     "name" TEXT NOT NULL,
     "description" TEXT,
     "imageUrl" TEXT,
+    "category" "ActivityCategory",
+    "location" TEXT,
     "difficulty" "TripDifficulty",
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,

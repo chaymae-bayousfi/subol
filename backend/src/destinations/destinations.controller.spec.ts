@@ -4,7 +4,7 @@ import { IsString,
   IsNumber,
   IsArray,
  } from "class-validator";
-import {TripDifficulty} from '../../generated/prisma/client';
+import {TripDifficulty} from '../generated/prisma/client';
 export class UpdateDestinationDto {
  @IsString()
  @IsOptional()

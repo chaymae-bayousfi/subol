@@ -4,33 +4,69 @@ import { unlink } from 'fs/promises';
 import { basename, extname, join } from 'path';
 import { CreateDestinationDto } from './dto/create-destination.dto';
 import { UpdateDestinationDto } from './dto/update-destination.dto';
+import { Prisma } from '../generated/prisma/client';
 
 @Injectable()
 export class DestinationsService {
 
 	constructor(private readonly prisma : PrismaService){}
 
-	async findAll(search?: string){
-		const destinations = await this.prisma.destination.findMany({
-			where :search
-			?{
+	async findAll(search?: string, page = 1, limit = 6, activity?:string, direction?: string, season?: string, sortBy?: string,){
+
+		const where: Prisma.DestinationWhereInput = {
+			AND:[
+				...(search
+			?[{
 				OR :[
-					{name : {contains : search, mode : 'insensitive'}},
-					{location : {contains : search, mode : 'insensitive'}},
-					{region : {contains : search, mode : 'insensitive'}},
-					{category : {contains : search, mode : 'insensitive'}},
+					{name : {contains : search, mode : 'insensitive' as const}},
+					{location : {contains : search, mode : 'insensitive' as const}},
+					{region : {contains : search, mode : 'insensitive' as const}},
+					{category : {contains : search, mode : 'insensitive' as const}},
 					{
 						activities :{
 							some : {
 								activity : {
-									name :{contains : search, mode : 'insensitive'},
+									name :{contains : search, mode : 'insensitive' as const},
 								},
 							},
 						},
 					},
 				],
-			}
-			: {},
+			}]
+			: []),
+			...(activity
+			?[{
+				activities:{
+					some:{
+						activity:{
+							name:{equals: activity, mode: 'insensitive' as const},
+						},
+					},
+				},
+			}]
+			:[]),
+			...(direction
+			?[{
+				region:{equals:direction, mode:'insensitive' as const},
+			}]
+			:[]),
+			...(season
+			?[{
+				season:{equals:season, mode:'insensitive' as const},
+			}]
+			:[]),
+		],
+	};
+			const destinations = await this.prisma.destination.findMany({
+				skip:(page-1)*limit, 
+				take:limit,
+				where,
+				orderBy:
+				sortBy === "name-asc"
+				?{ name: "asc" }
+				:sortBy === "name-desc"
+				?{ name: "desc"}
+				: undefined,
 			include:{
 				activities:{
 					include:{
@@ -39,14 +75,20 @@ export class DestinationsService {
 				},
 			},
 		});
-		return destinations.map((destination) => {
-			return {
+		const totalItems = await this.prisma.destination.count({
+			where,
+		});
+		return{
+		data: destinations.map((destination) => ({
 				...destination,
 				activities: destination.activities.map((item) => item.activity.name
 			),
-		};
-	});
-}
+	})),
+	totalItems,
+	currentPage: page,
+	totalPages: Math.ceil(totalItems / limit),
+};
+	}
 	async findOne(id: string){
 		const destination = await this.prisma.destination.findUnique({
 			where: {

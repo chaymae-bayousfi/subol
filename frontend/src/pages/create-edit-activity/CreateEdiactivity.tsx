@@ -10,7 +10,9 @@ type CreateActivityPageProps ={
 type ActivityToEdit={
     id: string;
     name: string;
-    description: string;
+    description: string | null;
+    category: string | null;
+    location: string | null;
     difficulty: string | null;
     imageUrl: string | null;
 }
@@ -19,14 +21,18 @@ function CreateActivityPage({onClose, onCreated, activity}: CreateActivityPagePr
     const[name, setName]=useState("");
     const[description, setDescription] = useState("");
     const[difficulty, setDifficulty] = useState("");
+    const[category, setCategory] = useState("");
+    const[location, setLocation] = useState("");
     const[error, setError] = useState("");
     const [image, setImage] = useState<File | null>(null);
     const { accessToken } = useAuth();
     useEffect(() => {
         if(activity){
             setName(activity.name);
-            setDescription(activity.description);
+            setDescription(activity.description ?? "");
             setDifficulty(activity.difficulty ?? "");
+            setCategory(activity.category ?? "");
+            setLocation(activity.location ?? "");
         }
     },[activity]);
 async function handleSubmit(){
@@ -48,6 +54,8 @@ async function handleSubmit(){
         name: name.trim(),
         description: description.trim(),
         ...(difficulty.trim() && {difficulty: difficulty.trim().toUpperCase() }),
+        ...(category.trim() && {category: category.trim().toUpperCase()}),
+        ...(location.trim() && {location: location.trim()}),
     };
     try{
         const isEditting = Boolean(activity);
@@ -134,6 +142,28 @@ async function handleSubmit(){
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value)}
                 placeholder="Exemple: Begginner, Intermediate, Expert"
+                className="w-full rounded-lg border border-gray-700 g=[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
+                />
+            </div>
+            <div>
+                <label className="mb-2 block text-sm text-gray-300">
+                    Category
+                </label>
+                <input type="text"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                placeholder="Exemple: winter_sport, desert-sport, mountain_sport"
+                className="w-full rounded-lg border border-gray-700 g=[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
+                />
+            </div>
+            <div>
+                <label className="mb-2 block text-sm text-gray-300">
+                    Location
+                </label>
+                <input type="text"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="possible location for this activity ex: coastal_escape ..."
                 className="w-full rounded-lg border border-gray-700 g=[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
                 />
             </div>

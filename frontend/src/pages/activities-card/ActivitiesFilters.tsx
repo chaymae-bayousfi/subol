@@ -48,9 +48,11 @@ function ActivitiesFilters({
             onChange={(e) => setCategory(e.target.value)}
             className="appearance-none w-full rounded-xl outline-none bg-[#191e1b] px-8 py-4 pr-12 text-white"> 
                     <option value="">All Categories</option>
-                    <option value="COASTAL ESCAPE">Coastal Escape</option>
-                    <option value="Mountain TREK">Mountain Trek</option>
-                    <option value="Desert SPORT">Desert Sport</option>
+                    <option value="WINTER_SPORTS">Coastal Escape</option>
+                    <option value="WATER_SPORTS">Mountain Trek</option>
+                    <option value="RELAXATION">Desert Sport</option>
+                    <option value="DESERT_SPORTS">Desert Sport</option>
+                    <option value="MOUNTAIN_SPORTS">Desert Sport</option>
             </select>
             <ChevronDown size={18} 
             className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white" />

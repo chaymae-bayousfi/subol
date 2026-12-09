@@ -18,6 +18,14 @@ enum TripDifficulty {
   EXPERT
 }
 
+enum ActivityCategory{
+    WINTER_SPORTS
+    WATER_SPORTS
+    RELAXATION
+    DESERT_SPORTS
+    MOUNTAIN_SPORTS
+}
+
 enum TripStatus {
   DRAFT
   PLANNED
@@ -343,6 +351,8 @@ model Activity {
 
   description String? @db.Text
   imageUrl    String?
+  category ActivityCategory?
+  location String?
 
   difficulty TripDifficulty?
 

@@ -3,7 +3,10 @@ import { Injectable, NotFoundException, BadRequestException} from '@nestjs/commo
 import { unlink } from 'fs/promises';
 import { basename, extname, join } from 'path';
 import { CreateActivityDto } from './dto/create-activity.dto';
+import {ActivityCategory} from '../generated/prisma/client';
 import { UpdateActivityDto } from './dto/update-activity.dto';
+import {TripDifficulty} from '../generated/prisma/client';
+
 
 
 @Injectable()
@@ -16,8 +19,10 @@ export class ActivityService {
 				OR: [
 					{name: {contains: search, mode: 'insensitive'}},
 					{description: {contains: search, mode: 'insensitive'}},
-					{category: {contains: search, mode: 'insensitive'}},
+					{category: {equals: search as ActivityCategory}},
+					{difficulty: {equals: search as TripDifficulty}},
 					{location: {contains: search, mode: 'insensitive'}},
+
 				],
 			}
 			:{},

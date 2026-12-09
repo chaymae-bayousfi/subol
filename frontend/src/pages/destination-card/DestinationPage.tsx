@@ -1,23 +1,22 @@
 import DestinationFilters from "../explore/components/DestinationFilters";
 import DestinationCard from "./cardsOfDestinations";
-import { useEffect, useState } from "react"
-import { useLocation } from "react-router-dom";
-import { ChevronDown} from "lucide-react"
+import { useEffect, useState } from "react";
+import { ChevronDown, ChevronLeft, ChevronRight} from "lucide-react"
 import CreateDestinationPage from "../create-destination/CreateDestinationPage";
 import { useAuth } from "@/context/useAuth"
 
 function Destinationpage(){
     
-    const { accessToken }= useAuth();
+    const { accessToken, user }= useAuth();
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 6;
+    const [totalPages, setTotalPages] = useState(1);
     const[destination, setDestination] = useState("");
     const[activity, setActivity] = useState("");
     const[direction, setDirection] = useState("");
     const[season, setSeason] = useState("");
     const[sortBy, setSortBy] = useState("default");
-    const location = useLocation();
-    const isAdmin = location.pathname.startsWith("/admin");
+    const isAdmin = user?.role.name === "ADMIN";
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const[apiDestinations, setApiDestinations] = useState<{
         id: string;
@@ -36,27 +35,45 @@ function Destinationpage(){
     }[]>([]);
      const [selectedDestination, setSelectedDestination] = useState<
      (typeof apiDestinations)[number] | undefined > (undefined);
-    const fetchDestinations =() => {
+    const[activitiesList, setActivitiesList] = useState<{id: string; name:string;}[]>([]);
+     const fetchDestinations =() => {
         if(!accessToken)
             return;
-        fetch('http://localhost:3000/destinations',{
+        fetch(`http://localhost:3000/destinations?page=${currentPage}&limit=${itemsPerPage}&search=${encodeURIComponent(destination)}&activity=${encodeURIComponent(activity)}&direction=${encodeURIComponent(direction)}&season=${encodeURIComponent(season)}&sortBy=${sortBy}`,{
             headers:{authorization:`Bearer ${accessToken}`,},
         })
         .then((response) => response.json())
         .then((data) =>{
-            console.log("Destinations from API:", data);
-            console.log("First destination:", data[0]);
-            console.log("Main image URL:", data[0]?.mainImageUrl);
-            console.log("Description:", data[0]?.description);
-            console.log("First destination activities:", data[0]?.activities);
-            console.log("First activity:", data[0]?.activities?.[0]);
-            setApiDestinations(data);
+            console.log("Destinations from API:", data.data);
+            console.log("First destination:", data.data[0]);
+            console.log("Main image URL:", data.data[0]?.mainImageUrl);
+            console.log("Description:", data.data[0]?.description);
+            console.log("First destination activities:", data.data[0]?.activities);
+            console.log("First activity:", data.data[0]?.activities?.[0]);
+            setApiDestinations(data.data);
+            setTotalPages(data.totalPages);
         })
         .catch((error) => console.error('Error fetcheing destinations', error));
     }
     useEffect(() => {
-        fetchDestinations();
+        if(!accessToken)
+            return;
+        fetch('http://localhost:3000/activities',{
+            headers:{authorization:`Bearer ${accessToken}`,},
+        })
+        .then((response) => response.json())
+        .then((data) => {
+            console.log("Activities from API: ", data);
+            setActivitiesList(data);
+        })
+        .catch((error) => console.error('Error fetching Activities', error));
     },[accessToken]);
+    useEffect(() => {
+        fetchDestinations();
+    },[accessToken, currentPage, destination, activity, direction, season]);
+    useEffect(() => {
+        setCurrentPage(1);
+    },[destination, activity, direction, season, sortBy]);
 
     const handleDeleteDestination = async(id:string) => {
         if(!window.confirm("are you sure you want to delete this destination??")){
@@ -168,6 +185,7 @@ function Destinationpage(){
             setDirection={setDirection}
             season={season}
             setSeason={setSeason}
+            activities={activitiesList}
         />
         <DestinationCard destinations={sortedDestination}
         onDelete={handleDeleteDestination}
@@ -177,6 +195,25 @@ function Destinationpage(){
             setIsCreateModalOpen(true);
         }}
         />
+        {totalPages > 1 && (
+            <div className="flex justify-center items-center gap-3 mt-12 mb-8">
+                <button onClick={() => setCurrentPage(currentPage-1)}
+                disabled={currentPage === 1}
+                className="flex items-center gap-2 px-5 py-3 rounded-xl border border-[#344b3a] text-[#b9d8b1] hover:bg-[#1c3024] transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed">
+                    <ChevronLeft size={18} />
+                    previous
+                </button>
+                <div className="px-5 py-3 rounded-xl bg-[#b9d8b1] text-[#101311] font-bold min-w-[110px] text-center">
+                    {currentPage} / {totalPages}
+                </div>
+                <button onClick={() => setCurrentPage(currentPage+1)}
+                disabled={currentPage === totalPages}
+                className="flex items-center gap-2 px-5 py-3 rounded-xl border border-[#344b3a] text-[#b9d8b1] hover:bg-[#1c3024] transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed">
+                    Next
+                    <ChevronRight size={18} />
+                </button>
+            </div>
+        )}
         {isCreateModalOpen && (
             <CreateDestinationPage onClose={() => {setIsCreateModalOpen(false); setSelectedDestination(undefined);}}
             onCreated={fetchDestinations}

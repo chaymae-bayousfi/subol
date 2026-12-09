@@ -3,7 +3,7 @@ import ActivitiesCard from "./CardsOfActivities";
 import { useEffect, useState } from "react"
 import ActivitiesFilters from "./ActivitiesFilters";
 import { useAuth} from "@/context/useAuth";
-import { ChevronDown} from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import CreateActivityPage from "../create-edit-activity/CreateEdiactivity";
 
 
@@ -12,7 +12,7 @@ function ActivitiesPage(){
     const [search, setSearch] = useState("");
     const {accessToken, user } = useAuth();
     const [currentPage, setCurrentPage] = useState(1);
-    const itemsPerPage = 6;
+    const itemsPerPage = 9;
     const[category, setCategory] = useState("");
     const[sortBy, setSortBy] = useState("default");
     const[difficulty, setDifficulty] = useState("");
@@ -148,24 +148,27 @@ function ActivitiesPage(){
         onDelete={handleDeleteActivity} 
         isAdmin={isAdmin}
         onEdit={(activity) => {
-            setSelectedActivity(activity);
+            setSelectedActivity({
+                ...activity, description: activity.description ?? "",});
             setIsCreateModalOpen(true);
         }}
         />
         {totalPages > 1 && (
-            <div className="flex justify-center items-ccenter gap-4 mt-8">
+            <div className="flex justify-center items-center gap-3 mt-12 mb-8">
                 <button onClick={() => setCurrentPage(currentPage-1)}
                 disabled={currentPage === 1}
-                className="px-4 py-2 rounded-lg bg-[#1c3024] text-white disabled:opacity-40">
+                className="flex items-center gap-2 px-5 py-3 rounded-xl BORDER BORDER-[#344b3a] text-[#b9d8b1] hover:bg-[#1c3024] transition-all duration-200 disabled:opacity-30 disabled:cursor-not allowed">
+                    <ChevronLeft size={18} />
                     previous
                 </button>
-                <span className="text-white">
-                    Page {currentPage} of {totalPages}
-                </span>
+                <div className="px-5 py-3 rounded-xl bg-[#b9d8b1] text-[#101311] font-bold min-w-[110px] text-center">
+                    {currentPage} / {totalPages}
+                </div>
                 <button onClick={() => setCurrentPage(currentPage+1)}
                 disabled={currentPage === totalPages}
-                className="px-4 py-2 rounded-lg bg-[#1c3024] text-white disabled:opacity-40">
+                className="flex items-center gap-2 px-5 py-3 rounded-xl border border-[#344b3a] text-[#b9d8b1] hover:bg-[#1c3024] transition-all duration-200 disabled:opacity-30 disabled:cursor-not allowed">
                     Next
+                    <ChevronRight size={18} />
                 </button>
             </div>
         )}
