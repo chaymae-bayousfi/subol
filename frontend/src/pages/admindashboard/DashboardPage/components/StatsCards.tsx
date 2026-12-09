@@ -1,7 +1,7 @@
 import { UsersRound, MapPinned, TentTree } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import { GiHiking } from "react-icons/gi";
-import { useAuth } from "@/context/useAuth";
+import { AuthContext } from "../../../../context/AuthContext";
 
 type DashboardStats = {
     TotalUsers: number;
@@ -11,7 +11,9 @@ type DashboardStats = {
 };
 
 export default function StatsCards() {
-    const { accessToken, isInitializing } = useAuth();
+    const auth = useContext(AuthContext);
+    if (!auth) throw new Error("AuthContext is missing");
+    const { accessToken, isInitializing } = auth;
     const [data , setData] = useState<DashboardStats>({
         TotalUsers: 0,
         Destinations: 0,

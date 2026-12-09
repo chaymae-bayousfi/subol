@@ -1,40 +1,34 @@
-
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
+
+
 import type { ProfileData } from "../ProfilePage";
 import { Camera, Check, UserRound, X } from "lucide-react";
 import { useAuth } from "@/context/useAuth";
 import axios from "axios";
-
 type EditProfileDialogProps = {
-    open: boolean;
-    onClose: () => void;
-    profile: ProfileData;
+    open: boolean,
+    onClose: () => void,
+    profile: ProfileData,
     onProfileUpdated: (updatedProfile: ProfileData) => void;
 };
 
-export default function EditProfileDialog({
-    open,
-    onClose,
-    profile,
-    onProfileUpdated,
-}: EditProfileDialogProps) {
-    const { accessToken } = useAuth();
+export default function EditProfileDialog({open, onClose, profile, onProfileUpdated}: EditProfileDialogProps){
+
+    const {accessToken} = useAuth();
     const fileInputRef = useRef<HTMLInputElement>(null);
-
     const [form, setForm] = useState({
-        firstName: profile.firstName,
-        lastName: profile.lastName,
-        userName: profile.userName,
-        bio: profile.bio ?? "",
-        location: profile.location ?? "",
+        firstName: "",
+        lastName: "",
+        userName: "",
+        bio: "",
+        location: "",
     });
-
-    const [avatarFile, setAvatarFile] = useState<File | null>(null);
+    const [avatarFile, setAvatarFile]= useState<File | null>(null);
     const [removeAvatar, setRemoveAvatar] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [saveErroe, setSaveError] = useState("");
     const [uploadProgress, setUploadProgress] = useState(0);
-    const [localPreview, setLocalPreview] = useState<string | null>(null);
+
 
     const currentAvatar = profile.avatarUrl
         ? profile.avatarUrl.startsWith("http")
@@ -42,24 +36,40 @@ export default function EditProfileDialog({
             : `http://localhost:3000${profile.avatarUrl}`
         : null;
 
-    useEffect(() => {
-        if (!avatarFile) {
+    const [localPreview, setLocalPreview] = useState<string | null>(null);
+    useEffect(()=>{
+        if(!avatarFile){
             setLocalPreview(null);
             return;
         }
-
         const url = URL.createObjectURL(avatarFile);
         setLocalPreview(url);
 
         return () => URL.revokeObjectURL(url);
-    }, [avatarFile]);
+   }, [avatarFile]);
 
-    const avatarPreview = removeAvatar ? null : localPreview ?? currentAvatar;
+   const avatarPreview = removeAvatar ? null : localPreview ?? currentAvatar;
 
-    function handlePhotoChange(event: ChangeEvent<HTMLInputElement>) {
+    useEffect(()=> {
+        if(!open)
+            return;
+        setForm({
+            firstName: profile.firstName,
+            lastName: profile.lastName,
+            userName: profile.userName,
+            bio: profile.bio ?? "",
+            location: profile.location ?? "",
+        });
+
+        setAvatarFile(null);
+        setRemoveAvatar(false);
+
+    }, [open, profile]);
+
+    function handlePhotoChange(event: ChangeEvent<HTMLInputElement>){
         const file = event.target.files?.[0];
 
-        if (!file) return;
+        if(!file) return;
 
         const allowedTypes = [
             "image/jpeg",
@@ -67,14 +77,8 @@ export default function EditProfileDialog({
             "image/webp",
         ];
 
-        if (!allowedTypes.includes(file.type)) {
-            alert("Only JPG, PNG and WebP are allowed.");
-            event.target.value = "";
-            return;
-        }
-
-        if (file.size > 5 * 1024 * 1024) {
-            alert("Image must be smaller than 5 MB.");
+        if(!allowedTypes.includes(file.type)){
+            alert("Please select a JPG, PNG or WebP image.");
             event.target.value = "";
             return;
         }
@@ -83,27 +87,27 @@ export default function EditProfileDialog({
         setRemoveAvatar(false);
     }
 
-    function handleRemovePhoto() {
+    function handleRemovePhoto(){
         setAvatarFile(null);
         setRemoveAvatar(true);
 
-        if (fileInputRef.current) {
-            fileInputRef.current.value = "";
-        }
+        if(fileInputRef.current)
+            fileInputRef.current.value="";
+
     }
 
-    async function handelSaveChanges() {
-        if (isSaving) return;
+    async function handelSaveChanges(){
+        if(isSaving) return;
 
         setIsSaving(true);
         setSaveError("");
 
-        try {
-            if (!accessToken) {
+        try{
+            if(!accessToken)
                 return;
-            }
 
-            const response = await fetch("http://localhost:3000/profile/me", {
+            const response = await fetch("http://localhost:3000/profile/me",
+            {
                 method: "PATCH",
                 headers: {
                     "Content-Type": "application/json",
@@ -118,9 +122,8 @@ export default function EditProfileDialog({
                 }),
             });
 
-            if (!response.ok) {
+            if(!response.ok)
                 throw new Error("Failed to update profile.");
-            }
 
             let updatedProfile: ProfileData = await response.json();
 
@@ -128,7 +131,7 @@ export default function EditProfileDialog({
                 const formData = new FormData();
                 formData.append("file", avatarFile);
 
-                const avatarResponse = await axios.post(
+                const response = await axios.post(
                     "http://localhost:3000/profile/me/avatar",
                     formData,
                     {
@@ -147,22 +150,22 @@ export default function EditProfileDialog({
                     }
                 );
 
-                const avatarResult = avatarResponse.data;
+                const avatarResult = response.data;
+
                 updatedProfile.avatarUrl = avatarResult.updateAvatar.avatarUrl;
-            } else if (removeAvatar && profile.avatarUrl) {
-                const deleteResponse = await fetch(
-                    "http://localhost:3000/profile/me/avatar",
-                    {
-                        method: "DELETE",
-                        headers: {
-                            Authorization: `Bearer ${accessToken}`,
-                        },
-                    }
+            }
+            else if(removeAvatar && profile.avatarUrl) {
+                const deleteResponse = await fetch("http://localhost:3000/profile/me/avatar",
+                        {
+                            method: "DELETE",
+                            headers: {
+                                Authorization: `Bearer ${accessToken}`,
+                            },
+                        }
                 );
 
-                if (!deleteResponse.ok) {
-                    throw new Error("Failed to remove profile photo.");
-                }
+                if(!deleteResponse.ok)
+                     throw new Error("Failed to remove profile photo.");
 
                 updatedProfile = {
                     ...updatedProfile,
@@ -172,18 +175,15 @@ export default function EditProfileDialog({
 
             onProfileUpdated(updatedProfile);
             onClose();
-        } catch (error) {
-            setSaveError(
-                error instanceof Error ? error.message : "Something went wrong"
-            );
+        } catch (error){
+            setSaveError(error instanceof Error ? error.message : "Something went wrong");
         } finally {
             setIsSaving(false);
         }
     }
-
-    if (!open) return null;
-
-    return (
+    if(!open)
+        return null;
+    return(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
             <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-white/10 bg-[#151A17] p-6 text-white shadow-2xl sm:p-8">
 
@@ -200,20 +200,16 @@ export default function EditProfileDialog({
                         </div>
 
                         <p className="mt-1 text-sm text-white/45">
-                            Update your personal details, public bio, and profile photo.
+                           Update your personal details, public bio, and profile photo.
                         </p>
                     </div>
 
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className="text-white/50 transition hover:text-white"
-                    >
+                    <button type="button" onClick={onClose} className="text-white/50 transition hover:text-white">
                         <X size={20} />
                     </button>
                 </div>
 
-                <div className="my-5 border-t border-white/10" />
+                <div className="my-5 border-t border-white/10"/>
 
                 <div className="flex flex-col items-center gap-3 py-2">
                     <div className="relative">
@@ -252,18 +248,16 @@ export default function EditProfileDialog({
                     />
 
                     <div className="flex items-center gap-3 text-sm">
-                        <button
-                            type="button"
-                            onClick={() => fileInputRef.current?.click()}
-                            className="text-[#A8CBB4] hover:underline"
+                        <button type="button"
+                                onClick={()=>fileInputRef.current?.click()}
+                                className="text-[#A8CBB4] hover:underline"
                         >
                             Change Photo
                         </button>
 
                         <span className="text-white/25">•</span>
 
-                        <button
-                            type="button"
+                        <button type="button"
                             onClick={handleRemovePhoto}
                             disabled={!avatarPreview}
                             className="text-[#D9A477] hover:underline"
@@ -274,81 +268,58 @@ export default function EditProfileDialog({
                 </div>
 
                 <div className="mt-6 space-y-4">
-                    <div className="grid grid-cols-1 gap-4">
+                    <div className="grid grid-cols-1 gap-4 ">
                         <div>
-                            <label
-                                htmlFor="edit-first-name"
-                                className="mb-2 block text-sm text-white/70"
-                            >
+                            <label htmlFor="edit-first-name" className="mb-2 block text-sm text-white/70">
                                 First Name
                             </label>
                             <input
                                 id="edit-first-name"
                                 value={form.firstName}
-                                onChange={(e) =>
-                                    setForm({ ...form, firstName: e.target.value })
-                                }
+                                onChange={(e)=> setForm({...form, firstName: e.target.value})}
                                 className="w-full rounded-xl border border-white/10 bg-[#0D1210] p-3 text-white outline-none focus:border-[#A8CBB4]"
                             />
                         </div>
 
                         <div>
-                            <label
-                                htmlFor="edit-last-name"
-                                className="mb-2 block text-sm text-white/70"
-                            >
+                            <label htmlFor="edit-last-name" className="mb-2 block text-sm text-white/70">
                                 Last Name
                             </label>
                             <input
                                 id="edit-last-name"
                                 value={form.lastName}
-                                onChange={(e) =>
-                                    setForm({ ...form, lastName: e.target.value })
-                                }
+                                onChange={(e)=> setForm({...form, lastName: e.target.value})}
                                 className="w-full rounded-xl border border-white/10 bg-[#0D1210] p-3 text-white outline-none focus:border-[#A8CBB4]"
                             />
                         </div>
 
                         <div className="sm:col-span-2">
-                            <label
-                                htmlFor="edit-user-name"
-                                className="mb-2 block text-sm text-white/70"
-                            >
+                            <label htmlFor="edit-user-name" className="mb-2 block text-sm text-white/70">
                                 Username
                             </label>
                             <input
                                 id="edit-user-name"
                                 value={form.userName}
-                                onChange={(e) =>
-                                    setForm({ ...form, userName: e.target.value })
-                                }
+                                onChange={(e)=> setForm({...form, userName: e.target.value})}
                                 className="w-full rounded-xl border border-white/10 bg-[#0D1210] p-3 text-white outline-none focus:border-[#A8CBB4]"
                             />
                         </div>
 
                         <div className="sm:col-span-2">
-                            <label
-                                htmlFor="edit-location"
-                                className="mb-2 block text-sm text-white/70"
-                            >
+                            <label htmlFor="edit-location" className="mb-2 block text-sm text-white/70">
                                 Location
                             </label>
                             <input
                                 id="edit-location"
                                 value={form.location}
-                                onChange={(e) =>
-                                    setForm({ ...form, location: e.target.value })
-                                }
+                                onChange={(e)=> setForm({...form, location: e.target.value})}
                                 className="w-full rounded-xl border border-white/10 bg-[#0D1210] p-3 text-white outline-none focus:border-[#A8CBB4]"
                             />
                         </div>
 
                         <div className="sm:col-span-2">
                             <div className="mb-2 flex items-center justify-between">
-                                <label
-                                    htmlFor="edit-bio"
-                                    className="mb-2 block text-sm text-white/70"
-                                >
+                                <label htmlFor="edit-bio" className="mb-2 block text-sm text-white/70">
                                     Bio
                                 </label>
 
@@ -359,9 +330,7 @@ export default function EditProfileDialog({
                             <textarea
                                 id="edit-bio"
                                 value={form.bio}
-                                onChange={(e) =>
-                                    setForm({ ...form, bio: e.target.value })
-                                }
+                                onChange={(e)=> setForm({...form, bio: e.target.value})}
                                 maxLength={200}
                                 rows={4}
                                 className="w-full resize-none rounded-xl border border-white/10 bg-[#0D1210] p-3 text-white outline-none focus:border-[#A8CBB4]"
@@ -384,7 +353,6 @@ export default function EditProfileDialog({
                             {saveErroe}
                         </p>
                     )}
-
                     <button
                         type="button"
                         onClick={handelSaveChanges}
@@ -394,7 +362,6 @@ export default function EditProfileDialog({
                         <Check size={17} />
                         {isSaving ? "Saving..." : "Save Changes"}
                     </button>
-
                     {avatarFile && uploadProgress > 0 && uploadProgress < 100 && (
                         <p className="text-sm text-[#accfb6]">
                             Uploading avatar: {uploadProgress}%

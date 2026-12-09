@@ -5,11 +5,9 @@ import { ArrowUpRight, UserRoundPlus, Users } from "lucide-react";
 
 type YourFriendsProps = {
     friends: FriendPreview[];
-    status: "loading" | "success" | "error";
-    onRetry: () => void;
 };
 
-export default function YourFriends({friends, status, onRetry}: YourFriendsProps){
+export default function YourFriends({friends}: YourFriendsProps){
 
     return (
         <section className="rounded-2xl border border-white/10 bg-[#171C1A] p-5 mt-4">
@@ -31,18 +29,7 @@ export default function YourFriends({friends, status, onRetry}: YourFriendsProps
                 </Link>
             </div>
 
-            {status === "loading" ? (
-                <p className="py-8 text-center text-sm text-white/60" aria-live="polite">
-                    Loading friends...
-                </p>
-            ) : status === "error" ? (
-                <div className="rounded-xl border border-red-400/20 bg-red-400/5 px-4 py-8 text-center text-sm text-red-200" role="alert">
-                    <p>Friends could not be loaded.</p>
-                    <button className="mt-2 font-semibold underline" onClick={onRetry}>
-                        Try again
-                    </button>
-                </div>
-            ) : friends.length > 0 ? (
+            {friends.length > 0 ? (
                 <div className="space-y-3">
                     {friends.map((friend) => (
                         <FriendPreviewCard key={friend.id} friend={friend} />

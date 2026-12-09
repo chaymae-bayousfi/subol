@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import ProfileHeader from "./components/ProfileHeader";
 import { useAuth } from "@/context/useAuth";
@@ -8,6 +7,7 @@ import { Pencil, Plus, Settings } from "lucide-react";
 import ProfilePosts from "./ProfilePosts";
 import PostComposer from "../posts/components/composer/PostComposer";
 import { toast } from "sonner";
+
 
 export type ProfileData = {
 	firstName: string;
@@ -26,10 +26,11 @@ export type ProfileStats = {
 	sharedMemories: number;
 };
 
-export default function ProfilePage() {
-	const { accessToken, user, updateUser } = useAuth();
 
-	const [profile, setProfile] = useState<ProfileData>({
+export default function ProfilePage(){
+	const {accessToken, user}=useAuth();
+
+	const [profile, setProfile]=useState<ProfileData>({
 		firstName: "",
 		lastName: "",
 		userName: "",
@@ -50,53 +51,51 @@ export default function ProfilePage() {
 	const [isComposing, setIsComposing] = useState(false);
 	const [refreshTrigger, setRefreshTrigger] = useState(0);
 
-	useEffect(() => {
-		if (!accessToken) {
-			console.log("no access token");
+
+
+	useEffect(()=>{
+		if(!accessToken)
+		{
+			console.log('no access token');
 			return;
 		}
-
 		const controller = new AbortController();
-
-		async function fetchStats() {
-			try {
+		async function fetchStats(){
+			try{
 				const response = await fetch(
 					"http://localhost:3000/api/dashboard/stats",
 					{
 						headers: {
 							Authorization: `Bearer ${accessToken}`,
 						},
-						signal: controller.signal,
+						signal: controller.signal
 					}
 				);
 
-				if (!response.ok) {
+				if(!response.ok)
 					throw new Error("Failed to fetch Profile stats");
-				}
 
 				const data: ProfileStats = await response.json();
 				setStats(data);
-			} catch (error) {
-				if (!controller.signal.aborted) {
+			}catch(error){
+				if(!controller.signal.aborted)
 					console.error(error);
-				}
 			}
 		}
 
 		fetchStats();
 
-		return () => controller.abort();
-	}, [accessToken]);
+		return ()=> controller.abort();
+	},[accessToken]);
 
-	useEffect(() => {
-		if (!accessToken) {
+	useEffect(()=> {
+		if(!accessToken)
 			return;
-		}
 
-		const controller = new AbortController();
+		const controller = new  AbortController();
 
-		async function fetchProfile() {
-			try {
+		async function fetchProfile(){
+			try{
 				const response = await fetch(
 					"http://localhost:3000/profile/me",
 					{
@@ -107,68 +106,67 @@ export default function ProfilePage() {
 					}
 				);
 
-				if (!response.ok) {
-					throw new Error("Failed to fetch profile data");
-				}
+				if(!response.ok)
+					throw new Error("faild to fetch profile data");
 
 				const data: ProfileData = await response.json();
 				setProfile(data);
-			} catch (error) {
-				if (!controller.signal.aborted) {
+			} catch(error){
+				if(!controller.signal.aborted)
 					console.error(error);
-				}
 			}
 		}
 
 		fetchProfile();
 
-		return () => controller.abort();
+		return ()=> controller.abort();
 	}, [accessToken]);
 
+
+
+
 	if (!accessToken || !user?.id) {
-		return (
-			<p className="p-8 text-center text-[#ffb68c]">
-				Please log in to view the feed.
-			</p>
-		);
+		return <p className="p-8 text-center text-[#ffb68c]">Please log in to view the feed.</p>;
 	}
 
 	if (isComposing) {
 		return (
 			<main className="min-h-screen w-full bg-[#0c0f0e] text-[#e1e3e1]">
-				<div className="px-6 py-8">
-					<button
-						type="button"
-						onClick={() => setIsComposing(false)}
-						className="text-sm text-[#8c928c] hover:text-[#accfb6]"
-					>
-						← Back to profile
-					</button>
-				</div>
 
-				<div className="mx-auto w-full max-w-6xl px-6 pb-8">
-					<h1 className="mb-2 text-2xl font-semibold">
-						Create a post
-					</h1>
+			<div className="px-6 py-8">
+				<button
+				type="button"
+				onClick={() => setIsComposing(false)}
+				className="text-sm text-[#8c928c] hover:text-[#accfb6]"
+				>
+				← Back to profile
+				</button>
+			</div>
 
-					<p className="mb-8 text-sm text-[#8c928c]">
-						Share a moment from your journey with the community.
-					</p>
+			<div className="mx-auto w-full max-w-6xl px-6 pb-8">
 
-					<PostComposer
-						context={{ type: "personal" }}
-						accessToken={accessToken}
-						initiallyExpanded={true}
-						onPostCreated={() => {
-							setRefreshTrigger((previous) => previous + 1);
-							setIsComposing(false);
-						}}
-					/>
-				</div>
+				<h1 className="mb-2 text-2xl font-semibold">
+				Create a post
+				</h1>
+
+				<p className="mb-8 text-sm text-[#8c928c]">
+				Share a moment from your journey with the community.
+				</p>
+
+				<PostComposer
+					context={{ type: "personal" }}
+					accessToken={accessToken}
+					initiallyExpanded={true}
+					onPostCreated={() => {
+						setRefreshTrigger((previous) => previous + 1);
+						setIsComposing(false);
+				}}
+				/>
+
+			</div>
 			</main>
 		);
 	}
-
 	return (
 		<div className="w-full">
 			<ProfileHeader
@@ -190,7 +188,7 @@ export default function ProfilePage() {
 							type="button"
 							onClick={() => setIsComposing(true)}
 							className="inline-flex items-center gap-2 rounded-xl bg-[#A8CBB4] px-4 py-3 text-sm font-semibold text-[#193526] transition hover:bg-[#C1DCC8]"
-						>
+							>
 							<Plus size={18} />
 							Create Post
 						</button>
@@ -201,48 +199,36 @@ export default function ProfilePage() {
 						>
 							<Settings size={19} />
 						</Link>
+
 					</div>
 				}
 			/>
+			<EditProfileDialog
+				open={isEditOpen}
+				onClose={()=> setIsEditOpen(false)}
+				profile={profile}
+				onProfileUpdated={(updatedProfile) => {
+					setProfile((previous)=> ({
+						...previous,
+						...updatedProfile,
+					}));
 
-			{isEditOpen && (
-				<EditProfileDialog
-					open={isEditOpen}
-					onClose={() => setIsEditOpen(false)}
-					profile={profile}
-					onProfileUpdated={(updatedProfile) => {
-						setProfile((previous) => ({
-							...previous,
-							...updatedProfile,
-						}));
-
-						if (user) {
-							updateUser({
-								...user,
-								profile: {
-									...user.profile,
-									...updatedProfile,
-								},
-							});
-						}
-
-						toast.success("Profile updated successfully!");
-					}}
-				/>
-			)}
-
+					toast.success("Profile updated successfully!");
+				}}
+			/>
 			<section className="px-4 py-8 md:px-8">
 				<div className="flex items-center justify-between">
 					<ProfilePosts
 						contex={{ type: "personal" }}
 						accessToken={accessToken}
-						userId={user.id}
+							userId={user.id}
 						profile={profile}
 						setIsComposing={setIsComposing}
 						refreshTrigger={refreshTrigger}
 					/>
 				</div>
+
 			</section>
 		</div>
-	);
+	)
 }

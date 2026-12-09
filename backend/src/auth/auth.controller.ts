@@ -6,8 +6,7 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from './authenticated-request.interface';
 import type { Request, Response } from "express";
 
-// import { AdminGuard } from './guards/admin.guard';clear
-
+import { AdminGuard } from './guards/admin.guard';
 import { GoogleAuthGuard } from './guards/google-auth.guard';
 import type { GoogleProfile } from './authenticated-request.interface';
 import {forgetPasswordDto} from './dto/forgetPassword.dto';
@@ -54,7 +53,7 @@ export class AuthController {
     async googleAuthRedirect(@Req() request: Request & {user: GoogleProfile},
         @Res() response: Response,
     ){
-        const { refreshToken} = await this.authservice.googleLogin(request.user);
+        const {access_token, refreshToken} = await this.authservice.googleLogin(request.user);
 
         response.cookie('refresh_token', refreshToken, {
             httpOnly: true,

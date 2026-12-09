@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { UserRound, Menu, X } from "lucide-react";
 import Logo from "@/components/logo";
-// import Dark_white from "@/components/Dark_white";
+import Dark_white from "@/components/Dark_white";
 
 const navLinks = [
   { label: "Home", href: "#home", active: true },
@@ -34,7 +34,7 @@ function Navbar() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-3 lg:gap-5">
-          {/* <Dark_white /> */}
+          <Dark_white />
           <a
             href="/login"
             className="hidden whitespace-nowrap text-sm font-medium uppercase tracking-[1px] text-[#cbd0cb] transition hover:text-white sm:block"

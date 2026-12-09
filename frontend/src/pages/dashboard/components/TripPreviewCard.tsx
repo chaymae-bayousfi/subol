@@ -9,25 +9,18 @@ export default function TripPreviewCard({trip}: TripPreviewCardProps){
     
     const parseDate = (date: string) => new Date(date);
 
-    const startDate = parseDate(trip.startDate);
-    const currentDate = new Date();
-    const startDateDay = Date.UTC(
-        startDate.getUTCFullYear(),
-        startDate.getUTCMonth(),
-        startDate.getUTCDate(),
-    );
-    const todayDay = Date.UTC(
-        currentDate.getFullYear(),
-        currentDate.getMonth(),
-        currentDate.getDate(),
-    );
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
 
-    const daysLeft = Math.max(0, Math.round((startDateDay - todayDay) / 86400000));
+    const startDate = parseDate(trip.startDate);
+
+    const daysLeft = Math.max(0, Math.ceil((startDate.getTime() - today.getTime())/86400000));
+    //86400000 millisecondes -> jour
+    //round for precision and int nbr
 
     const formatDate = (date: string) => parseDate(date).toLocaleDateString("en-GB", {
         day: 'numeric',
         month: "short",
-        timeZone: "UTC",
     });
 
     return (
