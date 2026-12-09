@@ -13,14 +13,14 @@ export interface Profile{
   firstName: string;
   lastName: string;
   userName: string;
-  bio: string;
-  location:string;
+  bio: string | null;
+  location: string | null;
   avatarUrl: string | null;
 }
 
 export interface User {
   id: string;
-  profile: Profile;
+  profile: Profile | null;
   email: string;
   role: {
     name: string;
@@ -43,20 +43,29 @@ interface Props {
 export default function UserProfileCard({ err, user, onProfile, onRolechange, onEdit, onBan, onDelete }: Props) {
   const auth = useContext(AuthContext);
   if (!auth) throw new Error("AuthContext is missing");
-  const { accessToken } = auth;
-  const [profile, setProfile]=useState<Profile>(user.profile);
+  const { accessToken, user: currentUser } = auth;
   const [saveError, setSaveError] = useState("");
+  const [banError, setBanError] = useState("");
 
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [selectedUserDelete, setSelectedUserDelete] = useState<User | null>(null);
   const [selectedUserBan, setSelectedUserBan] = useState<User | null>(null);
+  const isCurrentAdmin = currentUser?.role?.name === "ADMIN";
+  const isSelf = currentUser?.id === user.id;
   const admin = user.role.name === "ADMIN";
   const moderator = user.role.name === "MODERATOR";
   const roleLabel = user.role.name;
-  const username = user.profile.userName;
+  const username = user.profile?.userName || user.email.split("@")[0];
   const status = user.isActive ? "Active" : "Banned";
   const action = !user.isActive ? "Activate" : "Suspend";
-  const displayName = user.profile.firstName + ' ' + user.profile.lastName;
+  const displayName = user.profile
+    ? `${user.profile.firstName} ${user.profile.lastName}`.trim()
+    : username;
+  const avatarSrc = user.profile?.avatarUrl
+    ? user.profile.avatarUrl.startsWith("http")
+      ? user.profile.avatarUrl
+      : `http://localhost:3000${user.profile.avatarUrl}`
+    : `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}`;
   const buttonStyle ="flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-2 py-2.5 text-xs font-medium text-gray-300 transition-all duration-200 hover:border-white/20 hover:bg-white/10 hover:text-white";
   return (
     <div className="group relative overflow-hidden rounded-2xl border p-5  transition-all border-white/10 
@@ -65,8 +74,7 @@ export default function UserProfileCard({ err, user, onProfile, onRolechange, on
           admin ? "bg-emerald-500/10" : "bg-blue-500/10"}`}/>
       <div className="relative flex items-center gap-4">
         <div className="relative shrink-0">
-          <img src={ user.profile.avatarUrl ||
-              `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}`}
+          <img src={avatarSrc}
             alt={displayName}
             className="h-16 w-16 rounded-full border-2 border-white/10 object-cover shadow-lg"/>
         </div>
@@ -87,7 +95,7 @@ export default function UserProfileCard({ err, user, onProfile, onRolechange, on
           admin ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
           : "border-blue-500/20 bg-blue-500/10 text-blue-400"}`}>
           {admin || moderator ? <Crown size={14} /> : <UserRound size={14} />}
-          {admin ? (<span>ADMIN</span>) 
+          {admin || !isCurrentAdmin ? (<span>{roleLabel}</span>) 
           :(<select value={roleLabel} onChange={(e) => onRolechange?.(user.id, e.target.value)}
           className="cursor-pointer bg-transparent outline-none disabled:cursor-not-allowed">
             <option value="MODERATOR" className="bg-[#17202e] text-white">MODERATOR</option>
@@ -119,26 +127,33 @@ export default function UserProfileCard({ err, user, onProfile, onRolechange, on
           <Eye size={15} />
           Profile
         </Link>
-        <button onClick={() => setIsEditOpen(true)}
-          className={buttonStyle}>
+        <button disabled={!user.profile || (admin && !isSelf)}
+          onClick={() => setIsEditOpen(true)}
+          className={`${buttonStyle} disabled:cursor-not-allowed disabled:opacity-30`}>
           <LiaUserEditSolid size={17} />
           Edit
         </button>
-        <button disabled={admin || moderator}
-          onClick={() => setSelectedUserBan(user)}
+        <button disabled={admin || moderator || isSelf}
+          onClick={() => {
+            setBanError("");
+            setSelectedUserBan(user);
+          }}
           className={`${buttonStyle} disabled:cursor-not-allowed disabled:opacity-30`}>
           <MdOutlineManageAccounts size={17} />
           {action}
         </button>
-        <button disabled={admin || moderator}
-          onClick={() => setSelectedUserDelete(user)}
+        <button disabled={!isCurrentAdmin || admin || moderator || isSelf}
+          onClick={() => {
+            setSaveError("");
+            setSelectedUserDelete(user);
+          }}
           className="rounded-xl border border-red-500/20 bg-red-500/10 p-2.5 text-red-400 transition-all hover:border-red-500/40 hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-30"
           title="Delete user">
           <Trash2 size={16} />
         </button>
         {selectedUserDelete && (
           <DeleteConfirm
-            username={selectedUserDelete.profile.userName}
+            username={selectedUserDelete.profile?.userName || selectedUserDelete.email.split("@")[0]}
             error={saveError}
             onCancel={() => {
               setSelectedUserDelete(null);
@@ -180,10 +195,15 @@ export default function UserProfileCard({ err, user, onProfile, onRolechange, on
         )}
         {selectedUserBan && (<BanConfirm 
             action = {action}
-            username={selectedUserBan.profile.userName}
-            onCancel={() => setSelectedUserBan(null)}
+            username={selectedUserBan.profile?.userName || selectedUserBan.email.split("@")[0]}
+            error={banError}
+            onCancel={() => {
+              setSelectedUserBan(null);
+              setBanError("");
+            }}
             onConfirm={async () => {
               try {
+                setBanError("");
                 if (!accessToken) throw new Error("No access token available");
                 const response = await fetch(
                   `http://localhost:3000/admin/users/${selectedUserBan.id}`,
@@ -199,23 +219,26 @@ export default function UserProfileCard({ err, user, onProfile, onRolechange, on
                   const msg = Array.isArray(errData?.message)
                       ? errData.message.join(", ")
                       : errData?.message;
-                  throw new Error(msg || `Error ${response.status}: Failed to update profile.`);
+                  throw new Error(msg || `Error ${response.status}: Failed to update status.`);
                 }
                 onBan?.(selectedUserBan.id, !selectedUserBan.isActive);
                 setSelectedUserBan(null);
               } catch (error) {
-                console.error("Error updating user status:", error);
+                setBanError(
+                  error instanceof Error
+                    ? error.message
+                    : "Something went wrong while updating user status."
+                );
               }
             }}
           />
-        )}{isEditOpen &&(<EditProfileDialog
+        )}{isEditOpen && user.profile && (<EditProfileDialog
             id= {user.id}
             open={isEditOpen}
             onClose={()=> setIsEditOpen(false)}
-            profile={profile}
+            profile={user.profile}
             onProfileUpdated={(updatedProfile) => {
-              const next = { ...profile, ...updatedProfile };
-              setProfile(next);
+              const next = { ...user.profile!, ...updatedProfile };
               onEdit?.({ ...user, profile: next });
               setIsEditOpen(false);
               setSaveError("");

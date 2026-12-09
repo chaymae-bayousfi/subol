@@ -54,7 +54,8 @@ export default function Navebar(){
         if(!query)
             return;
 
-        navigate(`/explore?q=${encodeURIComponent(query)}`);
+        const isAdmin = user?.role.name === "ADMIN" || user?.role.name === "MODERATOR";
+        navigate(isAdmin ? `/admin/destinations?q=${encodeURIComponent(query)}` : `/explore?q=${encodeURIComponent(query)}`);
     };
 
     const handleLogout = async () => {

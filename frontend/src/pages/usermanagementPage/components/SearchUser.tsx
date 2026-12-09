@@ -15,6 +15,7 @@ export default function SearchUser({ setStats }: SearchUserProps) {
     const { accessToken, isInitializing } = auth;
     const [search, setSearch] = useState("");
     const [users, setUsers] = useState<User[]>([]);
+    const [fetchError, setFetchError] = useState("");
     const [RoleError, setRoleError] = useState<Record<string, string>>({});
     const [currentPage, setCurrentPage] = useState(1);
     const sectionRef = useRef<HTMLElement>(null);
@@ -28,22 +29,26 @@ export default function SearchUser({ setStats }: SearchUserProps) {
         })
             .then(async res => {
                 if (!res.ok) {
-                    const error = await res.json();
-                    throw new Error(error.message || "Failed to fetch users");
+                    const error = await res.json().catch(() => null);
+                    throw new Error(error?.message || "Failed to fetch users");
                 }
                 return res.json();
             })
             .then(data => {
                 if (!Array.isArray(data)) throw new Error("Invalid users response");
+                setFetchError("");
                 setUsers(data);
             })
-            .catch(console.error);
+            .catch(err => {
+                console.error(err);
+                setFetchError(err instanceof Error ? err.message : "Failed to fetch users");
+            });
     }, [accessToken, isInitializing]);
+    const searchQuery = search.trim().toLowerCase();
     const filteredUsers = users.filter(user =>
-        `${user.profile?.userName ?? ""} ${user.profile?.lastName ?? ""} 
-        ${user.profile?.firstName ?? ""}  ${user.email.split("@")[0]}`
+        `${user.profile?.userName ?? ""} ${user.profile?.firstName ?? ""} ${user.profile?.lastName ?? ""} ${user.email}`
             .toLowerCase()
-            .includes(search.toLowerCase()));
+            .includes(searchQuery));
     const totalPages = Math.max(1, Math.ceil(filteredUsers.length / perPage));
     const safePage = Math.min(currentPage, totalPages);
     const visibleUsers = filteredUsers.slice((safePage - 1) * perPage, safePage * perPage);
@@ -106,7 +111,10 @@ export default function SearchUser({ setStats }: SearchUserProps) {
         if (targetUser) {
             setStats((prev) => ({
                 ...prev,
-                TotalUsers: Math.max(0, prev.TotalUsers - 1),
+                TotalUsers:
+                    targetUser.role?.name === "USER"
+                        ? Math.max(0, prev.TotalUsers - 1)
+                        : prev.TotalUsers,
                 ActiveUsers: targetUser.isActive ? Math.max(0, prev.ActiveUsers - 1) : prev.ActiveUsers,
                 TotalAdminUsers:
                     targetUser.role?.name === "ADMIN"
@@ -141,6 +149,9 @@ export default function SearchUser({ setStats }: SearchUserProps) {
                     )}
                 </div>
             </div>
+            {fetchError && (
+                <p className="text-sm text-red-400">{fetchError}</p>
+            )}
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 mt-6 overflow-hidden">
                 {visibleUsers.length > 0 ? (
                     visibleUsers.map(user => (

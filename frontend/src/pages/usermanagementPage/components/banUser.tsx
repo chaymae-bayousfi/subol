@@ -1,11 +1,12 @@
 interface ConfirmProps {
   username: string;
   action: string;
+  error?: string;
   onConfirm: () => void | Promise<void>;
   onCancel: () => void;
 }
 
-export default function BanConfirm({ username, action, onCancel, onConfirm,}: ConfirmProps) {
+export default function BanConfirm({ username, action, error, onCancel, onConfirm,}: ConfirmProps) {
   const isSuspend = action === "Suspend";
   const confirmStyle = isSuspend
     ? "bg-red-600 hover:bg-red-700 shadow-red-600/20"
@@ -19,6 +20,11 @@ export default function BanConfirm({ username, action, onCancel, onConfirm,}: Co
         <p className="text-gray-400 mt-2">
           Are you sure you want to {action.toLowerCase()} {username}'s profile?
         </p>
+        {error && (
+          <p className="mt-3 text-sm text-red-400">
+            {error}
+          </p>
+        )}
         <div className="flex justify-end gap-3 mt-7">
           <button onClick={onCancel}
             className="text-gray-300 px-5 py-2.5 rounded-xl

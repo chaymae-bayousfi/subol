@@ -15,6 +15,11 @@ export default function DeleteConfirm({ username, error, onCancel, onConfirm,}: 
         <p className="text-gray-400 mt-2">
           Are you sure you want to delete {username}'s profile?
         </p>
+        {error && (
+          <div className="mt-3 text-sm text-red-400">
+            {error}
+          </div>
+        )}
         <div className="flex justify-end gap-3 mt-7">
           <button onClick={onCancel}
             className="text-gray-300 px-5 py-2.5 rounded-xl
@@ -24,11 +29,6 @@ export default function DeleteConfirm({ username, error, onCancel, onConfirm,}: 
               active:scale-95">
             Cancel
           </button>
-          {error && (
-            <div className="mt-3 text-sm text-red-400">
-              {error}
-            </div>
-          )}
           <button
             onClick={onConfirm}
             className="text-white px-5 py-2.5 rounded-xl

@@ -21,17 +21,10 @@ export default function GrowthCharts() {
     users: [],
     trips: [],
   });
-
   const [loading, setLoading] = useState(true);
-
+  const [error, setError] = useState("");
   useEffect(() => {
-    if (isInitializing) return;
-    if (!accessToken) {
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
+    if (isInitializing || !accessToken) return;
     fetch("http://localhost:3000/admin/analytics/growth?period=7", {
       headers: {
         Authorization: `Bearer ${accessToken}`,
@@ -39,16 +32,22 @@ export default function GrowthCharts() {
     })
       .then(async (res) => {
         if (!res.ok) {
-          const error = await res.json();
-          throw new Error(error.message || "Failed to fetch analytics");
+          const errData = await res.json().catch(() => null);
+          throw new Error(errData?.message || "Failed to fetch analytics");
         }
         return res.json();
       })
-      .then((result) => setData(result))
-      .catch(console.error)
+      .then((result) => {
+        setError("");
+        setData(result);
+      })
+      .catch((err) => {
+        console.error(err);
+        setError(err instanceof Error ? err.message : "Failed to fetch analytics");
+      })
       .finally(() => setLoading(false));
   }, [accessToken, isInitializing]);
-
+  const showLoading = isInitializing || (Boolean(accessToken) && loading);
   const charts = [
     { title: "Trips Growth", data: data.trips, color: "#39DC8B" },
     { title: "User Growth", data: data.users, color: "#4DAAFF" },
@@ -79,9 +78,13 @@ export default function GrowthCharts() {
               </h3>
             </div>
             <div className="h-56">
-              {loading ? (
+              {showLoading ? (
                 <div className="h-full flex items-center justify-center text-sm text-gray-500">
                   Loading chart...
+                </div>
+              ) : error ? (
+                <div className="h-full flex items-center justify-center text-sm text-red-400">
+                  {error}
                 </div>
               ) : chart.data.length === 0 ? (
                 <div className="h-full flex items-center justify-center text-sm text-gray-500">

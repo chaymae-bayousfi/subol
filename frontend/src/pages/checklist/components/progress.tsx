@@ -10,7 +10,7 @@ export default function Progress({ completed, total}: ProgressProps) {
   const isComplete = total > 0 && completed === total;
   return (
     <section className="rounded-2xl border border-[#293D30] 
-      rounder-lg bg-[#202322]/90 p-5 shadow-sm overflow-hidden">
+      bg-[#202322]/90 p-5 shadow-sm overflow-hidden">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="flex h-10 w-10 items-center justify-center

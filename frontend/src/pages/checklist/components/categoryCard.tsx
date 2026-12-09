@@ -28,7 +28,7 @@ export default function CategoryCard({ title, completed, total, onClick}: Catego
   return (
     <button
       onClick={onClick}
-      className="group w-full rounded-2xl border border-[#293D30] rounder-lg
+      className="group w-full rounded-2xl border border-[#293D30]
        bg-[#202322]/90 p-4 text-left shadow-sm transition-all
         hover:-translate-y-1 hover:border-[#789477] hover:shadow-md overflow-hidden">
       <div className="mb-4 flex items-center justify-between">

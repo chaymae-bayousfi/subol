@@ -16,11 +16,11 @@ export default function EditProfileDialog({id, open, onClose, profile, onProfile
     const {accessToken} = useAuth();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [form, setForm] = useState({
-        firstName: "",
-        lastName: "",
-        userName: "",
-        bio: "",
-        location: "",
+        firstName: profile.firstName,
+        lastName: profile.lastName,
+        userName: profile.userName,
+        bio: profile.bio ?? "",
+        location: profile.location ?? "",
     });
     const [avatarFile, setAvatarFile]= useState<File | null>(null);
     const [removeAvatar, setRemoveAvatar] = useState(false);
@@ -36,34 +36,13 @@ export default function EditProfileDialog({id, open, onClose, profile, onProfile
         : null;
 
     const [localPreview, setLocalPreview] = useState<string | null>(null);
-    useEffect(()=>{
-        if(!avatarFile){
-            setLocalPreview(null);
-            return;
-        }
-        const url = URL.createObjectURL(avatarFile);
-        setLocalPreview(url);
+    useEffect(() => {
+        return () => {
+            if (localPreview) URL.revokeObjectURL(localPreview);
+        };
+    }, [localPreview]);
 
-        return () => URL.revokeObjectURL(url);
-   }, [avatarFile]);
-
-   const avatarPreview = removeAvatar ? null : localPreview ?? currentAvatar;
-
-    useEffect(()=> {
-        if(!open)
-            return;
-        setForm({
-            firstName: profile.firstName,
-            lastName: profile.lastName,
-            userName: profile.userName,
-            bio: profile.bio ?? "",
-            location: profile.location ?? "",
-        });
-
-        setAvatarFile(null);
-        setRemoveAvatar(false);
-
-    }, [open, profile]);
+    const avatarPreview = removeAvatar ? null : localPreview ?? currentAvatar;
 
     function handlePhotoChange(event: ChangeEvent<HTMLInputElement>){
         const file = event.target.files?.[0];
@@ -83,11 +62,13 @@ export default function EditProfileDialog({id, open, onClose, profile, onProfile
         }
 
         setAvatarFile(file);
+        setLocalPreview(URL.createObjectURL(file));
         setRemoveAvatar(false);
     }
 
     function handleRemovePhoto(){
         setAvatarFile(null);
+        setLocalPreview(null);
         setRemoveAvatar(true);
 
         if(fileInputRef.current)
@@ -103,7 +84,10 @@ export default function EditProfileDialog({id, open, onClose, profile, onProfile
 
         try{
             if(!accessToken)
-                return;
+                throw new Error("No access token available");
+
+            if(!form.firstName.trim() || !form.lastName.trim() || !form.userName.trim())
+                throw new Error("First name, last name, and username are required.");
 
             const response = await fetch(`http://localhost:3000/admin/updateUser/${id}`,
             {
@@ -116,6 +100,8 @@ export default function EditProfileDialog({id, open, onClose, profile, onProfile
                     firstName: form.firstName.trim(),
                     lastName: form.lastName.trim(),
                     userName: form.userName.trim(),
+                    location: form.location.trim(),
+                    bio: form.bio.trim(),
                 }),
             });
             if (!response.ok) {
@@ -169,6 +155,12 @@ export default function EditProfileDialog({id, open, onClose, profile, onProfile
                 updatedProfile = {
                     ...updatedProfile,
                     avatarUrl: null,
+                };
+            }
+            else {
+                updatedProfile = {
+                    ...updatedProfile,
+                    avatarUrl: profile.avatarUrl,
                 };
             }
 

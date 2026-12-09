@@ -1,9 +1,10 @@
-import { Controller, Get, Delete, Param, Patch, UseGuards } from '@nestjs/common';
+import { Controller, Get, Delete, Param, Patch, ParseUUIDPipe, Req, UseGuards } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { RbacPermissionsGuard } from '../rbac/guards/rbac-permissions.guard';
 import { RbacPermissions } from '../rbac/decorators/rbac-permissions.decorator';
 import { PERMISSIONS } from '../rbac/dto/rbac-permissions.constants';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import type { AuthenticatedRequest } from '../auth/authenticated-request.interface';
 
 @UseGuards(JwtAuthGuard, RbacPermissionsGuard)
 @Controller('admin/users')
@@ -30,13 +31,13 @@ export class UsersController {
 
     @Delete(':id') 
     @RbacPermissions(PERMISSIONS.USER_DELETE)
-    removeUser(@Param('id') id: string) {
-        return this.usersService.removeUser(id);
+    removeUser(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
+        return this.usersService.removeUser(id, req.user.id);
     }
 
     @Patch(':id') 
     @RbacPermissions(PERMISSIONS.USER_BAN)
-    isActive(@Param('id') id: string) {
-        return this.usersService.isActive(id);
+    isActive(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
+        return this.usersService.isActive(id, req.user.id);
     }
 }

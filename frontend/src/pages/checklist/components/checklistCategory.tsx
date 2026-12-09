@@ -18,9 +18,9 @@ export default function ChecklistCategory({ title, items, checkedItems, onToggle
     ? Math.round((completed / items.length) * 100)
     : 0;
   return (
-    <section className="overflow-hidden rounded-2xl border border-[#293D30] rounder-lg
+    <section className="overflow-hidden rounded-2xl border border-[#293D30]
        bg-[#202322]/90 shadow-sm">
-      <div className="border-b border-[#293D30] rounder-lg
+      <div className="border-b border-[#293D30]
        bg-[#202322]/90 p-5">
         <div className="flex items-center justify-between gap-3">
           <div>
@@ -32,7 +32,7 @@ export default function ChecklistCategory({ title, items, checkedItems, onToggle
             </p>
           </div>
           {onClose && (<button onClick={onClose} aria-label="Close category"
-              className="rounded-full p-2 text-[#71816F] transition hover:bg-[#E9EEE5]">
+              className="rounded-full p-2 text-[#71816F] transition hover:bg-white/10">
               <ChevronDown size={22} />
             </button>
           )}
@@ -42,7 +42,7 @@ export default function ChecklistCategory({ title, items, checkedItems, onToggle
             style={{ width: `${percentage}%` }}/>
         </div>
       </div>
-      <div className="divide-y divide-[#F0F0EA] px-5">
+      <div className="divide-y divide-white/10 px-5">
         {items.map((item) => {
           const isChecked = checkedItems.includes(item.id);
           return (
