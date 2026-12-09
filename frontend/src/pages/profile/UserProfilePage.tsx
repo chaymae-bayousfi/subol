@@ -1,4 +1,4 @@
-import {  useParams } from "react-router-dom";
+import {  useParams, useSearchParams } from "react-router-dom";
 import type { ProfileData, ProfileStats } from "./ProfilePage";
 import ProfileHeader from "./components/ProfileHeader";
 import { useSocket } from "@/context/SocketProvider";
@@ -13,7 +13,6 @@ import {
 	X,
 	Flag,
 } from "lucide-react";
-import PostComposer from "../posts/components/composer/PostComposer";
 import ProfilePosts from "./ProfilePosts";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -40,10 +39,11 @@ export default function UserProfilePage(){
 	const [stats, setStats] = useState<ProfileStats | null>(null);
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState("");
-	const [isComposing, setIsComposing] = useState(false);
-	const [refreshTrigger, setRefreshTrigger] = useState(0);
 	const [actionLoading, setActionLoading] = useState(false);
 	const [profileRefresh, setProfileRefresh] = useState(0);
+
+	const [searchParams] = useSearchParams();
+	const tripId = searchParams.get("tripId");
 
 	async function handleFriendAction(action: "add" | "accept" | "decline" | "remove"){
 		if(!userId || !accessToken || actionLoading) return;
@@ -212,43 +212,6 @@ export default function UserProfilePage(){
 		return <p className="p-8 text-center text-[#ffb68c]">Please log in to view the feed.</p>;
 	}
 
-	if (isComposing) {
-		return (
-			<main className="min-h-screen w-full bg-[#0c0f0e] text-[#e1e3e1]">
-
-				<div className="px-6 py-8">
-					<button
-					type="button"
-					onClick={() => setIsComposing(false)}
-					className="text-sm text-[#8c928c] hover:text-[#accfb6]"
-					>
-					← Back to profile
-					</button>
-				</div>
-
-				<div className="mx-auto w-full max-w-6xl px-6 pb-8">
-
-					<h1 className="mb-2 text-2xl font-semibold">
-					Create a post
-					</h1>
-
-					<p className="mb-8 text-sm text-[#8c928c]">
-					Share a moment from your journey with the community.
-					</p>
-
-					<PostComposer
-						context={{ type: "otherUser" }}
-						accessToken={accessToken}
-						initiallyExpanded={true}
-						onPostCreated={() => {
-							setRefreshTrigger((previous) => previous + 1);
-							setIsComposing(false);
-						}}
-					/>
-
-				</div>
-			</main>
-		);}
 
 	return (
 		<div>
@@ -346,12 +309,15 @@ export default function UserProfilePage(){
 			<section className="px-4 py-8 md:px-8">
 					<div className="flex items-center justify-between">
 						<ProfilePosts
-							contex={{type: "otherUser"}}
+							contex={
+									tripId ?  { type: "UserInTrip", id: tripId }
+											: {type: "otherUser"}
+									}
 							accessToken={accessToken}
 							userId={userId}
 							profile={profile}
-							setIsComposing={setIsComposing}
-							refreshTrigger={refreshTrigger}
+							refreshTrigger={0}
+							showComposer={false}
 						/>
 					</div>
 

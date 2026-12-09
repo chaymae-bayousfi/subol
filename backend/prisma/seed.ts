@@ -1,178 +1,157 @@
-
 /**
- * SUBOL - COMPLETE DEVELOPMENT SEED
+ * SUBOL development seed
  *
  * Run from backend:
- * npx tsx prisma/seed.ts
+ *   npx tsx prisma/seed.ts
  *
- * Main account:
- * test@example.com
- * Password123!
- *
- * Admin account:
- * admin@subol.test
- * Password123!
- *
- * Does not delete existing data.
+ * Creates demo accounts, destinations, activities, trips, friendships,
+ * posts, conversations, messages and notifications.
+ * Safe to run more than once: records are upserted or checked before creation.
+ * Existing non-demo records are not deleted.
  */
 
-import dotenv from 'dotenv';
-import path from 'node:path';
-import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '../src/generated/prisma/client.js';
-import * as bcrypt from 'bcrypt';
+import dotenv from "dotenv";
+import path from "node:path";
+import * as bcrypt from "bcrypt";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "../src/generated/prisma/client.js";
 
 dotenv.config({
-  path: path.resolve(process.cwd(), '../.env'),
+  path: path.resolve(process.cwd(), "../.env"),
 });
+
+const connectionString = process.env.DATABASE_URL;
+
+if (!connectionString) {
+  throw new Error("DATABASE_URL is missing. Check your backend/root .env file.");
+}
 
 const prisma = new PrismaClient({
-  adapter: new PrismaPg({
-    connectionString: process.env.DATABASE_URL!,
-  }),
+  adapter: new PrismaPg({ connectionString }),
 });
 
-const MAIN_EMAIL = 'test@example.com';
-const PASSWORD = 'Password123!';
+const PASSWORD = "Password123!";
 
-const days = (value: number) => {
+function daysFromNow(days: number, hour = 9): Date {
   const date = new Date();
-  date.setDate(date.getDate() + value);
+  date.setDate(date.getDate() + days);
+  date.setHours(hour, 0, 0, 0);
   return date;
-};
+}
 
 async function main() {
-  if (!process.env.DATABASE_URL) {
-    throw new Error('DATABASE_URL is missing');
-  }
+  console.log("🌱 Starting SUBOL development seed...");
 
-  console.log('\n🌿 Starting Subol complete seed...\n');
-
-  const passwordHash = await bcrypt.hash(PASSWORD, 10);
-
-  // ==========================================
   // 1. ROLES
-  // ==========================================
-
   const userRole = await prisma.role.upsert({
-    where: { name: 'USER' },
+    where: { name: "USER" },
     update: {},
-    create: {
-      name: 'USER',
-      description: 'Regular Subol user',
-    },
+    create: { name: "USER", description: "Regular platform user" },
   });
 
   const adminRole = await prisma.role.upsert({
-    where: { name: 'ADMIN' },
+    where: { name: "ADMIN" },
     update: {},
-    create: {
-      name: 'ADMIN',
-      description: 'Subol administrator',
-    },
+    create: { name: "ADMIN", description: "Platform administrator" },
   });
 
-  // ==========================================
-  // 2. USERS AND PROFILES
-  // ==========================================
-
+  // 2. USERS + PROFILES
   const accounts = [
     {
-      email: 'test@example.com',
-      firstName: 'Salma',
-      lastName: 'Amrani',
-      userName: 'salma_test',
-      location: 'Agadir, Morocco',
-      bio: 'Adventure lover 🌿 Hiking, camping and discovering Morocco.',
-      avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400',
-      roleId: userRole.id,
+      email: "test@example.com",
+      firstName: "Salma",
+      lastName: "Amrani",
+      userName: "salma_test",
+      location: "Agadir, Morocco",
+      bio: "Travel enthusiast | Exploring Morocco, one destination at a time. Passionate about hiking, nature and discovering new places.",
+      role: "USER" as const,
     },
     {
-      email: 'youssef@example.com',
-      firstName: 'Youssef',
-      lastName: 'Alaoui',
-      userName: 'alaou',
-      location: 'Marrakech, Morocco',
-      bio: 'Mountain explorer and professional adventurer.',
-      avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400',
-      roleId: userRole.id,
+      email: "youssef@example.com",
+      firstName: "Youssef",
+      lastName: "Alaoui",
+      userName: "youssef_test",
+      location: "Marrakech, Morocco",
+      bio: "Mountain lover, hiker, and camping enthusiast.",
+      role: "USER" as const,
     },
     {
-      email: 'lina@example.com',
-      firstName: 'Lina',
-      lastName: 'Bennani',
-      userName: 'lina_test',
-      location: 'Casablanca, Morocco',
-      bio: 'Nature, photography and weekend trips.',
-      avatarUrl: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=400',
-      roleId: userRole.id,
+      email: "lina@example.com",
+      firstName: "Lina",
+      lastName: "Bennani",
+      userName: "lina_test",
+      location: "Casablanca, Morocco",
+      bio: "Photographer who loves nature and discovering hidden places.",
+      role: "USER" as const,
     },
     {
-      email: 'omar@example.com',
-      firstName: 'Omar',
-      lastName: 'Idrissi',
-      userName: 'omar_test',
-      location: 'Rabat, Morocco',
-      bio: 'I love discovering new places.',
-      avatarUrl: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400',
-      roleId: userRole.id,
+      email: "omar@example.com",
+      firstName: "Omar",
+      lastName: "Idrissi",
+      userName: "omar_test",
+      location: "Rabat, Morocco",
+      bio: "Adventure trips, weekend escapes, and good company.",
+      role: "USER" as const,
     },
     {
-      email: 'fatima.test@example.com',
-      firstName: 'Fatima',
-      lastName: 'Zahra',
-      userName: 'fatima_test',
-      location: 'Tangier, Morocco',
-      bio: 'Camping enthusiast.',
-      avatarUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400',
-      roleId: userRole.id,
+      email: "fatima.test@example.com",
+      firstName: "Fatima",
+      lastName: "Test",
+      userName: "fatima_test",
+      location: "Fes, Morocco",
+      bio: "Culture, food, and beautiful landscapes.",
+      role: "USER" as const,
     },
     {
-      email: 'sara.test@example.com',
-      firstName: 'Sara',
-      lastName: 'Karimi',
-      userName: 'sara_test',
-      location: 'Fes, Morocco',
-      bio: 'Travel, adventure and photography.',
-      avatarUrl: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400',
-      roleId: userRole.id,
+      email: "sara.test@example.com",
+      firstName: "Sara",
+      lastName: "Test",
+      userName: "sara_test",
+      location: "Tangier, Morocco",
+      bio: "Always ready for a new road trip.",
+      role: "USER" as const,
     },
     {
-      email: 'admin@subol.test',
-      firstName: 'Admin',
-      lastName: 'Subol',
-      userName: 'subol_admin',
-      location: 'Morocco',
-      bio: 'Subol platform administrator.',
-      avatarUrl: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400',
-      roleId: adminRole.id,
+      email: "admin@example.com",
+      firstName: "Subol",
+      lastName: "Admin",
+      userName: "subol_admin",
+      location: "Morocco",
+      bio: "SUBOL development administrator.",
+      role: "ADMIN" as const,
     },
   ];
 
-  const users = new Map<string, string>();
+  const passwordHash = await bcrypt.hash(PASSWORD, 10);
+  const userIds = new Map<string, string>();
 
   for (const account of accounts) {
-    const user = await prisma.user.upsert({
+    const roleId = account.role === "ADMIN" ? adminRole.id : userRole.id;
+    const existingUser = await prisma.user.findUnique({
       where: { email: account.email },
-      update: {
-        roleId: account.roleId,
-        isActive: true,
-      },
-      create: {
-        email: account.email,
-        passwordHash,
-        roleId: account.roleId,
-        isActive: true,
-      },
     });
+
+    const user = existingUser
+      ? await prisma.user.update({
+          where: { id: existingUser.id },
+          data: { roleId, isActive: true },
+        })
+      : await prisma.user.create({
+          data: {
+            email: account.email,
+            passwordHash,
+            roleId,
+            isActive: true,
+          },
+        });
 
     await prisma.profile.upsert({
       where: { userId: user.id },
       update: {
         firstName: account.firstName,
         lastName: account.lastName,
+        userName: account.userName,
         bio: account.bio,
-        avatarUrl: account.avatarUrl,
         location: account.location,
       },
       create: {
@@ -180,114 +159,113 @@ async function main() {
         firstName: account.firstName,
         lastName: account.lastName,
         userName: account.userName,
-        location: account.location,
         bio: account.bio,
-        avatarUrl: account.avatarUrl,
+        location: account.location,
       },
     });
 
-    users.set(account.email, user.id);
-    console.log('👤 User:', account.email);
+    userIds.set(account.email, user.id);
   }
 
-  const uid = (email: string) => {
-    const value = users.get(email);
-    if (!value) throw new Error(`Unknown user: ${email}`);
-    return value;
+  const id = (email: string): string => {
+    const userId = userIds.get(email);
+    if (!userId) throw new Error(`Seed account not found: ${email}`);
+    return userId;
   };
 
-  const mainId = uid(MAIN_EMAIL);
+  console.log("✅ Users and profiles created");
 
-  // ==========================================
-  // 3. DESTINATIONS + IMAGES
-  // ==========================================
-
-  const destinationData = [
+  // 3. DESTINATIONS
+  const destinationsData = [
     {
-      name: 'Atlas Mountains',
-      region: 'High Atlas',
-      location: 'High Atlas, Morocco',
-      category: 'Mountain Adventure',
-      description: 'Discover breathtaking mountains and hiking trails.',
-      image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200',
+      name: "Atlas Mountains",
+      description: "Mountain villages, panoramic views, and hiking trails.",
+      region: "High Atlas",
+      location: "Imlil, Morocco",
+      latitude: 31.1376,
+      longitude: -7.919,
+      season: "Spring and autumn",
+      category: "Mountain Adventure",
+      duration: "2-4 days",
+      difficulty: "INTERMEDIATE" as const,
     },
     {
-      name: 'Sahara Desert',
-      region: 'Draa-Tafilalet',
-      location: 'Merzouga, Morocco',
-      category: 'Desert Escape',
-      description: 'Explore golden dunes and unforgettable desert nights.',
-      image: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1200',
+      name: "Sahara Desert",
+      description: "Golden dunes, desert camps, and unforgettable sunsets.",
+      region: "Draa-Tafilalet",
+      location: "Merzouga, Morocco",
+      latitude: 31.0802,
+      longitude: -4.0134,
+      season: "Autumn and winter",
+      category: "Desert Escape",
+      duration: "2-3 days",
+      difficulty: "BEGINNER" as const,
     },
     {
-      name: 'Akchour',
-      region: 'Tanger-Tetouan-Al Hoceima',
-      location: 'Chefchaouen, Morocco',
-      category: 'Nature Escape',
-      description: 'Discover waterfalls, rivers and green valleys.',
-      image: 'https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=1200',
+      name: "Akchour",
+      description: "Waterfalls, green valleys, and beautiful mountain paths.",
+      region: "Tanger-Tetouan-Al Hoceima",
+      location: "Chefchaouen, Morocco",
+      latitude: 35.2458,
+      longitude: -5.1792,
+      season: "Spring and summer",
+      category: "Nature Escape",
+      duration: "1-2 days",
+      difficulty: "INTERMEDIATE" as const,
     },
     {
-      name: 'Ifrane',
-      region: 'Fes-Meknes',
-      location: 'Ifrane, Morocco',
-      category: 'Forest Escape',
-      description: 'Enjoy forests, lakes and peaceful camping.',
-      image: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=1200',
+      name: "Essaouira",
+      description: "Coastal scenery, medina streets, and fresh sea air.",
+      region: "Marrakech-Safi",
+      location: "Essaouira, Morocco",
+      latitude: 31.5085,
+      longitude: -9.7595,
+      season: "All year",
+      category: "Coastal",
+      duration: "2 days",
+      difficulty: "BEGINNER" as const,
     },
     {
-      name: 'Ourika Valley',
-      region: 'Marrakech-Safi',
-      location: 'Ourika, Morocco',
-      category: 'Nature Escape',
-      description: 'Explore beautiful valleys and mountain landscapes.',
-      image: 'https://images.unsplash.com/photo-1472396961693-142e6e269027?w=1200',
+      name: "Ifrane",
+      description: "Cedar forests, lakes, and cool mountain landscapes.",
+      region: "Fes-Meknes",
+      location: "Ifrane, Morocco",
+      latitude: 33.5228,
+      longitude: -5.1109,
+      season: "Spring and winter",
+      category: "Forest and Nature",
+      duration: "1-2 days",
+      difficulty: "BEGINNER" as const,
     },
     {
-      name: 'Toubkal',
-      region: 'Marrakech-Safi',
-      location: 'High Atlas, Morocco',
-      category: 'Mountain Adventure',
-      description: 'A challenging mountain trekking destination.',
-      image: 'https://images.unsplash.com/photo-1464278533981-50106e6176b1?w=1200',
+      name: "Todra Gorge",
+      description: "Dramatic limestone cliffs and scenic walking routes.",
+      region: "Draa-Tafilalet",
+      location: "Tinghir, Morocco",
+      latitude: 31.5892,
+      longitude: -5.5963,
+      season: "Spring and autumn",
+      category: "Hiking",
+      duration: "1-2 days",
+      difficulty: "INTERMEDIATE" as const,
     },
     {
-      name: 'Chefchaouen',
-      region: 'Tanger-Tetouan-Al Hoceima',
-      location: 'Chefchaouen, Morocco',
-      category: 'Mountain Escape',
-      description: 'Discover the blue city and nearby trails.',
-      image: 'https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=1200',
-    },
-    {
-      name: 'Dades Valley',
-      region: 'Draa-Tafilalet',
-      location: 'Dades Valley, Morocco',
-      category: 'Mountain Adventure',
-      description: 'Explore dramatic landscapes and mountain roads.',
-      image: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200',
-    },
-    {
-      name: 'Agadir Beach',
-      region: 'Souss-Massa',
-      location: 'Agadir, Morocco',
-      category: 'Beach Escape',
-      description: 'Enjoy the ocean, beach camping and outdoor activities.',
-      image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200',
-    },
-    {
-      name: 'Erg Chebbi',
-      region: 'Draa-Tafilalet',
-      location: 'Merzouga, Morocco',
-      category: 'Desert Adventure',
-      description: 'Experience camel rides and golden sand dunes.',
-      image: 'https://images.unsplash.com/photo-1473580044384-7ba9967e16a0?w=1200',
+      name: "Ouzoud Waterfalls",
+      description: "A spectacular waterfall surrounded by olive groves.",
+      region: "Beni Mellal-Khenifra",
+      location: "Azilal, Morocco",
+      latitude: 32.015,
+      longitude: -6.7193,
+      season: "Spring and summer",
+      category: "Waterfall",
+      duration: "1 day",
+      difficulty: "BEGINNER" as const,
     },
   ];
 
-  const destinations = new Map<string, string>();
+  const destinationIds = new Map<string, string>();
 
-  for (const data of destinationData) {
+  for (const data of destinationsData) {
     const existing = await prisma.destination.findFirst({
       where: { name: data.name },
     });
@@ -295,910 +273,725 @@ async function main() {
     const destination = existing
       ? await prisma.destination.update({
           where: { id: existing.id },
-          data: {
-            description: data.description,
-            region: data.region,
-            location: data.location,
-            category: data.category,
-            mainImageUrl: data.image,
-          },
+          data,
         })
-      : await prisma.destination.create({
-          data: {
-            name: data.name,
-            description: data.description,
-            region: data.region,
-            location: data.location,
-            category: data.category,
-            mainImageUrl: data.image,
-          },
-        });
+      : await prisma.destination.create({ data });
 
-    destinations.set(data.name, destination.id);
-
-    const imageExists = await prisma.destinationImage.findFirst({
-      where: {
-        destinationId: destination.id,
-        imageUrl: data.image,
-      },
-    });
-
-    if (!imageExists) {
-      await prisma.destinationImage.create({
-        data: {
-          destinationId: destination.id,
-          imageUrl: data.image,
-        },
-      });
-    }
-
-    console.log('📍 Destination:', data.name);
+    destinationIds.set(data.name, destination.id);
   }
 
-  const did = (name: string) => {
-    const value = destinations.get(name);
+  const destinationId = (name: string): string => {
+    const value = destinationIds.get(name);
     if (!value) throw new Error(`Unknown destination: ${name}`);
     return value;
   };
 
-  // ==========================================
-  // 4. ACTIVITIES
-  // ==========================================
+  console.log("✅ Destinations created");
 
-  const activityData = [
+  // 4. ACTIVITIES + DESTINATION RELATIONS
+  const activitiesData = [
     {
-      name: 'Hiking',
-      description: 'Explore mountain trails.',
-      difficulty: 'INTERMEDIATE' as const,
+      name: "Hiking",
+      description: "Explore trails and enjoy mountain scenery.",
+      difficulty: "INTERMEDIATE" as const,
+      destinations: ["Atlas Mountains", "Akchour", "Todra Gorge"],
     },
     {
-      name: 'Camping',
-      description: 'Spend a night in nature.',
-      difficulty: 'BEGINNER' as const,
+      name: "Camping",
+      description: "Spend a night outdoors and enjoy the landscape.",
+      difficulty: "BEGINNER" as const,
+      destinations: ["Atlas Mountains", "Sahara Desert", "Ifrane"],
     },
     {
-      name: 'Photography',
-      description: 'Capture beautiful landscapes.',
-      difficulty: 'BEGINNER' as const,
+      name: "Photography",
+      description: "Capture landscapes, architecture, and local life.",
+      difficulty: "BEGINNER" as const,
+      destinations: ["Sahara Desert", "Akchour", "Essaouira", "Ouzoud Waterfalls"],
     },
     {
-      name: 'Swimming',
-      description: 'Enjoy rivers and waterfalls.',
-      difficulty: 'BEGINNER' as const,
+      name: "Swimming",
+      description: "Enjoy a refreshing swim where conditions permit.",
+      difficulty: "BEGINNER" as const,
+      destinations: ["Akchour", "Ouzoud Waterfalls"],
     },
     {
-      name: 'Climbing',
-      description: 'Challenge yourself on mountain routes.',
-      difficulty: 'EXPERT' as const,
+      name: "Cultural Visit",
+      description: "Discover local history, food, and traditions.",
+      difficulty: "BEGINNER" as const,
+      destinations: ["Essaouira", "Ifrane", "Sahara Desert"],
     },
     {
-      name: 'Camel Riding',
-      description: 'Explore the desert on camelback.',
-      difficulty: 'BEGINNER' as const,
+      name: "Rock Climbing",
+      description: "Try climbing on suitable routes with proper equipment.",
+      difficulty: "EXPERT" as const,
+      destinations: ["Todra Gorge", "Atlas Mountains"],
     },
   ];
 
-  const activities = new Map<string, string>();
+  const activityIds = new Map<string, string>();
 
-  for (const data of activityData) {
-    let activity = await prisma.activity.findFirst({
+  for (const data of activitiesData) {
+    const { destinations, ...activityData } = data;
+    const existing = await prisma.activity.findFirst({
       where: { name: data.name },
     });
 
-    if (activity) {
-      activity = await prisma.activity.update({
-        where: { id: activity.id },
-        data,
-      });
-    } else {
-      activity = await prisma.activity.create({ data });
-    }
+    const activity = existing
+      ? await prisma.activity.update({
+          where: { id: existing.id },
+          data: activityData,
+        })
+      : await prisma.activity.create({ data: activityData });
 
-    activities.set(data.name, activity.id);
+    activityIds.set(data.name, activity.id);
+
+    for (const destinationName of destinations) {
+      await prisma.destinationActivity.upsert({
+        where: {
+          destinationId_activityId: {
+            destinationId: destinationId(destinationName),
+            activityId: activity.id,
+          },
+        },
+        update: {},
+        create: {
+          destinationId: destinationId(destinationName),
+          activityId: activity.id,
+        },
+      });
+    }
   }
 
-  const aid = (name: string) => {
-    const value = activities.get(name);
+  const activityId = (name: string): string => {
+    const value = activityIds.get(name);
     if (!value) throw new Error(`Unknown activity: ${name}`);
     return value;
   };
 
-  // Link activities to destinations.
+  console.log("✅ Activities created");
 
-  const activityLinks = [
-    ['Atlas Mountains', 'Hiking'],
-    ['Atlas Mountains', 'Camping'],
-    ['Atlas Mountains', 'Photography'],
-    ['Akchour', 'Hiking'],
-    ['Akchour', 'Swimming'],
-    ['Akchour', 'Photography'],
-    ['Sahara Desert', 'Camping'],
-    ['Sahara Desert', 'Camel Riding'],
-    ['Sahara Desert', 'Photography'],
-    ['Toubkal', 'Hiking'],
-    ['Toubkal', 'Climbing'],
-    ['Ifrane', 'Camping'],
-    ['Ifrane', 'Photography'],
-    ['Ourika Valley', 'Hiking'],
-    ['Ourika Valley', 'Swimming'],
-    ['Erg Chebbi', 'Camel Riding'],
+  // 5. TRIPS + ITINERARIES + PARTICIPANTS
+  const tripsData = [
+    {
+      title: "[SUBOL Demo] Atlas Mountain Escape",
+      creator: "test@example.com",
+      destination: "Atlas Mountains",
+      start: 14,
+      end: 16,
+      status: "PLANNED" as const,
+      difficulty: "INTERMEDIATE" as const,
+      members: ["youssef@example.com", "lina@example.com"],
+      itinerary: [
+        { title: "Arrive in Imlil", description: "Meet the group and explore the village.", day: 0, activity: "Cultural Visit" },
+        { title: "Mountain trail", description: "A guided hike with scenic viewpoints.", day: 1, activity: "Hiking" },
+        { title: "Outdoor evening", description: "Relax and enjoy the mountain atmosphere.", day: 2, activity: "Camping" },
+      ],
+    },
+    {
+      title: "[SUBOL Demo] Merzouga Desert Weekend",
+      creator: "youssef@example.com",
+      destination: "Sahara Desert",
+      start: 25,
+      end: 27,
+      status: "PLANNED" as const,
+      difficulty: "BEGINNER" as const,
+      members: ["test@example.com", "omar@example.com"],
+      itinerary: [
+        { title: "Desert arrival", description: "Settle in and enjoy the sunset.", day: 0, activity: "Photography" },
+        { title: "Explore the dunes", description: "Discover the desert with a local guide.", day: 1, activity: "Cultural Visit" },
+      ],
+    },
+    {
+      title: "[SUBOL Demo] Akchour Waterfalls",
+      creator: "lina@example.com",
+      destination: "Akchour",
+      start: -18,
+      end: -16,
+      status: "COMPLETED" as const,
+      difficulty: "INTERMEDIATE" as const,
+      members: ["test@example.com", "sara.test@example.com"],
+      itinerary: [
+        { title: "Valley walk", description: "Follow the river through the green valley.", day: 0, activity: "Hiking" },
+        { title: "Waterfall visit", description: "Enjoy the waterfall and take photos.", day: 1, activity: "Photography" },
+      ],
+    },
+    {
+      title: "[SUBOL Demo] Essaouira Coastal Days",
+      creator: "omar@example.com",
+      destination: "Essaouira",
+      start: -2,
+      end: 2,
+      status: "IN_PROGRESS" as const,
+      difficulty: "BEGINNER" as const,
+      members: ["fatima.test@example.com", "test@example.com"],
+      itinerary: [
+        { title: "Explore the medina", description: "Walk through the old town and visit local shops.", day: 0, activity: "Cultural Visit" },
+        { title: "Coastal photography", description: "Capture the ocean and harbor.", day: 1, activity: "Photography" },
+      ],
+    },
+    {
+      title: "[SUBOL Demo] Ifrane Forest Retreat",
+      creator: "fatima.test@example.com",
+      destination: "Ifrane",
+      start: -45,
+      end: -43,
+      status: "COMPLETED" as const,
+      difficulty: "BEGINNER" as const,
+      members: ["sara.test@example.com"],
+      itinerary: [
+        { title: "Cedar forest walk", description: "Explore the forest trails.", day: 0, activity: "Hiking" },
+        { title: "Camping evening", description: "Enjoy a quiet evening outdoors.", day: 1, activity: "Camping" },
+      ],
+    },
+    {
+      title: "[SUBOL Demo] Todra Gorge Adventure",
+      creator: "sara.test@example.com",
+      destination: "Todra Gorge",
+      start: 35,
+      end: 37,
+      status: "PLANNED" as const,
+      difficulty: "EXPERT" as const,
+      members: ["youssef@example.com", "omar@example.com"],
+      itinerary: [
+        { title: "Gorge exploration", description: "Explore the gorge and its viewpoints.", day: 0, activity: "Hiking" },
+        { title: "Climbing session", description: "Climb only with qualified supervision and suitable equipment.", day: 1, activity: "Rock Climbing" },
+      ],
+    },
+    {
+      title: "[SUBOL Demo] Ouzoud Day Trip",
+      creator: "admin@example.com",
+      destination: "Ouzoud Waterfalls",
+      start: 55,
+      end: 55,
+      status: "PLANNED" as const,
+      difficulty: "BEGINNER" as const,
+      members: ["test@example.com", "lina@example.com", "fatima.test@example.com"],
+      itinerary: [
+        { title: "Waterfall viewpoint", description: "Visit the viewpoints and enjoy the scenery.", day: 0, activity: "Photography" },
+      ],
+    },
   ];
 
-  for (const [destination, activity] of activityLinks) {
-    await prisma.destinationActivity.upsert({
-      where: {
-        destinationId_activityId: {
-          destinationId: did(destination),
-          activityId: aid(activity),
-        },
-      },
-      update: {},
-      create: {
-        destinationId: did(destination),
-        activityId: aid(activity),
-      },
+  const tripIds = new Map<string, string>();
+
+  for (const data of tripsData) {
+    const creatorId = id(data.creator);
+    const tripStart = daysFromNow(data.start, 9);
+    const tripEnd = daysFromNow(data.end, 18);
+
+    const existing = await prisma.trip.findFirst({
+      where: { title: data.title, creatorId },
     });
+
+    const trip = existing
+      ? await prisma.trip.update({
+          where: { id: existing.id },
+          data: {
+            description: `A SUBOL demo trip to ${data.destination}. Join fellow travelers and discover Morocco together.`,
+            startDate: tripStart,
+            endDate: tripEnd,
+            status: data.status,
+            difficulty: data.difficulty,
+            maxParticipants: 12,
+            mainDestinationId: destinationId(data.destination),
+          },
+        })
+      : await prisma.trip.create({
+          data: {
+            title: data.title,
+            description: `A SUBOL demo trip to ${data.destination}. Join fellow travelers and discover Morocco together.`,
+            startDate: tripStart,
+            endDate: tripEnd,
+            status: data.status,
+            difficulty: data.difficulty,
+            maxParticipants: 12,
+            creatorId,
+            mainDestinationId: destinationId(data.destination),
+          },
+        });
+
+    tripIds.set(data.title, trip.id);
+
+    for (const [index, item] of data.itinerary.entries()) {
+      const startAt = daysFromNow(data.start + item.day, 9 + index);
+      const endAt = new Date(startAt.getTime() + 2 * 60 * 60 * 1000);
+
+      await prisma.itineraryItem.upsert({
+        where: {
+          tripId_order: { tripId: trip.id, order: index + 1 },
+        },
+        update: {
+          title: item.title,
+          description: item.description,
+          startAt,
+          endAt,
+          destinationId: destinationId(data.destination),
+          activityId: activityId(item.activity),
+        },
+        create: {
+          tripId: trip.id,
+          order: index + 1,
+          title: item.title,
+          description: item.description,
+          startAt,
+          endAt,
+          destinationId: destinationId(data.destination),
+          activityId: activityId(item.activity),
+        },
+      });
+    }
+
+    for (const email of data.members) {
+      await prisma.tripParticipant.upsert({
+        where: {
+          userId_tripId: { userId: id(email), tripId: trip.id },
+        },
+        update: { status: "ACCEPTED" },
+        create: {
+          userId: id(email),
+          tripId: trip.id,
+          status: "ACCEPTED",
+        },
+      });
+    }
   }
 
-  // ==========================================
-  // 5. FRIENDSHIPS
-  // ==========================================
+  console.log("✅ Trips, itineraries and participants created");
 
+  // 6. FRIENDSHIPS
   const friendships = [
-    ['test@example.com', 'youssef@example.com', 'ACCEPTED'],
-    ['lina@example.com', 'test@example.com', 'ACCEPTED'],
-    ['test@example.com', 'omar@example.com', 'ACCEPTED'],
-    ['fatima.test@example.com', 'test@example.com', 'PENDING'],
-    ['test@example.com', 'sara.test@example.com', 'PENDING'],
+    ["test@example.com", "youssef@example.com", "ACCEPTED"],
+    ["test@example.com", "lina@example.com", "ACCEPTED"],
+    ["omar@example.com", "test@example.com", "ACCEPTED"],
+    ["fatima.test@example.com", "sara.test@example.com", "ACCEPTED"],
+    ["youssef@example.com", "sara.test@example.com", "PENDING"],
+    ["lina@example.com", "fatima.test@example.com", "PENDING"],
   ] as const;
 
   for (const [sender, receiver, status] of friendships) {
     await prisma.friendship.upsert({
       where: {
         senderId_receiverId: {
-          senderId: uid(sender),
-          receiverId: uid(receiver),
+          senderId: id(sender),
+          receiverId: id(receiver),
         },
       },
       update: { status },
       create: {
-        senderId: uid(sender),
-        receiverId: uid(receiver),
+        senderId: id(sender),
+        receiverId: id(receiver),
         status,
       },
     });
   }
 
+  console.log("✅ Friendships created");
 
-  // ==========================================
-  // 7. TRIPS
-  // ==========================================
+  // 7. PERSONAL POSTS + TRIP POSTS
+  const postRecords: { id: string; authorId: string }[] = [];
 
-  const tripData = [
-    {
-      title: 'Weekend in Akchour',
-      creator: MAIN_EMAIL,
-      destination: 'Akchour',
-      start: 10,
-      end: 12,
-      status: 'PLANNED' as const,
-      difficulty: 'INTERMEDIATE' as const,
-      image: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200',
-    },
-    {
-      title: 'Sahara Desert Adventure',
-      creator: MAIN_EMAIL,
-      destination: 'Sahara Desert',
-      start: 20,
-      end: 23,
-      status: 'PLANNED' as const,
-      difficulty: 'BEGINNER' as const,
-      image: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1200',
-    },
-    {
-      title: 'Atlas Mountain Memories',
-      creator: MAIN_EMAIL,
-      destination: 'Atlas Mountains',
-      start: -15,
-      end: -12,
-      status: 'COMPLETED' as const,
-      difficulty: 'EXPERT' as const,
-      image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200',
-    },
-    {
-      title: 'Ourika Valley Discovery',
-      creator: 'youssef@example.com',
-      destination: 'Ourika Valley',
-      start: 15,
-      end: 17,
-      status: 'PLANNED' as const,
-      difficulty: 'BEGINNER' as const,
-      image: 'https://images.unsplash.com/photo-1472396961693-142e6e269027?w=1200',
-    },
-    {
-      title: 'Ifrane Forest Camping',
-      creator: MAIN_EMAIL,
-      destination: 'Ifrane',
-      start: -5,
-      end: -3,
-      status: 'COMPLETED' as const,
-      difficulty: 'BEGINNER' as const,
-      image: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=1200',
-    },
-    {
-      title: 'Toubkal Challenge',
-      creator: 'omar@example.com',
-      destination: 'Toubkal',
-      start: 30,
-      end: 33,
-      status: 'IN_PROGRESS' as const,
-      difficulty: 'EXPERT' as const,
-      image: 'https://images.unsplash.com/photo-1464278533981-50106e6176b1?w=1200',
-    },
-    {
-      title: 'Beach Weekend',
-      creator: MAIN_EMAIL,
-      destination: 'Agadir Beach',
-      start: 40,
-      end: 42,
-      status: 'PLANNED' as const,
-      difficulty: 'BEGINNER' as const,
-      image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200',
-    },
-    {
-      title: 'Desert Expedition',
-      creator: 'lina@example.com',
-      destination: 'Erg Chebbi',
-      start: 50,
-      end: 53,
-      status: 'IN_PROGRESS' as const,
-      difficulty: 'INTERMEDIATE' as const,
-      image: 'https://images.unsplash.com/photo-1473580044384-7ba9967e16a0?w=1200',
-    },
-  ];
-
-  const trips = new Map<string, string>();
-
-  for (const data of tripData) {
-    const creatorId = uid(data.creator);
-
-    const existing = await prisma.trip.findFirst({
-      where: {
-        title: data.title,
-        creatorId,
-      },
-    });
-
-    const fields = {
-      description: `Join us for an unforgettable adventure: ${data.title}. Discover Morocco with the Subol community!`,
-      startDate: days(data.start),
-      endDate: days(data.end),
-      status: data.status,
-      difficulty: data.difficulty,
-      mainDestinationId: did(data.destination),
-      coverImageUrl: data.image,
-      maxParticipants: 15,
-    };
-
-    const trip = existing
-      ? await prisma.trip.update({
-          where: { id: existing.id },
-          data: fields,
-        })
-      : await prisma.trip.create({
-          data: {
-            ...fields,
-            title: data.title,
-            creatorId,
-          },
-        });
-
-    trips.set(data.title, trip.id);
-    console.log('🏕️ Trip:', data.title);
-  }
-
-  const tid = (name: string) => {
-    const value = trips.get(name);
-    if (!value) throw new Error(`Unknown trip: ${name}`);
-    return value;
-  };
-
-  // ==========================================
-  // 8. TRIP PARTICIPANTS
-  // ==========================================
-
-  const participants = [
-    ['youssef@example.com', 'Weekend in Akchour', 'ACCEPTED'],
-    ['lina@example.com', 'Weekend in Akchour', 'ACCEPTED'],
-    ['omar@example.com', 'Weekend in Akchour', 'PENDING'],
-    ['fatima.test@example.com', 'Weekend in Akchour', 'REJECTED'],
-    ['test@example.com', 'Ourika Valley Discovery', 'ACCEPTED'],
-    ['test@example.com', 'Desert Expedition', 'PENDING'],
+  const personalPosts = [
+    ["test@example.com", "A beautiful morning in Morocco. I cannot wait for the next adventure!"],
+    ["youssef@example.com", "The mountains always remind me to slow down and enjoy the journey."],
+    ["lina@example.com", "A few moments from my latest photography walk."],
+    ["omar@example.com", "Planning a new coastal escape. Who is coming?"],
+    ["fatima.test@example.com", "Discovering local food and hidden streets is my favorite way to travel."],
+    ["sara.test@example.com", "New places, new people, and stories worth remembering."],
+    ["admin@example.com", "Welcome to the SUBOL demo community space!"],
   ] as const;
 
-  for (const [email, trip, status] of participants) {
-    await prisma.tripParticipant.upsert({
-      where: {
-        userId_tripId: {
-          userId: uid(email),
-          tripId: tid(trip),
-        },
-      },
-      update: { status },
-      create: {
-        userId: uid(email),
-        tripId: tid(trip),
-        status,
-      },
+  for (const [email, content] of personalPosts) {
+    const authorId = id(email);
+    let post = await prisma.post.findFirst({
+      where: { authorId, content, tripId: null },
     });
+
+    if (!post) {
+      post = await prisma.post.create({ data: { authorId, content } });
+    }
+    postRecords.push({ id: post.id, authorId });
   }
 
-  // ==========================================
-  // 9. ITINERARY
-  // ==========================================
-
-  const itinerary = [
+  const tripPosts = [
     {
-      trip: 'Weekend in Akchour',
-      order: 1,
-      title: 'Morning hiking',
-      description: 'Start the day exploring the mountain trails.',
-      destination: 'Akchour',
-      activity: 'Hiking',
-      start: 10,
-      end: 10,
+      title: "[SUBOL Demo] Atlas Mountain Escape",
+      email: "test@example.com",
+      content: "Our Atlas Mountains trip is coming up! Looking forward to the trails and views.",
     },
     {
-      trip: 'Weekend in Akchour',
-      order: 2,
-      title: 'Waterfall discovery',
-      description: 'Discover the beautiful waterfalls.',
-      destination: 'Akchour',
-      activity: 'Photography',
-      start: 11,
-      end: 11,
+      title: "[SUBOL Demo] Merzouga Desert Weekend",
+      email: "youssef@example.com",
+      content: "The desert sunset is going to be unforgettable. Trip preparations have started!",
     },
     {
-      trip: 'Sahara Desert Adventure',
-      order: 1,
-      title: 'Desert exploration',
-      description: 'Discover the golden dunes.',
-      destination: 'Sahara Desert',
-      activity: 'Camel Riding',
-      start: 20,
-      end: 20,
+      title: "[SUBOL Demo] Akchour Waterfalls",
+      email: "lina@example.com",
+      content: "Sharing a memory from our Akchour adventure. The waterfall was worth the hike.",
     },
     {
-      trip: 'Sahara Desert Adventure',
-      order: 2,
-      title: 'Night camping',
-      description: 'Enjoy a night under the stars.',
-      destination: 'Sahara Desert',
-      activity: 'Camping',
-      start: 21,
-      end: 21,
+      title: "[SUBOL Demo] Essaouira Coastal Days",
+      email: "omar@example.com",
+      content: "We are enjoying the coast. The medina and ocean views are beautiful.",
     },
   ];
 
-  for (const item of itinerary) {
-    const tripId = tid(item.trip);
+  for (const data of tripPosts) {
+    const tripId = tripIds.get(data.title);
+    if (!tripId) continue;
 
-    const existing = await prisma.itineraryItem.findFirst({
-      where: {
-        tripId,
-        order: item.order,
-      },
+    const authorId = id(data.email);
+    let post = await prisma.post.findFirst({
+      where: { authorId, tripId, content: data.content },
     });
 
-    const fields = {
-      title: item.title,
-      description: item.description,
-      startAt: days(item.start),
-      endAt: days(item.end),
-      destinationId: did(item.destination),
-      activityId: aid(item.activity),
-    };
+    if (!post) {
+      post = await prisma.post.create({
+        data: { authorId, tripId, content: data.content },
+      });
+    }
+    postRecords.push({ id: post.id, authorId });
+  }
 
-    if (existing) {
-      await prisma.itineraryItem.update({
-        where: { id: existing.id },
-        data: fields,
+  // 8. POST LIKES + COMMENTS
+  for (const post of postRecords) {
+    const likers = accounts
+      .map((account) => id(account.email))
+      .filter((userId) => userId !== post.authorId)
+      .slice(0, 3);
+
+    for (const userId of likers) {
+      await prisma.postLike.upsert({
+        where: { userId_postId: { userId, postId: post.id } },
+        update: {},
+        create: { userId, postId: post.id },
       });
-    } else {
-      await prisma.itineraryItem.create({
-        data: {
-          ...fields,
-          tripId,
-          order: item.order,
-        },
+    }
+
+    const commenterId = id("youssef@example.com");
+    if (commenterId !== post.authorId) {
+      const content = "This looks amazing! Thanks for sharing.";
+      const existingComment = await prisma.postComment.findFirst({
+        where: { postId: post.id, userId: commenterId, content },
       });
+
+      if (!existingComment) {
+        await prisma.postComment.create({
+          data: { postId: post.id, userId: commenterId, content },
+        });
+      }
     }
   }
 
-  // ==========================================
-  // 10. TRIP CHECKLIST
-  // ==========================================
+  console.log("✅ Posts, likes and comments created");
 
-  const checklist = [
-    { categoryId: 1, itemId: 'tent', checked: true },
-    { categoryId: 1, itemId: 'sleeping-bag', checked: true },
-    { categoryId: 1, itemId: 'backpack', checked: false },
-    { categoryId: 2, itemId: 'water', checked: true },
-    { categoryId: 2, itemId: 'food', checked: false },
-    { categoryId: 3, itemId: 'first-aid-kit', checked: false },
-    { categoryId: 3, itemId: 'flashlight', checked: true },
+  // 9. TRIP CHECKLIST ITEMS
+  const checklistTemplates = [
+    { categoryId: 1, itemId: "identity-document" },
+    { categoryId: 1, itemId: "cash-and-bank-card" },
+    { categoryId: 2, itemId: "comfortable-shoes" },
+    { categoryId: 2, itemId: "weather-appropriate-clothes" },
+    { categoryId: 3, itemId: "water-bottle" },
+    { categoryId: 3, itemId: "first-aid-kit" },
   ];
 
-  for (const item of checklist) {
-    await prisma.tripChecklistItem.upsert({
-      where: {
-        tripId_categoryId_itemId: {
-          tripId: tid('Weekend in Akchour'),
+  for (const tripId of tripIds.values()) {
+    for (const item of checklistTemplates) {
+      await prisma.tripChecklistItem.upsert({
+        where: {
+          tripId_categoryId_itemId: {
+            tripId,
+            categoryId: item.categoryId,
+            itemId: item.itemId,
+          },
+        },
+        update: {},
+        create: {
+          tripId,
           categoryId: item.categoryId,
           itemId: item.itemId,
-        },
-      },
-      update: { checked: item.checked },
-      create: {
-        tripId: tid('Weekend in Akchour'),
-        ...item,
-      },
-    });
-  }
-
-
-  // ==========================================
-  // 13. POSTS
-  // ==========================================
-
-  const postData = [
-    {
-      email: MAIN_EMAIL,
-      content: 'Just came back from an amazing adventure in the Atlas Mountains! 🏔️',
-      trip: 'Atlas Mountain Memories',
-    },
-    {
-      email: 'youssef@example.com',
-      content: 'Who wants to join me for our next mountain adventure?',
-      trip: 'Ourika Valley Discovery',
-    },
-    {
-      email: 'lina@example.com',
-      content: 'The Sahara sunset was absolutely magical! 🌅',
-      trip: 'Desert Expedition',
-    },
-    {
-      email: MAIN_EMAIL,
-      content: 'Planning my next camping weekend. Any recommendations?',
-      trip: null,
-    },
-    {
-      email: 'fatima.test@example.com',
-      content: 'Nature is the best place to recharge. 🌿',
-      trip: null,
-    },
-  ];
-
-  const posts = new Map<string, string>();
-
-for (const item of postData) {
-  const existing = await prisma.post.findFirst({
-    where: {
-      authorId: uid(item.email),
-      content: item.content,
-    },
-  });
-
-  const post = existing
-    ? existing
-    : await prisma.post.create({
-        data: {
-          authorId: uid(item.email),
-          content: item.content,
-          tripId: item.trip ? tid(item.trip) : null,
-        },
-      });
-
-  posts.set(item.content, post.id);
-}
-
-const pid = (content: string) => {
-  const value = posts.get(content);
-
-  if (!value) {
-    throw new Error(`Unknown post: ${content}`);
-  }
-
-  return value;
-};
-
-  // ==========================================
-  // 14. POST LIKES
-  // ==========================================
-
-  const likes = [
-    ['youssef@example.com', postData[0].content],
-    ['lina@example.com', postData[0].content],
-    ['omar@example.com', postData[0].content],
-    ['test@example.com', postData[1].content],
-    ['fatima.test@example.com', postData[1].content],
-    ['sara.test@example.com', postData[2].content],
-  ];
-
-  for (const [email, content] of likes) {
-    await prisma.postLike.upsert({
-      where: {
-        userId_postId: {
-          userId: uid(email),
-          postId: pid(content),
-        },
-      },
-      update: {},
-      create: {
-        userId: uid(email),
-        postId: pid(content),
-      },
-    });
-  }
-
-  // ==========================================
-  // 15. POST COMMENTS
-  // ==========================================
-
-  const comments = [
-    {
-      email: 'youssef@example.com',
-      post: postData[0].content,
-      content: 'Amazing place! I would love to visit again.',
-    },
-    {
-      email: 'lina@example.com',
-      post: postData[0].content,
-      content: 'The views are incredible!',
-    },
-    {
-      email: MAIN_EMAIL,
-      post: postData[1].content,
-      content: 'Count me in!',
-    },
-    {
-      email: 'omar@example.com',
-      post: postData[1].content,
-      content: 'Let us plan something soon.',
-    },
-  ];
-
-  for (const item of comments) {
-    const existing = await prisma.postComment.findFirst({
-      where: {
-        userId: uid(item.email),
-        postId: pid(item.post),
-        content: item.content,
-      },
-    });
-
-    if (!existing) {
-      await prisma.postComment.create({
-        data: {
-          userId: uid(item.email),
-          postId: pid(item.post),
-          content: item.content,
+          checked: false,
         },
       });
     }
   }
 
-  // ==========================================
-  // 16. DIRECT CONVERSATIONS
-  // ==========================================
+  console.log("✅ Trip checklist items created");
 
-  async function directConversation(email: string) {
-    const otherId = uid(email);
-    const directKey = [mainId, otherId].sort().join('_');
+  // 10. DIRECT + GROUP CONVERSATIONS AND MESSAGES
+  const directConversations = [
+    {
+      first: "test@example.com",
+      second: "youssef@example.com",
+      message: "Hey! Are you ready for our next trip?",
+    },
+    {
+      first: "test@example.com",
+      second: "lina@example.com",
+      message: "I saw your latest travel photos. They look great!",
+    },
+    {
+      first: "omar@example.com",
+      second: "fatima.test@example.com",
+      message: "Let's plan something for the weekend.",
+    },
+  ];
+
+  for (const data of directConversations) {
+    const firstId = id(data.first);
+    const secondId = id(data.second);
+    const directKey = [firstId, secondId].sort().join(":");
 
     const conversation = await prisma.conversation.upsert({
       where: { directKey },
       update: {},
       create: {
-        type: 'DIRECT',
+        type: "DIRECT",
         directKey,
+        members: {
+          create: [
+            { userId: firstId },
+            { userId: secondId },
+          ],
+        },
       },
     });
 
-    for (const userId of [mainId, otherId]) {
-      await prisma.conversationMember.upsert({
-        where: {
-          conversationId_userId: {
-            conversationId: conversation.id,
-            userId,
-          },
-        },
-        update: {},
-        create: {
-          conversationId: conversation.id,
-          userId,
-        },
-      });
-    }
-
-    return conversation.id;
-  }
-
-  const salmaYoussef = await directConversation('youssef@example.com');
-  const salmaLina = await directConversation('lina@example.com');
-  const salmaOmar = await directConversation('omar@example.com');
-
-  // ==========================================
-  // 17. GROUP CONVERSATION
-  // ==========================================
-
-  const group = await prisma.conversation.upsert({
-    where: { directKey: 'subol-demo-adventure-group' },
-    update: {
-      name: 'Atlas Adventure Team',
-    },
-    create: {
-      type: 'GROUP',
-      name: 'Atlas Adventure Team',
-      directKey: 'subol-demo-adventure-group',
-      iconUrl:
-        'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=400',
-    },
-  });
-
-  const groupMembers = [
-    { email: MAIN_EMAIL, role: 'ADMIN' as const },
-    { email: 'youssef@example.com', role: 'MEMBER' as const },
-    { email: 'lina@example.com', role: 'MEMBER' as const },
-    { email: 'omar@example.com', role: 'MEMBER' as const },
-  ];
-
-  for (const member of groupMembers) {
     await prisma.conversationMember.upsert({
       where: {
         conversationId_userId: {
-          conversationId: group.id,
-          userId: uid(member.email),
+          conversationId: conversation.id,
+          userId: firstId,
         },
       },
-      update: { role: member.role },
+      update: {},
       create: {
-        conversationId: group.id,
-        userId: uid(member.email),
-        role: member.role,
+        conversationId: conversation.id,
+        userId: firstId,
       },
     });
-  }
 
-  // ==========================================
-  // 18. MESSAGES
-  // ==========================================
-
-  const messageData = [
-    {
-      conversationId: salmaYoussef,
-      email: 'youssef@example.com',
-      content: 'Hey Salma! Are you ready for our next adventure?',
-    },
-    {
-      conversationId: salmaYoussef,
-      email: MAIN_EMAIL,
-      content: 'Of course! I am so excited!',
-    },
-    {
-      conversationId: salmaYoussef,
-      email: 'youssef@example.com',
-      content: 'Let us go hiking this weekend.',
-    },
-    {
-      conversationId: salmaLina,
-      email: 'lina@example.com',
-      content: 'Hi Salma! I saw your latest trip photos.',
-    },
-    {
-      conversationId: salmaLina,
-      email: MAIN_EMAIL,
-      content: 'Thank you! We should travel together.',
-    },
-    {
-      conversationId: salmaOmar,
-      email: 'omar@example.com',
-      content: 'Do you know any good camping destinations?',
-    },
-    {
-      conversationId: group.id,
-      email: MAIN_EMAIL,
-      content: 'Welcome everyone to our Atlas Adventure group!',
-    },
-    {
-      conversationId: group.id,
-      email: 'youssef@example.com',
-      content: 'I will bring the camping equipment.',
-    },
-    {
-      conversationId: group.id,
-      email: 'lina@example.com',
-      content: 'I will take care of the photos!',
-    },
-    {
-      conversationId: group.id,
-      email: 'omar@example.com',
-      content: 'Perfect! See you all soon.',
-    },
-  ];
-
-  for (const item of messageData) {
-    const existing = await prisma.message.findFirst({
+    await prisma.conversationMember.upsert({
       where: {
-        conversationId: item.conversationId,
-        senderId: uid(item.email),
-        content: item.content,
+        conversationId_userId: {
+          conversationId: conversation.id,
+          userId: secondId,
+        },
+      },
+      update: {},
+      create: {
+        conversationId: conversation.id,
+        userId: secondId,
       },
     });
 
-    if (!existing) {
+    const existingMessage = await prisma.message.findFirst({
+      where: {
+        conversationId: conversation.id,
+        senderId: firstId,
+        content: data.message,
+      },
+    });
+
+    if (!existingMessage) {
       await prisma.message.create({
         data: {
-          conversationId: item.conversationId,
-          senderId: uid(item.email),
-          content: item.content,
+          conversationId: conversation.id,
+          senderId: firstId,
+          content: data.message,
         },
       });
     }
   }
 
-  // ==========================================
-  // 19. NOTIFICATIONS
-  // ==========================================
+  const groupName = "[SUBOL Demo] Morocco Explorers";
+  let groupConversation = await prisma.conversation.findFirst({
+    where: { type: "GROUP", name: groupName },
+  });
 
-  const notificationData = [
+  if (!groupConversation) {
+    groupConversation = await prisma.conversation.create({
+      data: {
+        type: "GROUP",
+        name: groupName,
+        members: {
+          create: [
+            { userId: id("test@example.com") },
+            { userId: id("youssef@example.com") },
+            { userId: id("lina@example.com") },
+            { userId: id("omar@example.com") },
+          ],
+        },
+      },
+    });
+  }
+
+  const groupMembers = [
+    id("test@example.com"),
+    id("youssef@example.com"),
+    id("lina@example.com"),
+    id("omar@example.com"),
+  ];
+
+  for (const userId of groupMembers) {
+    await prisma.conversationMember.upsert({
+      where: {
+        conversationId_userId: {
+          conversationId: groupConversation.id,
+          userId,
+        },
+      },
+      update: {},
+      create: {
+        conversationId: groupConversation.id,
+        userId,
+      },
+    });
+  }
+
+  const groupMessage = "Welcome! Share your travel ideas and plans here.";
+  const existingGroupMessage = await prisma.message.findFirst({
+    where: {
+      conversationId: groupConversation.id,
+      senderId: id("test@example.com"),
+      content: groupMessage,
+    },
+  });
+
+  if (!existingGroupMessage) {
+    await prisma.message.create({
+      data: {
+        conversationId: groupConversation.id,
+        senderId: id("test@example.com"),
+        content: groupMessage,
+      },
+    });
+  }
+
+  console.log("✅ Direct conversations, group and messages created");
+
+  // 11. NOTIFICATIONS
+  const notifications = [
     {
-      actor: 'fatima.test@example.com',
-      type: 'FRIEND_REQUEST' as const,
-      title: 'New friend request',
-      message: 'Fatima Zahra sent you a friend request.',
-      entityType: 'FRIENDSHIP',
-      entityId: null,
-      isRead: false,
+      email: "test@example.com",
+      type: "FRIEND_REQUEST" as const,
+      title: "New friend request",
+      message: "Youssef sent you a friend request.",
+      entityType: "friendship",
     },
     {
-      actor: 'youssef@example.com',
-      type: 'FRIEND_ACCEPTED' as const,
-      title: 'Friend request accepted',
-      message: 'Youssef is now your friend!',
-      entityType: 'FRIENDSHIP',
-      entityId: null,
-      isRead: true,
+      email: "youssef@example.com",
+      type: "FRIEND_ACCEPTED" as const,
+      title: "Friend request accepted",
+      message: "Your friend request was accepted.",
+      entityType: "friendship",
     },
     {
-      actor: 'youssef@example.com',
-      type: 'NEW_MESSAGE' as const,
-      title: 'New message',
-      message: 'Youssef sent you a message.',
-      entityType: 'CONVERSATION',
-      entityId: salmaYoussef,
-      isRead: false,
-    },
-    {
-      actor: 'lina@example.com',
-      type: 'NEW_MESSAGE' as const,
-      title: 'New message',
-      message: 'Lina sent you a message.',
-      entityType: 'CONVERSATION',
-      entityId: salmaLina,
-      isRead: false,
-    },
-    {
-      actor: 'omar@example.com',
-      type: 'GROUP_ADDED' as const,
-      title: 'Added to a group',
-      message: 'You were added to Atlas Adventure Team.',
-      entityType: 'CONVERSATION',
-      entityId: group.id,
-      isRead: false,
+      email: "omar@example.com",
+      type: "GROUP_ADDED" as const,
+      title: "Added to a group",
+      message: "You were added to Morocco Explorers.",
+      entityType: "conversation",
     },
   ];
 
-  for (const item of notificationData) {
+  for (const data of notifications) {
+    const userId = id(data.email);
     const existing = await prisma.notification.findFirst({
       where: {
-        userId: mainId,
-        actorId: uid(item.actor),
-        type: item.type,
-        title: item.title,
-        message: item.message,
+        userId,
+        type: data.type,
+        title: data.title,
+        message: data.message,
       },
     });
 
     if (!existing) {
-    const { actor, ...notification } = item;
+      await prisma.notification.create({
+        data: {
+          userId,
+          actorId: id("test@example.com"),
+          type: data.type,
+          title: data.title,
+          message: data.message,
+          entityType: data.entityType,
+          entityId:
+            data.entityType === "conversation" && data.type === "GROUP_ADDED"
+              ? groupConversation.id
+              : null,
+        },
+      });
+    }
+  }
 
-    await prisma.notification.create({
-      data: {
-        userId: mainId,
-        actorId: uid(actor),
-        ...notification,
+  // 12. DASHBOARD STATS + SUMMARY
+  const salmaId = id("test@example.com");
+  const ownedOrJoined = {
+    OR: [
+      { creatorId: salmaId },
+      {
+        participants: {
+          some: { userId: salmaId, status: "ACCEPTED" as const },
+        },
       },
-    });
-  }
-  }
+    ],
+  };
 
-  // ==========================================
-  // 20. VERIFICATION
-  // ==========================================
-
-  const [
-    usersCount,
-    destinationsCount,
-    activitiesCount,
-    tripsCount,
-    participantsCount,
-    friendshipsCount,
-    postsCount,
-    likesCount,
-    commentsCount,
-    conversationsCount,
-    messagesCount,
-    notificationsCount,
-  ] = await Promise.all([
-    prisma.user.count(),
-    prisma.destination.count(),
-    prisma.activity.count(),
-    prisma.trip.count(),
-    prisma.tripParticipant.count(),
-    prisma.friendship.count({
+  const [myTrips, upcomingTrips, myFriends, sharedMemories, userCount,
+    destinationCount, activityCount, tripCount, postCount,
+    friendshipCount, conversationCount] = await Promise.all([
+    prisma.trip.count({ where: ownedOrJoined }),
+    prisma.trip.count({
       where: {
-        OR: [
-          { senderId: mainId },
-          { receiverId: mainId },
+        AND: [
+          ownedOrJoined,
+          { status: "PLANNED", startDate: { gte: new Date() } },
         ],
       },
     }),
-    prisma.post.count(),
-    prisma.postLike.count(),
-    prisma.postComment.count(),
-    prisma.conversation.count(),
-    prisma.message.count(),
-    prisma.notification.count({
-      where: { userId: mainId },
+    prisma.friendship.count({
+      where: {
+        status: "ACCEPTED",
+        OR: [{ senderId: salmaId }, { receiverId: salmaId }],
+      },
     }),
+    prisma.post.count({ where: { authorId: salmaId } }),
+    prisma.user.count(),
+    prisma.destination.count(),
+    prisma.activity.count(),
+    prisma.trip.count({ where: { title: { startsWith: "[SUBOL Demo]" } } }),
+    prisma.post.count(),
+    prisma.friendship.count(),
+    prisma.conversation.count(),
   ]);
 
-  console.log('\n======================================');
-  console.log('       SUBOL SEED COMPLETED 🌿');
-  console.log('======================================');
-
-  console.log('\nMAIN ACCOUNT');
-  console.log('Email:', MAIN_EMAIL);
-  console.log('Password:', PASSWORD);
-
-  console.log('\nADMIN ACCOUNT');
-  console.log('Email: admin@subol.test');
-  console.log('Password:', PASSWORD);
-
-  console.log('\nDATABASE COUNTS');
-  console.table({
-    users: usersCount,
-    destinations: destinationsCount,
-    activities: activitiesCount,
-    trips: tripsCount,
-    participants: participantsCount,
-    friendships: friendshipsCount,
-    posts: postsCount,
-    likes: likesCount,
-    comments: commentsCount,
-    conversations: conversationsCount,
-    messages: messagesCount,
-    notifications: notificationsCount,
+  console.log("\n========================================");
+  console.log("🎉 SUBOL SEED COMPLETED");
+  console.log("========================================");
+  console.log("Demo user: test@example.com");
+  console.log("Admin user: admin@example.com");
+  console.log(`Password for NEW accounts: ${PASSWORD}`);
+  console.log("Dashboard stats:", {
+    myTrips,
+    upcomingTrips,
+    myFriends,
+    sharedMemories,
   });
-
-  console.log('\nEverything is linked to the main account where applicable.');
-  console.log('Existing non-demo records are preserved.');
+  console.log("Database summary:", {
+    users: userCount,
+    destinations: destinationCount,
+    activities: activityCount,
+    demoTrips: tripCount,
+    posts: postCount,
+    friendships: friendshipCount,
+    conversations: conversationCount,
+  });
+  console.log("Existing non-demo records were not deleted.");
+  console.log("========================================");
 }
 
 main()
   .catch((error) => {
-    console.error('Seed failed:', error);
+    console.error("❌ SUBOL seed failed:", error);
     process.exitCode = 1;
   })
   .finally(async () => {

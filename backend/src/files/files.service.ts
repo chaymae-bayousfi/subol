@@ -1,5 +1,5 @@
 import { PrismaService } from '../prisma/prisma.service';
-import { Injectable, ForbiddenException, NotFoundException, BadRequestException, StreamableFile} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, StreamableFile} from '@nestjs/common';
 import { unlink } from 'fs/promises';
 import {readFile } from 'fs/promises';
 import {basename, extname, join } from 'path';

@@ -1,4 +1,3 @@
-import { Profile } from 'passport-google-oauth20';
 import { NotificationsService } from './../notifications/notifications.service';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';

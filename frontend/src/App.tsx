@@ -21,7 +21,7 @@ import EditTripPage from "./pages/trip/pages/EditTrip";
 
 import ProfilePage from "./pages/profile/ProfilePage";
 import UserProfilePage from "./pages/profile/UserProfilePage";
-// import SettingsPage from "./pages/settings/SettingsPage";
+import SettingsPage from "./pages/settings/SettingsPage";
 import Destinationpage from "./pages/destination-card/DestinationPage";
 import ActivitiesPage from "./pages/activities-card/ActivitiesPage";
 import DestinationDetailsPage from "./pages/destinations-details/DestinationDestailsPae";
@@ -56,9 +56,6 @@ function App() {
         <Route element={<ProtectedRoute allowedRoles={["USER"]} />}>
           <Route element={<RoleBasedLayout />} >
             <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/explore" element={<ExplorePage />} />
-            <Route path="/destinations" element={<Destinationpage />} />
-            <Route path="/activities" element={<ActivitiesPage />} />
           </Route>
         </Route>
             
@@ -68,20 +65,23 @@ function App() {
           <Route element={<RoleBasedLayout />} >
             <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
             <Route path="/admin/User-Management" element={<UsermanagentPage />} />
-            <Route path="/admin/destinations/" element={<Destinationpage />}/>
-            <Route path="/admin/destinations/:id" element={<DestinationDetailsPage />} />
-            <Route path="/admin/activity" element={<ActivitiesPage />} />
+            {/*<Route path="/admin/destinations/" element={<Destinationpage />}/>*/}
+            {/*<Route path="/admin/destinations/:id" element={<DestinationDetailsPage />} />*/}
+            {/*<Route path="/admin/activity" element={<ActivitiesPage />} />*/}
           </Route>
         </Route>
 
         <Route element={<ProtectedRoute allowedRoles={["ADMIN", "MODERATOR", "USER"]} />}>
           <Route element={<RoleBasedLayout />} >
+            <Route path="/activities" element={<ActivitiesPage />} />
             <Route path="/safety" element={<FirstAidsPage />} />
+            <Route path="/explore" element={<ExplorePage />} />
             <Route path="/trips/create" element= {<CreateTripPage />} />
             <Route path="/trips" element={< TripPage />} />
+            <Route path="/destinations" element={<Destinationpage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/chat" element={<ChatPage />} />
-            {/* <Route path="/settings" element={<SettingsPage />} /> */}
+            <Route path="/settings" element={<SettingsPage />} />
             <Route path="/users/:userId" element={<UserProfilePage />} />
             <Route path="/feed" element={<FeedPage />} />
             <Route path="/friends" element={<FriendsPage />} />

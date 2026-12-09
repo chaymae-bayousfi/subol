@@ -10,7 +10,6 @@ import { NotificationsService } from '../notifications/notifications.service';
 
 
 
-
 @Injectable()
 export class PostsService {
 
@@ -167,13 +166,41 @@ export class PostsService {
 	}
 
 
-	async getPersonalPosts(requesterId : string)
+	async getPersonalPosts(requesterId : string, cursor?: string,  limit : number = 10)
 	{
+		if (!Number.isInteger(limit)|| limit < 1 || limit > 50)
+		{
+			throw new BadRequestException('Invalid limit');
+		}
+		if (cursor)
+		{
+			const cursorPost = await this.prisma.post.findFirst({
+				where : {
+					id : cursor,
+					tripId : null,
+					authorId : requesterId,
+				},
+				select : {
+					id : true,
+				},
+			});
+			if (!cursorPost)
+			{
+				throw new BadRequestException('Invalid or expired cursor');
+			}
+		}
+
+		const where = {
+			tripId : null,
+			authorId: requesterId,
+		};
 		const posts = await this.prisma.post.findMany({
-			where : {
-				authorId : requesterId,
-				tripId : null,
-			},
+			where,
+			take : limit + 1,
+			...(cursor && {
+				cursor : {id : cursor},
+				skip : 1
+			}),
 			include : {
 				author :{
 					include : {
@@ -194,18 +221,34 @@ export class PostsService {
 					select : { likes : true, comments : true},
 				},
 			},
-			orderBy : {createdAt : 'desc'},
+			orderBy: [
+					{createdAt: "desc"},
+					{id : 'desc'},
+				],
 		});
 
-		return posts.map(({likes, ...post}) => ({
+		const hasNextPage = posts.length > limit;
+
+		const selectedPost = posts.slice(0, limit);
+
+		const returnedPosts =  selectedPost.map(({likes, ...post}) => ({
 			...post,
 			likedByMe : likes.length > 0,
 		}));
+
+		return {
+			data : returnedPosts,
+			pagination : {
+				limit,
+				hasNextPage,
+				nextCursor: hasNextPage && selectedPost.length > 0 ? selectedPost[selectedPost.length - 1].id : null,
+			}
+		}
 	}
 
 
 
-	async getTripPosts(tripId : string, requesterId : string)
+	async getTripPosts(tripId : string, requesterId : string,  cursor?: string,  limit : number = 10)
 	{
 		const trip = await this.prisma.trip.findUnique({
 				where : {id : tripId},
@@ -232,10 +275,39 @@ export class PostsService {
 			}
 
 		}
+
+		if (!Number.isInteger(limit)|| limit < 1 || limit > 50)
+		{
+			throw new BadRequestException('Invalid limit');
+		}
+		if (cursor)
+		{
+			const cursorPost = await this.prisma.post.findFirst({
+				where : {
+					id : cursor,
+					tripId : tripId,
+				},
+				select : {
+					id : true,
+				},
+			});
+			if (!cursorPost)
+			{
+				throw new BadRequestException('Invalid or expired cursor');
+			}
+		}
+
+		const where = {
+			tripId : tripId,
+		};
+
 		const posts = await this.prisma.post.findMany({
-			where : {
-				tripId : tripId,
-			},
+			where,
+			take : limit + 1,
+			...(cursor && {
+				cursor : {id : cursor},
+				skip : 1
+			}),
 			include : {
 				author :{
 					include : {
@@ -255,10 +327,18 @@ export class PostsService {
 					select : { likes : true, comments : true},
 				},
 			},
-			orderBy : {createdAt : 'desc'},
+			orderBy: [
+					{createdAt: "desc"},
+					{id : 'desc'},
+				],
 		});
+
+		const hasNextPage = posts.length > limit;
+
+		const selectedPosts = posts.slice(0, limit)
+
 		const authorIds = [
-			...new Set(posts.map((post) => post.authorId)),
+			...new Set(selectedPosts.map((post) => post.authorId)),
 		].filter((id) => id !== requesterId);
 
 
@@ -301,7 +381,7 @@ export class PostsService {
 		}
 
 
-		return posts.map(({ likes, ...post }) => ({
+		const returnedPosts =  selectedPosts.map(({ likes, ...post }) => ({
 			...post,
 
 			author: {
@@ -320,10 +400,18 @@ export class PostsService {
 
 			likedByMe: likes.length > 0,
 		}));
+		return {
+			data : returnedPosts,
+			pagination : {
+				limit,
+				hasNextPage,
+				nextCursor: hasNextPage && selectedPosts.length > 0 ? selectedPosts[selectedPosts.length - 1].id : null,
+			}
+		}
 	}
 
 
-	async getPostsOfUser(userId: string, requesterId : string)
+	async getPostsOfUser(userId: string, requesterId : string, cursor?: string,  limit : number = 10)
 	{
 		//check if the user exist
 		const user = await this.prisma.user.findUnique(
@@ -337,11 +425,39 @@ export class PostsService {
 			throw new NotFoundException('User not Found');
 		}
 
+		if (!Number.isInteger(limit)|| limit < 1 || limit > 50)
+		{
+			throw new BadRequestException('Invalid limit');
+		}
+		if (cursor)
+		{
+			const cursorPost = await this.prisma.post.findFirst({
+				where : {
+					id : cursor,
+					tripId : null,
+					authorId : userId,
+				},
+				select : {
+					id : true,
+				},
+			});
+			if (!cursorPost)
+			{
+				throw new BadRequestException('Invalid or expired cursor');
+			}
+		}
+
+		const where = {
+			tripId : null,
+			authorId : userId,
+		};
 		const posts =  await this.prisma.post.findMany({
-			where : {
-				authorId : userId,
-				tripId : null,
-			},
+			where ,
+			take : limit + 1,
+			...(cursor && {
+				cursor : {id : cursor},
+				skip : 1,
+			}),
 			include : {
 				author :{
 					select: {
@@ -367,18 +483,30 @@ export class PostsService {
 			},
 		},
 
-			orderBy: {
-				createdAt: 'desc',
-			},
+			orderBy: [
+					{createdAt: "desc"},
+					{id : 'desc'},
+				],
 		});
+		const hasNextPage = posts.length > limit;
 
-	return posts.map(({ likes, ...post }) => ({
-		...post,
-		likedByMe: likes.length > 0,
+		const selectedPosts = posts.slice(0, limit);
+
+		const returnedPosts =  selectedPosts.map(({ likes, ...post }) => ({
+			...post,
+			likedByMe: likes.length > 0,
 		}));
+		return {
+			data : returnedPosts,
+			pagination : {
+				limit,
+				hasNextPage,
+				nextCursor: hasNextPage && selectedPosts.length > 0 ? selectedPosts[selectedPosts.length - 1].id : null,
+			}
+		}
 	}
 
-	async getPostsOfUserInTrip(tripId : string, userId : string, requesterId : string)
+	async getPostsOfUserInTrip(tripId : string, userId : string, requesterId : string, cursor?: string,  limit : number = 10)
 	{
 		const trip = await this.prisma.trip.findUnique({
 				where : {id : tripId},
@@ -416,26 +544,88 @@ export class PostsService {
 			}
 		}
 
+		if (!Number.isInteger(limit)|| limit < 1 || limit > 50)
+		{
+			throw new BadRequestException('Invalid limit');
+		}
+		if (cursor)
+		{
+			const cursorPost = await this.prisma.post.findFirst({
+				where : {
+					id : cursor,
+					tripId : tripId,
+					authorId : userId,
+				},
+				select : {
+					id : true,
+				},
+			});
+			if (!cursorPost)
+			{
+				throw new BadRequestException('Invalid or expired cursor');
+			}
+		}
 
-		return this.prisma.post.findMany({
-			where : {
-				authorId : userId,
-				tripId : tripId,
-			},
+		const where = {
+			tripId : tripId,
+			authorId : userId,
+		};
+
+
+		const posts = await this.prisma.post.findMany({
+			where,
+			take : limit + 1,
+			...(cursor && {
+				cursor : {id : cursor},
+				skip : 1,
+			}),
 			include : {
+				trip : {
+					select: {
+						id : true,
+					},
+				},
 				author :{
 					include : {
 						profile : true,
 					},
 				},
 				files : true,
+				likes: {
+					where: {
+						userId: requesterId,
+					},
+					select: {
+						userId: true,
+				},
+			},
 				_count : {
 					select : { likes : true, comments : true},
 				},
 			},
-			orderBy : {createdAt : 'desc'},
+			orderBy: [
+					{createdAt: "desc"},
+					{id : 'desc'},
+				],
 		});
-}
+
+		const hasNextPage = posts.length > limit;
+
+		const selectedPosts = posts.slice(0, limit);
+		const returnedPosts =  selectedPosts.map(({ likes, ...post }) => ({
+			...post,
+			likedByMe: likes.length > 0,
+		}));
+
+		return {
+			data : returnedPosts,
+			pagination : {
+				limit,
+				hasNextPage,
+				nextCursor: hasNextPage && selectedPosts.length > 0 ? selectedPosts[selectedPosts.length - 1].id : null,
+			}
+		}
+	}
 
 
 
@@ -679,11 +869,8 @@ export class PostsService {
 
 		const updated = await tx.post.update({
 			where: { id: postId },
-			data: {
-			...(hasContentUpdate
-				? { content: updatedData.content!.trim() }
-				: {}),
-			},
+			data: hasContentUpdate ? { content: updatedData.content!.trim() } : {},
+
 			include: {
 				author: {
 					include: {
@@ -781,50 +968,85 @@ export class PostsService {
 	}
 
 
-	async getFeedPosts(requesterId: string)
+	async getFeedPosts(requesterId: string, cursor?: string,  limit : number = 10)
 	{
+		if (!Number.isInteger(limit)|| limit < 1 || limit > 50)
+		{
+			throw new BadRequestException('Invalid limit');
+		}
+		if (cursor)
+		{
+			const cursorPost = await this.prisma.post.findFirst({
+				where : {
+					id : cursor,
+					tripId : null,
+				},
+				select : {
+					id : true,
+				},
+			});
+			if (!cursorPost)
+			{
+				throw new BadRequestException('Invalid or expired cursor');
+			}
+		}
+
+		const where = {
+			tripId : null,
+		};
+
 		const posts = await this.prisma.post.findMany({
-			where: {
-			tripId: null,
-			},
-			include: {
-			author: {
-				select: {
-				id: true,
-				profile: {
+				where,
+
+				take : limit + 1,
+				...(cursor && {
+						cursor : {id : cursor},
+						skip : 1,
+				}),
+
+				include: {
+					author: {
+						select: {
+						id: true,
+						profile: {
+							select: {
+							firstName: true,
+							lastName: true,
+							userName: true,
+							avatarUrl: true,
+							},
+						},
+						},
+					},
+					files: true,
+					likes: {
+						where: {
+							userId: requesterId,
+						},
+						select: {
+							userId: true,
+						},
+				},
+				_count: {
 					select: {
-					firstName: true,
-					lastName: true,
-					userName: true,
-					avatarUrl: true,
+					likes: true,
+					comments: true,
 					},
 				},
-				},
 			},
-			files: true,
-			likes: {
-				where: {
-				userId: requesterId,
-				},
-				select: {
-				userId: true,
-				},
-			},
-			_count: {
-				select: {
-				likes: true,
-				comments: true,
-				},
-			},
-			},
-			orderBy: {
-			createdAt: "desc",
-			},
+				orderBy: [
+					{createdAt: "desc"},
+					{id : 'desc'},
+				],
 		});
+
+		const hasNextPage = posts.length > limit;
+
+		const selectedPosts = posts.slice(0, limit);
 
 
 		const authorIds = [
-			...new Set(posts.map((post) => post.authorId)),
+			...new Set(selectedPosts.map((post) => post.authorId)),
 		].filter((id) => id !== requesterId);
 
 
@@ -867,7 +1089,7 @@ export class PostsService {
 		}
 
 
-		return posts.map(({ likes, ...post }) => ({
+		const returnedPosts = selectedPosts.map(({ likes, ...post }) => ({
 			...post,
 
 			author: {
@@ -886,5 +1108,14 @@ export class PostsService {
 
 			likedByMe: likes.length > 0,
 		}));
-}
+
+		return {
+			data : returnedPosts,
+			pagination : {
+				limit,
+				hasNextPage,
+				nextCursor: hasNextPage && selectedPosts.length > 0 ? selectedPosts[selectedPosts.length - 1].id : null,
+			}
+		}
+	}
 }

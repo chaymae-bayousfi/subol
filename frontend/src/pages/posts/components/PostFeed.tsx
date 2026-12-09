@@ -1,24 +1,23 @@
-
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import PostCard from "./PostCard";
+
 import {
 	getFeedPosts,
 	getPersonalPosts,
 	getTripPosts,
 	getUserPosts,
+	getUserPostTrip,
 } from "../services/post.service";
+
 import type { Post, PostContext } from "../types/post";
-
-
 
 export interface PostFeedProps {
 	context: PostContext;
 	accessToken: string;
-	refreshTrigger? : number;
-	userId : string;
-	tripCreatorId? : string;
+	refreshTrigger?: number;
+	userId: string;
+	tripCreatorId?: string;
 	showFriendButton?: boolean;
-
 }
 
 export default function PostFeed({
@@ -27,88 +26,185 @@ export default function PostFeed({
 	refreshTrigger,
 	userId,
 	tripCreatorId,
-	showFriendButton= false,
-}: PostFeedProps)
-{
+	showFriendButton = false,
+}: PostFeedProps) {
 	const [posts, setPosts] = useState<Post[]>([]);
 	const [loading, setLoading] = useState(true);
+	const [loadingMore, setLoadingMore] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
-	const contextId = context.type === "trip" ? context.id : "";
+	const [nextCursor, setNextCursor] = useState<string | null>(null);
+	const [hasNextPage, setHasNextPage] = useState(false);
+	const [localRefreshTrigger, setLocalRefreshTrigger] = useState(0);
+	const [friendshipUpdates, setFriendshipUpdates] = useState<Record<string, { status: string; direction: string }>>({});
+	const observerTarget = useRef<HTMLDivElement | null>(null);
 
+	const contextId = context.type === "trip" || context.type === "UserInTrip"
+						? context.id : "";
 
-	const loadPosts = useCallback(async () => {
-		try {
-			setLoading(true);
-			setError(null);
+	const fetchPosts = useCallback(async (cursor?: string) => {
 
-			let result: Post[];
-
-			if (context.type === "personal") {
-				result = await getPersonalPosts(accessToken);
-			} else if (context.type === "trip")
-				{
-				result = await getTripPosts(context.id, accessToken);
-			}
-			else if (context.type ===  "otherUser")
-			{
-				result = await getUserPosts(userId, accessToken)
-			}
-			else {
-				result = await getFeedPosts(accessToken);
-			}
-
-			setPosts(result);
-		} catch (err) {
-			setError(err instanceof Error ? err.message : "Something went wrong while loading posts."
-			);
-		} finally {
-			setLoading(false);
+		if (context.type === "personal") {
+			return getPersonalPosts(accessToken, cursor);
 		}
-	}, [context.type, contextId, accessToken, userId]);
+		if (context.type === "trip") {
+			return getTripPosts(contextId, accessToken, cursor);
+		}
+		if (context.type === "otherUser") {
+			return getUserPosts(userId, accessToken, cursor);
+		}
+		if (context.type === "UserInTrip")
+		{
+			return getUserPostTrip(contextId,userId,accessToken, cursor)
+		}
+		return getFeedPosts(accessToken, cursor);
+	},
+
+		[context.type, contextId, accessToken, userId],
+	);
+
+
+
+
+	const loadMorePosts = useCallback(async () => {
+		if (!hasNextPage || !nextCursor || loadingMore || loading)
+		{
+			return;
+		}
+
+		try {
+			setLoadingMore(true);
+
+			const result = await fetchPosts(nextCursor);
+
+			setPosts((previousPosts) => [
+				...previousPosts,
+				...result.data,
+			]);
+
+			setNextCursor(result.pagination.nextCursor);
+			setHasNextPage(result.pagination.hasNextPage);
+		} catch (err) {
+			setError(err instanceof Error ? err.message : "Could not load more posts.",);
+		} finally {
+			setLoadingMore(false);
+		}
+	}, [fetchPosts, hasNextPage, nextCursor, loadingMore, loading]);
 
 	useEffect(() => {
+		let cancelled = false;
 
-		loadPosts();
+		async function fetchInitialPosts() {
+			try {
+					setLoading(true);
+					setError(null);
 
-	}, [loadPosts, refreshTrigger]);
+					const result = await fetchPosts();
+
+					if (cancelled) return;
+
+					setPosts(result.data);
+					setNextCursor(result.pagination.nextCursor);
+					setHasNextPage(result.pagination.hasNextPage);
+			} catch (err) {
+					if (cancelled)
+						return;
+			setError(err instanceof Error ? err.message : "Could not load posts.");
+			} finally {
+			if (!cancelled) {
+				setLoading(false);
+				}
+			}
+		}
+
+		fetchInitialPosts();
+
+		return () => {
+			cancelled = true;
+		};
+}, [fetchPosts, refreshTrigger, localRefreshTrigger]);
+
+
+	useEffect(() => {
+		const target = observerTarget.current;
+
+		if (!target || !hasNextPage || loading || loadingMore)
+		{
+			return;
+		}
+
+		const observer = new IntersectionObserver(
+		(entries) => {
+			if (entries[0].isIntersecting)
+			{
+				loadMorePosts();
+			}
+		},
+		{
+			root: null,
+			rootMargin: "200px",
+			threshold: 0,
+		},
+		);
+
+		observer.observe(target);
+
+		return () => {
+		observer.disconnect();
+		};
+	}, [hasNextPage, loading, loadingMore, loadMorePosts]);
 
 	if (loading) {
-		return (
-			<p className="py-8 text-center text-[#8c928c]">
-				Loading posts...
-			</p>
-		);
+		return <p>Loading posts...</p>;
 	}
 
-	if (error) {
-		return (
-				<p className="py-8 text-center text-[#ffb68c]">
-				{error}
-				</p>
-		);
+	if (error && posts.length === 0) {
+		return <p>{error}</p>;
 	}
 
 	if (posts.length === 0) {
-		return (
-				<p className="py-8 text-center text-[#8c928c]">
-				No posts yet. Be the first to share something!
-				</p>
-		);
+		return <p>No posts yet...</p>;
 	}
 
 	return (
-		<div className="flex flex-col gap-4">
+			<div className="flex flex-col gap-4">
 			{posts.map((post) => (
-			<PostCard
-				key={post.id}
-				post={post}
-				accessToken={accessToken}
-				onPostUpdated={loadPosts}
-				tripCreatorId = {tripCreatorId}
-				showFriendButton={showFriendButton}
-			/>
+				<PostCard
+					key={post.id}
+					post={post}
+					accessToken={accessToken}
+					onPostUpdated={ () => setLocalRefreshTrigger((previous) => previous + 1)}
+					tripCreatorId={tripCreatorId}
+					showFriendButton={showFriendButton}
+					friendshipUpdates={friendshipUpdates}
+					onFriendshipUpdated={(authorId, friendship) => {
+						setFriendshipUpdates(previous => ({
+							...previous,
+							[authorId]: friendship,
+						}));
+					}}
+				/>
 			))}
-		</div>
+
+			<div ref={observerTarget} className="h-4" />
+
+			{loadingMore && (
+				<p className="py-3 text-center text-sm text-[#c2c8c1]">
+				Loading more posts...
+				</p>
+			)}
+
+			{error && (
+				<p className="py-3 text-center text-sm text-red-400">
+				{error}
+				</p>
+			)}
+
+			{!hasNextPage && (
+				<p className="py-3 text-center text-sm text-[#8c928c]">
+				You've reached the end.
+				</p>
+			)}
+			</div>
 	);
 }

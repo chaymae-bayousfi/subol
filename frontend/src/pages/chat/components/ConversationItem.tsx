@@ -1,4 +1,3 @@
-import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
@@ -8,8 +7,7 @@ export interface Conversation {
   avatar?: string;
   lastMessage: string;
   lastMessageTime: string;
-  unreadCount: number;
-  isOnline: boolean;
+  hasUnread: boolean;
 }
 
 interface ConversationItemProps {
@@ -27,7 +25,7 @@ export function ConversationItem({
     <div
       className={`group flex w-full items-center gap-2 rounded-xl p-2
         transition-colors ${
-          isSelected ? "bg-[#1f3d2b]/10" : "hover:bg-muted/70"
+          isSelected ? "bg-[#1f3d2b] ring-1 ring-[#D9A477]" : "hover:bg-white/5"
         }`}
     >
       {/* Select conversation */}
@@ -43,21 +41,11 @@ export function ConversationItem({
           <Avatar className="h-12 w-12">
             <AvatarImage src={conversation.avatar} alt={conversation.name} />
             <AvatarFallback
-              className="bg-[#1f3d2b]/10
-              font-semibold text-[#1f3d2b]"
+              className="bg-[#315C45]/40 font-semibold text-[#A8B89A]"
             >
               {conversation.name.charAt(0).toUpperCase()}
             </AvatarFallback>
           </Avatar>
-
-          {conversation.isOnline && (
-            <span
-              className="absolute bottom-0 right-0 h-3.5 w-3.5
-                rounded-full border-2 border-background bg-green-500"
-              title="Online"
-              aria-label="Online"
-            />
-          )}
         </div>
 
         {/* Conversation details */}
@@ -81,38 +69,14 @@ export function ConversationItem({
               {conversation.lastMessage}
             </p>
 
-            {conversation.unreadCount > 0 && (
-              <span
-                className="flex h-5 min-w-5 shrink-0 items-center
-                  justify-center rounded-full bg-[#1f3d2b]
-                  px-1.5 text-xs font-medium text-white"
-                aria-label={`${conversation.unreadCount} unread messages`}
-              >
-                {conversation.unreadCount > 99
-                  ? "99+"
-                  : conversation.unreadCount}
-              </span>
-            )}
+            {conversation.hasUnread && (
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#D9A477]" aria-label="Unread messages" />
+        )}
           </div>
         </div>
       </Button>
 
-      {/* More actions */}
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={`More options for ${conversation.name}`}
-        title="More options"
-        onClick={() => {
-          // Add dropdown menu actions here later.
-        }}
-        className="h-8 w-8 shrink-0 text-muted-foreground
-          opacity-100 hover:bg-muted
-          md:opacity-0 md:group-hover:opacity-100
-          md:group-focus-within:opacity-100"
-      >
-        <MoreHorizontal size={19} />
-      </Button>
+      
     </div>
   );
 }

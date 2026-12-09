@@ -1,9 +1,9 @@
-
 export type PostContext =
-| { type: "personal" }
-| { type: "trip"; id: string }
-| {type : "otherUser"}
-| { type: "feed"};
+	| { type: "personal" }
+	| { type: "trip"; id: string }
+	| {type: "UserInTrip", id : string}
+	| {type : "otherUser"}
+	| { type: "feed"};
 
 export type FriendshipInfo = {
 	status: "SELF" | "NONE" | "PENDING" | "ACCEPTED";
@@ -90,18 +90,29 @@ export interface PostAttachment {
 }
 
 
+
 export interface PostComment {
 	id: string;
 	content: string;
 	createdAt: string;
 	userId : string;
 	user: {
-		id?: String,
-		profile: {
-			userName: string;
-			avatarUrl: string | null;
+		id?: string;
+		profile:{
+				userName: string;
+				avatarUrl: string | null;
 		} | null;
 	};
+}
+
+export interface PaginatedCommentsResponse {
+	data: PostComment[];
+	pagination: PostPagination;
+}
+
+export interface CreateCommentResponse {
+	message: string;
+	comment: PostComment;
 }
 
 export interface Post {
@@ -119,4 +130,17 @@ export interface Post {
 	};
 
 	likedByMe : boolean;
+
+	tripId : string | null;
+}
+
+export interface PostPagination {
+	limit: number;
+	hasNextPage: boolean;
+	nextCursor: string | null;
+}
+
+export interface PaginatedPostsResponse {
+	data: Post[];
+	pagination: PostPagination;
 }

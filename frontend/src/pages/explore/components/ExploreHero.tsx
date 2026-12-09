@@ -3,7 +3,7 @@ import { Compass } from 'lucide-react';
 
 function ExploreHero(){
     return(
-        <div className="relative isolate flex min-h-[calc(45vh)] items-center overflow-hidden mx-2 rounded-3xl bg-[#101512] bg-cover bg-center px-6 pb-24 pt-8 text-white md:px-12 lg:px-18"
+        <div className="relative isolate flex min-h-[calc(8vh)] items-center overflow-hidden mx-2 rounded-3xl bg-[#101512] bg-cover bg-center px-6 pb-24 pt-8 text-white md:px-12 lg:px-18"
             style = {{backgroundImage:`url(${heroImage})`}}>
             <div className="absolute inset-0 bg-black/65"></div>
             <div className="relative z-10">

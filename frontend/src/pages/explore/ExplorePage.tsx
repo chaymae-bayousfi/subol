@@ -3,12 +3,12 @@ import DestinationFilters from "./components/DestinationFilters";
 import DestinationCard from "./components/DestinationCard";
 import ActivitiesCard from "./components/ActivitiesCard";
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useAuth } from "@/context/useAuth";
+
 
 function ExplorePage(){
     
-    const location = useLocation();
-    const fromTripCreation = location.state?.fromTripCreation === true;
+    const {accessToken } = useAuth();
     const[destination, setDestination] = useState("");
     const[activity, setActivity] = useState("");
     const[direction, setDirection] = useState("");
@@ -35,7 +35,11 @@ function ExplorePage(){
         difficulty: string | null;
     }[]>([]);
     useEffect(() => {
-        fetch('http://localhost:3000/destinations')
+        if(!accessToken)
+            return;
+        fetch('http://localhost:3000/destinations',{
+            headers:{authorization:`Bearer ${accessToken}`,},
+        })
         .then((response) => response.json())
         .then((data) =>{
             console.log("Destinationd from API:", data); 
@@ -45,7 +49,11 @@ function ExplorePage(){
         .catch((error) => console.error('Error fetcheing destinations', error));
     },[]);
     useEffect(() => {
-        fetch('http://localhost:3000/activities')
+        if(!accessToken)
+            return;
+        fetch('http://localhost:3000/activities',{
+            headers:{authorization:`Bearer ${accessToken}`,},
+        })
         .then((response) => response.json())
         .then((data) =>{
             console.log("Activities from API:", data); 
@@ -121,8 +129,7 @@ function ExplorePage(){
             season={season}
             setSeason={setSeason}
         />
-        <DestinationCard destinations={displayedDestinations}
-        fromTripCreation={fromTripCreation} />
+        <DestinationCard destinations={displayedDestinations}/>
         {displayedDestinations.length === 0 && (
             <p className= "text-center text-lg font-semibold"> No destination found. Try another name</p>
         )}
