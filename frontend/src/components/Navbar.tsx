@@ -25,34 +25,64 @@ import Dark_white from "./Dark_white";
 import SearchBar from "./ui/SearchBar";
 import { useSocket } from "@/context/SocketProvider";
 
+export interface Profile {
+  id: string;
+  firstName: string;
+  lastName: string;
+  userName: string;
+  avatarUrl: string | null;
+}
+
+export interface User {
+  id: string;
+  profile: Profile | null;
+}
 
 export default function Navebar(){
 
     const navigate = useNavigate();
-    const {user, logout,accessToken} = useAuth();
-
     const socket = useSocket();
     const location = useLocation();
-    const [hasUnread, setHasUnread] = useState(false);
-
     const onNotifPage = location.pathname === "/notifications";
+    const { user, logout, accessToken } = useAuth();
     const seenKey = `notifSeenAt:${user?.id}`;
-
-    const [search, setSearch] = useState("");
-    const [isLoggingOut, setIsLoggingOut] = useState(false);
-
     const firstName = user?.profile?.firstName || "User";
     const lastName = user?.profile?.lastName || "";
     const avatarUrl = user?.profile?.avatarUrl || undefined;
-
     const initials = `${firstName[0] ?? ""}${lastName[0] ?? ""}`.toUpperCase();
+    
+    const [hasUnread, setHasUnread] = useState(false);
+    const [isLoggingOut, setIsLoggingOut] = useState(false);
+    const [search, setSearch] = useState("");
+    const [users, setUsers] = useState<User[]>([]);
 
-    const handleSearch = (e:FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
+  useEffect(() => {
+    if (!accessToken) return;
+    fetch("http://localhost:3000/admin/users/usersProfiles", {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (Array.isArray(data)) setUsers(data);
+      })
+      .catch(console.error);
+  }, [accessToken]);
 
-        const query = search.trim();
-        if(!query)
-            return;
+  const query = search.trim().toLowerCase();
+  const filteredUsers = query
+    ? users.filter((u) => {
+        if (!u.profile) return false;
+        const fullName = `${u.profile.firstName} ${u.profile.lastName}`.toLowerCase();
+        return (
+          fullName.includes(query) ||
+          u.profile.userName.toLowerCase().includes(query)
+        );
+      })
+    : [];
+
+  const handleSearch = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!query) return;
 
         const isAdmin = user?.role.name === "ADMIN" || user?.role.name === "MODERATOR";
         navigate(isAdmin ? `/admin/destinations?q=${encodeURIComponent(query)}` : `/explore?q=${encodeURIComponent(query)}`);
@@ -86,7 +116,6 @@ export default function Navebar(){
 
     useEffect(() => {
         const saveSeen = () => localStorage.setItem(seenKey, new Date().toISOString());
-
         if (onNotifPage) {
             saveSeen();
             setHasUnread(false);
@@ -108,15 +137,39 @@ export default function Navebar(){
 
     return (
         <div className="flex h-full items-center justify-between gap-4 bg-[#0c100e] px-6">
-            <form
-                onSubmit={handleSearch}
-                className="relative w-full max-w-[480px]"
-            >
-                <SearchBar placeHolder="Search routes, destinations, bivouacs..."
-                        searchedValue={search}
-                        setSearch={setSearch}
+            <form onSubmit={handleSearch} className="relative w-full max-w-[480px]">
+                <SearchBar
+                placeHolder="Search users"
+                searchedValue={search}
+                setSearch={setSearch}
                 />
-            </form>
+
+            {query && (
+            <div className="absolute left-0 top-full z-50 mt-2 max-h-64 w-full overflow-y-auto rounded-xl border border-white/10 bg-[#1a211d] shadow-lg">
+                {filteredUsers.length === 0 ? (
+                <p className="p-3 text-sm text-gray-400">No users found</p>
+                ) : (
+                filteredUsers.map((u) => (
+                    <Link key={u.id} to={`/users/${u.id}`} onClick={() => setSearch("")} className="flex items-center gap-3 px-3 py-2.5 text-gray-200 transition-colors hover:bg-white/10">
+                    <Avatar className="h-8 w-8">
+                        <AvatarImage src={u.profile?.avatarUrl || undefined}
+                        alt={u.profile?.userName}/>
+                        <AvatarFallback className="bg-[#294633] text-xs text-green-200">
+                        {u.profile?.firstName?.[0]?.toUpperCase() || "U"}
+                        </AvatarFallback>
+                    </Avatar>
+                    <div>
+                        <p className="text-sm font-medium">@{u.profile?.userName}</p>
+                        <p className="text-xs text-gray-400">
+                        {u.profile?.firstName} {u.profile?.lastName}
+                        </p>
+                    </div>
+                    </Link>
+                ))
+                )}
+            </div>
+            )}
+        </form>
 
             <div className="flex shrink-0 items-center gap-3">
                 <Dark_white />
