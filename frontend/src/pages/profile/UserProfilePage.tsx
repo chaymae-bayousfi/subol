@@ -42,7 +42,6 @@ export default function UserProfilePage(){
 	const [actionLoading, setActionLoading] = useState(false);
 	const [profileRefresh, setProfileRefresh] = useState(0);
 
-
 	const [searchParams] = useSearchParams();
 	const tripId = searchParams.get("tripId");
 
@@ -97,7 +96,7 @@ export default function UserProfilePage(){
 
 			toast.success(successMessages[action]);
 			setProfileRefresh((previous) => previous + 1);
-
+			
 		} catch(error){
 			const message = error instanceof Error ? error.message : "Something went wrong.";
 			toast.error(message);
@@ -212,6 +211,7 @@ export default function UserProfilePage(){
 	if (!accessToken || !userId) {
 		return <p className="p-8 text-center text-[#ffb68c]">Please log in to view the feed.</p>;
 	}
+
 
 	return (
 		<div>

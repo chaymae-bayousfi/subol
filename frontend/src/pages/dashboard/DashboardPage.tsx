@@ -47,8 +47,10 @@ export type FriendPreview = {
     friendshipStatus: "PENDING" | "ACCEPTED";
 };
 
+type RequestStatus = "loading" | "success" | "error";
+
 export default function DashboardPage(){
-    const {accessToken} = useAuth();
+    const {accessToken, isInitializing} = useAuth();
     const [stats, setStats] = useState<DashboardStats>({
         myTrips: 0,
         upcomingTrips: 0,
@@ -59,17 +61,25 @@ export default function DashboardPage(){
     const [destinations, setDestinations] = useState<DestinationPreview[]>([]);
     const [trips, setTrips] = useState<TripPreview[]>([]);
     const [friends, setFriends] = useState<FriendPreview[]>([]);
+    const [statsStatus, setStatsStatus] = useState<RequestStatus>("loading");
+    const [destinationsStatus, setDestinationsStatus] = useState<RequestStatus>("loading");
+    const [tripsStatus, setTripsStatus] = useState<RequestStatus>("loading");
+    const [friendsStatus, setFriendsStatus] = useState<RequestStatus>("loading");
+    const [statsRetry, setStatsRetry] = useState(0);
+    const [destinationsRetry, setDestinationsRetry] = useState(0);
+    const [tripsRetry, setTripsRetry] = useState(0);
+    const [friendsRetry, setFriendsRetry] = useState(0);
 
     useEffect(() => {
-        if(!accessToken)
-        {
-            console.log('no acces token');
+        if (isInitializing) return;
+        if (!accessToken) {
+            setStatsStatus("error");
             return;
         }
 
         const controller = new AbortController();
         async function fetchStats(){
-
+            setStatsStatus("loading");
             try{
                 const response = await fetch(
                     "http://localhost:3000/api/dashboard/stats",
@@ -86,23 +96,30 @@ export default function DashboardPage(){
 
                 const data: DashboardStats = await response.json();
                 setStats(data);
+                setStatsStatus("success");
             } catch(error){
-                if(!controller.signal.aborted)
+                if(!controller.signal.aborted) {
                     console.error(error);
+                    setStatsStatus("error");
+                }
             }
         }
 
         fetchStats();
         return () => controller.abort()
-    },[accessToken]);
+    },[accessToken, isInitializing, statsRetry]);
 
     useEffect(()=> {
-        if(!accessToken)
+        if (isInitializing) return;
+        if (!accessToken) {
+            setDestinationsStatus("error");
             return;
+        }
 
         const controller = new AbortController();
 
         async function fetchDestinations(){
+            setDestinationsStatus("loading");
             try{
                 const response = await fetch(
                     "http://localhost:3000/api/dashboard/featured-destinations",
@@ -119,23 +136,30 @@ export default function DashboardPage(){
 
                 const data: DestinationPreview[] = await response.json();
                 setDestinations(data);
+                setDestinationsStatus("success");
             } catch(error){
-                if(!controller.signal.aborted)
+                if(!controller.signal.aborted) {
                     console.error(error);
+                    setDestinationsStatus("error");
+                }
             }
         }
 
         fetchDestinations();
         return () => controller.abort();
-    },[accessToken]);
+    },[accessToken, isInitializing, destinationsRetry]);
 
     useEffect(()=>{
-        if(!accessToken)
+        if (isInitializing) return;
+        if (!accessToken) {
+            setTripsStatus("error");
             return;
+        }
 
         const controller = new AbortController();
 
         async function fetchTrips(){
+            setTripsStatus("loading");
             try{
                 const response = await fetch(
                     "http://localhost:3000/api/dashboard/upcoming-trips",
@@ -152,23 +176,30 @@ export default function DashboardPage(){
 
                 const data: TripPreview[] = await response.json();
                 setTrips(data);
+                setTripsStatus("success");
             }catch(error){
-                if(!controller.signal.aborted)
+                if(!controller.signal.aborted) {
                     console.error(error);
+                    setTripsStatus("error");
+                }
             }
         }
 
         fetchTrips();
         return ()=> controller.abort();
-    },[accessToken]);
+    },[accessToken, isInitializing, tripsRetry]);
 
     useEffect(()=>{
-        if(!accessToken)
+        if (isInitializing) return;
+        if (!accessToken) {
+            setFriendsStatus("error");
             return;
+        }
 
         const controller = new AbortController();
 
         async function fetchFriends(){
+            setFriendsStatus("loading");
             try{
                 const response= await fetch(
                     "http://localhost:3000/api/dashboard/friends",
@@ -185,31 +216,48 @@ export default function DashboardPage(){
 
                 const data:FriendPreview[] = await response.json();
                 setFriends(data);
+                setFriendsStatus("success");
             }catch(error){
-                if(!controller.signal.aborted)
+                if(!controller.signal.aborted) {
                     console.error(error);
+                    setFriendsStatus("error");
+                }
             }
         }
 
         fetchFriends();
 
         return ()=>controller.abort();
-    },[accessToken]);
+    },[accessToken, isInitializing, friendsRetry]);
 
     return (
         <div>
             <WelcomeBanner />
             <StatsCards
                 stats = {stats}
+                status={statsStatus}
+                onRetry={() => setStatsRetry((retry) => retry + 1)}
             />
 
-            <FeatureDestination destinations={destinations}/>
+            <FeatureDestination
+                destinations={destinations}
+                status={destinationsStatus}
+                onRetry={() => setDestinationsRetry((retry) => retry + 1)}
+            />
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
                 <div className="xl:col-span-3">
-                    <UpcomingTrips trips={trips} />
+                    <UpcomingTrips
+                        trips={trips}
+                        status={tripsStatus}
+                        onRetry={() => setTripsRetry((retry) => retry + 1)}
+                    />
                 </div>
                 <div className="xl:col-span-2">
-                    <YourFriends friends={friends} />
+                    <YourFriends
+                        friends={friends}
+                        status={friendsStatus}
+                        onRetry={() => setFriendsRetry((retry) => retry + 1)}
+                    />
                 </div>
             </div>
 

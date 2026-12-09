@@ -1,42 +1,26 @@
-import { createContext, useState, useEffect, type ReactNode } from "react";
+import {
+    useState,
+    useEffect,
+    useRef,
+    useCallback,
+    type ReactNode,
+} from "react";
 
-interface User {
-    id: string;
-    email: string;
-    isActive: boolean;
-    role: {
-        name: string;
-    };
-    profile: {
-        firstName: string,
-        lastName: string,
-        userName: string,
-        avatarUrl: string | null
-    } | null;
-}
-type AuthContextType = {
-    accessToken: string | null;
-    user: User | null;
-    isInitializing: boolean;
-    login: (token: string) => Promise<User> ;
-    logout: () => Promise<void>;
-}
+import { AuthContext } from "./AuthContextValue";
+import type { User } from "./AuthContextValue";
 
-export const AuthContext = createContext<AuthContextType | null>(null);
+const API_URL = "http://localhost:3000";
 
-// Partager un seul refresh entre les appels simultanés
+// Share one refresh request between simultaneous API calls.
 let refreshPromise: Promise<string> | null = null;
 
 function refreshAccessToken(): Promise<string> {
     if (!refreshPromise) {
         refreshPromise = (async () => {
-            const response = await fetch(
-                "http://localhost:3000/auth/refresh",
-                {
-                    method: "POST",
-                    credentials: "include",
-                }
-            );
+            const response = await fetch(`${API_URL}/auth/refresh`, {
+                method: "POST",
+                credentials: "include",
+            });
 
             if (!response.ok) {
                 throw new Error("Session refresh failed");
@@ -57,84 +41,211 @@ function refreshAccessToken(): Promise<string> {
     return refreshPromise;
 }
 
-export function AuthProvider({children} : {children: ReactNode}){
+// Decode the JWT payload to get its expiration time.
+function getTokenExpiry(token: string): number | null {
+    try {
+        const payload = JSON.parse(
+            atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))
+        );
+
+        return typeof payload.exp === "number"
+            ? payload.exp * 1000
+            : null;
+    } catch {
+        return null;
+    }
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
     const [accessToken, setAccessToken] = useState<string | null>(null);
     const [isInitializing, setIsInitializing] = useState(true);
     const [user, setUser] = useState<User | null>(null);
-    
-    async function fetchUser(token: string): Promise<User> {
-        const response = await fetch("http://localhost:3000/auth/me", {
+
+    // Keep the latest token available without waiting for a React render.
+    const tokenRef = useRef<string | null>(null);
+
+    const updateToken = useCallback((token: string | null) => {
+        tokenRef.current = token;
+        setAccessToken(token);
+    }, []);
+
+    const clearSession = useCallback(() => {
+        tokenRef.current = null;
+        setAccessToken(null);
+        setUser(null);
+    }, []);
+
+    const updateUser = useCallback((updatedUser: User) => {
+        setUser(updatedUser);
+    }, []);
+
+    const fetchUser = useCallback(async (token: string): Promise<User> => {
+        const response = await fetch(`${API_URL}/auth/me`, {
             method: "GET",
             headers: {
                 Authorization: `Bearer ${token}`,
             },
         });
-        if(!response.ok)
-            throw new Error("Failed to fetch user");
-    
-        const data: User = await response.json();
-    
-        setUser(data);
-    
-        return data;
-    }
 
-    useEffect(()=>{
+        if (!response.ok) {
+            throw new Error("Failed to fetch user");
+        }
+
+        const data: User = await response.json();
+
+        setUser(data);
+
+        return data;
+    }, []);
+
+    // API requests automatically use the current access token.
+    // If the token expires, refresh it and retry the request once.
+    const apiFetch = useCallback(
+        async (input: string, init: RequestInit = {}): Promise<Response> => {
+            const url = input.startsWith("http")
+                ? input
+                : `${API_URL}${input}`;
+
+            const doFetch = (token: string | null) => {
+                const headers = new Headers(init.headers);
+
+                if (token) {
+                    headers.set("Authorization", `Bearer ${token}`);
+                }
+
+                return fetch(url, {
+                    ...init,
+                    headers,
+                    credentials: "include",
+                });
+            };
+
+            let response = await doFetch(tokenRef.current);
+
+            if (response.status === 401) {
+                try {
+                    const newToken = await refreshAccessToken();
+
+                    updateToken(newToken);
+
+                    response = await doFetch(newToken);
+
+                    if (response.status === 401) {
+                        clearSession();
+                    }
+                } catch {
+                    clearSession();
+                }
+            }
+
+            return response;
+        },
+        [updateToken, clearSession],
+    );
+
+    // Restore the user's session when the application starts.
+    useEffect(() => {
         let cancelled = false;
 
-        async function restorSession() {
+        async function restoreSession() {
             try {
                 const token = await refreshAccessToken();
 
-                if (cancelled) return;
+                if (cancelled) {
+                    return;
+                }
 
                 await fetchUser(token);
 
                 if (!cancelled) {
-                    setAccessToken(token);
+                    updateToken(token);
                 }
-
-            } catch (error){
+            } catch (error) {
                 console.error("Session restoration failed:", error);
 
-                if(!cancelled){
-                    setAccessToken(null);
-                    setUser(null);
+                if (!cancelled) {
+                    clearSession();
                 }
             } finally {
-                if(!cancelled)
+                if (!cancelled) {
                     setIsInitializing(false);
+                }
             }
         }
 
-        void restorSession();
+        void restoreSession();
 
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [fetchUser, updateToken, clearSession]);
+
+    // Refresh the access token shortly before it expires.
+    useEffect(() => {
+        if (!accessToken) {
+            return;
+        }
+
+        const expiry = getTokenExpiry(accessToken);
+
+        if (!expiry) {
+            return;
+        }
+
+        const delay = Math.max(expiry - Date.now() - 30_000, 0);
+
+        const timer = setTimeout(async () => {
+            try {
+                const newToken = await refreshAccessToken();
+                updateToken(newToken);
+            } catch (error) {
+                console.error("Token refresh failed:", error);
+                clearSession();
+            }
+        }, delay);
+
+        return () => {
+            clearTimeout(timer);
+        };
+    }, [accessToken, updateToken, clearSession]);
 
     async function login(token: string): Promise<User> {
         const currentUser = await fetchUser(token);
-        setAccessToken(token);
+
+        updateToken(token);
+
         return currentUser;
     }
 
-    async function logout(){
-        const response = await fetch("http://localhost:3000/auth/logout", {
-            method: "POST",
-            credentials: "include",
-        });
+    async function logout(): Promise<void> {
+        try {
+            const response = await fetch(`${API_URL}/auth/logout`, {
+                method: "POST",
+                credentials: "include",
+            });
 
-        if (!response.ok) {
-            throw new Error("Logout failed");
+            if (!response.ok) {
+                throw new Error("Failed to logout from server");
+            }
+        } catch (error) {
+            console.error("Error during logout:", error);
+        } finally {
+            clearSession();
         }
-        setAccessToken(null);
-        setUser(null);
     }
 
-    return(
-        <AuthContext.Provider value={{accessToken, user,isInitializing,  login, logout}}>
+    return (
+        <AuthContext.Provider
+            value={{
+                accessToken,
+                user,
+                isInitializing,
+                login,
+                logout,
+                apiFetch,
+                updateUser,
+            }}
+        >
             {children}
         </AuthContext.Provider>
     );
