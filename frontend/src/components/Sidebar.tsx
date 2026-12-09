@@ -6,6 +6,8 @@ import { useAuth } from "@/context/useAuth";
 import { useState,useEffect } from "react";
 import { useSocket } from "@/context/SocketProvider";
 
+import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
+import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
 
 const navigationItems = [
@@ -18,11 +20,15 @@ const navigationItems = [
     { label: "Notifications", path: "/notifications", icon: Bell },
     { label: "Safety", path: "/safety", icon: ShieldCheck },
     { label: "Profile", path: "/profile", icon: CircleUserRound },
-    { label: "Settings", path: "/settings", icon: Settings },
+    // { label: "Settings", path: "/settings", icon: Settings },
 
 ];
 
-export default function Sidebar() {
+type SidebarProps = {
+    onNavigate?: () => void;
+};
+
+export default function Sidebar({onNavigate}: SidebarProps) {
 
     const {logout,accessToken,user}= useAuth();
     const navigate = useNavigate();
@@ -33,6 +39,11 @@ export default function Sidebar() {
     const {pathname} = useLocation();
     const seenKey = `notifiSeenAt:${user?.id}`
 
+
+    const firstName = user?.profile?.firstName || "User";
+    const lastName = user?.profile?.lastName || "";
+    const avatarUrl = getAvatarUrl(user?.profile?.avatarUrl);
+    const initials = `${firstName[0] ?? ""}${lastName[0] ?? ""}`.toUpperCase();
 
     const handleLogout = async() => {
         await logout();
@@ -142,6 +153,7 @@ export default function Sidebar() {
                         <NavLink
                             key={item.path}
                             to={item.path}
+                            onClick={onNavigate}
                             className={({ isActive }) =>
                                 `flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
                                     isActive
@@ -160,16 +172,34 @@ export default function Sidebar() {
                 })}
             </nav>
 
-            {/* Logout */}
+            {/* User Avatar + Logout */}
             <div className="mt-auto shrink-0 border-t border-white/10 pt-5">
-                <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-3 text-left text-gray-400 transition-colors hover:bg-red-500/10 hover:text-red-400"
-                >
-                    <LogOut size={19} className="shrink-0" />
-                    <span className="truncate text-sm">Logout</span>
-                </button>
+                <div className="flex items-center gap-2">
+                    <div className="flex min-w-0 flex-1 items-center gap-3 px-2">
+                        <Avatar className="h-9 w-9 shrink-0">
+                            <AvatarImage src={avatarUrl} alt={firstName} />
+                            <AvatarFallback className="bg-[#294633] text-xs text-green-200">
+                                {initials || "U"}
+                            </AvatarFallback>
+                        </Avatar>
+
+                        <div className="min-w-0">
+                            <p className="truncate text-sm font-medium text-white">
+                                {firstName} {lastName}
+                            </p>
+                            <p className="text-xs text-gray-500">My account</p>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        title="Logout"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-red-500/10 hover:text-red-400"
+                    >
+                        <LogOut size={19} />
+                    </button>
+                </div>
             </div>
         </div>
     );

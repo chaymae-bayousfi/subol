@@ -203,6 +203,176 @@ async function main() {
   // ==========================================
 
   const destinationData = [
+
+    {
+      name: 'Essaouira',
+      region: 'Marrakech-Safi',
+      location: 'Essaouira, Morocco',
+      category: 'Coastal Escape',
+      description: 'Discover the charming coastal city, historic medina and beautiful Atlantic beaches.',
+      image: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?w=1200',
+    },
+    {
+      name: 'Marrakech',
+      region: 'Marrakech-Safi',
+      location: 'Marrakech, Morocco',
+      category: 'Cultural Escape',
+      description: 'Explore traditional markets, historic palaces and the vibrant atmosphere of Marrakech.',
+      image: 'https://images.unsplash.com/photo-1539020140153-e479b8c22e70?w=1200',
+    },
+    {
+      name: 'Legzira',
+      region: 'Souss-Massa',
+      location: 'Sidi Ifni, Morocco',
+      category: 'Beach Escape',
+      description: 'Visit the spectacular red rock arches and enjoy the Atlantic coastline.',
+      image: 'https://images.unsplash.com/photo-1473116763249-2faaef81ccda?w=1200',
+    },
+    {
+      name: 'Ouzoud Waterfalls',
+      region: 'Beni Mellal-Khenifra',
+      location: 'Azilal, Morocco',
+      category: 'Nature Escape',
+      description: 'Discover impressive waterfalls surrounded by green landscapes.',
+      image: 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=1200',
+    },
+    {
+      name: 'Merzouga',
+      region: 'Draa-Tafilalet',
+      location: 'Merzouga, Morocco',
+      category: 'Desert Adventure',
+      description: 'Experience the Sahara, golden dunes and unforgettable desert sunsets.',
+      image: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1200',
+    },
+    {
+      name: 'Paradise Valley',
+      region: 'Souss-Massa',
+      location: 'Agadir, Morocco',
+      category: 'Nature Escape',
+      description: 'Explore natural pools, palm trees and beautiful mountain scenery.',
+      image: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200',
+    },
+    {
+      name: 'Dades Gorges',
+      region: 'Draa-Tafilalet',
+      location: 'Boumalne Dades, Morocco',
+      category: 'Mountain Adventure',
+      description: 'Discover dramatic rock formations and winding mountain roads.',
+      image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200',
+    },
+    {
+      name: 'Rif Mountains',
+      region: 'Tanger-Tetouan-Al Hoceima',
+      location: 'Rif Mountains, Morocco',
+      category: 'Mountain Adventure',
+      description: 'Enjoy mountain trails, forests and beautiful panoramic views.',
+      image: 'https://images.unsplash.com/photo-1464278533981-50106e6176b1?w=1200',
+    },
+    {
+      name: 'Agafay Desert',
+      region: 'Marrakech-Safi',
+      location: 'Agafay, Morocco',
+      category: 'Desert Escape',
+      description: 'Enjoy desert camping, open landscapes and peaceful evenings.',
+      image: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1200',
+    },
+    {
+      name: 'Ait Ben Haddou',
+      region: 'Draa-Tafilalet',
+      location: 'Ouarzazate, Morocco',
+      category: 'Cultural Escape',
+      description: 'Explore the famous fortified village and its traditional architecture.',
+      image: 'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?w=1200',
+    },
+    {
+      name: 'Al Hoceima',
+      region: 'Tanger-Tetouan-Al Hoceima',
+      location: 'Al Hoceima, Morocco',
+
+      category: 'Beach Escape',
+      description: 'Discover beautiful Mediterranean beaches and coastal landscapes.',
+      image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200',
+    },
+    {
+      name: 'Moulay Idriss',
+      region: 'Fes-Meknes',
+      location: 'Moulay Idriss Zerhoun, Morocco',
+      category: 'Cultural Escape',
+      description: 'Discover a historic Moroccan town surrounded by beautiful hills.',
+      image: 'https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=1200',
+    },
+    {
+      name: 'Sidi Ifni',
+      region: 'Guelmim-Oued Noun',
+      location: 'Sidi Ifni, Morocco',
+      category: 'Coastal Escape',
+      description: 'Enjoy quiet beaches, coastal cliffs and a charming seaside atmosphere.',
+      image: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?w=1200',
+    },
+    {
+      name: 'Tafraoute',
+      region: 'Souss-Massa',
+      location: 'Tafraoute, Morocco',
+      category: 'Mountain Adventure',
+      description: 'Explore the Anti-Atlas mountains and their remarkable painted rocks.',
+      image: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200',
+    },
+    {
+      name: 'Volubilis',
+      region: 'Fes-Meknes',
+      location: 'Volubilis, Morocco',
+      category: 'Cultural Escape',
+      description: 'Visit the ancient Roman ruins and discover Morocco’s rich history.',
+      image: 'https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=1200',
+    },
+    {
+      name: 'Oukaïmeden',
+      region: 'Marrakech-Safi',
+      location: 'Oukaïmeden, Morocco',
+      category: 'Mountain Adventure',
+      description: 'Discover mountain scenery, winter sports and high-altitude trails.',
+      image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200',
+    },
+    {
+      name: 'Tangier',
+      region: 'Tanger-Tetouan-Al Hoceima',
+      location: 'Tangier, Morocco',
+      category: 'Coastal Escape',
+      description: 'Explore the Mediterranean coastline, historic medina and lively port city.',
+      image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200',
+    },
+    {
+      name: 'Zagora',
+      region: 'Draa-Tafilalet',
+      location: 'Zagora, Morocco',
+      category: 'Desert Adventure',
+      description: 'Discover desert landscapes, palm groves and traditional villages.',
+      image: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1200',
+    },
+    {
+      name: 'Beni Mellal',
+      region: 'Beni Mellal-Khenifra',
+      location: 'Beni Mellal, Morocco',
+      category: 'Nature Escape',
+      description: 'Explore mountain scenery, natural springs and nearby outdoor adventures.',
+      image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200',
+    },
+    {
+      name: 'Oualidia',
+      region: 'Casablanca-Settat',
+      location: 'Oualidia, Morocco',
+      category: 'Coastal Escape',
+      description: 'Enjoy the peaceful lagoon, coastal views and relaxing beach activities.',
+      image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200',
+    },
+    {
+      name: "M'Goun",
+      region: 'Beni Mellal-Khenifra',
+      location: 'M’Goun Massif, Morocco',
+      category: 'Mountain Adventure',
+      description: 'Challenge yourself with spectacular trekking routes in the M’Goun massif.',
+      image: 'https://images.unsplash.com/photo-1464278533981-50106e6176b1?w=1200',
+    },
     {
       name: 'Atlas Mountains',
       region: 'High Atlas',
@@ -518,88 +688,312 @@ async function main() {
   // 7. TRIPS
   // ==========================================
 
-  const tripData = [
-    {
-      title: 'Weekend in Akchour',
-      creator: MAIN_EMAIL,
-      destination: 'Akchour',
-      start: 10,
-      end: 12,
-      status: 'PLANNED' as const,
-      difficulty: 'INTERMEDIATE' as const,
-      image: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200',
-    },
-    {
-      title: 'Sahara Desert Adventure',
-      creator: MAIN_EMAIL,
-      destination: 'Sahara Desert',
-      start: 20,
-      end: 23,
-      status: 'PLANNED' as const,
-      difficulty: 'BEGINNER' as const,
-      image: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1200',
-    },
-    {
-      title: 'Atlas Mountain Memories',
-      creator: MAIN_EMAIL,
-      destination: 'Atlas Mountains',
-      start: -15,
-      end: -12,
-      status: 'COMPLETED' as const,
-      difficulty: 'EXPERT' as const,
-      image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200',
-    },
-    {
-      title: 'Ourika Valley Discovery',
-      creator: 'youssef@example.com',
-      destination: 'Ourika Valley',
-      start: 15,
-      end: 17,
-      status: 'PLANNED' as const,
-      difficulty: 'BEGINNER' as const,
-      image: 'https://images.unsplash.com/photo-1472396961693-142e6e269027?w=1200',
-    },
-    {
-      title: 'Ifrane Forest Camping',
-      creator: MAIN_EMAIL,
-      destination: 'Ifrane',
-      start: -5,
-      end: -3,
-      status: 'COMPLETED' as const,
-      difficulty: 'BEGINNER' as const,
-      image: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=1200',
-    },
-    {
-      title: 'Toubkal Challenge',
-      creator: 'omar@example.com',
-      destination: 'Toubkal',
-      start: 30,
-      end: 33,
-      status: 'IN_PROGRESS' as const,
-      difficulty: 'EXPERT' as const,
-      image: 'https://images.unsplash.com/photo-1464278533981-50106e6176b1?w=1200',
-    },
-    {
-      title: 'Beach Weekend',
-      creator: MAIN_EMAIL,
-      destination: 'Agadir Beach',
-      start: 40,
-      end: 42,
-      status: 'PLANNED' as const,
-      difficulty: 'BEGINNER' as const,
-      image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200',
-    },
-    {
-      title: 'Desert Expedition',
-      creator: 'lina@example.com',
-      destination: 'Erg Chebbi',
-      start: 50,
-      end: 53,
-      status: 'IN_PROGRESS' as const,
-      difficulty: 'INTERMEDIATE' as const,
-      image: 'https://images.unsplash.com/photo-1473580044384-7ba9967e16a0?w=1200',
-    },
-  ];
+
+
+
+const tripData = [
+  {
+    title: 'Weekend in Akchour',
+    creator: MAIN_EMAIL,
+    destination: 'Akchour',
+    start: 10,
+    end: 12,
+    status: 'PLANNED' as const,
+    difficulty: 'INTERMEDIATE' as const,
+    image: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200',
+  },
+  {
+    title: 'Sahara Desert Adventure',
+    creator: MAIN_EMAIL,
+    destination: 'Sahara Desert',
+    start: 20,
+    end: 23,
+    status: 'PLANNED' as const,
+    difficulty: 'BEGINNER' as const,
+    image: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1200',
+  },
+  {
+    title: 'Atlas Mountain Memories',
+    creator: MAIN_EMAIL,
+    destination: 'Atlas Mountains',
+    start: -15,
+    end: -12,
+    status: 'COMPLETED' as const,
+    difficulty: 'EXPERT' as const,
+    image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200',
+  },
+  {
+    title: 'Ourika Valley Discovery',
+    creator: 'youssef@example.com',
+    destination: 'Ourika Valley',
+    start: 15,
+    end: 17,
+    status: 'PLANNED' as const,
+    difficulty: 'BEGINNER' as const,
+    image: 'https://images.unsplash.com/photo-1472396961693-142e6e269027?w=1200',
+  },
+  {
+    title: 'Ifrane Forest Camping',
+    creator: MAIN_EMAIL,
+    destination: 'Ifrane',
+    start: -5,
+    end: -3,
+    status: 'COMPLETED' as const,
+    difficulty: 'BEGINNER' as const,
+    image: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=1200',
+  },
+  {
+    title: 'Toubkal Challenge',
+    creator: 'omar@example.com',
+    destination: 'Toubkal',
+    start: 30,
+    end: 33,
+    status: 'IN_PROGRESS' as const,
+    difficulty: 'EXPERT' as const,
+    image: 'https://images.unsplash.com/photo-1464278533981-50106e6176b1?w=1200',
+  },
+  {
+    title: 'Beach Weekend',
+    creator: MAIN_EMAIL,
+    destination: 'Agadir Beach',
+    start: 40,
+    end: 42,
+    status: 'PLANNED' as const,
+    difficulty: 'BEGINNER' as const,
+    image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200',
+  },
+  {
+    title: 'Chefchaouen Blue City Escape',
+    creator: 'youssef@example.com',
+    destination: 'Chefchaouen',
+    start: 5,
+    end: 8,
+    status: 'PLANNED' as const,
+    difficulty: 'BEGINNER' as const,
+    image: 'https://images.unsplash.com/photo-1539020140153-e479b8c22e70?w=1200',
+  },
+  {
+    title: 'Essaouira Coastal Adventure',
+    creator: 'omar@example.com',
+    destination: 'Essaouira',
+    start: 25,
+    end: 28,
+    status: 'PLANNED' as const,
+    difficulty: 'INTERMEDIATE' as const,
+    image: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?w=1200',
+  },
+  {
+    title: 'Marrakech Medina Exploration',
+    creator: MAIN_EMAIL,
+    destination: 'Marrakech',
+    start: -20,
+    end: -18,
+    status: 'COMPLETED' as const,
+    difficulty: 'BEGINNER' as const,
+    image: 'https://images.unsplash.com/photo-1539020140153-e479b8c22e70?w=1200',
+  },
+  {
+    title: 'Legzira Beach Expedition',
+    creator: 'lina@example.com',
+    destination: 'Legzira',
+    start: 35,
+    end: 38,
+    status: 'PLANNED' as const,
+    difficulty: 'INTERMEDIATE' as const,
+    image: 'https://images.unsplash.com/photo-1473116763249-2faaef81ccda?w=1200',
+  },
+  {
+    title: 'Ouzoud Waterfalls Trip',
+    creator: 'fatima.test@example.com',
+    destination: 'Ouzoud Waterfalls',
+    start: 12,
+    end: 14,
+    status: 'PLANNED' as const,
+    difficulty: 'BEGINNER' as const,
+    image: 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=1200',
+  },
+  {
+    title: 'Merzouga Dune Camping',
+    creator: 'sara.test@example.com',
+    destination: 'Merzouga',
+    start: -10,
+    end: -7,
+    status: 'COMPLETED' as const,
+    difficulty: 'INTERMEDIATE' as const,
+    image: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1200',
+  },
+  {
+    title: 'Paradise Valley Hike',
+    creator: MAIN_EMAIL,
+    destination: 'Paradise Valley',
+    start: 45,
+    end: 47,
+    status: 'PLANNED' as const,
+    difficulty: 'INTERMEDIATE' as const,
+    image: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200',
+  },
+  {
+    title: 'Dades Gorges Road Trip',
+    creator: 'youssef@example.com',
+    destination: 'Dades Gorges',
+    start: 50,
+    end: 53,
+    status: 'PLANNED' as const,
+    difficulty: 'INTERMEDIATE' as const,
+    image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200',
+  },
+  {
+    title: 'Rif Mountains Trek',
+    creator: 'omar@example.com',
+    destination: 'Rif Mountains',
+    start: -30,
+    end: -27,
+    status: 'COMPLETED' as const,
+    difficulty: 'EXPERT' as const,
+    image: 'https://images.unsplash.com/photo-1464278533981-50106e6176b1?w=1200',
+  },
+  {
+    title: 'Agafay Desert Glamping',
+    creator: 'lina@example.com',
+    destination: 'Agafay Desert',
+    start: 60,
+    end: 62,
+    status: 'PLANNED' as const,
+    difficulty: 'BEGINNER' as const,
+    image: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1200',
+  },
+  {
+    title: 'Ait Ben Haddou Heritage Tour',
+    creator: MAIN_EMAIL,
+    destination: 'Ait Ben Haddou',
+    start: 65,
+    end: 67,
+    status: 'PLANNED' as const,
+    difficulty: 'BEGINNER' as const,
+    image: 'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?w=1200',
+  },
+  {
+    title: 'Al Hoceima Beach Retreat',
+    creator: 'fatima.test@example.com',
+    destination: 'Al Hoceima',
+    start: -8,
+    end: -5,
+    status: 'COMPLETED' as const,
+    difficulty: 'BEGINNER' as const,
+    image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200',
+  },
+  {
+    title: 'Moulay Idriss Cultural Journey',
+    creator: 'sara.test@example.com',
+    destination: 'Moulay Idriss',
+    start: 70,
+    end: 72,
+    status: 'PLANNED' as const,
+    difficulty: 'BEGINNER' as const,
+    image: 'https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=1200',
+  },
+  {
+    title: 'Akchour Waterfall Hiking',
+    creator: 'youssef@example.com',
+    destination: 'Akchour',
+    start: 75,
+    end: 77,
+    status: 'PLANNED' as const,
+    difficulty: 'EXPERT' as const,
+    image: 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=1200',
+  },
+  {
+    title: 'Sidi Ifni Ocean Escape',
+    creator: 'omar@example.com',
+    destination: 'Sidi Ifni',
+    start: -40,
+    end: -37,
+    status: 'COMPLETED' as const,
+    difficulty: 'INTERMEDIATE' as const,
+    image: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?w=1200',
+  },
+  {
+    title: 'Tafraoute Painted Rocks',
+    creator: MAIN_EMAIL,
+    destination: 'Tafraoute',
+    start: 80,
+    end: 82,
+    status: 'PLANNED' as const,
+    difficulty: 'INTERMEDIATE' as const,
+    image: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200',
+  },
+  {
+    title: 'Volubilis Ancient Ruins',
+    creator: 'lina@example.com',
+    destination: 'Volubilis',
+    start: 85,
+    end: 87,
+    status: 'PLANNED' as const,
+    difficulty: 'BEGINNER' as const,
+    image: 'https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=1200',
+  },
+  {
+    title: 'Oukaïmeden Snow Adventure',
+    creator: 'fatima.test@example.com',
+    destination: 'Oukaïmeden',
+    start: -50,
+    end: -47,
+    status: 'COMPLETED' as const,
+    difficulty: 'EXPERT' as const,
+    image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200',
+  },
+  {
+    title: 'Tangier Mediterranean Weekend',
+    creator: 'sara.test@example.com',
+    destination: 'Tangier',
+    start: 90,
+    end: 92,
+    status: 'PLANNED' as const,
+    difficulty: 'BEGINNER' as const,
+    image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200',
+  },
+  {
+    title: 'Zagora Desert Expedition',
+    creator: 'youssef@example.com',
+    destination: 'Zagora',
+    start: 95,
+    end: 98,
+    status: 'PLANNED' as const,
+    difficulty: 'EXPERT' as const,
+    image: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1200',
+  },
+  {
+    title: 'Beni Mellal Mountain Escape',
+    creator: MAIN_EMAIL,
+    destination: 'Beni Mellal',
+    start: 100,
+    end: 102,
+    status: 'PLANNED' as const,
+    difficulty: 'INTERMEDIATE' as const,
+    image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200',
+  },
+  {
+    title: 'Oualidia Lagoon Discovery',
+    creator: 'omar@example.com',
+    destination: 'Oualidia',
+    start: -60,
+    end: -58,
+    status: 'COMPLETED' as const,
+    difficulty: 'BEGINNER' as const,
+    image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200',
+  },
+  {
+    title: 'M\'Goun Summit Expedition',
+    creator: 'lina@example.com',
+    destination: 'M\'Goun',
+    start: 110,
+    end: 113,
+    status: 'PLANNED' as const,
+    difficulty: 'EXPERT' as const,
+    image: 'https://images.unsplash.com/photo-1464278533981-50106e6176b1?w=1200',
+  },
+];
+
 
   const trips = new Map<string, string>();
 
@@ -655,9 +1049,17 @@ async function main() {
     ['youssef@example.com', 'Weekend in Akchour', 'ACCEPTED'],
     ['lina@example.com', 'Weekend in Akchour', 'ACCEPTED'],
     ['omar@example.com', 'Weekend in Akchour', 'PENDING'],
+
+     ['test@example.com', 'Ourika Valley Discovery', 'ACCEPTED'],
+    ['lina@example.com', 'Ourika Valley Discovery', 'ACCEPTED'],
     ['fatima.test@example.com', 'Weekend in Akchour', 'REJECTED'],
-    ['test@example.com', 'Ourika Valley Discovery', 'ACCEPTED'],
-    ['test@example.com', 'Desert Expedition', 'PENDING'],
+
+    ['youssef@example.com', 'Sahara Desert Adventure', 'ACCEPTED'],
+    ['omar@example.com', 'Sahara Desert Adventure', 'PENDING'],
+
+    ['fatima.test@example.com', 'Chefchaouen Blue City Escape', 'ACCEPTED'],
+    ['test@example.com', 'Chefchaouen Blue City Escape', 'ACCEPTED'],
+    ['lina@example.com', 'Chefchaouen Blue City Escape', 'PENDING'],
   ] as const;
 
   for (const [email, trip, status] of participants) {
@@ -837,7 +1239,7 @@ for (const data of tripData) {
     {
       email: 'lina@example.com',
       content: 'The Sahara sunset was absolutely magical! 🌅',
-      trip: 'Desert Expedition',
+      trip: 'Sahara Desert Adventure',
     },
     {
       email: MAIN_EMAIL,
@@ -884,6 +1286,58 @@ const pid = (content: string) => {
   return value;
 };
 
+
+// ==========================================
+// 13b. 70 TEST POSTS FOR FEED PAGINATION
+// ==========================================
+
+const testPostAuthors = [
+  MAIN_EMAIL,
+  'youssef@example.com',
+  'lina@example.com',
+  'omar@example.com',
+  'fatima.test@example.com',
+  'sara.test@example.com',
+];
+
+const testPostIds: {
+  id: string;
+  authorEmail: string;
+}[] = [];
+
+for (let i = 1; i <= 70; i++) {
+  const authorEmail =
+    testPostAuthors[(i - 1) % testPostAuthors.length];
+
+  const content = `Subol pagination test post #${i} 🌿`;
+
+  let post = await prisma.post.findFirst({
+    where: {
+      authorId: uid(authorEmail),
+      content,
+      tripId: null,
+    },
+  });
+
+  if (!post) {
+    post = await prisma.post.create({
+      data: {
+        authorId: uid(authorEmail),
+        content,
+        tripId: null,
+      },
+    });
+  }
+
+  testPostIds.push({
+    id: post.id,
+    authorEmail,
+  });
+}
+
+console.log('📝 Created/found 70 pagination test posts.');
+
+
   // ==========================================
   // 14. POST LIKES
   // ==========================================
@@ -913,12 +1367,54 @@ const pid = (content: string) => {
     });
   }
 
+
+// ==========================================
+// 14b. 50 TEST LIKES
+// ==========================================
+
+let createdLikes = 0;
+
+for (let i = 0; i < 50; i++) {
+  const post = testPostIds[i];
+
+  // Choose a user different from the post author.
+  const possibleLikers = testPostAuthors.filter(
+    (email) => email !== post.authorEmail
+  );
+
+  const likerEmail =
+    possibleLikers[i % possibleLikers.length];
+
+  await prisma.postLike.upsert({
+    where: {
+      userId_postId: {
+        userId: uid(likerEmail),
+        postId: post.id,
+      },
+    },
+    update: {},
+    create: {
+      userId: uid(likerEmail),
+      postId: post.id,
+    },
+  });
+
+  createdLikes++;
+}
+
+console.log(`❤️ Created/found ${createdLikes} test likes.`);
+
   // ==========================================
   // 15. POST COMMENTS
   // ==========================================
 
   const comments = [
     {
+      email: 'youssef@example.com',
+      post: postData[0].content,
+      content: 'Amazing place!t again.',
+    },
+     {
       email: 'youssef@example.com',
       post: postData[0].content,
       content: 'Amazing place! I would love to visit again.',
@@ -928,12 +1424,32 @@ const pid = (content: string) => {
       post: postData[0].content,
       content: 'The views are incredible!',
     },
+     {
+      email: 'youssef@example.com',
+      post: postData[0].content,
+      content: 'Amazing place!.',
+    },
+     {
+      email: 'youssef@example.com',
+      post: postData[0].content,
+      content: 'Amazing place! I would love to visit again.',
+    },
     {
       email: MAIN_EMAIL,
       post: postData[1].content,
       content: 'Count me in!',
     },
     {
+      email: 'omar@example.com',
+      post: postData[1].content,
+      content: 'Let us plan something soon.',
+    },
+     {
+      email: 'youssef@example.com',
+      post: postData[0].content,
+      content: 'Amazing place! I would love to visit again.',
+    },
+     {
       email: 'omar@example.com',
       post: postData[1].content,
       content: 'Let us plan something soon.',
@@ -960,6 +1476,149 @@ const pid = (content: string) => {
     }
   }
 
+
+
+// ==========================================
+// 15b. 50 TEST COMMENTS
+// ==========================================
+
+const testComments = [
+  'This place looks amazing! 🌿',
+  'I would love to visit this destination!',
+  'Adding this to my travel bucket list.',
+  'The views must be incredible!',
+  'Who wants to join the next adventure?',
+  'Morocco has so many beautiful places.',
+  'This looks like an unforgettable experience!',
+  'I definitely recommend this destination.',
+  'What an amazing adventure!',
+  'I hope to visit here soon.',
+];
+
+let createdComments = 0;
+
+for (let i = 0; i < 50; i++) {
+  const post = testPostIds[i];
+
+  // Choose a commenter different from the post author.
+  const possibleCommenters = testPostAuthors.filter(
+    (email) => email !== post.authorEmail
+  );
+
+  const commenterEmail =
+    possibleCommenters[i % possibleCommenters.length];
+
+  const content =
+    `${testComments[i % testComments.length]} (Test ${i + 1})`;
+
+  const existing = await prisma.postComment.findFirst({
+    where: {
+      userId: uid(commenterEmail),
+      postId: post.id,
+      content,
+    },
+  });
+
+  if (!existing) {
+    await prisma.postComment.create({
+      data: {
+        userId: uid(commenterEmail),
+        postId: post.id,
+        content,
+      },
+    });
+  }
+
+  createdComments++;
+}
+
+console.log(`💬 Created/found ${createdComments} test comments.`);
+
+  // ==============================
+// COMMENTS SEED
+// ==============================
+
+// const commentUsers = [
+//   'youssef@example.com',
+//   'lina@example.com',
+//   'omar@example.com',
+//   MAIN_EMAIL,
+// ];
+
+// const commentMessages = [
+//   'Amazing place! I would love to visit again.',
+//   'The views are incredible!',
+//   'This destination looks beautiful.',
+//   'Count me in for the next adventure!',
+//   'I would definitely recommend this place.',
+//   'Adding this to my travel bucket list.',
+//   'The landscape looks absolutely stunning.',
+//   'What an unforgettable experience!',
+//   'I hope I can visit someday.',
+//   'This looks like the perfect weekend trip.',
+// ];
+
+// const targetPostId = pid(postData[0].content);
+
+// // Create 25 comments on the SAME post.
+// for (let i = 0; i < 25; i++) {
+//   const email = commentUsers[i % commentUsers.length];
+//   const message = commentMessages[i % commentMessages.length];
+
+//   // Unique content prevents the seed from skipping comments
+//   // that have the same user, post and message.
+//   const content = `${message} (Test comment ${i + 1})`;
+
+//   const existing = await prisma.postComment.findFirst({
+//     where: {
+//       userId: uid(email),
+//       postId: targetPostId,
+//       content,
+//     },
+//   });
+
+//   if (!existing) {
+//     await prisma.postComment.create({
+//       data: {
+//         userId: uid(email),
+//         postId: targetPostId,
+//         content,
+//       },
+//     });
+//   }
+// }
+
+
+const targetPostId = pid(postData[0].content);
+
+const commentUsers = [
+  'youssef@example.com',
+  'lina@example.com',
+  'omar@example.com',
+  MAIN_EMAIL,
+];
+
+for (let i = 0; i < 25; i++) {
+  const email = commentUsers[i % commentUsers.length];
+
+  const existing = await prisma.postComment.findFirst({
+    where: {
+      userId: uid(email),
+      postId: targetPostId,
+      content: `Test comment ${i + 1}`,
+    },
+  });
+
+  if (!existing) {
+    await prisma.postComment.create({
+      data: {
+        userId: uid(email),
+        postId: targetPostId,
+        content: `Test comment ${i + 1} - pagination test`,
+      },
+    });
+  }
+}
   // ==========================================
   // 16. DIRECT CONVERSATIONS
   // ==========================================

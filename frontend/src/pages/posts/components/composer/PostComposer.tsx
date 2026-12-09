@@ -17,6 +17,9 @@ interface PostComposerProps {
 	accessToken: string;
 	onPostCreated?: (post: CreatedPost) => void;
 	initiallyExpanded?: boolean;
+	onExpand?: () => void;
+	userName?: string;
+	avatarUrl?: string | null;
 }
 
 export default function PostComposer({
@@ -24,6 +27,9 @@ export default function PostComposer({
 	accessToken,
 	onPostCreated,
 	initiallyExpanded = false,
+	onExpand,
+	userName= "You",
+	avatarUrl,
 }: PostComposerProps) {
 	const {
 		content,
@@ -67,24 +73,42 @@ export default function PostComposer({
 	return (
 		<>
 			{!isExpanded ? (
-				//COLLAPSED STATE
-				<button
-					type="button"
-					onClick={() => setIsExpanded(true)}
-					className="w-full flex items-center justify-between gap-4 rounded-full border border-[#323534] bg-[#1d201f] p-4 text-left transition hover:bg-[#282b29]"
-				>
-					<div>
-						<p className="mt-1 text-xs text-[#8c928c]">
-							Share something about this trip...
-						</p>
-					</div>
+				<section className="mb-6 flex w-full items-center gap-2">
 
-					<span className="shrink-0 rounded-lg bg-[#accfb6] px-4 py-2 text-sm font-medium text-[#111413]">
-						Create post
-					</span>
-				</button>
+					{avatarUrl ? (
+						<img
+							src={avatarUrl.startsWith("http")
+									? avatarUrl
+									: `http://localhost:3000${avatarUrl}`
+							}
+							alt="Your avatar"
+							className="h-15 w-15 shrink-0 rounded-full border border-[#323534] object-cover"
+							onError={(event) => {
+								event.currentTarget.style.display = "none";
+							}}
+						/>
+					) : (
+						<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#282b29] text-sm font-medium text-[#accfb6]">
+							{userName.charAt(0).toUpperCase() || "U"}
+						</div>
+					)}
+
+					<button
+						type="button"
+						onClick={() => {
+							if (onExpand) {
+								onExpand();
+							} else {
+								setIsExpanded(true);
+							}
+						}}
+						className="flex-1 rounded-full border border-[#323534] bg-[#191c1b] px-5 py-3 text-left text-sm text-[#8c928c] transition hover:border-[#accfb6] hover:bg-[#1d201f]"
+					>
+						Share something about this trip...
+					</button>
+
+				</section>
 			) : (
-				// EXPANDED STATE
 				<section className="rounded-xl border border-[#323534] bg-[#1d201f] p-5">
 					<div className="mb-4 flex items-center justify-between">
 						<h2 className="text-lg font-serif text-[#e1e3e1]">

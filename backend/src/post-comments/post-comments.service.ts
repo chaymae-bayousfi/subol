@@ -4,7 +4,7 @@ import { ParticipantStatus, NotificationType  } from '../generated/prisma/enums'
 import { BadRequestException, Injectable,NotFoundException, ForbiddenException } from '@nestjs/common';
 import { UpdateCommentDto } from './dto/update-post-comment.dto';
 import { NotificationsService } from '../notifications/notifications.service';
-
+import { CursorPaginationQueryDto } from './dto/cursor-pagination.dto';
 
 @Injectable()
 export class PostCommentsService {
@@ -73,6 +73,23 @@ export class PostCommentsService {
 				userId : requesterId,
 				postId : postId,
 			},
+			select: {
+				id: true,
+				content: true,
+				createdAt: true,
+				userId: true,
+				user: {
+					select: {
+						id: true,
+						profile: {
+						select: {
+							userName: true,
+							avatarUrl: true,
+							},
+						},
+					},
+				},
+			},
 		});
 
 		const post = await this.prisma.post.findUnique({
@@ -126,14 +143,41 @@ export class PostCommentsService {
 		});
 	}
 
-	async getComments(postId : string, requesterId : string)
+	async getComments(postId : string, requesterId : string, cursor?: string,limit: number = 10,)
 	{
 		await this.checkAccess(postId, requesterId, 'see comments');
 
-		return this.prisma.postComment.findMany({
+		if (!Number.isInteger(limit) || limit < 1 || limit > 50)
+		{
+			throw new BadRequestException('Invalid limit');
+		}
+
+		if (cursor) {
+			const existingCursor = await this.prisma.postComment.findFirst({
+			where: {
+				id: cursor,
+				postId,
+			},
+			select: {
+				id: true,
+			},
+			});
+
+			if (!existingCursor) {
+			throw new BadRequestException('Invalid comment cursor');
+			}
+		}
+
+
+		const comments =  await this.prisma.postComment.findMany({
 			where : {
 				postId : postId,
 			},
+			take : limit + 1,
+			...(cursor && {
+				cursor : {id : cursor},
+				skip: 1,
+			}),
 			select : {
 				id : true,
 				content : true,
@@ -151,10 +195,23 @@ export class PostCommentsService {
 					},
 				},
 			},
-			orderBy : {
-				createdAt : 'asc',
-			},
+			orderBy: [
+				{ createdAt: 'asc' },
+				{ id: 'asc' },
+				],
 		});
+
+		const hasNextPage = comments.length > limit;
+
+		const selectedComments = comments.slice(0, limit);
+		return {
+			data : selectedComments,
+			pagination: {
+				limit,
+				hasNextPage,
+				nextCursor: hasNextPage && selectedComments.length > 0 ? selectedComments[selectedComments.length - 1].id : null,
+			},
+		};
 	}
 
 

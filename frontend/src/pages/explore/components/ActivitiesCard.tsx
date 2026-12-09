@@ -3,7 +3,9 @@ import { Link } from "react-router-dom";
 
 
 type ActivityCardProps={
+    isAdmin?: boolean;
     activities: {
+        id: string;
         name: string;
         description: string;
         imageUrl: string | null;
@@ -11,9 +13,10 @@ type ActivityCardProps={
         difficulty: string;
         location: string;
     }[];
+    onEdit?:(activity:ActivityCardProps["activities"][number]) => void;
 };
 
-function ActivitiesCard({activities}:ActivityCardProps){
+function ActivitiesCard({activities, isAdmin=false, onEdit}:ActivityCardProps){
     return(
         <section className="mt-6 mx-8" >
             <div className="flex items-center justify-between mx-3 mb-4">
@@ -48,6 +51,14 @@ function ActivitiesCard({activities}:ActivityCardProps){
         <h2 className="mx-4 mt-1 text-xl font-semibold leading-tight text-white">
         {activity.name}
         </h2>
+        {isAdmin && (
+            <div className="mx-4 mt-3">
+                <button onClick={() => onEdit?.(activity)}
+                className="rounded-lg bg-[#b9d8b1] px-4 py2 text-sm font-semibold text-[#101311] hover:bg-[#a5c99b]">
+                    Edit
+                </button>
+                </div>
+        )}
         <p className="mx-4 mt-2 mb-4 text-sm leading-6 text-white/90">
         {activity.description}
         </p>

@@ -47,6 +47,29 @@ export class DestinationsService {
 		};
 	});
 }
+
+	async findAllDestination()
+	{
+		const destinations = await this.prisma.destination.findMany(
+			{
+				include : {
+					activities : {
+						include : {
+							activity : true,
+						},
+					},
+				},
+			});
+
+			return destinations.map((destination) => ({
+				...destination,
+				activities: destination.activities.map((item) => ({
+				...item.activity,
+				})),
+			}));
+	}
+
+
 	async findOne(id: string){
 		const destination = await this.prisma.destination.findUnique({
 			where: {
@@ -112,7 +135,7 @@ export class DestinationsService {
 			if(!destination){
 				throw new NotFoundException('Destination Not Found');
 			}
-			const { activities, ...destinationData } = dto;		
+			const { activities, ...destinationData } = dto;
 			if(activities !== undefined){
 			const newActivities = await this.prisma.activity.findMany({
 				where:{
@@ -125,13 +148,13 @@ export class DestinationsService {
 			if(activities.length !== newActivities.length){
 				throw new BadRequestException('one or more activities do not exist');
 			}
-			
+
 				await this.prisma.destinationActivity.deleteMany({
 					where: {
 						destinationId: destinationid
-						
+
 					}
-					
+
 			});
 			await this.prisma.destinationActivity.createMany({
 				data: newActivities.map((activity) => ({
@@ -146,7 +169,7 @@ export class DestinationsService {
 			where:{id:destinationid},
 			data:{
 				...destinationData
-			}		
+			}
 			});
 		}
 		async deleteDestination(destinationid: string){
@@ -188,7 +211,7 @@ export class DestinationsService {
 		}
 		const filename = basename(storagePath);
 
-		return join(process.cwd(), 'uploads', 'destinations', filename);
+		return join(process.cwd(), 'uploads','public', 'destinations', filename);
 	}
 
 
@@ -325,6 +348,16 @@ export class DestinationsService {
 		{
 			await this.removeFile(file.path);
 			throw new NotFoundException('Destination not found');
+		}
+		const galleryCount = await this.prisma.destinationImage.count({
+			where: {
+				destinationId,
+			},
+		});
+
+		if (galleryCount >= 5) {
+			await this.removeFile(file.path);
+			throw new BadRequestException('A destination gallery can contain a maximum of 5 images');
 		}
 		try{
 

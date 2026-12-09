@@ -3,10 +3,11 @@ import ProfileHeader from "./components/ProfileHeader";
 import { useAuth } from "@/context/useAuth";
 import EditProfileDialog from "./components/EditProfileDialog";
 import { Link } from "react-router-dom";
-import { Pencil, Plus, Settings } from "lucide-react";
+import { Pencil, Plus, Settings, ArrowLeft } from "lucide-react";
 import ProfilePosts from "./ProfilePosts";
 import PostComposer from "../posts/components/composer/PostComposer";
 import { toast } from "sonner";
+import { useSearchParams } from "react-router-dom";
 
 
 export type ProfileData = {
@@ -28,7 +29,7 @@ export type ProfileStats = {
 
 
 export default function ProfilePage(){
-	const {accessToken, user}=useAuth();
+	const {accessToken, user, updateUser}=useAuth();
 
 	const [profile, setProfile]=useState<ProfileData>({
 		firstName: "",
@@ -50,7 +51,8 @@ export default function ProfilePage(){
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isComposing, setIsComposing] = useState(false);
 	const [refreshTrigger, setRefreshTrigger] = useState(0);
-
+	const [searchParams] = useSearchParams();
+	const tripId = searchParams.get("tripId");
 
 
 	useEffect(()=>{
@@ -169,6 +171,17 @@ export default function ProfilePage(){
 	}
 	return (
 		<div className="w-full">
+			{tripId && (
+				<div className="mb-6 px-4 pt-6 md:px-8">
+					<Link
+						to={`/trips/${tripId}/posts`}
+						className="inline-flex items-center gap-2 text-sm text-[#8c928c] transition hover:text-[#accfb6]"
+					>
+						<ArrowLeft size={16} />
+						Back to Trip
+					</Link>
+				</div>
+			)}
 			<ProfileHeader
 				profile={profile}
 				stats={stats}
@@ -203,25 +216,41 @@ export default function ProfilePage(){
 					</div>
 				}
 			/>
-			<EditProfileDialog
-				open={isEditOpen}
-				onClose={()=> setIsEditOpen(false)}
-				profile={profile}
-				onProfileUpdated={(updatedProfile) => {
-					setProfile((previous)=> ({
-						...previous,
-						...updatedProfile,
-					}));
+			{isEditOpen && (
+				<EditProfileDialog
+					open={isEditOpen}
+					onClose={() => setIsEditOpen(false)}
+					profile={profile}
+					onProfileUpdated={(updatedProfile) => {
+						setProfile((previous) => ({
+							...previous,
+							...updatedProfile,
+						}));
 
-					toast.success("Profile updated successfully!");
-				}}
-			/>
+						if (user) {
+							updateUser({
+								...user,
+								profile: {
+									...user.profile,
+									...updatedProfile,
+								},
+							});
+						}
+
+						toast.success("Profile updated successfully!");
+					}}
+				/>
+			)}
+
 			<section className="px-4 py-8 md:px-8">
 				<div className="flex items-center justify-between">
 					<ProfilePosts
-						contex={{ type: "personal" }}
+						contex={
+								tripId
+									? { type: "UserInTrip", id: tripId }
+									: { type: "personal" }}
 						accessToken={accessToken}
-							userId={user.id}
+						userId={user.id}
 						profile={profile}
 						setIsComposing={setIsComposing}
 						refreshTrigger={refreshTrigger}

@@ -104,7 +104,7 @@ export class ActivityService {
 		}
 		const filename = basename(storagePath);
 
-		return join(process.cwd(), 'uploads', 'activities', filename);
+		return join(process.cwd(), 'uploads','public', 'activities', filename);
 	}
 
 

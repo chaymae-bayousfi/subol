@@ -1,10 +1,10 @@
 import { PostsService } from './posts.service';
 import { CreatePostDto } from './dto/create-post.dto';
-import {  Controller, UseGuards ,Post, Body, Req, Get,Param, Patch, Delete } from '@nestjs/common';
+import {  Controller, UseGuards ,Post, Body, Req, Get,Param, Patch, Delete, Query } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from '../auth/authenticated-request.interface';
 import { UpdatePostDto } from './dto/update-post.dto';
-
+import { CursorPaginationQueryDto } from './dto/cursor-pagination-query.dto';
 
 @Controller('posts')
 @UseGuards(JwtAuthGuard)
@@ -19,35 +19,35 @@ export class PostsController {
 
 
 	@Get()
-	getFeedPosts(@Req() request : AuthenticatedRequest)
+	getFeedPosts(@Req() request : AuthenticatedRequest, @Query() pagination : CursorPaginationQueryDto)
 	{
-		return this.postsService.getFeedPosts(request.user!.id);
+		return this.postsService.getFeedPosts(request.user!.id, pagination.cursor, pagination.limit);
 	}
 
 	@Get('personnal')
-	getPersonalPosts(@Req() request : AuthenticatedRequest)
+	getPersonalPosts(@Req() request : AuthenticatedRequest, @Query() pagination : CursorPaginationQueryDto)
 	{
-		return this.postsService.getPersonalPosts(request.user!.id);
+		return this.postsService.getPersonalPosts(request.user!.id, pagination.cursor, pagination.limit);
 	}
 
 
 	@Get('trip/:tripId')
-	getTripPosts(@Param('tripId') tripId : string, @Req()  request : AuthenticatedRequest)
+	getTripPosts(@Param('tripId') tripId : string, @Req()  request : AuthenticatedRequest, @Query() pagination : CursorPaginationQueryDto)
 	{
-		return this.postsService.getTripPosts(tripId, request.user!.id);
+		return this.postsService.getTripPosts(tripId, request.user!.id, pagination.cursor, pagination.limit);
 	}
 
-	// this is for the post of the user in general in his profile page 
+	// this is for the post of the user in general in his profile page
 	@Get('user/:userId')
-	getPostsOfUser(@Param('userId') userId : string, @Req() request : AuthenticatedRequest)
+	getPostsOfUser(@Param('userId') userId : string, @Req() request : AuthenticatedRequest, @Query() pagination : CursorPaginationQueryDto)
 	{
-		return this.postsService.getPostsOfUser(userId, request.user!.id);
+		return this.postsService.getPostsOfUser(userId, request.user!.id, pagination.cursor, pagination.limit);
 	}
 
 	@Get('trip/:tripId/:userId')
-	getPostsOfUserInTrip(@Param('tripId') tripId : string, @Param('userId') userId : string, @Req()  request : AuthenticatedRequest)
+	getPostsOfUserInTrip(@Param('tripId') tripId : string, @Param('userId') userId : string, @Req()  request : AuthenticatedRequest, @Query() pagination : CursorPaginationQueryDto)
 	{
-		return this.postsService.getPostsOfUserInTrip(tripId, userId, request.user!.id);
+		return this.postsService.getPostsOfUserInTrip(tripId, userId, request.user!.id, pagination.cursor, pagination.limit);
 	}
 
 

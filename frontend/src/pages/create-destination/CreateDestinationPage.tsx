@@ -60,18 +60,29 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
     },[destination]);
     
     useEffect(() => {
-        fetch("http://localhost:3000/activities")
-        .then((response) => response.json())
+        if(!accessToken)
+            return;
+        fetch("http://localhost:3000/activities",{
+            headers:{
+                Authorization: `Bearer ${accessToken}`,
+            }
+        })
+        .then((response) =>{
+            if(!response.ok){
+                throw new Error(`failed to fetch activities: ${response.status}`);
+            }
+                return response.json();
+    })
         .then((data) => {
             if(Array.isArray(data)){
                 setAvailableActivities(data);
+                console.log("available activities:", data);
             }
         })
         .catch((error) => console.error("Error fetching activivties:", error));
-    },[]);
+    },[accessToken]);
     async function handleSubmit(){
         console.log("Access token:", accessToken);
-        console.log("User:", useAuth);
         if(!accessToken){
                 setError("you must logged in.");
             return;
@@ -120,7 +131,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 `http://localhost:3000/destinations/${destination!.id}`
                 : "http://localhost:3000/destinations",
                 {
-                    method: isEditting ? "Patch" : "Post",
+                    method: isEditting ? "PATCH" : "POST",
                     headers:{
                     "content-type": "application/json",
                     Authorization:`Bearer ${accessToken}`,
@@ -141,7 +152,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                     const imageResponse = await fetch(
                         `http://localhost:3000/destinations/${destinationId}/main-image`,
                         {
-                            method: "Post",
+                            method: "POST",
                             headers:{
                                 Authorization:`Bearer ${accessToken}`,
                             },
@@ -159,7 +170,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                     const imageResponse = await fetch(
                         `http://localhost:3000/destinations/${destinationId}/images`,
                         {
-                            method: "Post",
+                            method: "POST",
                             headers:{
                                 Authorization:`Bearer ${accessToken}`,
                             },
@@ -197,7 +208,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="the name of destination"
-                className="w-full rounded-lg border border-gray-700 g=[#101311] p-3 text-white online-none focus:border-[#b9d8b1]"/>
+                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"/>
                 </div>
                 <div>
                 <label className="mb-2 block text-sm text-gray-300">
@@ -207,7 +218,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Descripe this destination ..."
-                className="w-full rounded-lg border border-gray-700 g=[#101311] p-3 text-white online-none focus:border-[#b9d8b1]"
+                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
                 />
                 </div>
                 <div>
@@ -218,7 +229,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 value={season}
                 onChange={(e) => setSeason(e.target.value)}
                 placeholder="the best season to visite this destination"
-                className="w-full rounded-lg border border-gray-700 g=[#101311] p-3 text-white online-none focus:border-[#b9d8b1]"
+                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
                 />
                 </div>
                   <div>
@@ -229,7 +240,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 placeholder="Exemple: Mountain Escape, Desert, Beach..."
-                className="w-full rounded-lg border border-gray-700 g=[#101311] p-3 text-white online-none focus:border-[#b9d8b1]"
+                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
                 />
             </div>
              <div>
@@ -240,7 +251,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
                 placeholder="which region this destination"
-                className="w-full rounded-lg border border-gray-700 g=[#101311] p-3 text-white online-none focus:border-[#b9d8b1]"
+                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
                 />
             </div>
              <div>
@@ -251,7 +262,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="location of the destination"
-                className="w-full rounded-lg border border-gray-700 g=[#101311] p-3 text-white online-none focus:border-[#b9d8b1]"
+                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
                 />
             </div>
             <div>
@@ -262,7 +273,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value)}
                 placeholder="Exemple: Begginner, Intermediate, Expert"
-                className="w-full rounded-lg border border-gray-700 g=[#101311] p-3 text-white online-none focus:border-[#b9d8b1]"
+                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
                 />
             </div>
             <div>
@@ -333,7 +344,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 value={duration}
                 onChange={(e) => setDuration(e.target.value)}
                 placeholder="the time can spent in this destination"
-                className="w-full rounded-lg border border-gray-700 g=[#101311] p-3 text-white online-none focus:border-[#b9d8b1]"
+                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white online-none focus:border-[#b9d8b1]"
                 />
             </div>
             <div>

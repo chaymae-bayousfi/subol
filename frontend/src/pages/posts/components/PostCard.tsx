@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Post } from "../types/post";
 import PostAttachments from "./PostAttachments";
 import { Heart } from "lucide-react";
@@ -10,6 +10,7 @@ import  ConfirmDeleteModal from "../../../components/ui/DeleteConfirm";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/context/useAuth";
 import { useSocket } from "@/context/SocketProvider";
+import { toast } from "sonner";
 
 const API_URL = "http://localhost:3000";
 
@@ -20,6 +21,9 @@ interface PostCardProps{
 	onPostUpdated : () => void | Promise<void>;
 	tripCreatorId? : string;
 	showFriendButton?: boolean;
+	friendshipUpdates: Record<string, { status: string; direction: string }>;
+
+	onFriendshipUpdated: (authorId: string, friendship: { status: string; direction: string }) => void;
 }
 
 
@@ -31,6 +35,8 @@ export default function PostCard({
 	onPostUpdated,
 	tripCreatorId,
 	showFriendButton = false,
+	friendshipUpdates,
+	onFriendshipUpdated,
 	} : PostCardProps)
 {
 	const [isLiked, setIsLiked] = useState(post.likedByMe);
@@ -58,14 +64,12 @@ export default function PostCard({
 
 	const socket = useSocket();
 
-	const [friendshipStatus, setFriendshipStatus] = useState(post.author.friendship?.status ?? "NONE");
 
-	const [friendshipDirection, setFriendshipDirection] = useState(post.author.friendship?.direction ?? "NONE");
+	const friendshipUpdate = friendshipUpdates[post.author.id];
 
-	useEffect(() => {
-			setFriendshipStatus(post.author.friendship?.status ?? "NONE");
-			setFriendshipDirection(post.author.friendship?.direction ?? "NONE");
-	}, [post.author.friendship?.status, post.author.friendship?.direction]);
+	const friendshipStatus = friendshipUpdate?.status ?? post.author.friendship?.status ?? "NONE";
+
+	const friendshipDirection = friendshipUpdate?.direction ?? post.author.friendship?.direction ?? "NONE";
 
 
 	async function handleLike()
@@ -102,13 +106,15 @@ export default function PostCard({
 				await deletePost(post.id, accessToken);
 
 				setShowDeleteModal(false);
+				toast.success("Post deleted successfully!");
 				await onPostUpdated();
 			} catch (error) {
-				setDeleteError(
-					error instanceof Error
-						? error.message
-						: "Could not delete post."
-				);
+				const message = error instanceof Error
+					? error.message
+					: "Could not delete post.";
+
+				setDeleteError(message);
+				toast.error(message);
 			} finally {
 				setIsDeleting(false);
 			}
@@ -136,15 +142,17 @@ export default function PostCard({
 				throw new Error(response.error || "Failed to send friend request.");
 			}
 
-			setFriendshipStatus("PENDING");
-			setFriendshipDirection("SENT");
+			onFriendshipUpdated(post.author.id, {status: "PENDING", direction: "SENT",});
+			toast.success("Friend request sent successfully!");
 
 		} catch (error) {
-			setFriendRequestError(
+			const message =
 				error instanceof Error
 					? error.message
-					: "Could not send friend request."
-			);
+					: "Could not send friend request.";
+			setFriendRequestError(message);
+			toast.error(message);
+
 		} finally {
 			setIsSendingRequest(false);
 		}
@@ -193,7 +201,15 @@ export default function PostCard({
 					<div className="flex flex-wrap items-center gap-x-3 gap-y-2">
 					{/* Username link */}
 					<Link
-						to={`/users/${post.author.id}`}
+						 to={
+							post.author.id === user?.id
+								? post.tripId
+									? `/profile?tripId=${post.tripId}`
+									: "/profile"
+								: post.tripId
+									? `/users/${post.author.id}?tripId=${post.tripId}`
+									: `/users/${post.author.id}`
+						}
 						className="group inline-flex items-center
 							text-sm font-semibold tracking-wide
 							text-[#e1e3e1]
@@ -201,8 +217,7 @@ export default function PostCard({
 							hover:text-[#accfb6]
 							focus-visible:outline-none
 							focus-visible:ring-2 focus-visible:ring-[#accfb6]/60
-							rounded-sm
-						"
+							rounded-sm"
 					>
 						<span className="relative">
 						{post.author.profile?.userName || "Unknown user"}
@@ -210,7 +225,6 @@ export default function PostCard({
 
 
 					</Link>
-
 					{showFriendButton && user?.id !== post.author.id && (
 					<>
 						{friendshipStatus === "NONE" && (
@@ -376,6 +390,7 @@ export default function PostCard({
 			{showComments && (
 				<PostComments
 					postId={post.id}
+					post={post}
 					accessToken={accessToken}
 					onCommentAdded={() => {
 						setCommentsCount((previous) => previous + 1);

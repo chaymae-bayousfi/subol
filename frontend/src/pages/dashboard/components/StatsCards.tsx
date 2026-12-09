@@ -14,9 +14,11 @@ type DashboardStats = {
 
 type StatsCardsProps = {
     stats : DashboardStats;
+    status: "loading" | "success" | "error";
+    onRetry: () => void;
 };
 
-export default function StatsCards({stats}: StatsCardsProps ) {
+export default function StatsCards({stats, status, onRetry}: StatsCardsProps ) {
 
     const cards = [
         {
@@ -51,7 +53,19 @@ export default function StatsCards({stats}: StatsCardsProps ) {
 
     return (
         <section className="py-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 ">
-            {cards.map((card)=>{
+            {status === "error" ? (
+                <div className="col-span-full rounded-xl border border-red-400/20 bg-red-400/5 p-5 text-sm text-red-200" role="alert">
+                    <p>Dashboard statistics could not be loaded.</p>
+                    <button className="mt-2 font-semibold underline" onClick={onRetry}>
+                        Try again
+                    </button>
+                </div>
+            ) : status === "loading" ? (
+                <p className="col-span-full text-sm text-white/60" aria-live="polite">
+                    Loading dashboard statistics...
+                </p>
+            ) : (
+            cards.map((card)=>{
                 const Icon = card.icon;
 
                 return (
@@ -73,7 +87,8 @@ export default function StatsCards({stats}: StatsCardsProps ) {
                         </div>
                     </div>
                 );
-            })}
+            })
+            )}
         </section>
     );
 

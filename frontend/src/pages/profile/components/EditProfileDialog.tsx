@@ -5,6 +5,8 @@ import type { ProfileData } from "../ProfilePage";
 import { Camera, Check, UserRound, X } from "lucide-react";
 import { useAuth } from "@/context/useAuth";
 import axios from "axios";
+import UploadProgress from "../../../components/fileUpload/fileUpload";
+import {uploadFile, validateImageFile} from "../../../components/fileUpload/fileUploadTools";
 type EditProfileDialogProps = {
     open: boolean,
     onClose: () => void,
@@ -17,17 +19,18 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
     const {accessToken} = useAuth();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [form, setForm] = useState({
-        firstName: "",
-        lastName: "",
-        userName: "",
-        bio: "",
-        location: "",
+        firstName: profile.firstName,
+        lastName: profile.lastName,
+        userName: profile.userName,
+        bio: profile.bio ?? "",
+        location: profile.location ?? "",
     });
     const [avatarFile, setAvatarFile]= useState<File | null>(null);
     const [removeAvatar, setRemoveAvatar] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
-    const [saveErroe, setSaveError] = useState("");
+    const [saveError, setSaveError] = useState("");
     const [uploadProgress, setUploadProgress] = useState(0);
+    const [localPreview, setLocalPreview] = useState<string | null>(null);
 
 
     const currentAvatar = profile.avatarUrl
@@ -36,149 +39,141 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
             : `http://localhost:3000${profile.avatarUrl}`
         : null;
 
-    const [localPreview, setLocalPreview] = useState<string | null>(null);
-    useEffect(()=>{
-        if(!avatarFile){
+    useEffect(() => {
+        if (!avatarFile) {
             setLocalPreview(null);
             return;
         }
+
         const url = URL.createObjectURL(avatarFile);
         setLocalPreview(url);
 
         return () => URL.revokeObjectURL(url);
-   }, [avatarFile]);
+    }, [avatarFile]);
 
    const avatarPreview = removeAvatar ? null : localPreview ?? currentAvatar;
 
-    useEffect(()=> {
-        if(!open)
-            return;
-        setForm({
-            firstName: profile.firstName,
-            lastName: profile.lastName,
-            userName: profile.userName,
-            bio: profile.bio ?? "",
-            location: profile.location ?? "",
-        });
-
-        setAvatarFile(null);
-        setRemoveAvatar(false);
-
-    }, [open, profile]);
 
     function handlePhotoChange(event: ChangeEvent<HTMLInputElement>){
-        const file = event.target.files?.[0];
+         const file = event.target.files?.[0];
 
-        if(!file) return;
+        if (!file)
+            return;
 
-        const allowedTypes = [
-            "image/jpeg",
-            "image/png",
-            "image/webp",
-        ];
+        const validationError = validateImageFile(file);
 
-        if(!allowedTypes.includes(file.type)){
-            alert("Please select a JPG, PNG or WebP image.");
+        if (validationError)
+        {
+            setSaveError(validationError);
+            setAvatarFile(null);
             event.target.value = "";
             return;
         }
 
+        setSaveError("");
         setAvatarFile(file);
         setRemoveAvatar(false);
+        setUploadProgress(0);
     }
 
-    function handleRemovePhoto(){
+    async function handelSaveChanges() {
+    if (isSaving)
+        return;
+
+    setIsSaving(true);
+    setSaveError("");
+    setUploadProgress(0);
+
+    try {
+        if (!accessToken) {
+        throw new Error("You must be logged in to update your profile.");
+        }
+
+        const response = await fetch("http://localhost:3000/profile/me", {
+        method: "PATCH",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({
+            firstName: form.firstName.trim(),
+            lastName: form.lastName.trim(),
+            userName: form.userName.trim(),
+            location: form.location,
+            bio: form.bio,
+        }),
+        });
+
+        if (!response.ok) {
+        throw new Error("Failed to update profile.");
+        }
+
+        let updatedProfile: ProfileData = await response.json();
+
+
+        if (avatarFile)
+        {
+            const avatarResult = await uploadFile<{updateAvatar: {avatarUrl: string;};}>(
+            {
+                url: "http://localhost:3000/profile/me/avatar",
+                file: avatarFile,
+                accessToken,
+                fieldName: "file",
+                onProgress: (progress) => {
+                setUploadProgress(progress);
+                },
+        });
+
+        updatedProfile = {
+            ...updatedProfile,
+            avatarUrl: avatarResult.updateAvatar.avatarUrl,
+        };
+        }
+
+        else if (removeAvatar && profile.avatarUrl)
+        {
+            const deleteResponse = await fetch("http://localhost:3000/profile/me/avatar",
+                {
+                    method: "DELETE",
+                    headers: {
+                        Authorization: `Bearer ${accessToken}`,
+                    },
+                }
+            );
+
+        if (!deleteResponse.ok) {
+            throw new Error("Failed to remove profile photo.");
+        }
+
+        updatedProfile = {
+            ...updatedProfile,
+            avatarUrl: null,
+        };
+        }
+
+        onProfileUpdated(updatedProfile);
+        onClose();
+
+    } catch (error) {
+        setSaveError(
+        error instanceof Error
+            ? error.message
+            : "Something went wrong"
+        );
+    } finally {
+        setIsSaving(false);
+    }
+    }
+
+    function handleRemovePhoto() {
         setAvatarFile(null);
         setRemoveAvatar(true);
-
-        if(fileInputRef.current)
-            fileInputRef.current.value="";
-
-    }
-
-    async function handelSaveChanges(){
-        if(isSaving) return;
-
-        setIsSaving(true);
+        setUploadProgress(0);
         setSaveError("");
 
-        try{
-            if(!accessToken)
-                return;
-
-            const response = await fetch("http://localhost:3000/profile/me",
-            {
-                method: "PATCH",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${accessToken}`,
-                },
-                body: JSON.stringify({
-                    firstName: form.firstName.trim(),
-                    lastName: form.lastName.trim(),
-                    userName: form.userName.trim(),
-                    location: form.location,
-                    bio: form.bio,
-                }),
-            });
-
-            if(!response.ok)
-                throw new Error("Failed to update profile.");
-
-            let updatedProfile: ProfileData = await response.json();
-
-            if (avatarFile) {
-                const formData = new FormData();
-                formData.append("file", avatarFile);
-
-                const response = await axios.post(
-                    "http://localhost:3000/profile/me/avatar",
-                    formData,
-                    {
-                        headers: {
-                            Authorization: `Bearer ${accessToken}`,
-                        },
-                        onUploadProgress: (progressEvent) => {
-                            if (progressEvent.total) {
-                                const percentage = Math.round(
-                                    (progressEvent.loaded * 100) / progressEvent.total
-                                );
-
-                                setUploadProgress(percentage);
-                            }
-                        },
-                    }
-                );
-
-                const avatarResult = response.data;
-
-                updatedProfile.avatarUrl = avatarResult.updateAvatar.avatarUrl;
-            }
-            else if(removeAvatar && profile.avatarUrl) {
-                const deleteResponse = await fetch("http://localhost:3000/profile/me/avatar",
-                        {
-                            method: "DELETE",
-                            headers: {
-                                Authorization: `Bearer ${accessToken}`,
-                            },
-                        }
-                );
-
-                if(!deleteResponse.ok)
-                     throw new Error("Failed to remove profile photo.");
-
-                updatedProfile = {
-                    ...updatedProfile,
-                    avatarUrl: null,
-                };
-            }
-
-            onProfileUpdated(updatedProfile);
-            onClose();
-        } catch (error){
-            setSaveError(error instanceof Error ? error.message : "Something went wrong");
-        } finally {
-            setIsSaving(false);
+        if (fileInputRef.current)
+        {
+            fileInputRef.current.value = "";
         }
     }
     if(!open)
@@ -204,7 +199,7 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
                         </p>
                     </div>
 
-                    <button type="button" onClick={onClose} className="text-white/50 transition hover:text-white">
+                    <button type="button" onClick={onClose}  disabled={isSaving} className="text-white/50 transition hover:text-white">
                         <X size={20} />
                     </button>
                 </div>
@@ -233,6 +228,7 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
                         <button
                             type="button"
                             onClick={() => fileInputRef.current?.click()}
+                            disabled={isSaving}
                             className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#151A17] bg-[#A8CBB4] text-[#193526]"
                         >
                             <Camera size={17} />
@@ -244,12 +240,14 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
                         onChange={handlePhotoChange}
+                        disabled={isSaving}
                         className="hidden"
                     />
 
                     <div className="flex items-center gap-3 text-sm">
                         <button type="button"
                                 onClick={()=>fileInputRef.current?.click()}
+                                disabled={isSaving}
                                 className="text-[#A8CBB4] hover:underline"
                         >
                             Change Photo
@@ -259,12 +257,20 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
 
                         <button type="button"
                             onClick={handleRemovePhoto}
-                            disabled={!avatarPreview}
+                            disabled={!avatarPreview || isSaving}
                             className="text-[#D9A477] hover:underline"
                         >
                             Remove Photo
                         </button>
                     </div>
+                        {isSaving && avatarFile && (
+                            <div className="w-full max-w-sm">
+                                <UploadProgress
+                                    progress={uploadProgress}
+                                    label="Uploading profile photo..."
+                                />
+                            </div>
+                        )}
                 </div>
 
                 <div className="mt-6 space-y-4">
@@ -343,14 +349,15 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
                     <button
                         type="button"
                         onClick={onClose}
+                        disabled={isSaving}
                         className="rounded-xl border border-white/15 px-5 py-3 text-sm text-white/80 transition hover:bg-white/5"
                     >
                         Cancel
                     </button>
 
-                    {saveErroe && (
+                    {saveError && (
                         <p className="text-sm text-red-400">
-                            {saveErroe}
+                            {saveError}
                         </p>
                     )}
                     <button
@@ -362,11 +369,7 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
                         <Check size={17} />
                         {isSaving ? "Saving..." : "Save Changes"}
                     </button>
-                    {avatarFile && uploadProgress > 0 && uploadProgress < 100 && (
-                        <p className="text-sm text-[#accfb6]">
-                            Uploading avatar: {uploadProgress}%
-                        </p>
-                    )}
+
                 </div>
             </div>
         </div>

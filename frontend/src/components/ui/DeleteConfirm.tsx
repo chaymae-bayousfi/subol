@@ -8,6 +8,7 @@ interface ConfirmDeleteModalProps {
 	error: string | null;
 	onConfirm: () => void;
 	onCancel: () => void;
+	confirmLabel?: string;
 }
 
 export default function ConfirmDeleteModal({
@@ -17,6 +18,7 @@ export default function ConfirmDeleteModal({
 	error,
 	onConfirm,
 	onCancel,
+	confirmLabel = "Delete"
 }: ConfirmDeleteModalProps) {
 	return (
 		<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
@@ -70,7 +72,7 @@ export default function ConfirmDeleteModal({
 						disabled={isDeleting}
 						className="rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white hover:bg-red-600 disabled:opacity-50"
 					>
-						{isDeleting ? "Deleting..." : "Delete"}
+						{isDeleting ? "Processing..." : confirmLabel}
 					</button>
 				</div>
 			</div>
