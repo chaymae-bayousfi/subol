@@ -109,6 +109,9 @@ export default function SearchUser({ setStats }: SearchUserProps) {
         const targetUser = users.find((u) => u.id === id);
         setUsers((prev) => prev.filter((u) => u.id !== id));
         if (targetUser) {
+            const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+            const createdTime = targetUser.createdAt ? new Date(targetUser.createdAt).getTime() : 0;
+            const isNewUser = createdTime > 0 && (Date.now() - createdTime) <= SEVEN_DAYS_MS;
             setStats((prev) => ({
                 ...prev,
                 TotalUsers:
@@ -116,6 +119,7 @@ export default function SearchUser({ setStats }: SearchUserProps) {
                         ? Math.max(0, prev.TotalUsers - 1)
                         : prev.TotalUsers,
                 ActiveUsers: targetUser.isActive ? Math.max(0, prev.ActiveUsers - 1) : prev.ActiveUsers,
+                NewUsers: isNewUser ? Math.max(0, prev.NewUsers - 1) : prev.NewUsers,
                 TotalAdminUsers:
                     targetUser.role?.name === "ADMIN"
                         ? Math.max(0, prev.TotalAdminUsers - 1)

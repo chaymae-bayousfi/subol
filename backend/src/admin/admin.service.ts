@@ -9,7 +9,35 @@ export class AdminService implements OnApplicationBootstrap {
   constructor(private readonly prisma: PrismaService) {}
 
   async onApplicationBootstrap(): Promise<void> {
+    await this.ensureRoles();
     await this.ensureAdminUser();
+  }
+
+  async ensureRoles(): Promise<void> {
+    const roles = [
+      {
+        name: 'USER',
+        description: 'Subol standard user',
+      },
+      {
+        name: 'MODERATOR',
+        description: 'Subol moderator',
+      },
+      {
+        name: 'ADMIN',
+        description: 'Subol administrator',
+      },
+    ];
+
+    for (const role of roles) {
+      await this.prisma.role.upsert({
+        where: { name: role.name },
+        update: { description: role.description },
+        create: role,
+      });
+    }
+
+    this.logger.log('Default roles verified/configured.');
   }
 
   async ensureAdminUser(): Promise<void> {
@@ -17,8 +45,11 @@ export class AdminService implements OnApplicationBootstrap {
     const password = process.env.ADMIN_PASSWORD;
     const firstName = process.env.ADMIN_NAME?.trim() || 'Admin';
     const lastName = process.env.ADMIN_LAST_NAME?.trim() || 'User';
-    if (!email || !password || !firstName || !lastName) {
-      this.logger.warn('ADMIN_EMAIL or ADMIN_PASSWORD or ADMIN_NAME or ADMIN_LAST_NAME is missing; skipping default admin creation.');
+    const bio = 'Feel free to report any inappropriate behavior via DM.';
+    if (!email || !password) {
+      this.logger.warn(
+        'ADMIN_EMAIL or ADMIN_PASSWORD is missing; skipping default admin creation.',
+      );
       return;
     }
     const existingUser = await this.prisma.user.findUnique({
@@ -28,17 +59,11 @@ export class AdminService implements OnApplicationBootstrap {
       this.logger.log(`Admin user already exists (${email}).`);
       return;
     }
-    const adminRole = await this.prisma.role.upsert({
-      where: { name: 'ADMIN' },
-      update: {},
-      create: {
-        name: 'ADMIN',
-        description: 'Subol administrator',
-      },
-    });
-    const baseUserName = firstName.toLowerCase().replace(/[^a-z0-9_]/g, '') || 'admin';
+    const baseUserName =
+      firstName.toLowerCase().replace(/[^a-z0-9_]/g, '') || 'admin';
     let userName = baseUserName;
     let suffix = 1;
+
     while (await this.prisma.profile.findUnique({ where: { userName } })) {
       userName = `${baseUserName}_${suffix}`;
       suffix++;
@@ -50,17 +75,19 @@ export class AdminService implements OnApplicationBootstrap {
         passwordHash,
         isActive: true,
         role: {
-          connect: { id: adminRole.id },
+          connect: { name: 'ADMIN' },
         },
         profile: {
           create: {
             firstName,
             lastName,
             userName,
+            bio,
           },
         },
       },
     });
+
     this.logger.log(`Default admin user created (${email}).`);
   }
 }
