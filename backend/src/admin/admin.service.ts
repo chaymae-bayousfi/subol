@@ -1,6 +1,7 @@
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
+import { first } from 'rxjs';
 
 @Injectable()
 export class AdminService implements OnApplicationBootstrap {
@@ -43,13 +44,11 @@ export class AdminService implements OnApplicationBootstrap {
   async ensureAdminUser(): Promise<void> {
     const email = process.env.ADMIN_EMAIL?.trim();
     const password = process.env.ADMIN_PASSWORD;
-    const firstName = process.env.ADMIN_NAME?.trim() || 'Admin';
-    const lastName = process.env.ADMIN_LAST_NAME?.trim() || 'User';
+    const firstName = process.env.ADMIN_NAME?.trim();
+    const lastName = process.env.ADMIN_LAST_NAME?.trim();
     const bio = 'Feel free to report any inappropriate behavior via DM.';
-    if (!email || !password) {
-      this.logger.warn(
-        'ADMIN_EMAIL or ADMIN_PASSWORD is missing; skipping default admin creation.',
-      );
+    if (!email || !password || !firstName || !lastName) {
+      this.logger.warn('ADMIN_EMAIL or ADMIN_PASSWORD or ADMIN_NAME or ADMIN_LAST_NAME is missing; skipping default admin creation.',);
       return;
     }
     const existingUser = await this.prisma.user.findUnique({
@@ -59,11 +58,9 @@ export class AdminService implements OnApplicationBootstrap {
       this.logger.log(`Admin user already exists (${email}).`);
       return;
     }
-    const baseUserName =
-      firstName.toLowerCase().replace(/[^a-z0-9_]/g, '') || 'admin';
+    const baseUserName = firstName.toLowerCase().replace(/[^a-z0-9_]/g, '');
     let userName = baseUserName;
     let suffix = 1;
-
     while (await this.prisma.profile.findUnique({ where: { userName } })) {
       userName = `${baseUserName}_${suffix}`;
       suffix++;
@@ -87,7 +84,6 @@ export class AdminService implements OnApplicationBootstrap {
         },
       },
     });
-
     this.logger.log(`Default admin user created (${email}).`);
   }
 }

@@ -29,6 +29,11 @@ export class UsersController {
         return this.usersService.profilecontent();
     }
 
+    @Get('usersProfiles')
+    usersProfiles(){
+        return this.usersService.usersProfiles();
+    }
+
     @Delete(':id') 
     @RbacPermissions(PERMISSIONS.USER_DELETE)
     removeUser(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {

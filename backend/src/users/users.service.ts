@@ -76,6 +76,25 @@ export class UsersService {
         });
     }
 
+      async usersProfiles(){
+        return await this.prisma.user.findMany({
+            select:{
+                id: true,
+                profile: {
+                    select: {
+                        id: true,
+                        firstName: true,
+                        lastName: true,
+                        userName: true,
+                        avatarUrl: true,
+                    }
+                },
+            },
+            orderBy:{
+                createdAt: 'desc'
+            },
+        });
+    }
     
     async removeUser(id: string, currentUserId: string) {
         try {
