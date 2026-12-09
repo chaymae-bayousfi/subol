@@ -19,7 +19,7 @@ export class ProfileService {
 
 
 	async getMe(userId: string){
-		const user = this.prisma.profile.findUnique({
+		const user = await this.prisma.profile.findUnique({
 			where: {
 				userId,
 			},

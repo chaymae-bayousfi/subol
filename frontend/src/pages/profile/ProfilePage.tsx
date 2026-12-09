@@ -29,7 +29,7 @@ export type ProfileStats = {
 
 
 export default function ProfilePage(){
-	const {accessToken, user}=useAuth();
+	const {accessToken, user, updateUser}=useAuth();
 
 	const [profile, setProfile]=useState<ProfileData>({
 		firstName: "",
@@ -216,19 +216,32 @@ export default function ProfilePage(){
 					</div>
 				}
 			/>
-			<EditProfileDialog
-				open={isEditOpen}
-				onClose={()=> setIsEditOpen(false)}
-				profile={profile}
-				onProfileUpdated={(updatedProfile) => {
-					setProfile((previous)=> ({
-						...previous,
-						...updatedProfile,
-					}));
+			{isEditOpen && (
+				<EditProfileDialog
+					open={isEditOpen}
+					onClose={() => setIsEditOpen(false)}
+					profile={profile}
+					onProfileUpdated={(updatedProfile) => {
+						setProfile((previous) => ({
+							...previous,
+							...updatedProfile,
+						}));
 
-					toast.success("Profile updated successfully!");
-				}}
-			/>
+						if (user) {
+							updateUser({
+								...user,
+								profile: {
+									...user.profile,
+									...updatedProfile,
+								},
+							});
+						}
+
+						toast.success("Profile updated successfully!");
+					}}
+				/>
+			)}
+
 			<section className="px-4 py-8 md:px-8">
 				<div className="flex items-center justify-between">
 					<ProfilePosts

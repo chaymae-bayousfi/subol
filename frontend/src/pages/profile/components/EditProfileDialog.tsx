@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import type { ProfileData } from "../ProfilePage";
 import { Camera, Check, UserRound, X } from "lucide-react";
 import { useAuth } from "@/context/useAuth";
+import axios from "axios";
 import UploadProgress from "../../../components/fileUpload/fileUpload";
 import {uploadFile, validateImageFile} from "../../../components/fileUpload/fileUploadTools";
 type EditProfileDialogProps = {
@@ -18,17 +19,18 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
     const {accessToken} = useAuth();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [form, setForm] = useState({
-        firstName: "",
-        lastName: "",
-        userName: "",
-        bio: "",
-        location: "",
+        firstName: profile.firstName,
+        lastName: profile.lastName,
+        userName: profile.userName,
+        bio: profile.bio ?? "",
+        location: profile.location ?? "",
     });
     const [avatarFile, setAvatarFile]= useState<File | null>(null);
     const [removeAvatar, setRemoveAvatar] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [saveError, setSaveError] = useState("");
     const [uploadProgress, setUploadProgress] = useState(0);
+    const [localPreview, setLocalPreview] = useState<string | null>(null);
 
 
     const currentAvatar = profile.avatarUrl
@@ -37,35 +39,20 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
             : `http://localhost:3000${profile.avatarUrl}`
         : null;
 
-    const [localPreview, setLocalPreview] = useState<string | null>(null);
-    useEffect(()=>{
-        if(!avatarFile){
+    useEffect(() => {
+        if (!avatarFile) {
             setLocalPreview(null);
             return;
         }
+
         const url = URL.createObjectURL(avatarFile);
         setLocalPreview(url);
 
         return () => URL.revokeObjectURL(url);
-   }, [avatarFile]);
+    }, [avatarFile]);
 
    const avatarPreview = removeAvatar ? null : localPreview ?? currentAvatar;
 
-    useEffect(()=> {
-        if(!open)
-            return;
-        setForm({
-            firstName: profile.firstName,
-            lastName: profile.lastName,
-            userName: profile.userName,
-            bio: profile.bio ?? "",
-            location: profile.location ?? "",
-        });
-
-        setAvatarFile(null);
-        setRemoveAvatar(false);
-
-    }, [open, profile]);
 
     function handlePhotoChange(event: ChangeEvent<HTMLInputElement>){
          const file = event.target.files?.[0];
