@@ -1,10 +1,10 @@
 
 import * as yup from "yup";
 import type {
-  CreateTripFormData,
-  TripDifficulty,
-  ItineraryDayFormData,
-  ItineraryActivityFormData,
+	CreateTripFormData,
+	TripDifficulty,
+	ItineraryDayFormData,
+	ItineraryActivityFormData,
 } from "../types/trip";
 
 

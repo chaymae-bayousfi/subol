@@ -12,7 +12,7 @@ export default function AccessDeniedPage() {
                     Access Restricted
                 </h2>
                 <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-[#8c928c]">
-                    You don't have permission to access this page. Only the trip creator can view and manage this checklist.
+                    You don't have permission to access this page. Only the trip participants can view and manage this checklist.
                 </p>
                 <Link to={`/trips/${id}`} className="mt-8 inline-flex items-center justify-center rounded-full bg-[#accfb6] px-7 py-3 text-sm font-medium text-[#111413] transition hover:bg-[#bdddc5]">
                     Back to trip

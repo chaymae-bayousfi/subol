@@ -1,8 +1,7 @@
 import type { AuthenticatedRequest } from './../auth/authenticated-request.interface';
 import {
-	Controller, Param, Post, Req, Body, Delete, Patch, Get,
+	Controller, Param, Post, Req, Delete, Patch,
 	UseInterceptors, UploadedFile, BadRequestException, UseGuards,
-	StreamableFile,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { createFileInterceptor } from './file-upload.interceptor';

@@ -1,4 +1,4 @@
-import type { PostComment, Post, CreatePostData, CreatedPost, UpdatePostData } from "../types/post";
+import type { CreatePostData, CreatedPost, UpdatePostData, PaginatedPostsResponse, CreateCommentResponse, PaginatedCommentsResponse} from "../types/post";
 
 const API_URL = "http://localhost:3000";
 
@@ -34,6 +34,18 @@ export async function createPost(
 }
 
 
+function buildPaginationQuery(cursor?: string, limit: number = 10)
+{
+	const params = new URLSearchParams({limit: String(limit),});
+
+	if (cursor)
+	{
+		params.set("cursor", cursor);
+	}
+
+	return params.toString();
+}
+
 export async function getPostFile(postId: string, fileId: string, accessToken: string): Promise<Blob> {
 	const response = await fetch(`${API_URL}/posts/${postId}/files/${fileId}`,
 	{
@@ -53,9 +65,11 @@ export async function getPostFile(postId: string, fileId: string, accessToken: s
 
 
 
-export async function getTripPosts(tripId: string, accessToken: string): Promise<Post[]> {
+export async function getTripPosts(tripId: string, accessToken: string, cursor? : string, limit : number= 10): Promise<PaginatedPostsResponse>
+{
+	const query = buildPaginationQuery(cursor, limit);
 
-	const response = await fetch(`${API_URL}/posts/trip/${tripId}`,
+	const response = await fetch(`${API_URL}/posts/trip/${tripId}?${query}`,
 		{
 			method: "GET",
 			headers: {
@@ -75,9 +89,11 @@ export async function getTripPosts(tripId: string, accessToken: string): Promise
 }
 
 
-export async function getPersonalPosts(accessToken: string): Promise<Post[]> {
+export async function getPersonalPosts(accessToken: string, cursor? : string, limit : number= 10): Promise<PaginatedPostsResponse>
+{
+	const query = buildPaginationQuery(cursor, limit);
 
-	const response = await fetch(`${API_URL}/posts/personnal`, {
+	const response = await fetch(`${API_URL}/posts/personnal?${query}`, {
 		headers: {
 			Authorization: `Bearer ${accessToken}`,
 		},
@@ -135,10 +151,10 @@ export async function unlikePost(postId: string, accessToken: string)
 
 
 
-export async function getPostComments(postId: string,accessToken: string): Promise<PostComment[]>
+export async function getPostComments(postId: string,accessToken: string ,cursor? : string, limit : number= 10): Promise<PaginatedCommentsResponse>
 {
-
-	const response = await fetch(`${API_URL}/posts/${postId}/comments`,
+	const query = buildPaginationQuery(cursor, limit);
+	const response = await fetch(`${API_URL}/posts/${postId}/comments?${query}`,
 	{
 		method: "GET",
 		headers: {
@@ -160,7 +176,7 @@ export async function createPostComment(
 	postId: string,
 	content: string,
 	accessToken: string
-) {
+) : Promise<CreateCommentResponse>{
 	const response = await fetch(`${API_URL}/posts/${postId}/comments`,
 		{
 			method: "POST",
@@ -287,9 +303,10 @@ export async function deletePost(postId : string, accessToken: string,)
 }
 
 
-export async function getFeedPosts(accessToken: string): Promise<Post[]> {
+export async function getFeedPosts(accessToken: string, cursor? : string, limit : number= 10): Promise<PaginatedPostsResponse> {
 
-	const response = await fetch(`${API_URL}/posts`,
+	const query = buildPaginationQuery(cursor, limit);
+	const response = await fetch(`${API_URL}/posts?${query}`,
 		{
 			method: "GET",
 			headers: {
@@ -310,9 +327,10 @@ export async function getFeedPosts(accessToken: string): Promise<Post[]> {
 }
 
 
-export async function getUserPosts(userId: string, accessToken: string): Promise<Post[]>
+export async function getUserPosts(userId: string, accessToken: string, cursor? : string, limit : number= 10): Promise<PaginatedPostsResponse>
 {
-	const response = await fetch(`${API_URL}/posts/user/${userId}`,
+	const query = buildPaginationQuery(cursor, limit);
+	const response = await fetch(`${API_URL}/posts/user/${userId}?${query}`,
 		{
 			method: "GET",
 			headers: {
@@ -329,3 +347,27 @@ export async function getUserPosts(userId: string, accessToken: string): Promise
 
 	return result;
 }
+
+
+export async function getUserPostTrip(tripId : string, userId: string, accessToken: string, cursor? : string, limit : number= 10): Promise<PaginatedPostsResponse>
+{
+	const query = buildPaginationQuery(cursor, limit);
+	const response = await fetch(`${API_URL}/posts/trip/${tripId}/${userId}?${query}`,
+		{
+			method: "GET",
+			headers: {
+			Authorization: `Bearer ${accessToken}`,
+			},
+		}
+	);
+
+	const result = await response.json();
+	console.log(result);
+
+	if (!response.ok) {
+		throw new Error(result.message || "Could not retrieve user posts in trip.");
+	}
+
+	return result;
+}
+
