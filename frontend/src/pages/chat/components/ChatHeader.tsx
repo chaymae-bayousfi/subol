@@ -1,15 +1,21 @@
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Link } from "react-router-dom";
 
 interface ChatWindowHeaderProps {
   name: string;
   avatar?: string;
+  userId?: string;
+  tripId?: string;
 }
 
 export default function ChatWindowHeader({
   name,
   avatar,
+  userId,
+  tripId
 }: ChatWindowHeaderProps) {
+  const to = tripId ? `/trips/${tripId}` : `/users/${userId}`;
   return (
     <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-5 py-4">
       {/* User info */}
@@ -20,9 +26,9 @@ export default function ChatWindowHeader({
         </Avatar>
 
         <div>
-          <h2 className="text-xl font-serif font-semibold tracking-wide">
+          <Link to={to} className="text-xl font-serif font-semibold tracking-wide hover:text-[#accfb6]">
             {name}
-          </h2>
+          </Link>
         </div>
       </div>
     </div>
