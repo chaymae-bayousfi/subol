@@ -1,4 +1,4 @@
-import {  useParams, useSearchParams } from "react-router-dom";
+import {  Link, useParams, useSearchParams } from "react-router-dom";
 import type { ProfileData, ProfileStats } from "./ProfilePage";
 import ProfileHeader from "./components/ProfileHeader";
 import { useSocket } from "@/context/SocketProvider";
@@ -12,6 +12,7 @@ import {
 	Check,
 	X,
 	Flag,
+	ArrowLeft
 } from "lucide-react";
 import ProfilePosts from "./ProfilePosts";
 import { useNavigate } from "react-router-dom";
@@ -215,6 +216,15 @@ export default function UserProfilePage(){
 
 	return (
 		<div>
+			<div className="mb-6">
+				<Link
+					to={tripId ? `/trips/${tripId}` : "/feed"}
+					className="inline-flex items-center gap-2 text-sm text-[#8c928c] transition hover:text-[#accfb6]"
+				>
+					<ArrowLeft size={16} />
+					{tripId ? "Back to Trip" : "Back to Feed"}
+				</Link>
+			</div>
 			<ProfileHeader
 				profile={profile}
 				stats={stats}

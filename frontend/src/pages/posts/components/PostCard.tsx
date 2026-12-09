@@ -201,10 +201,14 @@ export default function PostCard({
 					<div className="flex flex-wrap items-center gap-x-3 gap-y-2">
 					{/* Username link */}
 					<Link
-						to={
-							post.tripId
-								? `/users/${post.author.id}?tripId=${post.tripId}`
-								: `/users/${post.author.id}`
+						 to={
+							post.author.id === user?.id
+								? post.tripId
+									? `/profile?tripId=${post.tripId}`
+									: "/profile"
+								: post.tripId
+									? `/users/${post.author.id}?tripId=${post.tripId}`
+									: `/users/${post.author.id}`
 						}
 						className="group inline-flex items-center
 							text-sm font-semibold tracking-wide
@@ -386,6 +390,7 @@ export default function PostCard({
 			{showComments && (
 				<PostComments
 					postId={post.id}
+					post={post}
 					accessToken={accessToken}
 					onCommentAdded={() => {
 						setCommentsCount((previous) => previous + 1);
