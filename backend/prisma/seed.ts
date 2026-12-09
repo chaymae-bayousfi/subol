@@ -63,14 +63,6 @@ async function main() {
     },
   });
 
-  const adminRole = await prisma.role.upsert({
-    where: { name: 'ADMIN' },
-    update: {},
-    create: {
-      name: 'ADMIN',
-      description: 'Subol administrator',
-    },
-  });
   const moderatorRole = await prisma.role.upsert({
     where: { name: 'MODERATOR' },
     update: {},
@@ -183,16 +175,6 @@ async function main() {
       bio: 'Travel, adventure and photography.',
       avatarUrl: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400',
       roleId: userRole.id,
-    },
-    {
-      email: 'admin@subol.test',
-      firstName: 'Admin',
-      lastName: 'Subol',
-      userName: 'subol_admin',
-      location: 'Morocco',
-      bio: 'Subol platform administrator.',
-      avatarUrl: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400',
-      roleId: adminRole.id,
     },
   ];
 
