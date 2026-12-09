@@ -2,7 +2,6 @@ import { Injectable, UnauthorizedException } from "@nestjs/common";
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy, Profile } from 'passport-google-oauth20';
 import { ConfigService } from '@nestjs/config';
-import { CookieStateStore } from './cookie-state.store';
 
 @Injectable()
 export class GoogleStrategy extends PassportStrategy(Strategy, 'google'){
@@ -19,17 +18,14 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google'){
 
             // Permissions requesting the user's basic profile and email.
             scope: ['openid', 'email', 'profile'],
-
-            // Store for managing the OAuth state.
-            store: new CookieStateStore() as any,
         });
     }
 
     // Passport calls this method automatically after successful Google authentication.
     // The object returned by validate() is assigned to request.user.
     async validate(accessToken: string,
-                    _refreshToken: string,
-                    _profile: Profile,
+                    refreshToken: string,
+                    profile: Profile,
     ){
       //Google OpenID Connect UserInfo Endpoint.
       const response = await fetch('https://openidconnect.googleapis.com/v1/userinfo',

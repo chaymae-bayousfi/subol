@@ -1,7 +1,6 @@
 import { MessageSquare } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { FriendPreview } from "../DashboardPage";
-import { getAvatarUrl } from "../../../utils/getAvatarUrl";
 
 type FriendPreviewCardProps = {
     friend: FriendPreview;
@@ -12,7 +11,7 @@ export default function FriendPreviewCard({friend}: FriendPreviewCardProps){
         <article className="flex items-center gap-3 rounded-xl border border-white/5 bg-[#1B201E] p-3 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-[#D9A477]/30">
             <div className="relative shrink-0">
                 {friend.avatarUrl ? (
-                    <img src={getAvatarUrl(friend.avatarUrl)}
+                    <img src={friend.avatarUrl}
                         alt={friend.name}
                         className="h-11 w-11 rounded-full object-cover"
                     />

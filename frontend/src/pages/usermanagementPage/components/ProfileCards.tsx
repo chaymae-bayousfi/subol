@@ -1,10 +1,10 @@
 import { Crown, Eye, Mail, CalendarDays, UserRound, Trash2 , Ban, CheckCircle} from "lucide-react";
 import { LiaUserEditSolid } from "react-icons/lia";
-import { useState } from "react";
+import { useState, useContext } from "react";
 import DeleteConfirm from "./deleteconfirm";
 import BanConfirm from "./banUser";
 import { MdOutlineManageAccounts } from "react-icons/md";
-import { useAuth } from "@/context/useAuth";
+import { AuthContext } from "../../../context/AuthContext";
 
 interface profile{
   id: string;
@@ -35,8 +35,9 @@ interface Props {
 }
 
 export default function UserProfileCard({ user, onProfile, onEdit, onBan, onDelete }: Props) {
-
-  const { accessToken } = useAuth();
+  const auth = useContext(AuthContext);
+  if (!auth) throw new Error("AuthContext is missing");
+  const { accessToken } = auth;
   const [selectedUserDelete, setSelectedUserDelete] = useState<User | null>(null);
   const [selectedUserBan, setSelectedUserBan] = useState<User | null>(null);
   const admin = user.role.name === "ADMIN";
