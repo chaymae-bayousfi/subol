@@ -1,6 +1,6 @@
 import {Map, Compass, LayoutDashboard, MessageCircle, Settings, ShieldCheck, Users, CircleUserRound, Bell, LogOut , HomeIcon} from "lucide-react";
 import Logo from "./logo";
-import { NavLink ,useNavigate} from "react-router-dom";
+import { NavLink ,useNavigate,useLocation} from "react-router-dom";
 
 import { useAuth } from "@/context/useAuth";
 import { useState,useEffect } from "react";
@@ -29,6 +29,9 @@ export default function Sidebar() {
     const socket = useSocket();
 
     const [chatDot,setChatDot] = useState(false);
+    const [notifDot,setNotifDot] = useState(false);
+    const {pathname} = useLocation();
+    const seenKey = `notifiSeenAt:${user?.id}`
 
 
     const handleLogout = async() => {
@@ -36,7 +39,7 @@ export default function Sidebar() {
         navigate("/login", {replace: true});
     };
 
-    //check if kaynin msgs li ba9i mat9raw eww
+    //check if kaynin msgs li ba9i mat9raw
     async function checkChat(){
         if(!accessToken)
             return;
@@ -83,6 +86,46 @@ export default function Sidebar() {
         };
     },[socket,user?.id]);
 
+    // notif: when a new notification arrives live, show the dot (unless I'm on the notif page)
+    useEffect(() => {
+        if (!socket)
+            return;
+        function onNotif() {
+            if (pathname !== "/notifications")
+                setNotifDot(true);
+        }
+        socket.on("notification:new", onNotif);
+        return () => {
+            socket.off("notification:new", onNotif);
+        };
+    }, [socket, pathname]);
+
+    // notif: on the notif page I've seen them; on other pages, check for anything newer than seenAt
+    useEffect(() => {
+        if (!user?.id)
+            return;
+
+        if (pathname === "/notifications") {
+            const saveSeen = () => localStorage.setItem(seenKey, new Date().toISOString());
+            saveSeen();
+            setNotifDot(false);
+            return saveSeen; // save again when leaving the page
+        }
+
+        if (!accessToken)
+            return;
+        fetch("http://localhost:3000/notifications", {
+            headers: { Authorization: `Bearer ${accessToken}` },
+        })
+            .then((res) => res.json())
+            .then((data) => {
+                const newest = data.notifications?.[0]?.createdAt ?? "";
+                const seenAt = localStorage.getItem(seenKey) ?? "";
+                setNotifDot(newest > seenAt);
+            })
+            .catch(console.error);
+    }, [pathname, accessToken, seenKey, user?.id]);
+
     return (
         <div className="flex h-full min-h-0 flex-col p-4">
             {/* Logo */}
@@ -109,7 +152,7 @@ export default function Sidebar() {
                         >
                             <Icon className="h-5 w-5 shrink-0" />
                             <span className="truncate">{item.label}</span>
-                            {(item.path === "/chat" && chatDot)  && (
+                            {(item.path === "/chat" && chatDot)  || (item.path === "/notifications" && notifDot) && (
                                 <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-[#D9A477]" />
                                 )}
                         </NavLink>

@@ -45,13 +45,13 @@ export default function UserProfilePage(){
 	const [actionLoading, setActionLoading] = useState(false);
 	const [profileRefresh, setProfileRefresh] = useState(0);
 
-	async function handleFriendAction(action: "add" | "accept" | "decline" | "remove"){
+	async function handleFriendAction(action: "add" | "accept" | "decline" | "remove" | "cancel"){
 		if(!userId || !accessToken || actionLoading) return;
 
 		const friendshipId = profile?.friendship.friendshipId;
 
 		if(action !== "add" && !friendshipId){
-			setError("Friendship ID is missing.");
+			toast.error("Friendship ID is missing.");
 			return;
 		}
 
@@ -60,6 +60,7 @@ export default function UserProfilePage(){
 			accept: "Friend request accepted!",
 			decline: "Friend request declined.",
 			remove: "Friend removed successfully.",
+			cancel: "Friend request cancelled.",
 		};
 
 		try{
@@ -79,6 +80,7 @@ export default function UserProfilePage(){
 					accept: `http://localhost:3000/friends/${friendshipId}/accept`,
 					decline: `http://localhost:3000/friends/${friendshipId}/decline`,
 					remove: `http://localhost:3000/friends/${friendshipId}/remove`,
+					cancel: `http://localhost:3000/friends/${friendshipId}/cancel`,
 				};
 
 				const response = await fetch(endpoints[action], {
@@ -100,6 +102,7 @@ export default function UserProfilePage(){
 		} catch(error){
 			const message = error instanceof Error ? error.message : "Something went wrong.";
 			toast.error(message);
+			setProfileRefresh((previous) => previous + 1);
 		} finally {
 			setActionLoading(false);
 		}
@@ -311,11 +314,12 @@ export default function UserProfilePage(){
 							profile.friendship.direction === "SENT" && (
 								<button
 									type="button"
-									disabled
+									disabled={actionLoading}
+									onClick={() => handleFriendAction("cancel")}
 									className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#202523] px-4 py-3 text-sm font-medium text-white/70 disabled:cursor-not-allowed"
 								>
 									<Clock3 size={18} />
-									Request Sent
+									Cancel Request
 								</button>
 							)}
 
