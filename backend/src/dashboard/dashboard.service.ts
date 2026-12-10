@@ -10,7 +10,8 @@ export class DashboardService {
     ){}
 
     async getStats(userId: string) {
-        const today = new Date();
+        const startOfToday = new Date();
+        startOfToday.setHours(0, 0, 0, 0);
 
         const myTripsFilter = {
             OR: [
@@ -36,8 +37,15 @@ export class DashboardService {
                     AND: [
                         myTripsFilter,
                         {
-                            status: 'PLANNED',
-                            startDate: {gte: today},
+                            OR: [
+                                {
+                                    status: 'PLANNED',
+                                    startDate: { gte: startOfToday },
+                                },
+                                {
+                                    status: 'IN_PROGRESS',
+                                },
+                            ],
                         },
                     ],
                 },
@@ -99,19 +107,31 @@ export class DashboardService {
 
         const trips = await this.prisma.trip.findMany({
             where: {
-                status: 'PLANNED',
-                startDate: {gte: today},
                 OR: [
-                    {creatorId: userId},
                     {
-                        participants: {
-                            some: {
-                                userId,
-                                status: 'ACCEPTED',
-                            },
-                        },
+                        status: 'PLANNED',
+                        startDate: {gte: today},
                     },
+                    {
+                        status: 'IN_PROGRESS',
+                    },
+
                 ],
+                AND: [
+                    {
+                        OR: [
+                            {creatorId: userId},
+                            {
+                                participants: {
+                                    some: {
+                                        userId,
+                                        status: 'ACCEPTED',
+                                    },
+                                },
+                            },
+                        ],
+                    }
+                ]
             },
 
             select: {
@@ -214,6 +234,6 @@ export class DashboardService {
                 isOnline: this.presence.isOnline(friend.id),
                 friendshipStatus: friendship.status,
             };
-        });
+        }).sort((a, b) => Number(b.isOnline) - Number(a.isOnline)).slice(0,4);
     }
 }

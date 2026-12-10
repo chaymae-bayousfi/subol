@@ -1,18 +1,20 @@
 import { MapPin, ArrowUpRight } from "lucide-react";
 import {Link} from "react-router-dom";
 import type { DestinationPreview } from "../DashboardPage";
-
+import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
 type DestinationCardProps = {
     destination: DestinationPreview;
 };
 
 export default function DestinationCard({destination}: DestinationCardProps) {
+
+    const imageUrl = getAvatarUrl(destination.image);
     return (
         <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-white/5 bg-[#1D2220] transition-all duration-300 ease-out hover:-translate-y-1  hover:border-[#50775A] ">
             <div
                 className="relative h-52 bg-cover bg-center  transition-transform"
-                style={{backgroundImage: `url(${destination.image})`}}
+                style={{backgroundImage: `url(${imageUrl})`}}
             >
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"/>
                 <span className="absolute left-4 top-4 rounder-lg bg-[#202322]/90 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-[#D9A477]">

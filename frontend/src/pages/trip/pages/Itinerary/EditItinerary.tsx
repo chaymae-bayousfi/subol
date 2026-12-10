@@ -64,10 +64,10 @@ export default function EditItineraryModal({
 	const [error, setError] = useState("");
 
 	const [form, setForm] = useState<EditForm>(() => {
-		const start = new Date(item.startAt);
-		const end = new Date(item.endAt);
+	const start = new Date(item.startAt);
+	const end = new Date(item.endAt);
 
-		return {
+	return {
 		title: item.title,
 		description: item.description ?? "",
 		destinationId: item.destinationId,
@@ -76,7 +76,7 @@ export default function EditItineraryModal({
 		startTime: getLocalTime(start),
 		endTime: getLocalTime(end),
 		};
-	});
+	})
 
 	useEffect(() => {
 		async function loadDestinations() {
@@ -84,7 +84,7 @@ export default function EditItineraryModal({
 					setLoadingDestinations(true);
 					setError("");
 
-					const response = await fetch(`${API_URL}/destinations`, {
+					const response = await fetch(`${API_URL}/destinations/for-trip`, {
 						headers: {
 							Authorization: `Bearer ${accessToken}`,
 						},
@@ -106,6 +106,7 @@ export default function EditItineraryModal({
 
 		loadDestinations();
 	}, [accessToken]);
+
 
 	function handleDestinationChange(destinationId: string) {
 		const selectedDestination : DestinationOption | undefined = destinations.find(
@@ -263,6 +264,7 @@ export default function EditItineraryModal({
 					</div>
 
 					{/* Destination */}
+
 					<div>
 					<label className="mb-2 block text-sm text-[#a5aaa4]">
 						Destination *
@@ -270,12 +272,19 @@ export default function EditItineraryModal({
 
 					<select
 						value={form.destinationId}
-						onChange={(e) =>
-						handleDestinationChange(e.target.value)
-						}
+						onChange={(e) => handleDestinationChange(e.target.value)}
 						className="w-full rounded-xl border border-[#323534] bg-[#111413] px-4 py-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6]"
 					>
 						<option value="">Select a destination</option>
+
+						{/* Keep the current destination available even if the API list doesn't contain it. */}
+						{!destinations.some(
+						(destination) => destination.id === form.destinationId
+						) && form.destinationId && (
+						<option value={form.destinationId}>
+							{item.destination.name}
+						</option>
+						)}
 
 						{destinations.map((destination) => (
 						<option key={destination.id} value={destination.id}>
@@ -286,30 +295,40 @@ export default function EditItineraryModal({
 					</div>
 
 					{/* Activity */}
+
 					<div>
-					<label className="mb-2 block text-sm text-[#a5aaa4]">
-						Activity *
-					</label>
+						<label className="mb-2 block text-sm text-[#a5aaa4]">
+							Activity *
+						</label>
 
-					<select
-						value={form.activityId}
-						onChange={(e) =>
-						setForm((previous) => ({
-							...previous,
-							activityId: e.target.value,
-						}))
-						}
-						disabled={!form.destinationId}
-						className="w-full rounded-xl border border-[#323534] bg-[#111413] px-4 py-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6] disabled:cursor-not-allowed disabled:opacity-50"
-					>
-						<option value="">Select an activity</option>
+						<select
+							value={form.activityId}
+							onChange={(e) =>
+							setForm((previous) => ({
+								...previous,
+								activityId: e.target.value,
+							}))
+							}
+							disabled={!form.destinationId}
+							className="w-full rounded-xl border border-[#323534] bg-[#111413] px-4 py-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6] disabled:cursor-not-allowed disabled:opacity-50"
+						>
+							<option value="">Select an activity</option>
 
-						{selectedDestination?.activities.map((activity) => (
-						<option key={activity.id} value={activity.id}>
-							{activity.name}
-						</option>
-						))}
-					</select>
+							{/* Preserve the existing activity if it's missing from the fetched list. */}
+							{!selectedDestination?.activities.some(
+							(activity) => activity.id === form.activityId
+							) && form.activityId && (
+							<option value={form.activityId}>
+								{item.activity.name}
+							</option>
+							)}
+
+							{selectedDestination?.activities.map((activity) => (
+							<option key={activity.id} value={activity.id}>
+								{activity.name}
+							</option>
+							))}
+						</select>
 					</div>
 
 					{/* Date */}

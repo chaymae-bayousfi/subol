@@ -425,7 +425,6 @@ function getSubmissionErrorMessage(error: unknown): string {
 		}
 
 		methods.reset(initialFormData);
-		toast.success("Your trip has been created successfully!");
 		navigate("/trips");
 	};
 

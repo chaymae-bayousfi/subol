@@ -392,81 +392,97 @@ export class TripsService {
 	async findOne(id : string) {
 		const trip = await this.prisma.trip.findUnique({
 			where : { id },
-			select : {
-				id : true,
-				title : true,
-				coverImageUrl : true,
-				description :true,
-				difficulty : true,
-				startDate : true,
-				endDate : true,
-				maxParticipants : true,
-				status : true,
-				mainDestination : {
-					select : {
+				select : {
 						id : true,
-						name : true,
-						region : true,
-						mainImageUrl : true,
-					},
-				},
-				creator: {
-					select: {
-						id : true,
-						profile: {
-							select: {
-								userName: true,
-								firstName: true,
-								lastName: true,
-								avatarUrl: true,
+						title : true,
+						coverImageUrl : true,
+						description :true,
+						difficulty : true,
+						startDate : true,
+						endDate : true,
+						maxParticipants : true,
+						status : true,
+						mainDestination : {
+							select : {
+								id : true,
+								name : true,
+								region : true,
+								mainImageUrl : true,
 							},
 						},
-					},
-				},
-				itineraryItems: {
-					select : {
-						id  : true,
-						title : true,
-						order : true,
-						destination: {
-							select : {
-								name : true,
-								description : true,
-								mainImageUrl : true,
-								difficulty : true,
-								activities : {
-									select : {
-										activity : {
-											select : {
-												name : true,
-												description : true,
-												imageUrl: true,
-											},
-										},
+						creator: {
+							select: {
+								id : true,
+								profile: {
+									select: {
+										userName: true,
+										firstName: true,
+										lastName: true,
+										avatarUrl: true,
 									},
 								},
 							},
 						},
-						activity : true,
-						description: true,
-						startAt: true,
-						endAt: true,
-					},
-					orderBy : {
-						createdAt : 'asc',
-					}
-				},
-				participants : {
-					select : {
-						userId : true,
-						status : true,
-					},
-				},
-				conversation: {
-					select: { id: true },
-				},
-			},
-	});
+						itineraryItems: {
+							select: {
+								id: true,
+								title: true,
+								order: true,
+								destinationId: true,
+								activityId: true,
+
+								destination: {
+									select: {
+										id: true,
+										name: true,
+										description: true,
+										mainImageUrl: true,
+										difficulty: true,
+										activities: {
+										select: {
+											activity: {
+											select: {
+												id: true,
+												name: true,
+												description: true,
+												imageUrl: true,
+											},
+											},
+										},
+										},
+									},
+								},
+
+								activity: {
+									select: {
+										id: true,
+										name: true,
+										description: true,
+										imageUrl: true,
+										difficulty: true,
+									},
+								},
+
+								description: true,
+								startAt: true,
+								endAt: true,
+							},
+
+							orderBy: {
+								createdAt: "asc",
+							},
+						},
+						participants : {
+							select : {
+								userId : true,
+								status : true,
+							},
+						},
+						conversation: {
+							select: { id: true },
+						},
+				}
+		});
 
 		if (!trip){
 			throw new NotFoundException('Trips not found');

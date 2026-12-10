@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 
-import { useFormContext } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 
 import type { CreateTripFormData } from "../types/trip";
 
@@ -47,6 +47,7 @@ const inputClass ="w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-
 	const authenticationError = !isInitializing && !accessToken ? "Please log in to load destinations." : "";
 
 	const startDate = watch("startDate");
+	const selectedDestinationId = useWatch({name: "mainDestinationId"});
 
 	useEffect(() => {
 		if (isInitializing || !accessToken)
@@ -168,29 +169,30 @@ const inputClass ="w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-
 				</label>
 
 				<select
-				id="mainDestinationId"
-				disabled={
-					isLoadingDestinations ||
-					!!authenticationError ||
-					!!destinationError ||
-					destinations.length === 0
-				}
-				className="w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-4 py-3.5 text-sm text-[#e1e3e1] outline-none transition-all hover:border-[#69766b] focus:border-[#accfb6] focus:ring-2 focus:ring-[#accfb6]/10 disabled:opacity-50"
-				{...register("mainDestinationId")}
-				>
-				<option value="">
-					{isLoadingDestinations
-					? "Loading destinations..."
-					: authenticationError
-						? "Login required"
-						: "Choose a destination"}
-				</option>
-
-				{destinations.map((destination) => (
-					<option key={destination.id} value={destination.id}>
-					{destination.name} — {destination.region}
+					id="mainDestinationId"
+					value={selectedDestinationId ?? ""}
+					disabled={
+						isLoadingDestinations ||
+						!!authenticationError ||
+						!!destinationError ||
+						destinations.length === 0
+					}
+					className="w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-4 py-3.5 text-sm text-[#e1e3e1] outline-none transition-all hover:border-[#69766b] focus:border-[#accfb6] focus:ring-2 focus:ring-[#accfb6]/10 disabled:opacity-50"
+					{...register("mainDestinationId")}
+					>
+					<option value="">
+						{isLoadingDestinations
+						? "Loading destinations..."
+						: authenticationError
+							? "Login required"
+							: "Choose a destination"}
 					</option>
-				))}
+
+					{destinations.map((destination) => (
+						<option key={destination.id} value={destination.id}>
+						{destination.name} — {destination.region}
+						</option>
+					))}
 				</select>
 
 				{errors.mainDestinationId && (
