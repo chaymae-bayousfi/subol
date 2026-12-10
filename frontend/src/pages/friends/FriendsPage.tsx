@@ -4,7 +4,7 @@ import SuggestedFriends from "./components/FriendSuggestions"
 import FriendRequests from "./components/FriendRequests"
 import { useAuth } from "@/context/useAuth";
 import { useEffect, useState } from "react"
-import { useSocket } from "@/context/SocketProvider";
+import { useSocket } from "@/context/useSocket";
 import { toast } from "sonner";
 
 
@@ -61,10 +61,8 @@ export default function FriendsPage(){
     useEffect(()=>{
         if(!accessToken)
         {
-            setIsLoading(false)
             return
         }
-        setIsLoading(true)
         async function load_all()
         {
             try
@@ -170,7 +168,7 @@ export default function FriendsPage(){
               return [...prev, ...data.filter(f => !ids.has(f.friendshipId))];
           });
           setHasMore(data.length === 20);
-      } catch (err) {
+      } catch {
           toast.error("Couldn't load more");
       } finally {
           setIsLoadingMore(false);
@@ -192,7 +190,7 @@ export default function FriendsPage(){
             return [...prev, ...data.filter(r => !ids.has(r.friendshipId))];
         });
         setHasMoreRequests(data.length === 20);
-    } catch (err) {
+    } catch {
         toast.error("Couldn't load more");
     } finally {
         setLoadingRequests(false);
@@ -214,7 +212,7 @@ async function loadMoreSuggestions() {
             return [...prev, ...data.filter(s => !ids.has(s.userId))];
         });
         setHasMoreSuggestions(data.length === 20);
-    } catch (err) {
+    } catch {
         toast.error("Couldn't load more");
     } finally {
         setLoadingSuggestions(false);

@@ -1,7 +1,7 @@
 import {  Link, useParams, useSearchParams } from "react-router-dom";
 import type { ProfileData, ProfileStats } from "./ProfilePage";
 import ProfileHeader from "./components/ProfileHeader";
-import { useSocket } from "@/context/SocketProvider";
+import { useSocket } from "@/context/useSocket";
 import { useAuth } from "@/context/useAuth";
 import { useEffect, useState } from "react";
 import {

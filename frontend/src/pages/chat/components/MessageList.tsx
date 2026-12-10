@@ -1,4 +1,5 @@
 import { ChatMessageGroup } from "./ChatMessageGroup";
+import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
 import { formatTime } from "../utils";
 
@@ -59,12 +60,12 @@ export function MessageList({
         const first = group.items[0];
 
         const name = first.sender?.profile?.userName ?? otherName;
-        const avatar = first.sender ? first.sender.profile?.avatarUrl ?? undefined : otherAvatar;
+        const avatar = first.sender ? getAvatarUrl(first.sender.profile?.avatarUrl) : isMine? undefined : otherAvatar;
         return (
           <ChatMessageGroup
             key={first.id}
             senderName={isMine ? "You" : name}
-            avatar={isMine ? undefined : avatar}
+            avatar={avatar}
             isMine={isMine}
             messages={group.items.map((message) => ({
               id: message.id,
