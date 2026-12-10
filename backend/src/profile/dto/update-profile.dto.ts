@@ -1,4 +1,4 @@
-import { IsNotEmpty, isNotEmpty, IsOptional, IsString, MaxLength, maxLength } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString, MaxLength } from "class-validator";
 
 export class UpdateProfileDto {
 
