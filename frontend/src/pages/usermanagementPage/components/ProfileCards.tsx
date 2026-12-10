@@ -8,7 +8,7 @@ import { useAuth } from "@/context/useAuth";
 import EditProfileDialog from "@/components/ui/editProfileDialog";
 import { Link } from "react-router-dom";
 import type { ProfileData } from "../../profile/ProfilePage";
-
+import { toast } from "sonner";
 
 export interface User {
   id: string;
@@ -23,7 +23,6 @@ export interface User {
 }
 
 interface Props {
-  err: string;
   user: User;
   onProfile?: (user: User) => void;
   onRolechange?: (id: string, newRole: string) => void;
@@ -31,7 +30,7 @@ interface Props {
   onBan?: (id: string, isActive: boolean) => void;
   onDelete?: (id: string) => void;
 }
-export default function UserProfileCard({ err, user, onProfile, onRolechange, onEdit, onBan, onDelete }: Props) {
+export default function UserProfileCard({ user, onProfile, onRolechange, onEdit, onBan, onDelete }: Props) {
   const { accessToken, user: currentUser } = useAuth();
   const [saveError, setSaveError] = useState("");
   const [banError, setBanError] = useState("");
@@ -99,11 +98,6 @@ export default function UserProfileCard({ err, user, onProfile, onRolechange, on
           {status}
         </span>
       </div>
-      {err && (
-        <p className=" pl-14 max-w-40 break-words text-xs font-normal text-red-400">
-          {err}
-        </p>
-      )}
       <div className="relative mt-4 flex items-center gap-2 border-t border-white/[0.07] pt-4 text-xs text-gray-400">
         <CalendarDays size={15} className="text-gray-500" />
         <span>
@@ -178,7 +172,9 @@ export default function UserProfileCard({ err, user, onProfile, onRolechange, on
                     ? error.message
                     : "Something went wrong while deleting the user."
                 );
+                toast.error(saveError);
               }
+              toast.success("User deleted successfully!");
             }}
           />
         )}
@@ -218,7 +214,9 @@ export default function UserProfileCard({ err, user, onProfile, onRolechange, on
                     ? error.message
                     : "Something went wrong while updating user status."
                 );
+                toast.error(banError);
               }
+              toast.success("updated user status successfully!");
             }}
           />
         )}{isEditOpen && user.profile && (<EditProfileDialog
@@ -232,6 +230,7 @@ export default function UserProfileCard({ err, user, onProfile, onRolechange, on
               onEdit?.({ ...user, profile: next });
               setIsEditOpen(false);
               setSaveError("");
+              toast.success("Profile updated successfully!");
             }}
           />
         )}
