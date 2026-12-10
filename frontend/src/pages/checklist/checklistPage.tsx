@@ -120,7 +120,7 @@ export default function ChecklistPage() {
     if (isInitializing || loading) return <p className="p-6 text-[#898D82]">Loading checklist...</p>;
     if (hasPermission) 
         return <PrivateAccessCard
-                    title="packing checklist is private"
+                    title="Packing checklist is private"
                     description="You need to be an accepted participant of this trip to view and manage the packing checklist."
                     backTo={`/trips/${id}`} 
                     backLabel="Back to trip"/>;
