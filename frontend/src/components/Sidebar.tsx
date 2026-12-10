@@ -1,12 +1,13 @@
 import {Map, Compass, LayoutDashboard, MessageCircle, Settings, ShieldCheck, Users, CircleUserRound, Bell, LogOut , HomeIcon} from "lucide-react";
 import Logo from "./logo";
 import { NavLink } from "react-router-dom";
-
+import { GiHiking } from "react-icons/gi";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/useAuth";
 import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
 import { getAvatarUrl } from "@/utils/getAvatarUrl";
-
+import { MdLocationPin } from "react-icons/md";
+import { FaUsersCog } from "react-icons/fa";
 
 const navigationItems = [
     {label: "Home", path: "/feed", icon : HomeIcon},
@@ -21,6 +22,19 @@ const navigationItems = [
     // { label: "Settings", path: "/settings", icon: Settings },
 
 ];
+const navigationItemsadmin = [
+    { label: "Admin Dashboard", path: "/admin/dashboard", icon: LayoutDashboard },
+    {label: "Home", path: "/feed", icon : HomeIcon},
+    { label: "Trips", path: "/trips", icon: Map },
+    { label: "Messages", path: "/chat", icon: MessageCircle },
+    { label: "Friends", path: "/friends", icon: Users },
+    { label: "Notifications", path: "/notifications", icon: Bell },
+    { label: "Safety", path: "/safety", icon: ShieldCheck },
+    { label: "User Management", path: "/admin/user-management", icon: FaUsersCog },
+    { label: "Destinations", path: "/destinations", icon: MdLocationPin },
+    { label: "Activity", path: "/activities", icon: GiHiking },
+    { label: "Profile", path: "/profile", icon: CircleUserRound },
+];
 
 type SidebarProps = {
     onNavigate?: () => void;
@@ -33,24 +47,24 @@ export default function Sidebar({onNavigate}: SidebarProps) {
 
     const firstName = user?.profile?.firstName || "User";
     const lastName = user?.profile?.lastName || "";
+    const role = user?.role?.name;
     const avatarUrl = getAvatarUrl(user?.profile?.avatarUrl);
     const initials = `${firstName[0] ?? ""}${lastName[0] ?? ""}`.toUpperCase();
 
-    const handleLogout = async() => {
+    const items =role === "ADMIN" || role === "MODERATOR"
+            ? navigationItemsadmin
+            : navigationItems;
+    const handleLogout = async () => {
         await logout();
         navigate("/login", {replace: true});
     };
-
     return (
         <div className="flex h-full min-h-0 flex-col p-4">
-            {/* Logo */}
             <div className="mb-10 shrink-0 px-2">
                 <Logo />
             </div>
-
-            {/* Navigation */}
             <nav className="flex flex-col gap-2">
-                {navigationItems.map((item) => {
+                {items.map((item) => {
                     const Icon = item.icon;
 
                     return (
@@ -72,8 +86,6 @@ export default function Sidebar({onNavigate}: SidebarProps) {
                     );
                 })}
             </nav>
-
-            {/* User Avatar + Logout */}
             <div className="mt-auto shrink-0 border-t border-white/10 pt-5">
                 <div className="flex items-center gap-2">
                     <div className="flex min-w-0 flex-1 items-center gap-3 px-2">
