@@ -37,7 +37,7 @@ export default function Sidebar({onNavigate}: SidebarProps) {
     const [chatDot,setChatDot] = useState(false);
     const [notifDot,setNotifDot] = useState(false);
     const {pathname} = useLocation();
-    const seenKey = `notifiSeenAt:${user?.id}`
+    const seenKey = `notifSeenAt:${user?.id}`
 
 
     const firstName = user?.profile?.firstName || "User";
@@ -164,7 +164,7 @@ export default function Sidebar({onNavigate}: SidebarProps) {
                         >
                             <Icon className="h-5 w-5 shrink-0" />
                             <span className="truncate">{item.label}</span>
-                            {(item.path === "/chat" && chatDot)  || (item.path === "/notifications" && notifDot) && (
+                            {((item.path === "/chat" && chatDot)  || (item.path === "/notifications" && notifDot)) && (
                                 <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-[#D9A477]" />
                                 )}
                         </NavLink>
