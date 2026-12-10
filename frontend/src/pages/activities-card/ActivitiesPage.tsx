@@ -2,20 +2,22 @@
 import ActivitiesCard from "./CardsOfActivities";
 import { useEffect, useState } from "react"
 import ActivitiesFilters from "./ActivitiesFilters";
-import { useLocation } from "react-router-dom";
-import { useAuth } from "@/context/useAuth";
+import { useAuth} from "@/context/useAuth";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import CreateActivityPage from "../create-edit-activity/CreateEdiactivity";
 
 
 
 function ActivitiesPage(){
     const [search, setSearch] = useState("");
-    const {accessToken } = useAuth();
+    const {accessToken, user } = useAuth();
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 9;
     const[category, setCategory] = useState("");
-    const location = useLocation();
+    const[sortBy, setSortBy] = useState("default");
     const[difficulty, setDifficulty] = useState("");
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-    const isAdmin = location.pathname.startsWith("/admin");
+    const isAdmin = user?.role.name === "ADMIN";
     const[apiActivities, setApiActivities] = useState<{
         id: string;
         name: string;
@@ -99,6 +101,19 @@ function ActivitiesPage(){
         item.difficulty.toLowerCase() === difficulty.toLowerCase()
     )
 );
+    const sortedActivity = [...filterActivities].sort((a,b) =>{
+        if(sortBy === "name-asc"){
+            return a.name.localeCompare(b.name);
+        }
+        if(sortBy == "name-desc"){
+            return b.name.localeCompare(a.name);
+        }
+        return 0;
+    });
+    const totalPages = Math.ceil(sortedActivity.length/itemsPerPage);
+    const startIndex = (currentPage -1)*itemsPerPage;
+    const currentActivities = sortedActivity.slice(startIndex,startIndex+itemsPerPage);
+    
     return (
     <>
         {isAdmin && ( 
@@ -110,6 +125,17 @@ function ActivitiesPage(){
                 </button>
             </div>
         )}
+        <div className="relative flex justify-end mx-8 mt-6 items-center">
+        <select value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="appearance-none rounded-xl outline-none bg-[#191e1b] px-4 py-3 pr-12 text-whitecursor-pointer"> 
+                    <option value="default"> Default order</option>
+                    <option value="name-asc">Name : A - Z</option>
+                    <option value="name-desc">Name : Z - A</option>
+                    </select>
+            <ChevronDown size={18} 
+            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white" />
+            </div>
         <ActivitiesFilters
             search={search}
             setSearch={setSearch}
@@ -118,14 +144,34 @@ function ActivitiesPage(){
             difficulty={difficulty}
             setDifficulty={setDifficulty}
         />
-        <ActivitiesCard activities={filterActivities}
+        <ActivitiesCard activities={currentActivities}
         onDelete={handleDeleteActivity} 
         isAdmin={isAdmin}
         onEdit={(activity) => {
-            setSelectedActivity(activity);
+            setSelectedActivity({
+                ...activity, description: activity.description ?? "",});
             setIsCreateModalOpen(true);
         }}
         />
+        {totalPages > 1 && (
+            <div className="flex justify-center items-center gap-3 mt-12 mb-8">
+                <button onClick={() => setCurrentPage(currentPage-1)}
+                disabled={currentPage === 1}
+                className="flex items-center gap-2 px-5 py-3 rounded-xl BORDER BORDER-[#344b3a] text-[#b9d8b1] hover:bg-[#1c3024] transition-all duration-200 disabled:opacity-30 disabled:cursor-not allowed">
+                    <ChevronLeft size={18} />
+                    previous
+                </button>
+                <div className="px-5 py-3 rounded-xl bg-[#b9d8b1] text-[#101311] font-bold min-w-[110px] text-center">
+                    {currentPage} / {totalPages}
+                </div>
+                <button onClick={() => setCurrentPage(currentPage+1)}
+                disabled={currentPage === totalPages}
+                className="flex items-center gap-2 px-5 py-3 rounded-xl border border-[#344b3a] text-[#b9d8b1] hover:bg-[#1c3024] transition-all duration-200 disabled:opacity-30 disabled:cursor-not allowed">
+                    Next
+                    <ChevronRight size={18} />
+                </button>
+            </div>
+        )}
         {isCreateModalOpen && (
             <CreateActivityPage onClose={() => {setIsCreateModalOpen(false); setSelectedActivity(undefined);}}
             onCreated={fetchActivities}

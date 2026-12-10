@@ -3,7 +3,13 @@ import { Injectable, NotFoundException, BadRequestException} from '@nestjs/commo
 import { unlink } from 'fs/promises';
 import { basename, extname, join } from 'path';
 import { CreateActivityDto } from './dto/create-activity.dto';
+import {ActivityCategory} from '../generated/prisma/client';
 import { UpdateActivityDto } from './dto/update-activity.dto';
+import {TripDifficulty} from '../generated/prisma/client';
+import { Prisma } from '../generated/prisma/client';
+
+
+
 
 
 @Injectable()
@@ -16,8 +22,10 @@ export class ActivityService {
 				OR: [
 					{name: {contains: search, mode: 'insensitive'}},
 					{description: {contains: search, mode: 'insensitive'}},
-					{category: {contains: search, mode: 'insensitive'}},
+					{category: {equals: search as ActivityCategory}},
+					{difficulty: {equals: search as TripDifficulty}},
 					{location: {contains: search, mode: 'insensitive'}},
+
 				],
 			}
 			:{},
@@ -49,36 +57,48 @@ export class ActivityService {
 	}
 
 	async updateActivity(activityid: string, dto: UpdateActivityDto){
-		const activity = await this.prisma.activity.findUnique({
+		return this.prisma.$transaction(async(tx) => {
+		const activity = await tx.activity.findUnique({
 			where: {id: activityid}
 		});
 		if(!activity){
 			throw new NotFoundException('Activity Not Found');
 		}
-		return await this.prisma.activity.update({
+		return await tx.activity.update({
 			where: {id: activityid},
 			data:{
 
 				...dto
 			}
 		});
+	},
+	{
+		isolationLevel:Prisma.TransactionIsolationLevel.Serializable,
+	},
+);
 	}
 
 	async deleteActivity(activityid: string){
-		const activity = await this.prisma.activity.findUnique({
+		return this.prisma.$transaction(async(tx) => {
+		const activity = await tx.activity.findUnique({
 			where:{ id: activityid}
 		});
 		if(!activity){
 			throw new NotFoundException('Activity Not Found');
 		}
-		await this.prisma.destinationActivity.deleteMany({
+		await tx.destinationActivity.deleteMany({
 			where:{
 				activityId: activityid
 			}
 		});
-		return this.prisma.activity.delete({
+		return tx.activity.delete({
 			where: {id: activityid}
 		});
+	},
+	{
+		isolationLevel:Prisma.TransactionIsolationLevel.Serializable,
+	},
+	);
 	}
 
 	///
