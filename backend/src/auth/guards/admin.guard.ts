@@ -26,7 +26,7 @@ export class AdminGuard implements CanActivate {
            throw new UnauthorizedException('User not found or inactive');
        }
        if (user.role.name !== 'ADMIN') {
-           throw new ForbiddenException('Only admins can perform this action');
+           throw new ForbiddenException('Only admin can perform this action');
        }
        return true;
     }

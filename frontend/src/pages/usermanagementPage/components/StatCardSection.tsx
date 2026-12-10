@@ -1,47 +1,20 @@
 import { UsersRound } from "lucide-react";
 import { AiOutlineUserAdd } from "react-icons/ai";
 import { FaRegCheckCircle } from "react-icons/fa";
-import { useState, useEffect } from "react";
 import { RiAdminLine } from "react-icons/ri";
-import { useAuth } from "@/context/useAuth";
 
-type DashboardStats = {
+export type DashboardStats = {
     TotalUsers: number;
     NewUsers: number;
     TotalAdminUsers: number;
     ActiveUsers: number;
 };
 
-export default function StatCards() {
+type StatCardsProps = {
+    data: DashboardStats;
+};
 
-    const { accessToken, isInitializing } = useAuth();
-    const [data, setData] = useState<DashboardStats>({
-        TotalUsers: 0,
-        NewUsers: 0,
-        TotalAdminUsers: 0,
-        ActiveUsers: 0,
-    });
-    useEffect(() => {
-        if (isInitializing || !accessToken) return;
-        async function fetchStats() {
-            try {
-                const response = await fetch(
-                    "http://localhost:3000/admin/users/usermanagementstats",
-                    { headers: {  Authorization: `Bearer ${accessToken}`}
-                });
-                if (!response.ok) {
-                    const error = await response.json();
-                    throw new Error(error.message || "Failed to fetch stats");
-                }
-                const result: DashboardStats = await response.json();
-                console.log("Analytics data:", result);
-                setData(result);
-            } catch (error) {
-                console.error("Stats fetching error:", error);
-            }
-        }
-        void fetchStats();
-    }, [accessToken, isInitializing]);
+export default function StatCards({ data }: StatCardsProps) {
     const cards = [
         {
             title: "Total Users",
