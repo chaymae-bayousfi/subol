@@ -57,7 +57,7 @@ export default function AddItineraryModal({
 					setLoadingDestinations(true);
 					setError("");
 
-					const response = await fetch(`${API_URL}/destinations`, {
+					const response = await fetch(`${API_URL}/destinations/for-trip`, {
 					headers: {
 						Authorization: `Bearer ${accessToken}`,
 					},
@@ -267,19 +267,26 @@ export default function AddItineraryModal({
 					<select
 						value={form.activityId}
 						onChange={(e) =>
-						setForm((previous) => ({
+							setForm((previous) => ({
 							...previous,
 							activityId: e.target.value,
-						}))
+							}))
 						}
-						disabled={!form.destinationId}
+						disabled={!form.destinationId || !selectedDestination?.activities?.length}
 						className="w-full rounded-xl border border-[#323534] bg-[#111413] px-4 py-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6] disabled:cursor-not-allowed disabled:opacity-50"
-					>
-						<option value="">Select an activity</option>
-						{selectedDestination?.activities.map((activity) => (
-						<option key={activity.id} value={activity.id}>
-							{activity.name}
+						>
+						<option value="">
+							{!form.destinationId
+							? "Select a destination first"
+							: !selectedDestination?.activities?.length
+								? "No activities available for this destination"
+								: "Select an activity"}
 						</option>
+
+						{selectedDestination?.activities?.map((activity) => (
+							<option key={activity.id} value={activity.id}>
+							{activity.name}
+							</option>
 						))}
 					</select>
 					</div>

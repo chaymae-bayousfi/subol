@@ -309,7 +309,18 @@ export default function ItineraryTrip() {
 								<div className="flex shrink-0 items-center gap-2">
 									<button
 									type="button"
-									onClick={() => setEditingItem(item)}
+									//onClick={() => setEditingItem(item)}
+									onClick={() => {
+								console.log("Editing itinerary item:", item);
+
+								console.log("Destination ID:", item.destinationId);
+								console.log("Nested destination ID:", item.destination?.id);
+
+								console.log("Activity ID:", item.activityId);
+								console.log("Nested activity ID:", item.activity?.id);
+
+								setEditingItem(item);
+								}}
 									disabled={isDeleting}
 									aria-label={`Edit ${item.title}`}
 									className="inline-flex items-center gap-2 rounded-lg border border-[#accfb6]/20 px-3 py-2 text-xs text-[#accfb6] transition hover:bg-[#accfb6]/10 disabled:opacity-50"

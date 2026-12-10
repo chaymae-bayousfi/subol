@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import type { ProfileData } from "../ProfilePage";
 import { Camera, Check, UserRound, X } from "lucide-react";
 import { useAuth } from "@/context/useAuth";
-import axios from "axios";
 import UploadProgress from "../../../components/fileUpload/fileUpload";
 import {uploadFile, validateImageFile} from "../../../components/fileUpload/fileUploadTools";
 type EditProfileDialogProps = {
