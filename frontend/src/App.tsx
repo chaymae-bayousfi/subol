@@ -34,6 +34,7 @@ import TermsOfServicePage from "./pages/legal/TermsOfServicePage";
 import PrivacyPolicyPage from "./pages/legal/PrivacyPolicyPage";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 import  ResetPasswordPage from "./pages/auth/ResetPasswordPage";
+import  ChecklistPage from "./pages/checklist/checklistPage";
 import { Toaster } from "sonner";
 import PostDetailsPage from "./pages/posts/components/PostDetailsPage";
 
@@ -96,7 +97,7 @@ function App() {
               <Route path="participants" element={<ParticipantsTrips />} />
               <Route path="posts" element={<PostsTrip />} />
               <Route path="edit" element={<EditTripPage />} />
-                {/* <Route path="CheckList" element={<Checklist />} /> */}
+              <Route path="CheckList" element={<ChecklistPage />} />
             </Route>
           </Route>
         </Route>

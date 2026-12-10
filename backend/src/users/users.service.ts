@@ -1,6 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, InternalServerErrorException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { NotFoundException, InternalServerErrorException } from '@nestjs/common';
 @Injectable()
 export class UsersService {
 
@@ -56,6 +55,8 @@ export class UsersService {
                         firstName: true,
                         lastName: true,
                         userName: true,
+                        bio: true,
+                        location: true,
                         avatarUrl: true,
                     }
                 },
@@ -75,14 +76,47 @@ export class UsersService {
         });
     }
 
+      async usersProfiles(){
+        return await this.prisma.user.findMany({
+            select:{
+                id: true,
+                profile: {
+                    select: {
+                        id: true,
+                        firstName: true,
+                        lastName: true,
+                        userName: true,
+                        avatarUrl: true,
+                    }
+                },
+            },
+            orderBy:{
+                createdAt: 'desc'
+            },
+        });
+    }
     
-    async removeUser(id: string) {
+    async removeUser(id: string, currentUserId: string) {
         try {
+        if (id === currentUserId) {
+            throw new ForbiddenException('You cannot delete your own account');
+        }
         const user = await this.prisma.user.findUnique({
             where: { id },
+            select: {
+                id: true,
+                role: {
+                    select: {
+                        name: true,
+                    },
+                },
+            },
         });
         if (!user) {
             throw new NotFoundException('User not found');
+        }
+        if (user.role.name === 'ADMIN') {
+            throw new ForbiddenException('Admin users cannot be deleted');
         }
         await this.prisma.user.delete({
             where: { id },
@@ -92,7 +126,7 @@ export class UsersService {
         };
         } catch (error) {
         console.error('DELETE USER ERROR:', error);
-        if (error instanceof NotFoundException) {
+        if (error instanceof NotFoundException || error instanceof ForbiddenException) {
             throw error;
         }
         throw new InternalServerErrorException(
@@ -100,20 +134,50 @@ export class UsersService {
         );
         }
     }
-    async isActive(id: string) {
+    async isActive(id: string, currentUserId: string) {
         try {
+        if (id === currentUserId) {
+            throw new ForbiddenException('You cannot change your own status');
+        }
         const user = await this.prisma.user.findUnique({
-        where: { id },
+            where: { id },
+            select: {
+                id: true,
+                isActive: true,
+                role: {
+                    select: {
+                        name: true,
+                    },
+                },
+            },
         });
         if (!user) {
-        throw new NotFoundException('User not found');
+            throw new NotFoundException('User not found');
+        }
+        if (user.role.name === 'ADMIN') {
+            throw new ForbiddenException('Admin users cannot be deactivated');
         }
         const updatedUser = await this.prisma.user.update({
             where: { id },
-                data: {
-                    isActive: !user.isActive,
+            data: {
+                isActive: !user.isActive,
+            },
+            select: {
+                id: true,
+                email: true,
+                isActive: true,
+                role: {
+                    select: {
+                        name: true,
+                    },
                 },
+            },
         });
+        if (!updatedUser.isActive) {
+            await this.prisma.session.deleteMany({
+                where: { userId: id },
+            });
+        }
         return {
             message: updatedUser.isActive
                 ? 'User activated successfully'
@@ -121,7 +185,7 @@ export class UsersService {
             user: updatedUser,
         };
         } catch (error) {
-            if (error instanceof NotFoundException) {
+            if (error instanceof NotFoundException || error instanceof ForbiddenException) {
                 throw error;
             }
             throw error;

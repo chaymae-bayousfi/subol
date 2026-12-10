@@ -1,10 +1,10 @@
-
 import { CanActivate, ExecutionContext, Injectable, ForbiddenException, UnauthorizedException} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { AuthenticatedRequest } from '../../auth/authenticated-request.interface';
 import { RBAC_PERMISSIONS_KEY } from '../decorators/rbac-permissions.decorator';
 import {RbacRole, role_permissions } from '../dto/rbac-role-permissions';
+import { PERMISSIONS } from '../dto/rbac-permissions.constants';
 
 @Injectable()
 export class RbacPermissionsGuard implements CanActivate {
@@ -14,9 +14,7 @@ export class RbacPermissionsGuard implements CanActivate {
     ) {}
     async canActivate(context: ExecutionContext): Promise<boolean> {
         const requiredPermissions = this.reflector.getAllAndOverride<string[]>(
-            RBAC_PERMISSIONS_KEY,
-            [context.getHandler(), context.getClass()],
-        );
+            RBAC_PERMISSIONS_KEY, [context.getHandler(), context.getClass()]);
         if (!requiredPermissions || requiredPermissions.length === 0) {
             return true;
         }
@@ -47,11 +45,16 @@ export class RbacPermissionsGuard implements CanActivate {
         if (!rolePermissions) {
             throw new ForbiddenException('Invalid role');
         }
-        const hasPermission = requiredPermissions.every(
-            permission => rolePermissions.includes(permission),
-        );
+        const hasPermission = requiredPermissions.every(permission => rolePermissions.includes(permission));
         if (!hasPermission) {
             throw new ForbiddenException('Insufficient permissions');
+        }
+        const targetId = (request.params as { id?: string })?.id;
+        if (requiredPermissions.includes(PERMISSIONS.USERS_EDIT_REGULAR) && targetId && userId !== targetId) {
+            const targetUser = await this.prisma.user.findUnique({where: { id: targetId }, select: { role: { select: { name: true } } }});
+            if (targetUser?.role?.name.toUpperCase() === 'ADMIN') {
+                throw new ForbiddenException('Admin profiles cannot be edited by other users');
+            }
         }
         return true;
     }

@@ -1,7 +1,8 @@
+import { useAuth } from "@/context/useAuth";
 import { UsersRound, MapPinned, TentTree } from "lucide-react";
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect } from "react";
 import { GiHiking } from "react-icons/gi";
-import { AuthContext } from "../../../../context/AuthContext";
+
 
 type DashboardStats = {
     TotalUsers: number;
@@ -11,15 +12,15 @@ type DashboardStats = {
 };
 
 export default function StatsCards() {
-    const auth = useContext(AuthContext);
-    if (!auth) throw new Error("AuthContext is missing");
-    const { accessToken, isInitializing } = auth;
+
+    const { accessToken, isInitializing } = useAuth();
     const [data , setData] = useState<DashboardStats>({
         TotalUsers: 0,
         Destinations: 0,
         Activities: 0,
         TotalTrips: 0,
     });
+    const [error, setError] = useState("");
     useEffect(() => {
         if (isInitializing || !accessToken) return;
         fetch("http://localhost:3000/admin/users/getstats", {
@@ -29,16 +30,19 @@ export default function StatsCards() {
         })
         .then(async res => {
             if (!res.ok) {
-                const error = await res.json();
-                throw new Error(error.message || "Failed to fetch stats");
+                const errData = await res.json().catch(() => null);
+                throw new Error(errData?.message || "Failed to fetch stats");
             }
             return res.json();
         })
         .then(result => {
-            console.log("Analytics data:", result);
+            setError("");
             setData(result);
         })
-        .catch(console.error);
+        .catch(err => {
+            console.error(err);
+            setError(err instanceof Error ? err.message : "Failed to fetch stats");
+        });
         }, [accessToken, isInitializing]);
     const cards = [
         {
@@ -60,7 +64,7 @@ export default function StatsCards() {
             value: data.Activities,
             icon: GiHiking,
             iconColor: "text-[#D99777]",
-            iconBg: "bg-[#D637]/20",
+            iconBg: "bg-[#D99777]/20",
         },
         {
             title: "Total Trips",
@@ -71,6 +75,10 @@ export default function StatsCards() {
         },
     ];
     return (
+        <>
+        {error && (
+            <p className="pt-4 text-sm text-red-400">{error}</p>
+        )}
         <section className="py-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 ">
             {cards.map((card)=>{
                 const Icon = card.icon;
@@ -95,6 +103,7 @@ export default function StatsCards() {
                 );
             })}
         </section>
+        </>
     );
 
 }
