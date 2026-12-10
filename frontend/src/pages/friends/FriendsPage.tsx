@@ -239,7 +239,7 @@ async function loadMoreSuggestions() {
         toast.success("Friend Request sent")
         
       } catch (err) {
-        toast.error("Failed to send request")
+        toast.error(err instanceof Error ? err.message : "Failed to send request")
       }
   }
 
@@ -253,7 +253,12 @@ async function loadMoreSuggestions() {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       if (!res.ok) {
-        throw new Error("Failed to accept request");
+        const data = await res.json();
+        if (res.status === 400 || res.status === 404) {
+          toast.error(data.message || "This request no longer exists");
+          return;
+        }
+        throw new Error(data.message || "Failed to accept request");
       }
       const data = await res.json()
       setFriends((prev) => [data.sender, ...prev])
@@ -261,7 +266,7 @@ async function loadMoreSuggestions() {
 
     } catch (err) {
       setRequests(previous);
-      toast.error("Failed to accept request")
+      toast.error(err instanceof Error ? err.message : "Failed to accept request")
     }
   }
 
@@ -275,13 +280,18 @@ async function loadMoreSuggestions() {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       if (!res.ok) {
-        throw new Error("Failed to decline request");
+        const data = await res.json();
+        if (res.status === 400 || res.status === 404) {
+          toast.error(data.message || "This request no longer exists");
+          return;
+        }
+        throw new Error(data.message || "Failed to decline request");
       }
       toast.success("Request Declined")
 
     } catch (err) {
       setRequests(previous);
-      toast.error("Failed to decline request")
+      toast.error(err instanceof Error ? err.message : "Failed to decline request")
     }
   }
     
@@ -296,13 +306,18 @@ async function loadMoreSuggestions() {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       if (!res.ok) {
-        throw new Error("Failed to remove friend");
+        const data = await res.json();
+        if (res.status === 400 || res.status === 404) {
+          toast.error(data.message || "This friend was already removed");
+          return;
+        }
+        throw new Error(data.message || "Failed to remove friend");
       }
       toast.success("Friend Removed")
 
     } catch (err) {
       setFriends(previous);
-      toast.error("Failed to remove friend")
+      toast.error(err instanceof Error ? err.message : "Failed to remove friend")
     }
   }
     
