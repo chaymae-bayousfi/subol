@@ -107,17 +107,27 @@ export class ItineraryService {
 		});
 	}
 
-	async findAll(tripid : string) {
-		 await this.findTrip(tripid);
-		return this.prisma.itineraryItem.findMany({
-			where : {tripId : tripid},
-			include : {
-				activity : true,
-				destination : true,
-			},
-			orderBy: {order : 'asc'},
-		});
+	async findAll(tripId : string) {
+		await this.findTrip(tripId);
 
+		return this.prisma.itineraryItem.findMany({
+			where: { tripId },
+			include: {
+			activity: true,
+			destination: {
+				select: {
+				id: true,
+				name: true,
+				description: true,
+				mainImageUrl: true,
+				difficulty: true,
+				},
+			},
+			},
+				orderBy: {
+				order: "asc",
+			},
+		});
 	}
 
 	async findOne(tripid : string, id : string) {

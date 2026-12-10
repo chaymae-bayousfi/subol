@@ -105,7 +105,7 @@ export default function NotifPage() {
 
     async function handleNotificationClick(id: string) {
         const notif = notifications.find((n) => n.id === id);
-        if (!notif) 
+        if (!notif)
             return;
 
         if(!notif.isRead)
