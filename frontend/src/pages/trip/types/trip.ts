@@ -148,7 +148,7 @@ export interface TripDetails {
 	}[];
 
 	conversation: { id: string } | null;
-	
+
 	itineraryItems:ItineraryItemDetails[];
 }
 
@@ -157,18 +157,37 @@ export interface ItineraryItemDetails {
 	order: number;
 	title: string;
 	description: string | null;
+
 	destinationId: string;
 	activityId: string;
+
 	startAt: string;
 	endAt: string;
-	destination: DestinationOption;
+
+	destination: {
+		id: string;
+		name: string;
+		description: string;
+		mainImageUrl: string | null;
+		difficulty: TripDifficulty | null;
+		activities: {
+		activity: {
+			id: string;
+			name: string;
+			description: string | null;
+			imageUrl: string | null;
+		};
+		}[];
+	};
+
 	activity: {
 		id: string;
 		name: string;
+		description: string | null;
 		imageUrl: string | null;
+		difficulty: TripDifficulty | null;
 	};
 }
-
 
 export interface DestinationOption {
 	id: string;

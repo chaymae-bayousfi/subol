@@ -1,6 +1,6 @@
 
 import {useEffect, useState } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 
 import { useAuth } from "@/context/useAuth";
 import type { Post } from "../types/post";
@@ -77,12 +77,14 @@ export default function PostDetailsPage() {
 						{error || "This post could not be found."}
 					</p>
 
-					<Link
-						to="/feed"
-						className="mt-5 inline-block text-sm text-[#accfb6] hover:underline"
+					<button
+						type="button"
+						onClick={() => navigate(-1)}
+						className="mb-8 inline-flex items-center gap-2 text-sm
+						text-[#accfb6] transition-colors hover:text-[#D9A477]"
 					>
-					← Go back to feed
-					</Link>
+					← go Back
+				</button>
 				</div>
 			</div>
 		);
@@ -92,11 +94,11 @@ export default function PostDetailsPage() {
 		<main className="min-h-screen w-full bg-[#111413] px-4 py-6 sm:px-8">
 			<button
 				type="button"
-				onClick={() => navigate("/feed")}
+				onClick={() => navigate(-1)}
 				className="mb-8 inline-flex items-center gap-2 text-sm
 				text-[#accfb6] transition-colors hover:text-[#D9A477]"
 			>
-				← Back to feed
+				← go Back
 			</button>
 
 			<div className="mx-auto w-full max-w-6xl">

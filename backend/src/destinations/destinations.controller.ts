@@ -26,7 +26,7 @@ export class DestinationsController {
 		@Query('activity') activity?: string,
 		@Query('direction') direction?: string,
 		@Query('season') season?: string,
-		@Query('sortBy') sortBy?: string,	
+		@Query('sortBy') sortBy?: string,
 	){
          return this.destinationService.findAll(search, page, limit, activity, direction, season, sortBy);
     }
