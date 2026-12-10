@@ -22,7 +22,7 @@ import {
   DropdownMenuSeparator,
 } from "./ui/dropdown-menu";
 import SearchBar from "./ui/SearchBar";
-import { useSocket } from "@/context/SocketProvider";
+import { useSocket } from "@/context/useSocket";
 
 type NavbarProps = {
     onMenuClick?: () => void;
@@ -122,7 +122,6 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
         const saveSeen = () => localStorage.setItem(seenKey, new Date().toISOString());
         if (onNotifPage) {
             saveSeen();
-            setHasUnread(false);
             return saveSeen; 
         }
 
@@ -197,7 +196,7 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
                     className="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-300 transition-colors hover:bg-white/10 hover:text-white"
                 >
                     <Bell size={21} />
-                    {hasUnread && (
+                    {hasUnread && !onNotifPage && (
                         <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-[#80b98b]" />
                     )}
                 </Link>

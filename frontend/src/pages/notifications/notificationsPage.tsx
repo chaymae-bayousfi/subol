@@ -1,7 +1,7 @@
 import NotificationItem from "./components/notifItem";
 import { useAuth } from "@/context/useAuth";
 import { useEffect, useState } from "react"
-import { useSocket } from "@/context/SocketProvider";
+import { useSocket } from "@/context/useSocket";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 
@@ -117,7 +117,7 @@ export default function NotifPage() {
                     headers: { Authorization: `Bearer ${accessToken}` },
                 });
                 if (!res.ok) throw new Error("Failed to mark as read");
-            } catch (error) {
+            } catch {
                 toast.error("Failed to mark as read")
                 setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: false } : n)));
             }

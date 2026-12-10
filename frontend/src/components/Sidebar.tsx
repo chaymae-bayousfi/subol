@@ -4,7 +4,7 @@ import { NavLink ,useNavigate,useLocation} from "react-router-dom";
 
 import { useAuth } from "@/context/useAuth";
 import { useState,useEffect } from "react";
-import { useSocket } from "@/context/SocketProvider";
+import { useSocket } from "@/context/useSocket";
 
 import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
 import { getAvatarUrl } from "@/utils/getAvatarUrl";
@@ -28,6 +28,21 @@ type SidebarProps = {
     onNavigate?: () => void;
 };
 
+async function fetchHasUnread(accessToken: string) {
+    try {
+        const res = await fetch("http://localhost:3000/conversations/unread", {
+            headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        if (!res.ok)
+            return false;
+        const data = await res.json();
+        return data.hasUnread;
+    } catch (err) {
+        console.error(err);
+        return false;
+    }
+}
+
 export default function Sidebar({onNavigate}: SidebarProps) {
 
     const {logout,accessToken,user}= useAuth();
@@ -50,33 +65,15 @@ export default function Sidebar({onNavigate}: SidebarProps) {
         navigate("/login", {replace: true});
     };
 
-    //check if kaynin msgs li ba9i mat9raw
-    async function checkChat(){
-        if(!accessToken)
-            return;
-        try
-        {
-            const res = await fetch("http://localhost:3000/conversations/unread",
-                {headers:{Authorization: `Bearer ${accessToken}`}}
-            )
-            if(!res.ok)
-                return;
-            const data = await res.json();
-            setChatDot(data.hasUnread);
-        }
-        catch(err)
-        {
-            console.error(err);
-        }
-    }
 
     useEffect(()=>{
-        checkChat();
-
+        if(!accessToken)
+            return;
+        fetchHasUnread(accessToken!).then(setChatDot);
     },[accessToken]);
 
     useEffect(()=>{
-        if(!socket)
+        if(!socket || !accessToken)
             return;
         function onNewMsg(data:{message:{senderId:string}})
         {
@@ -86,7 +83,7 @@ export default function Sidebar({onNavigate}: SidebarProps) {
 
         function onRead()
         {
-            checkChat();
+            fetchHasUnread(accessToken!).then(setChatDot);
         }
 
         socket.on("message:new",onNewMsg);
@@ -95,9 +92,8 @@ export default function Sidebar({onNavigate}: SidebarProps) {
             socket.off("message:new",onNewMsg);
             socket.off("conversation:read",onRead);
         };
-    },[socket,user?.id]);
+    },[socket,user?.id,accessToken]);
 
-    // notif: when a new notification arrives live, show the dot (unless I'm on the notif page)
     useEffect(() => {
         if (!socket)
             return;
@@ -111,7 +107,6 @@ export default function Sidebar({onNavigate}: SidebarProps) {
         };
     }, [socket, pathname]);
 
-    // notif: on the notif page I've seen them; on other pages, check for anything newer than seenAt
     useEffect(() => {
         if (!user?.id)
             return;
@@ -119,8 +114,7 @@ export default function Sidebar({onNavigate}: SidebarProps) {
         if (pathname === "/notifications") {
             const saveSeen = () => localStorage.setItem(seenKey, new Date().toISOString());
             saveSeen();
-            setNotifDot(false);
-            return saveSeen; // save again when leaving the page
+            return saveSeen;
         }
 
         if (!accessToken)
@@ -164,7 +158,7 @@ export default function Sidebar({onNavigate}: SidebarProps) {
                         >
                             <Icon className="h-5 w-5 shrink-0" />
                             <span className="truncate">{item.label}</span>
-                            {((item.path === "/chat" && chatDot)  || (item.path === "/notifications" && notifDot)) && (
+                            {((item.path === "/chat" && chatDot)  || (item.path === "/notifications" && notifDot && pathname !== "/notifications")) && (
                                 <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-[#D9A477]" />
                                 )}
                         </NavLink>
