@@ -14,11 +14,11 @@ export default function Progress({ completed, total}: ProgressProps) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="flex h-10 w-10 items-center justify-center
-            rounded-xl bg-orange-100 text-[#547657]">
+            rounded-xl bg-[#70513E]/40 text-[#D9A477]">
             <PackageCheck size={22} />
           </div>
           <div>
-            <h3 className="font-bold text-[#426B4B]">
+            <h3 className="font-bold text-[#A8B89A]">
               Your packing progress
             </h3>
             <p className="text-xs text-[#898D82]">
@@ -26,12 +26,12 @@ export default function Progress({ completed, total}: ProgressProps) {
             </p>
           </div>
         </div>
-        {isComplete && (<CheckCircle2 className="text-[#426B4B]" size={25} />)}
+        {isComplete && (<CheckCircle2 className="text-[#A8B89A]" size={25} />)}
       </div>
       <div className="mt-6 flex items-end justify-between">
         <div>
           <span className="text-4xl font-bold tracking-tight
-            text-[#426B4B]">
+            text-[#A8B89A]">
             {percentage}%
           </span>
           <p className="mt-1 text-xs text-[#898D82]">
