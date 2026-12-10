@@ -633,30 +633,31 @@ export class PostsService {
 
 	async getPost(postId : string, requesterId : string)
 	{
-		const post = await this.prisma.post.findUnique(
-			{
-				where : {
-					id : postId,
+		const post = await this.prisma.post.findUnique({
+			where: {
+				id: postId,
 			},
-			include : {
-				author : {
-					include : {profile: true},
-				},
-				files : true,
-				trip : true,
-				likes : true,
-				comments : {
-					include : {
-						user : {
-							include : {profile : true},
-						},
+			include: {
+				author: {
+					include: {
+						profile: true,
 					},
-					orderBy : { createdAt : 'desc'},
 				},
-				_count : {
-					select : {
-						likes : true,
-						comments : true,
+				files: true,
+				trip: true,
+				likes: {
+					where: {
+						userId: requesterId,
+					},
+					select: {
+						userId: true,
+					},
+				},
+
+				_count: {
+					select: {
+						likes: true,
+						comments: true,
 					},
 				},
 			},
@@ -686,7 +687,12 @@ export class PostsService {
 				}
 			}
 		}
-		return post;
+		const { likes, ...postData } = post;
+
+		return {
+			...postData,
+			likedByMe: likes.length > 0,
+		};
 	}
 
 
@@ -704,8 +710,12 @@ export class PostsService {
 		}
 	}
 
-	private getFullPath(storagePath : string) : string
+	private getFullPath(storagePath : string) : string | null
 	{
+		if (storagePath.startsWith('https://') || storagePath.startsWith('http://'))
+		{
+			return null;
+		}
 		const allowedReps = ["/uploads/private/posts/","/uploads/private/chatImages/"];
 
 		const directory = allowedReps.find((path) => storagePath.startsWith(path));
@@ -731,8 +741,11 @@ export class PostsService {
 
 	async removeStoredFile(storagePath: string) {
 		try {
-			const filePath = this.getFullPath(storagePath);
-			await this.removeFile(filePath);
+				const filePath = this.getFullPath(storagePath);
+				if (filePath)
+				{
+					await this.removeFile(filePath);
+				}
 		} catch (error) {
 			console.error('Could not delete the stored file:', error);
 		}

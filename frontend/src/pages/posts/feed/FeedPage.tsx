@@ -121,7 +121,10 @@ const API_URL = "http://localhost:3000";
 
 					{profile.avatarUrl ? (
 					<img
-						src={`${API_URL}${profile.avatarUrl}`}
+						src={	profile.avatarUrl.startsWith("http")
+								? profile.avatarUrl
+								: `${API_URL}${profile.avatarUrl}`
+							}
 						alt="Your avatar"
 						className="h-15 w-15 shrink-0 rounded-full border border-[#323534] object-cover"
 						onError={(event) => {

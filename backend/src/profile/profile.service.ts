@@ -14,7 +14,7 @@ export class ProfileService {
 	constructor(private readonly prisma : PrismaService,
 				private readonly dashboardService: DashboardService,
 				private readonly presence: PresenceUserService,
-	)	
+	)
 	{}
 
 
@@ -158,7 +158,11 @@ export class ProfileService {
 			}
 		}
 	}
-	private getFullPath(storagePath : string) : string {
+	private getFullPath(storagePath : string) : string | null {
+		if (storagePath.startsWith('https://') || storagePath.startsWith('http://'))
+		{
+			return null;
+		}
 		if (!storagePath.startsWith('/uploads/avatars/'))
 		{
 			throw new BadRequestException('Invalid avatar path');
@@ -259,7 +263,11 @@ export class ProfileService {
 
 		if (old_avatar?.startsWith('/uploads/avatars/')) {
 			try {
-				await this.removeFile(this.getFullPath(old_avatar));
+				const avatarPath = this.getFullPath(old_avatar);
+				if (avatarPath)
+				{
+					await this.removeFile(avatarPath);
+				}
 			} catch (error) {
 				console.error('Could not delete previous avatar', error);
 			}
@@ -319,8 +327,10 @@ export class ProfileService {
 		);
 
 		try{
-
-			await this.removeFile(avatarPath);
+			if (avatarPath)
+			{
+				await this.removeFile(avatarPath);
+			}
 		}
 		catch(error)
 		{
