@@ -1,5 +1,8 @@
 
-import { Bell, UserPlus, UserCheck ,Users} from "lucide-react";
+import { Bell, UserPlus, UserCheck ,
+    Ticket, CircleCheck, CircleX, LogOut, UserMinus,
+    Pencil, Route as RouteIcon, Image, Heart, MessageCircle,
+} from "lucide-react";
 import type { AppNotification } from "../notificationsPage";
 
 interface NotificationItemProps {
@@ -19,8 +22,27 @@ export default function NotificationItem({
 
             case "FRIEND_ACCEPTED":
                 return <UserCheck size={20} />;
-            case "GROUP_ADDED":
-                return <Users size={20} />;
+            case "TRIP_JOIN_REQUEST":
+                return <Ticket size={20} />;
+            case "TRIP_JOIN_REQUEST_APPROVED":
+                return <CircleCheck size={20} />;
+            case "TRIP_JOIN_REQUEST_REJECTED":
+                return <CircleX size={20} />;
+            case "TRIP_PARTICIPANT_LEFT":
+                return <LogOut size={20} />;
+            case "TRIP_PARTICIPANT_REMOVED":
+                return <UserMinus size={20} />;
+            case "TRIP_UPDATED":
+                return <Pencil size={20} />;
+            case "TRIP_ITINERARY_UPDATED":
+                return <RouteIcon size={20} />;
+            case "TRIP_POST":
+                return <Image size={20} />;
+
+            case "POST_LIKED":
+                return <Heart size={20} />;
+            case "POST_COMMENTED":
+                return <MessageCircle size={20} />;
             default:
                 return <Bell size={20} />;
         }

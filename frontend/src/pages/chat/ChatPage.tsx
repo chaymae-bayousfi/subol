@@ -43,6 +43,7 @@ interface ApiGroupConversation {
   name: string | null;
   iconUrl: string | null;
   hasUnread: boolean;
+    tripId: string | null;
   messages: {
     content: string;
     sentAt: string;
@@ -140,6 +141,8 @@ function Right_side({
       <ChatHeader
         name={conversation.name}
         avatar={conversation.avatar}
+        userId={conversation.userId}
+        tripId={conversation.tripId}
       />
 
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto p-4">
@@ -222,6 +225,7 @@ export default function ChatPage() {
         lastMessage: last ? `${who}: ${last.content}` : "No messages yet",
         lastMessageTime: last ? formatTime(last.sentAt) : "",
         hasUnread: g.hasUnread ?? false,
+        tripId: g.tripId ?? undefined,
       };
     });
   }
@@ -291,7 +295,8 @@ useEffect(() => {
         avatar: profile?.avatarUrl ?? undefined,
         lastMessage: "",
         lastMessageTime: "",
-        hasUnread: false
+        hasUnread: false,
+        userId: otherMember?.user.id,
       };
       setTab("DIRECT");
       setConversations((prev) =>
@@ -548,7 +553,8 @@ async function markConversationAsRead(conversationId: string) {
     avatar: other?.avatarUrl ?? undefined,
     lastMessage: lastMessage?.content ?? "",
     lastMessageTime: lastMessage ? formatTime(lastMessage.sentAt) : "",
-    hasUnread: conversation.hasUnread ?? false
+    hasUnread: conversation.hasUnread ?? false,
+    userId: conversation.members[0]?.user.id,
   };
 }
 
