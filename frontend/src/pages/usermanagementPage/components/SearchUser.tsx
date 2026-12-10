@@ -4,7 +4,7 @@ import type { User } from "./ProfileCards";
 import type { DashboardStats } from "./StatCardSection";
 import UserProfileCard from "./ProfileCards";
 import { useAuth } from "@/context/useAuth";
-
+import { toast } from "sonner";
 type SearchUserProps = {
     setStats: React.Dispatch<React.SetStateAction<DashboardStats>>;
 };
@@ -14,7 +14,6 @@ export default function SearchUser({ setStats }: SearchUserProps) {
     const [search, setSearch] = useState("");
     const [users, setUsers] = useState<User[]>([]);
     const [fetchError, setFetchError] = useState("");
-    const [RoleError, setRoleError] = useState<Record<string, string>>({});
     const [currentPage, setCurrentPage] = useState(1);
     const sectionRef = useRef<HTMLElement>(null);
     const perPage = 9;
@@ -58,7 +57,6 @@ export default function SearchUser({ setStats }: SearchUserProps) {
         const targetUser = users.find((u) => u.id === id);
         const oldRole = targetUser?.role?.name;
         try {
-            setRoleError((prev) => ({ ...prev, [id]: "" }));
             const res = await fetch(
                 `http://localhost:3000/admin/rbac/users/${id}`,
                 {
@@ -77,6 +75,7 @@ export default function SearchUser({ setStats }: SearchUserProps) {
                     : errData?.message;
                 throw new Error(message || "Failed to update role");
             }
+            toast.success("Role updated successfuly!")
             setUsers((prev) =>prev.map((u) => (u.id === id ? { ...u, role: { ...u.role, name: newRole } } : u)));
             if (oldRole && oldRole !== newRole) {
                 if (newRole === "USER") {
@@ -87,10 +86,7 @@ export default function SearchUser({ setStats }: SearchUserProps) {
             }
         } catch (error) {
             const message = error instanceof Error ? error.message : "Something went wrong";
-            setRoleError((prev) => ({ ...prev, [id]: message }));
-            setTimeout(() => {
-                setRoleError((prev) => ({ ...prev, [id]: "" }));
-            }, 2000);
+            toast.error(message);
         }
     };
     const handleBan = (id: string, isActive: boolean) => {
@@ -158,7 +154,6 @@ export default function SearchUser({ setStats }: SearchUserProps) {
                 {visibleUsers.length > 0 ? (
                     visibleUsers.map(user => (
                         <UserProfileCard
-                            err={RoleError[user.id] || ""}
                             key={user.id}
                             user={user}
                             onProfile={user => console.log("View", user)}

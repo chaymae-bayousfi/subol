@@ -1,7 +1,6 @@
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
-import { first } from 'rxjs';
 
 @Injectable()
 export class AdminService implements OnApplicationBootstrap {
@@ -29,7 +28,6 @@ export class AdminService implements OnApplicationBootstrap {
         description: 'Subol administrator',
       },
     ];
-
     for (const role of roles) {
       await this.prisma.role.upsert({
         where: { name: role.name },
