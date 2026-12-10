@@ -171,13 +171,13 @@ export default function TripDetailsLayout() {
 			<p className="text-sm text-[#8c928c] mt-2">
 				{error || "This trip does not exist."}
 			</p>
-
 			<Link
 				to="/trips"
 				className="mt-6 text-sm text-[#accfb6] hover:underline"
 			>
 				Back to trips
 			</Link>
+
 			</div>
 		);
 	}
@@ -335,222 +335,223 @@ export default function TripDetailsLayout() {
 		<div className="min-h-screen bg-[#0c0f0e] text-[#e1e3e1]">
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-			<div className="mb-5 flex items-center justify-between">
-				<Link
-				to="/trips"
-				className="inline-flex items-center gap-2 text-xs text-[#8c928c] hover:text-[#accfb6] transition"
-				>
-				<ArrowLeft size={14} />
-				Back to trips
-				</Link>
+				<div className="mb-5 flex items-center justify-between">
 
-				{trip.creator.id === user?.id && (
-				<button
-					type="button"
-					onClick={() => {
-					setDeleteError(null);
-					setShowDeleteModal(true);
-					}}
-					className="inline-flex items-center gap-2 rounded-lg
-					border border-red-500/30 bg-red-500/10
-					px-4 py-2 text-xs font-medium text-red-400
-					transition hover:border-red-500/50
-					hover:bg-red-500/20"
-				>
-					<Trash2 size={15} />
-					Delete trip
-				</button>
-				)}
-			</div>
+					<Link
+					to="/trips"
+					className="inline-flex items-center gap-2 text-sm text-[#8c928c] transition hover:text-[#accfb6]"
+					>
+					<ArrowLeft size={16} />
+					Back to Trips
+					</Link>
 
-			{/* Hero section */}
-			<section className="relative min-h-105 md:min-h-120 rounded-3xl overflow-hidden border border-[#282b29]">
-
-				{coverImage ? (
-				<img
-					src={coverImage}
-					alt={trip.title}
-					className="absolute inset-0 w-full h-full object-cover"
-				/>
-				) : (
-				<div className="absolute inset-0 bg-linear-to-br from-[#323534] to-[#111413]" />
-				)}
-
-				<div className="absolute inset-0 bg-linear-to-t from-[#0c0f0e] via-[#0c0f0e]/45 to-black/10" />
-
-				<div className="relative z-10 min-h-105 md:min-h-120 flex flex-col justify-end p-6 sm:p-10">
-
-				{/* Status */}
-				<div className="mb-5">
-					<span className="inline-flex items-center gap-2 rounded-full border border-[#accfb6]/30 bg-[#111413]/70 px-3 py-1.5 text-[10px] uppercase tracking-wider text-[#accfb6] backdrop-blur-md">
-					<span className="w-1.5 h-1.5 rounded-full bg-[#ee710b]" />
-					{trip.status.replaceAll("_", " ")}
-					</span>
-				</div>
-
-				{/* Title */}
-				<h1 className="max-w-3xl text-3xl sm:text-4xl md:text-5xl font-serif leading-tight">
-					{trip.title}
-				</h1>
-
-				{/* Destination */}
-				<div className="flex items-center gap-2 mt-3 text-sm text-[#d0d4ce]">
-					<MapPin size={16} className="text-[#ffb68c]" />
-					{trip.mainDestination.name}
-
-					{trip.mainDestination.region && (
-					<span className="text-[#8c928c]">
-						· {trip.mainDestination.region}
-					</span>
+					{trip.creator.id === user?.id && (
+					<button
+						type="button"
+						onClick={() => {
+						setDeleteError(null);
+						setShowDeleteModal(true);
+						}}
+						className="inline-flex items-center gap-2 rounded-lg
+						border border-red-500/30 bg-red-500/10
+						px-4 py-2 text-xs font-medium text-red-400
+						transition hover:border-red-500/50
+						hover:bg-red-500/20"
+					>
+						<Trash2 size={16} />
+						Delete trip
+					</button>
 					)}
 				</div>
 
-				{/* Trip metadata */}
-				<div className="flex flex-wrap items-center gap-3 mt-6">
+				{/* Hero section */}
+				<section className="relative min-h-105 md:min-h-120 rounded-3xl overflow-hidden border border-[#282b29]">
 
-					{/* Dates */}
-					<div className="inline-flex items-center gap-3 rounded-xl border border-white/10 bg-[#111413]/80 px-4 py-2.5 backdrop-blur-md">
-					<div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#accfb6]/10">
-						<CalendarDays size={18} className="text-[#accfb6]" />
+					{coverImage ? (
+					<img
+						src={coverImage}
+						alt={trip.title}
+						className="absolute inset-0 w-full h-full object-cover"
+					/>
+					) : (
+					<div className="absolute inset-0 bg-linear-to-br from-[#323534] to-[#111413]" />
+					)}
+
+					<div className="absolute inset-0 bg-linear-to-t from-[#0c0f0e] via-[#0c0f0e]/45 to-black/10" />
+
+					<div className="relative z-10 min-h-105 md:min-h-120 flex flex-col justify-end p-6 sm:p-10">
+
+					{/* Status */}
+					<div className="mb-5">
+						<span className="inline-flex items-center gap-2 rounded-full border border-[#accfb6]/30 bg-[#111413]/70 px-3 py-1.5 text-[10px] uppercase tracking-wider text-[#accfb6] backdrop-blur-md">
+						<span className="w-1.5 h-1.5 rounded-full bg-[#ee710b]" />
+						{trip.status.replaceAll("_", " ")}
+						</span>
 					</div>
-					<div>
-						<p className="text-[9px] uppercase tracking-[0.18em] text-[#8c928c]">
-						Dates
-						</p>
-						<p className="text-sm font-semibold text-[#e1e3e1]">
-						{formatDate(trip.startDate)} – {formatDate(trip.endDate)}
-						</p>
-					</div>
-					</div>
+
+					{/* Title */}
+					<h1 className="max-w-3xl text-3xl sm:text-4xl md:text-5xl font-serif leading-tight">
+						{trip.title}
+					</h1>
 
 					{/* Destination */}
-					<div className="inline-flex items-center gap-3 rounded-xl border border-white/10 bg-[#111413]/80 px-4 py-2.5 backdrop-blur-md">
-					<div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#ffb68c]/10">
-						<MapPin size={18} className="text-[#ffb68c]" />
-					</div>
-					<div>
-						<p className="text-[9px] uppercase tracking-[0.18em] text-[#8c928c]">
-						Destination
-						</p>
-						<p className="text-sm font-semibold text-[#e1e3e1]">
+					<div className="flex items-center gap-2 mt-3 text-sm text-[#d0d4ce]">
+						<MapPin size={16} className="text-[#ffb68c]" />
 						{trip.mainDestination.name}
-						</p>
-					</div>
+
+						{trip.mainDestination.region && (
+						<span className="text-[#8c928c]">
+							· {trip.mainDestination.region}
+						</span>
+						)}
 					</div>
 
-					{/* Difficulty */}
-					<div className="inline-flex items-center gap-3 rounded-xl border border-white/10 bg-[#111413]/80 px-4 py-2.5 backdrop-blur-md">
-					<div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#accfb6]/10">
-						<Mountain size={18} className="text-[#accfb6]" />
-					</div>
-					<div>
-						<p className="text-[9px] uppercase tracking-[0.18em] text-[#8c928c]">
-						Difficulty
-						</p>
-						<p className="text-sm font-semibold text-[#e1e3e1]">
-						{difficultyLabel}
-						</p>
-					</div>
-					</div>
+					{/* Trip metadata */}
+					<div className="flex flex-wrap items-center gap-3 mt-6">
 
-					{/* Participants */}
-					<div className="inline-flex items-center gap-3 rounded-xl border border-white/10 bg-[#111413]/80 px-4 py-2.5 backdrop-blur-md">
-					<div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#ffb68c]/10">
-						<Users size={18} className="text-[#ffb68c]" />
-					</div>
-					<div>
-						<p className="text-[9px] uppercase tracking-[0.18em] text-[#8c928c]">
-						Participants
-						</p>
-						<p className="text-sm font-semibold text-[#e1e3e1]">
-						{acceptedParticipants.length} / {trip.maxParticipants} spots
-						</p>
-					</div>
-					</div>
+						{/* Dates */}
+						<div className="inline-flex items-center gap-3 rounded-xl border border-white/10 bg-[#111413]/80 px-4 py-2.5 backdrop-blur-md">
+						<div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#accfb6]/10">
+							<CalendarDays size={18} className="text-[#accfb6]" />
+						</div>
+						<div>
+							<p className="text-[9px] uppercase tracking-[0.18em] text-[#8c928c]">
+							Dates
+							</p>
+							<p className="text-sm font-semibold text-[#e1e3e1]">
+							{formatDate(trip.startDate)} – {formatDate(trip.endDate)}
+							</p>
+						</div>
+						</div>
 
-					<button
-					onClick={handleShare}
-					className="inline-flex items-center gap-2 rounded-xl
-								border border-[#accfb6]/30
-								bg-[#accfb6]/10
-								px-5 py-3
-								text-sm font-medium text-[#accfb6]
-								transition hover:bg-[#accfb6]/20
-								hover:border-[#accfb6]/50"
-					>
-					<Share2 size={18} />
-					Share trip
-					</button>
-					{canJoin && (
+						{/* Destination */}
+						<div className="inline-flex items-center gap-3 rounded-xl border border-white/10 bg-[#111413]/80 px-4 py-2.5 backdrop-blur-md">
+						<div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#ffb68c]/10">
+							<MapPin size={18} className="text-[#ffb68c]" />
+						</div>
+						<div>
+							<p className="text-[9px] uppercase tracking-[0.18em] text-[#8c928c]">
+							Destination
+							</p>
+							<p className="text-sm font-semibold text-[#e1e3e1]">
+							{trip.mainDestination.name}
+							</p>
+						</div>
+						</div>
+
+						{/* Difficulty */}
+						<div className="inline-flex items-center gap-3 rounded-xl border border-white/10 bg-[#111413]/80 px-4 py-2.5 backdrop-blur-md">
+						<div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#accfb6]/10">
+							<Mountain size={18} className="text-[#accfb6]" />
+						</div>
+						<div>
+							<p className="text-[9px] uppercase tracking-[0.18em] text-[#8c928c]">
+							Difficulty
+							</p>
+							<p className="text-sm font-semibold text-[#e1e3e1]">
+							{difficultyLabel}
+							</p>
+						</div>
+						</div>
+
+						{/* Participants */}
+						<div className="inline-flex items-center gap-3 rounded-xl border border-white/10 bg-[#111413]/80 px-4 py-2.5 backdrop-blur-md">
+						<div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#ffb68c]/10">
+							<Users size={18} className="text-[#ffb68c]" />
+						</div>
+						<div>
+							<p className="text-[9px] uppercase tracking-[0.18em] text-[#8c928c]">
+							Participants
+							</p>
+							<p className="text-sm font-semibold text-[#e1e3e1]">
+							{acceptedParticipants.length} / {trip.maxParticipants} spots
+							</p>
+						</div>
+						</div>
+
 						<button
-							type="button"
-							onClick={handleJoinTrip}
-							disabled={isCompleted || isJoining}
-							className={`rounded-xl px-5 py-3 text-sm font-medium transition-all ${
-							isCompleted
-								? "cursor-not-allowed bg-[#323534] text-[#8c928c]"
-								: "bg-[#accfb6] text-[#111413] hover:bg-[#c0ddc8]"
-							}`}
+						onClick={handleShare}
+						className="inline-flex items-center gap-2 rounded-xl
+									border border-[#accfb6]/30
+									bg-[#accfb6]/10
+									px-5 py-3
+									text-sm font-medium text-[#accfb6]
+									transition hover:bg-[#accfb6]/20
+									hover:border-[#accfb6]/50"
 						>
-							Join Trip
+						<Share2 size={18} />
+						Share trip
+						</button>
+						{canJoin && (
+							<button
+								type="button"
+								onClick={handleJoinTrip}
+								disabled={isCompleted || isJoining}
+								className={`rounded-xl px-5 py-3 text-sm font-medium transition-all ${
+								isCompleted
+									? "cursor-not-allowed bg-[#323534] text-[#8c928c]"
+									: "bg-[#accfb6] text-[#111413] hover:bg-[#c0ddc8]"
+								}`}
+							>
+								Join Trip
+							</button>
+						)}
+
+						{/* Pending request */}
+						{isPending && (
+						<span className="rounded-xl border border-[#D9A477]/30
+							bg-[#D9A477]/10 px-5 py-3 text-sm text-[#D9A477]">
+							Request pending
+						</span>
+						)}
+
+						{/* Full trip */}
+						{!isCreator && !isAcceptedParticipant && !isPending && isFull && (
+						<span className="rounded-xl border border-red-500/30
+							bg-red-500/10 px-5 py-3 text-sm text-red-400">
+							Trip full
+						</span>
+						)}
+
+						{/* Creator actions */}
+					{trip.creator.id === user?.id && (
+					<>
+						<button
+						type="button"
+						onClick={handleEditTrip}
+						className="inline-flex items-center gap-2 rounded-xl
+							border border-[#accfb6]/30 bg-[#accfb6]/10
+							px-5 py-3 text-sm font-medium text-[#accfb6]
+							transition hover:bg-[#accfb6]/20"
+						>
+						<Pencil size={17} />
+						Edit trip
+						</button>
+					</>
+					)}
+
+					{/* Participant action */}
+					{trip.creator.id !== user?.id &&
+					acceptedParticipants.some(
+						(participant) => participant.userId === user?.id
+					) && (
+						<button
+						type="button"
+						onClick={() => {
+							setLeaveError(null);
+							setShowLeaveModal(true);
+						}}
+						className="inline-flex items-center gap-2 rounded-xl
+							border border-red-500/30 bg-red-500/10
+							px-5 py-3 text-sm font-medium text-red-400
+							transition hover:bg-red-500/20"
+						>
+						Leave trip
 						</button>
 					)}
-
-					{/* Pending request */}
-					{isPending && (
-					<span className="rounded-xl border border-[#D9A477]/30
-						bg-[#D9A477]/10 px-5 py-3 text-sm text-[#D9A477]">
-						Request pending
-					</span>
-					)}
-
-					{/* Full trip */}
-					{!isCreator && !isAcceptedParticipant && !isPending && isFull && (
-					<span className="rounded-xl border border-red-500/30
-						bg-red-500/10 px-5 py-3 text-sm text-red-400">
-						Trip full
-					</span>
-					)}
-
-					{/* Creator actions */}
-				{trip.creator.id === user?.id && (
-				<>
-					<button
-					type="button"
-					onClick={handleEditTrip}
-					className="inline-flex items-center gap-2 rounded-xl
-						border border-[#accfb6]/30 bg-[#accfb6]/10
-						px-5 py-3 text-sm font-medium text-[#accfb6]
-						transition hover:bg-[#accfb6]/20"
-					>
-					<Pencil size={17} />
-					Edit trip
-					</button>
-				</>
-				)}
-
-				{/* Participant action */}
-				{trip.creator.id !== user?.id &&
-				acceptedParticipants.some(
-					(participant) => participant.userId === user?.id
-				) && (
-					<button
-					type="button"
-					onClick={() => {
-						setLeaveError(null);
-						setShowLeaveModal(true);
-					}}
-					className="inline-flex items-center gap-2 rounded-xl
-						border border-red-500/30 bg-red-500/10
-						px-5 py-3 text-sm font-medium text-red-400
-						transition hover:bg-red-500/20"
-					>
-					Leave trip
-					</button>
-				)}
-				</div>
-				</div>
-			</section>
+					</div>
+					</div>
+				</section>
 
 			{/* Navigation */}
 			<nav className="flex items-center gap-6 overflow-x-auto border-b border-[#282b29] mt-8 mb-8">

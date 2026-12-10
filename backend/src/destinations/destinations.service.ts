@@ -349,6 +349,16 @@ export class DestinationsService {
 			await this.removeFile(file.path);
 			throw new NotFoundException('Destination not found');
 		}
+		const galleryCount = await this.prisma.destinationImage.count({
+			where: {
+				destinationId,
+			},
+		});
+
+		if (galleryCount >= 5) {
+			await this.removeFile(file.path);
+			throw new BadRequestException('A destination gallery can contain a maximum of 5 images');
+		}
 		try{
 
 			const imageUrl = `/uploads/destinations/${file.filename}`;

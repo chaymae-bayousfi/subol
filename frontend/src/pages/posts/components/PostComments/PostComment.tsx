@@ -14,8 +14,10 @@ import {
 
 import ConfirmDeleteModal from "@/components/ui/DeleteConfirm";
 import { Link } from "react-router-dom";
+import type { Post } from "../../types/post";
 
 interface PostCommentsProps {
+	post: Post;
 	postId: string;
 	accessToken: string;
 	currentUserId: string;
@@ -27,6 +29,7 @@ const API_URL = "http://localhost:3000";
 const COMMENTS_LIMIT = 10;
 
 export default function PostComments({
+			post,
 			postId,
 			accessToken,
 			currentUserId,
@@ -54,6 +57,7 @@ export default function PostComments({
 		const [isLoadingMore, setIsLoadingMore] = useState(false);
 
 		const [reloadTrigger, setReloadTrigger] = useState(0);
+
 
 		function sortComments(commentsToSort: PostComment[])
 		{
@@ -328,7 +332,14 @@ export default function PostComments({
 											<div className="flex items-center justify-between gap-2">
 
 												<Link
-													to={`/users/${comment.user.id}`}
+													to={
+														comment.userId === currentUserId
+														? post.tripId
+															? `/profile?tripId=${post.tripId}`
+															: "/profile"
+														: post.tripId
+															? `/users/${comment.userId}?tripId=${post.tripId}`
+															: `/users/${comment.userId}`}
 													className="group inline-flex items-center rounded-sm text-sm font-semibold tracking-wide text-[#e1e3e1] transition-colors duration-200 hover:text-[#accfb6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#accfb6]/60"
 												>
 													{userName}
