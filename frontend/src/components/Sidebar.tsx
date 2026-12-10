@@ -1,4 +1,4 @@
-import {Map, Compass, LayoutDashboard, MessageCircle, Settings, ShieldCheck, Users, CircleUserRound, Bell, LogOut , HomeIcon} from "lucide-react";
+import {Map, Compass, LayoutDashboard, MessageCircle, ShieldCheck, Users, CircleUserRound, Bell, LogOut , HomeIcon} from "lucide-react";
 import Logo from "./logo";
 import { NavLink ,useNavigate,useLocation} from "react-router-dom";
 
