@@ -10,6 +10,7 @@ import {
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import Linkify from "linkify-react"
 
 interface ChatMessage {
   id: string;
@@ -67,7 +68,11 @@ export function ChatMessageGroup({
               }
             >
               <BubbleContent>
-                <p className="break-words">{message.text}</p>
+                <p className="break-words">
+                  <Linkify options={{target: "_blank",rel:"noopener noreferrer",className :"underline text-sky-300 break-all"}}>
+                  {message.text}
+                  </Linkify>
+                </p>
               </BubbleContent>
             </Bubble>
 

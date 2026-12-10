@@ -8,6 +8,8 @@ export interface Conversation {
   lastMessage: string;
   lastMessageTime: string;
   hasUnread: boolean;
+  userId?: string;
+  tripId?: string;
 }
 
 interface ConversationItemProps {

@@ -46,5 +46,10 @@ export class FriendsController {
     {
         return this.friends.removeFriend(request.user?.id!,id)
     }
+    @Post(':id/cancel')
+    cancel(@Req() request: AuthenticatedRequest, @Param('id', ParseUUIDPipe) id: string)
+    {
+        return this.friends.cancelRequest(request.user?.id!, id)
+    }
 }
 

@@ -45,9 +45,9 @@ export default function FriendCard({ friend ,onRemove}: FriendCardProps) {
 
             {/* Friend information */}
             <div className="min-w-0 flex-1">
-                <h3 className="truncate text-sm font-semibold text-white">
+                 <Link to={`/users/${friend.userId}`} className="block truncate text-sm font-semibold text-white transition-colors duration-200 hover:text-[#accfb6]">
                     {displayName}
-                </h3>
+                </Link>
 
                 <p className={`mt-1 text-[10px] font-medium uppercase ${
                     friend.isOnline ? "text-[#D9A477]" : "text-white/40"

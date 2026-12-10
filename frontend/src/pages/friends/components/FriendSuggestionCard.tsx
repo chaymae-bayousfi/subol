@@ -1,6 +1,7 @@
 
 import { UserPlus } from "lucide-react";
 import type { Suggestion } from "../types/friends_type";
+import { Link } from "react-router-dom";
 
 type FriendSuggestionCardProps = {
     suggestion: Suggestion;
@@ -29,9 +30,9 @@ export default function FriendSuggestionCard({
             )}
 
             <div className="min-w-0 flex-1">
-                <h3 className="truncate text-sm font-semibold text-white">
+                <Link to={`/users/${suggestion.userId}`} className="block truncate text-sm font-semibold text-white transition-colors duration-200 hover:text-[#accfb6]">
                     {displayName}
-                </h3>
+                </Link>
                 <p className="mt-1 text-xs text-white/40">
                     Suggested for you
                 </p>

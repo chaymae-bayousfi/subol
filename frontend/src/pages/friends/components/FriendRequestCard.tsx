@@ -1,6 +1,7 @@
 
 import { Check, X } from "lucide-react";
 import type { FriendRequest } from "../types/friends_type";
+import { Link } from "react-router-dom";
 
 type FriendRequestCardProps = {
     request: FriendRequest;
@@ -33,9 +34,9 @@ export default function FriendRequestCard({
             )}
 
             <div className="min-w-0 flex-1">
-                <h3 className="truncate text-sm font-semibold text-white">
+                <Link to={`/users/${request.fromUserId}`} className="block truncate text-sm font-semibold text-white transition-colors duration-200 hover:text-[#accfb6]">
                     {displayName}
-                </h3>
+                </Link>
                 <p className="mt-1 text-xs text-white/40">
                     Wants to connect with you
                 </p>

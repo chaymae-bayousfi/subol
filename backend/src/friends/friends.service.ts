@@ -6,9 +6,10 @@ import { NotificationType } from "../generated/prisma/enums";
 import { isUUID } from "class-validator";
 
 
+
 @Injectable()
 export class FriendsService {
-    constructor(private readonly prisma:PrismaService,private readonly presence:PresenceUserService,private notif: NotificationsService){}
+    constructor(private readonly prisma:PrismaService,private readonly presence:PresenceUserService,private readonly notif: NotificationsService){}
 
     async list_friends_acc(me:string,skip: number){
         const rows = await this.prisma.friendship.findMany({
@@ -154,14 +155,9 @@ export class FriendsService {
           }
         })
 
-        if (!fs.sender.profile)
-        {
-            throw new NotFoundException("User profile not found");
-        }
-        
 
         await this.notif.createNotif({userId: receiver,actorId: me,type: NotificationType.FRIEND_REQUEST,
-          title: 'New friend request',message: `${fs.sender.profile.userName} sent you a friend request`})
+          title: 'New friend request',message: `${fs.sender.profile!.userName} sent you a friend request`})
 
         return {
             friendshipId: fs.id,
@@ -185,7 +181,7 @@ export class FriendsService {
         throw new BadRequestException("Request already handled")
 
       const updated = await this.prisma.friendship.update({
-        where:{id:friendshipId},
+        where:{id:friendshipId,receiverId:me, status:"PENDING"},
         data:{status:"ACCEPTED"},
         include: {
           sender: {
@@ -203,17 +199,13 @@ export class FriendsService {
       }
       })
 
-      if (!updated.sender.profile)
-      {
-        throw new NotFoundException("User profile not found");
-      }
         const sender = {
             friendshipId: updated.id,
             userId: updated.sender.id,
-            userName: updated.sender.profile.userName,
-            firstName: updated.sender.profile.firstName,
-            lastName: updated.sender.profile.lastName,
-            avatarUrl: updated.sender.profile.avatarUrl,
+            userName: updated.sender.profile!.userName,
+            firstName: updated.sender.profile!.firstName,
+            lastName: updated.sender.profile!.lastName,
+            avatarUrl: updated.sender.profile!.avatarUrl,
             isOnline: this.presence.isOnline(updated.sender.id)
         };
         const accepter = await this.prisma.profile.findUnique({
@@ -223,10 +215,8 @@ export class FriendsService {
           },
         });
 
-        if (!accepter)
-          throw new NotFoundException("User profile not found");
         await this.notif.createNotif({userId: fs.senderId,actorId: me,type: NotificationType.FRIEND_ACCEPTED,
-        title: "Friend request accepted",message:`${accepter.userName} accepted your friend request`,})
+        title: "Friend request accepted",message:`${accepter!.userName} accepted your friend request`,})
 
         return {
             sender
@@ -243,7 +233,7 @@ export class FriendsService {
         throw new BadRequestException("Request already handled")
 
       await this.prisma.friendship.delete({
-        where:{id:friendshipId}
+        where:{id:friendshipId,receiverId:me, status:"PENDING"}
       })
       return{ok:true}
     }
@@ -256,6 +246,8 @@ export class FriendsService {
         throw new NotFoundException("friendship not found")
       if(fs.senderId !== me && fs.receiverId !==me)
         throw new NotFoundException("this friendship isnt urs")
+      if(fs.status !== "ACCEPTED")
+        throw new BadRequestException("you are not friends")
 
       await this.prisma.friendship.delete({
         where:{id:friendshipId}
@@ -283,6 +275,25 @@ export class FriendsService {
       );
     }
 
+    async cancelRequest(me:string,friendshipId:string)
+    {
+      const friendship = await this.prisma.friendship.findUnique({
+        where:{id:friendshipId,
+              status:"PENDING",
+              senderId:me
+        }
+      });
+      if(!friendship)
+        throw new NotFoundException("request not found");
+      await this.prisma.friendship.delete({
+        where:{id:friendshipId ,senderId:me, status:"PENDING"}
+      })
+      await this.prisma.notification.deleteMany({
+        where:{userId:friendship.receiverId, actorId:me, type:NotificationType.FRIEND_REQUEST}
+      })
+      return{ok:true}
+
+    }
 }
 
 
