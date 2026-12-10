@@ -1,15 +1,15 @@
-import { useEffect,useState, type FormEvent } from "react";
-import { Link, useLocation,useNavigate } from "react-router-dom";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link,useLocation,  useNavigate } from "react-router-dom";
 import {
   Bell,
   ChevronDown,
   UserRound,
-  Settings,
   LogOut,
+  Menu,
 } from "lucide-react";
 
 import { useAuth } from "@/context/useAuth";
-
+import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
 import { Button } from "./ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
@@ -21,9 +21,13 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "./ui/dropdown-menu";
-import Dark_white from "./Dark_white";
 import SearchBar from "./ui/SearchBar";
 import { useSocket } from "@/context/SocketProvider";
+
+type NavbarProps = {
+    onMenuClick?: () => void;
+    isSidebarOpen?: boolean;
+};
 
 export interface Profile {
   id: string;
@@ -38,8 +42,7 @@ export interface User {
   profile: Profile | null;
 }
 
-export default function Navebar(){
-
+export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProps){
     const navigate = useNavigate();
     const socket = useSocket();
     const location = useLocation();
@@ -48,7 +51,8 @@ export default function Navebar(){
     const seenKey = `notifSeenAt:${user?.id}`;
     const firstName = user?.profile?.firstName || "User";
     const lastName = user?.profile?.lastName || "";
-    const avatarUrl = user?.profile?.avatarUrl || undefined;
+    const avatarUrl = getAvatarUrl(user?.profile?.avatarUrl);
+
     const initials = `${firstName[0] ?? ""}${lastName[0] ?? ""}`.toUpperCase();
     
     const [hasUnread, setHasUnread] = useState(false);
@@ -136,12 +140,27 @@ export default function Navebar(){
     }, [onNotifPage, accessToken, seenKey]);
 
     return (
-        <div className="flex h-full items-center justify-between gap-4 bg-[#0c100e] px-6">
-            <form onSubmit={handleSearch} className="relative w-full max-w-[480px]">
-                <SearchBar
-                placeHolder="Search users"
-                searchedValue={search}
-                setSearch={setSearch}
+        <div className="flex h-full min-w-0 items-center justify-between gap-2 bg-[#0c100e] px-3 sm:gap-4 sm:px-6">
+            {onMenuClick && (
+                <button
+                    type="button"
+                    onClick={onMenuClick}
+                    aria-label="Open dashboard navigation"
+                    aria-controls="mobile-dashboard-sidebar"
+                    aria-expanded={isSidebarOpen}
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-gray-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A5CFB2] lg:hidden"
+                >
+                    <Menu size={21} />
+                </button>
+            )}
+
+            <form
+                onSubmit={handleSearch}
+                className="relative min-w-0 w-full max-w-[480px] flex-1"
+            >
+                <SearchBar placeHolder="Search users"
+                        searchedValue={search}
+                        setSearch={setSearch}
                 />
 
             {query && (
@@ -170,10 +189,7 @@ export default function Navebar(){
             </div>
             )}
         </form>
-
-            <div className="flex shrink-0 items-center gap-3">
-                <Dark_white />
-
+            <div className="flex shrink-0 items-center gap-1 sm:gap-3">
                 <Link
                     to="/notifications"
                     onClick={() => setHasUnread(false)}
@@ -221,13 +237,13 @@ export default function Navebar(){
                             My Profile
                         </DropdownMenuItem>
 
-                        <DropdownMenuItem
+                        {/* <DropdownMenuItem
                            onClick={() => navigate("/settings")}
                            className="cursor-pointer"
                         >
                             <Settings size={17} />
                             Settings
-                        </DropdownMenuItem>
+                        </DropdownMenuItem> */}
 
                         <DropdownMenuSeparator />
 
@@ -245,4 +261,3 @@ export default function Navebar(){
         </div>
     );
 }
-

@@ -1,15 +1,11 @@
-import { useState, useEffect, useContext } from "react";
-import { AuthContext } from "../../context/AuthContext";
+import { useState, useEffect } from "react";
 import HeadSection from "./components/HeadSection";
 import SearchUser from "./components/SearchUser";
 import StatCards, { type DashboardStats } from "./components/StatCardSection";
+import { useAuth } from "@/context/useAuth";
 
 export default function UsermanagentPage() {
-    const auth = useContext(AuthContext);
-    if (!auth) {
-        throw new Error("AuthContext is missing");
-    }
-    const { accessToken, isInitializing } = auth;
+    const { accessToken, isInitializing } = useAuth();
     const [stats, setStats] = useState<DashboardStats>({
         TotalUsers: 0,
         NewUsers: 0,

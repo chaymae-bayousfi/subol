@@ -4,7 +4,6 @@ import { ParticipantStatus, NotificationType  } from '../generated/prisma/enums'
 import { BadRequestException, Injectable,NotFoundException, ForbiddenException } from '@nestjs/common';
 import { UpdateCommentDto } from './dto/update-post-comment.dto';
 import { NotificationsService } from '../notifications/notifications.service';
-import { CursorPaginationQueryDto } from './dto/cursor-pagination.dto';
 
 @Injectable()
 export class PostCommentsService {

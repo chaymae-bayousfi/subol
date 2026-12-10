@@ -29,7 +29,7 @@ export type ProfileStats = {
 
 
 export default function ProfilePage(){
-	const {accessToken, user}=useAuth();
+	const {accessToken, user, updateUser}=useAuth();
 
 	const [profile, setProfile]=useState<ProfileData>({
 		firstName: "",
@@ -148,15 +148,20 @@ export default function ProfilePage(){
 			<div className="mx-auto w-full max-w-6xl px-6 pb-8">
 
 				<h1 className="mb-2 text-2xl font-semibold">
-				Create a post
+				{tripId ? "Share with this trip" : "Create a post"}
 				</h1>
 
 				<p className="mb-8 text-sm text-[#8c928c]">
-				Share a moment from your journey with the community.
+				{tripId
+					? "Share a moment with the participants of this trip."
+					: "Share a moment from your journey with the community."
+				}
 				</p>
 
 				<PostComposer
-					context={{ type: "personal" }}
+					context={	tripId
+								? { type: "trip", id: tripId }
+								: { type: "personal" }}
 					accessToken={accessToken}
 					initiallyExpanded={true}
 					onPostCreated={() => {
@@ -203,7 +208,7 @@ export default function ProfilePage(){
 							className="inline-flex items-center gap-2 rounded-xl bg-[#A8CBB4] px-4 py-3 text-sm font-semibold text-[#193526] transition hover:bg-[#C1DCC8]"
 							>
 							<Plus size={18} />
-							Create Post
+							{tripId ? "Share to Trip" : "Create Post"}
 						</button>
 
 						<Link
@@ -216,19 +221,32 @@ export default function ProfilePage(){
 					</div>
 				}
 			/>
-			<EditProfileDialog
-				open={isEditOpen}
-				onClose={()=> setIsEditOpen(false)}
-				profile={profile}
-				onProfileUpdated={(updatedProfile) => {
-					setProfile((previous)=> ({
-						...previous,
-						...updatedProfile,
-					}));
+			{isEditOpen && (
+				<EditProfileDialog
+					open={isEditOpen}
+					onClose={() => setIsEditOpen(false)}
+					profile={profile}
+					onProfileUpdated={(updatedProfile) => {
+						setProfile((previous) => ({
+							...previous,
+							...updatedProfile,
+						}));
 
-					toast.success("Profile updated successfully!");
-				}}
-			/>
+						if (user) {
+							updateUser({
+								...user,
+								profile: {
+									...user.profile,
+									...updatedProfile,
+								},
+							});
+						}
+
+						toast.success("Profile updated successfully!");
+					}}
+				/>
+			)}
+
 			<section className="px-4 py-8 md:px-8">
 				<div className="flex items-center justify-between">
 					<ProfilePosts

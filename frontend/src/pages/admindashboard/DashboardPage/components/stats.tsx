@@ -1,6 +1,6 @@
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
-import { useState, useEffect, useContext } from "react";
-import { AuthContext } from "../../../../context/AuthContext";
+import { useState, useEffect } from "react";
+import { useAuth } from "@/context/useAuth";
 
 type GrowthData = {
   day: string;
@@ -13,10 +13,8 @@ type AnalyticsData = {
 };
 
 export default function GrowthCharts() {
-  const auth = useContext(AuthContext);
-  if (!auth) throw new Error("AuthContext is missing");
-  const { accessToken, isInitializing } = auth;
 
+  const { accessToken, isInitializing } = useAuth();
   const [data, setData] = useState<AnalyticsData>({
     users: [],
     trips: [],

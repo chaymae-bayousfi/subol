@@ -69,7 +69,7 @@ export class FilesService {
 
 		private getFullPath(storagePath : string) : string {
 
-			const allowedReps = ["/uploads/private/posts/","/uploads/private/chatImages/"];
+			const allowedReps = ["/uploads/private/posts/"];
 
 			const directory = allowedReps.find((path) => storagePath.startsWith(path));
 

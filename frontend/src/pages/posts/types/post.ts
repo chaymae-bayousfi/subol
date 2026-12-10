@@ -132,6 +132,11 @@ export interface Post {
 	likedByMe : boolean;
 
 	tripId : string | null;
+
+
+	trip?: {
+		creatorId: string;
+	} | null;
 }
 
 export interface PostPagination {

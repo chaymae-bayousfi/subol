@@ -118,7 +118,10 @@ export class TripsService {
 			}
 		}
 
-		private getFullPath(storagePath : string) : string {
+		private getFullPath(storagePath : string) : string  | null{
+			if (storagePath.startsWith('https://') || storagePath.startsWith('http://')) {
+				return null;
+			}
 			if (!storagePath.startsWith('/uploads/trip/'))
 			{
 				throw new BadRequestException('Invalid trip cover path');
@@ -221,7 +224,10 @@ export class TripsService {
 			try {
 
 				const oldCoverPath = this.getFullPath(oldCover);
-				await this.removeFile(oldCoverPath);
+				if (oldCoverPath)
+				{
+					await this.removeFile(oldCoverPath);
+				}
 			}
 			catch(error)
 			{
@@ -589,8 +595,12 @@ export class TripsService {
 						coverImageUrl : null,
 					},
 				},
-		);
-			await this.removeFile(coverPath);
+			);
+
+			if (coverPath)
+			{
+				await this.removeFile(coverPath);
+			}
 		}
 
 
@@ -636,7 +646,10 @@ export class TripsService {
 				},
 		);
 
-		await this.removeFile(coverPath);
+		if (coverPath)
+		{
+			await this.removeFile(coverPath);
+		}
 
 		return ({
 			message : 'Cover removed successfully',

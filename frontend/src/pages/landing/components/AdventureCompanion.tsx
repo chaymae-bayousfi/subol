@@ -6,7 +6,7 @@ import {
   ArrowRight,
   Check,
 } from "lucide-react";
-
+import { useNavigate } from "react-router-dom";
 const features = [
   {
     title: "Stay on Track",
@@ -29,6 +29,10 @@ const features = [
 ];
 
 export default function AdventureCompanion() {
+  const navigate = useNavigate();
+  const handleAdventureClick = () => {
+    navigate("/register");
+  }
   return (
     <section className="bg-[#0d100e] px-6 py-20 text-white md:px-12 lg:px-16">
       <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
@@ -105,7 +109,7 @@ export default function AdventureCompanion() {
 
           <button
             type="button"
-            // onClick={handleAdventureClick}
+            onClick={handleAdventureClick}
             className="mt-9 inline-flex items-center gap-3 rounded-xl bg-[#1c3b2b] px-6 py-4 text-sm font-semibold tracking-wide text-[#d6e6d9] transition-colors hover:bg-[#28523b] focus:outline-none focus:ring-2 focus:ring-[#b5d8c0] focus:ring-offset-2 focus:ring-offset-[#0d100e]"
           >
             PREPARE FOR YOUR NEXT ADVENTURE

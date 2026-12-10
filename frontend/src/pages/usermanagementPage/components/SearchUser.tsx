@@ -1,18 +1,16 @@
-import { useState, useEffect, useContext, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Search, X } from "lucide-react";
-import { AuthContext } from "../../../context/AuthContext";
 import type { User } from "./ProfileCards";
 import type { DashboardStats } from "./StatCardSection";
 import UserProfileCard from "./ProfileCards";
+import { useAuth } from "@/context/useAuth";
 
 type SearchUserProps = {
     setStats: React.Dispatch<React.SetStateAction<DashboardStats>>;
 };
 
 export default function SearchUser({ setStats }: SearchUserProps) {
-    const auth = useContext(AuthContext);
-    if (!auth) throw new Error("AuthContext is missing");
-    const { accessToken, isInitializing } = auth;
+    const { accessToken, isInitializing } = useAuth();
     const [search, setSearch] = useState("");
     const [users, setUsers] = useState<User[]>([]);
     const [fetchError, setFetchError] = useState("");
