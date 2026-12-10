@@ -15,7 +15,7 @@ import { Prisma } from '../generated/prisma/client';
 @Injectable()
 export class ActivityService {
 	constructor(private readonly prisma : PrismaService) {}
-	
+
 	async getAllActivities(search?: string) {
 		return this.prisma.activity.findMany({
 			where: search ?{
@@ -31,7 +31,7 @@ export class ActivityService {
 			:{},
 		});
 	}
-	
+
 	async getActivityById(activityID: string){
 		const activity = await this.prisma.activity.findUnique({
 			where: {
@@ -117,7 +117,11 @@ export class ActivityService {
 	}
 
 
-	private getFullPath(storagePath : string) : string {
+	private getFullPath(storagePath : string) : string | null {
+		if (storagePath.startsWith('https://') || storagePath.startsWith('http://'))
+		{
+				return null;
+		}
 		if (!storagePath.startsWith('/uploads/activities/'))
 		{
 			throw new BadRequestException('Invalid activity path');
@@ -211,7 +215,10 @@ export class ActivityService {
 		{
 			try{
 					const OldImagePath = this.getFullPath(oldImage);
-					await this.removeFile(OldImagePath);
+					if (OldImagePath)
+					{
+						await this.removeFile(OldImagePath);
+					}
 			}
 
 			catch(error)
@@ -252,8 +259,10 @@ export class ActivityService {
 					},
 				},
 		);
-
-		await this.removeFile(coverPath);
+		if (coverPath)
+		{
+			await this.removeFile(coverPath);
+		}
 
 		return ({
 			message : 'image removed successfully',

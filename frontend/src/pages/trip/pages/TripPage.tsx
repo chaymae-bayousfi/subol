@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { Plus, Compass } from "lucide-react";
+import { Plus, Compass , ChevronLeft, ChevronRight} from "lucide-react";
 
 import TripCard from "../components/TripCard";
 import { useAuth } from "@/context/useAuth";
@@ -32,7 +31,7 @@ export interface trip {
 	creator: {
 		id : string;
 		profile? : {
-			username : string;
+			userName : string;
 		} | null
 	};
 
@@ -68,51 +67,85 @@ function TripsPage() {
 	const [membershipStatus, setMembershipStatus] = useState<Record<string, "PENDING" | "ACCEPTED">>({});
 	const [joiningTripId, setJoiningTripId] = useState<string | null>(null);
 	const [joinError, setJoinError] = useState("");
+	const [currentPage, setCurrentPage] = useState(1);
+	const [totalPages, setTotalPages] = useState(1);
+
+	const [activeScope, setActiveScope] = useState<"all" | "mine">("all");
+	const [totalTrips, setTotalTrips] = useState(0);
+	const [debouncedSearch, setDebouncedSearch] = useState("");
 
 	useEffect(() => {
+		const timer = setTimeout(() => {
+			setDebouncedSearch(searchQuery);
+			setCurrentPage(1);
+		}, 500);
 
-			if (isInitializing || !accessToken)
-				return;
+		return () => {
+			clearTimeout(timer);
+		};
+	}, [searchQuery]);
 
-			const controller = new AbortController();
-			async function fetchTrips() {
-					try {
-							setError("");
+	useEffect(() => {
+		if (isInitializing || !accessToken)
+			return;
 
-							const response = await fetch(`${API_URL}/trips`, {
+		const controller = new AbortController();
+
+			async function fetchTrips()
+			{
+				try {
+						setLoading(true);
+						setError("");
+
+						const category = activeTab.toUpperCase();
+						const scope = activeScope.toUpperCase();
+
+						const params = new URLSearchParams({page: String(currentPage), limit: "12", category, scope, search : debouncedSearch});
+
+						const response = await fetch(`${API_URL}/trips?${params.toString()}`,
+							{
 								method: "GET",
 								headers: {
 									Authorization: `Bearer ${accessToken}`,
 								},
 								signal: controller.signal,
-							});
-
-							if (!response.ok) {
-								throw new Error("Failed to load trips. Please try again.");
 							}
+						);
 
-							const data = await response.json();
-
-							setTrips(data);
-					} catch (err) {
-						if (err instanceof Error && err.name !== "AbortError") {
-							setError(err.message);
-						} else if (!(err instanceof Error)) {
-							setError("An unexpected error occurred.");
+						if (!response.ok) {
+							throw new Error("Failed to load trips. Please try again.");
 						}
-					} finally {
-						if (!controller.signal.aborted) {
-							setLoading(false);
-						}
-					}
-					}
+						const result = await response.json();
 
-				fetchTrips();
+						setTrips(result.data);
+						setTotalPages(result.pagination.totalPages);
+						setTotalTrips(result.pagination.total);
 
-				return () => {
-					controller.abort();
-				};
-		}, [accessToken, isInitializing]);
+				} catch (err) {
+					if (err instanceof Error && err.name !== "AbortError") {
+						setError(err.message);
+					} else if (!(err instanceof Error)) {
+						setError("An unexpected error occurred.");
+					}
+					setTrips([]);
+					setTotalPages(1);
+					setTotalTrips(0);
+				} finally {
+					if (!controller.signal.aborted) {
+						setLoading(false);
+					}
+				}
+			}
+
+			fetchTrips();
+
+			return () => {
+				controller.abort();
+			};
+
+		}, [accessToken,isInitializing,currentPage,activeTab,activeScope, debouncedSearch]);
+
+
 
 			if (isInitializing)
 			{
@@ -132,26 +165,6 @@ function TripsPage() {
 				</main>);
 			}
 
-		const today = new Date();
-		today.setHours(0, 0, 0, 0);
-		const filteredTrips = trips.filter((curr_trip) =>
-			{
-				const endDate = new Date(curr_trip.endDate);
-							endDate.setHours(0, 0, 0, 0);
-
-				const matchesTab =
-									activeTab === "all" ||
-									(activeTab === "upcoming" && endDate >= today) ||
-									(activeTab === "completed" && endDate < today);
-
-				const search = searchQuery.toLowerCase().trim();
-
-				const matchesSearch = curr_trip.title.toLowerCase().includes(search) ||
-									curr_trip.mainDestination?.name?.toLowerCase().includes(search) ||
-									curr_trip.mainDestination?.region?.toLowerCase().includes(search);
-
-				return matchesTab && matchesSearch;
-			});
 
 			const handleJoinRequest = async (tripId: string) =>
 			{
@@ -267,53 +280,6 @@ function TripsPage() {
 					</div>
 
 				</div>
-						{/* Loading state */}
-						{loading && (
-							<div className="py-20 text-center">
-								<p className="text-[#8c928c]">
-									Loading available trips...
-								</p>
-							</div>
-						)}
-
-						{/* Error state */}
-						{!loading && error && (
-							<div className="rounded-xl border border-red-400/20 bg-red-400/5 p-5">
-								<p className="text-sm text-red-400">
-									{error}
-								</p>
-							</div>
-						)}
-
-						{/* Empty state */}
-						{!loading && !error && trips.length === 0 && (
-							<div className="rounded-2xl border border-[#323534] bg-[#1d201f] px-6 py-16 text-center">
-
-								<Compass
-									size={36}
-									className="mx-auto mb-4 text-[#accfb6]"
-								/>
-
-								<h2 className="text-xl font-semibold text-[#e1e3e1]">
-									No trips available yet
-								</h2>
-
-								<p className="mx-auto mt-2 max-w-md text-sm text-[#8c928c]">
-									There are no published trips at the moment.
-									Why not create the first adventure?
-								</p>
-
-								<Link
-									to="/trips/create"
-									className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#accfb6] px-5 py-3 text-sm font-semibold text-[#111413] transition hover:bg-[#bddbc5]"
-								>
-									<Plus size={17} />
-									Create your first trip
-								</Link>
-
-							</div>
-						)}
-
 
 						{/* Trips navigation and search */}
 					<div className="mb-8 flex flex-col gap-5">
@@ -322,9 +288,13 @@ function TripsPage() {
 						<div className="flex flex-wrap items-center gap-3">
 
 							<button
-								onClick={() => setActiveTab("all")}
+								onClick={() => {
+									setActiveTab("all");
+									setActiveScope("all");
+									setCurrentPage(1);
+								}}
 								className={`rounded-full px-6 py-2.5 text-sm font-medium transition-all ${
-												activeTab === "all"
+												activeTab === "all"  && activeScope === "all"
 										? "bg-[#accfb6] text-[#111413]"
 										: "border border-white/10 bg-[#191c1b] text-[#a5aaa5] hover:bg-[#282b29]"
 											}`}
@@ -333,9 +303,13 @@ function TripsPage() {
 							</button>
 
 							<button
-								onClick={() => setActiveTab("upcoming")}
+								onClick={() => {
+									setActiveTab("upcoming");
+									setActiveScope("all");
+									setCurrentPage(1);
+								}}
 								className={`rounded-full px-6 py-2.5 text-sm font-medium transition-all ${
-									activeTab === "upcoming"
+									activeTab === "upcoming"  && activeScope === "all"
 									? "bg-[#accfb6] text-[#111413]"
 									: "border border-white/10 bg-[#191c1b] text-[#a5aaa5] hover:bg-[#282b29]"
 															}`}
@@ -344,14 +318,33 @@ function TripsPage() {
 							</button>
 
 							<button
-								onClick={() => setActiveTab("completed")}
+								onClick={() => {
+									setActiveTab("completed");
+									setActiveScope("all");
+									setCurrentPage(1);
+								}}
 								className={`rounded-full px-6 py-2.5 text-sm font-medium transition-all ${
-											activeTab === "completed"
+											activeTab === "completed"  && activeScope === "all"
 										? "bg-[#accfb6] text-[#111413]"
 										: "border border-white/10 bg-[#191c1b] text-[#a5aaa5] hover:bg-[#282b29]"
 																}`}
 							>
 								Completed
+							</button>
+
+							<button
+								onClick={() => {
+								setActiveTab("all");
+								setActiveScope("mine");
+								setCurrentPage(1);
+								}}
+								className={`rounded-full px-6 py-2.5 text-sm font-medium transition-all ${
+								activeScope === "mine"
+									? "bg-[#accfb6] text-[#111413]"
+									: "border border-white/10 bg-[#191c1b] text-[#a5aaa5] hover:bg-[#282b29]"
+								}`}
+							>
+								My Trips
 							</button>
 
 						</div>
@@ -360,14 +353,17 @@ function TripsPage() {
 						<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
 							<div className="relative w-full sm:max-w-sm">
-								<SearchBar placeHolder="Search trips or destinations..."
+								<SearchBar placeHolder="Search trips..."
 											searchedValue={searchQuery}
-											setSearch={setSearchQuery}
+											setSearch={(value) => {
+												setSearchQuery(value);
+												setCurrentPage(1);
+											}}
 							/>
 						</div>
 
 							<p className="text-sm text-[#e1e3e1]">
-								{filteredTrips.length} {filteredTrips.length === 1 ? "trip" : "trips"} found
+								{totalTrips} {totalTrips === 1 ? "trip" : "trips"} found
 							</p>
 
 						</div>
@@ -375,7 +371,7 @@ function TripsPage() {
 
 
 					{/* Loading state */}
-					{loading && (
+					{loading && trips.length === 0 && (
 						<div className="py-20 text-center">
 							<p className="text-[#8c928c]">
 								Loading available trips...
@@ -405,20 +401,6 @@ function TripsPage() {
 
 					{/* Search and tabs */}
 					{!loading && !error && trips.length > 0 && (
-						<>
-
-							{/* No matching results */}
-							{filteredTrips.length === 0 ? (
-								<div className="rounded-2xl border border-[#323534] bg-[#1d201f] px-6 py-16 text-center">
-									<Compass size={36} className="mx-auto mb-4 text-[#accfb6]" />
-									<h2 className="text-xl font-semibold text-[#e1e3e1]">
-										No matching trips
-									</h2>
-									<p className="mt-2 text-sm text-[#8c928c]">
-										Try changing your search or selecting another category.
-								</p>
-							</div>
-						) : (
 							<>
 								<div className="mb-6 flex items-center justify-between">
 									<h2 className="text-lg font-semibold text-[#e1e3e1]">
@@ -426,7 +408,7 @@ function TripsPage() {
 									</h2>
 
 									<span className="text-sm text-[#8c928c]">
-										{filteredTrips.length} {filteredTrips.length === 1 ? "trip" : "trips"}
+										{trips.length} {trips.length === 1 ? "trip" : "trips"}
 									</span>
 								</div>
 
@@ -435,9 +417,14 @@ function TripsPage() {
 										{joinError}
 									</p>
 								)}
+										{loading && trips.length > 0 && (
+										<p className="mb-4 text-sm text-[#8c928c]">
+											Updating trips...
+										</p>
+									)}
 
 								<div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-									{filteredTrips.map((trip) => {
+									{trips.map((trip) => {
 										const today = new Date();
 										today.setHours(0, 0, 0, 0);
 
@@ -460,11 +447,37 @@ function TripsPage() {
 										);
 										})}
 								</div>
+
+								{totalPages > 1 && (
+									<div className="flex justify-center items-center gap-3 mt-12 mb-8">
+
+										<button
+											onClick={() => setCurrentPage((previous) => previous - 1)}
+											disabled={currentPage === 1}
+											className="flex items-center gap-2 px-5 py-3 rounded-xl border border-[#344b3a] text-[#b9d8b1] hover:bg-[#1c3024] transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed"
+										>
+										<ChevronLeft size={18} />
+											Previous
+										</button>
+
+										<div className="px-5 py-3 rounded-xl bg-[#b9d8b1] text-[#101311] font-bold min-w-27.5 text-center">
+											{currentPage} / {totalPages}
+										</div>
+
+										<button
+											onClick={() => setCurrentPage((previous) => previous + 1)}
+											disabled={currentPage === totalPages}
+											className="flex items-center gap-2 px-5 py-3 rounded-xl border border-[#344b3a] text-[#b9d8b1] hover:bg-[#1c3024] transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed"
+										>
+										Next
+										<ChevronRight size={18} />
+										</button>
+
+									</div>
+									)}
+
 							</>
 						)}
-					</>
-				)}
-
 			</section>
 			</main>
 		);

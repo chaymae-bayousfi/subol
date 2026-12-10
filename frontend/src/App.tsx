@@ -25,7 +25,6 @@ import SettingsPage from "./pages/settings/SettingsPage";
 import Destinationpage from "./pages/destination-card/DestinationPage";
 import ActivitiesPage from "./pages/activities-card/ActivitiesPage";
 import DestinationDetailsPage from "./pages/destinations-details/DestinationDestailsPae";
-//import DestinationDetailsPage from "./pages/destinations-details/DestinationDestailsPae";
 import FriendsPage from "./pages/friends/FriendsPage";
 import NotifPage from "./pages/notifications/notificationsPage";
 import FeedPage from "./pages/posts/feed/FeedPage";
@@ -35,16 +34,18 @@ import TermsOfServicePage from "./pages/legal/TermsOfServicePage";
 import PrivacyPolicyPage from "./pages/legal/PrivacyPolicyPage";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 import  ResetPasswordPage from "./pages/auth/ResetPasswordPage";
+import  ChecklistPage from "./pages/checklist/checklistPage";
 import { Toaster } from "sonner";
+import PostDetailsPage from "./pages/posts/components/PostDetailsPage";
 
 function App() {
   return (
     <BrowserRouter>
     <ScrollToTop />
       <Toaster position="top-right" richColors />
-      
+
       <Routes>
-        
+
         <Route path="/" element={<LandingPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/login" element={<LoginPage />} />
@@ -52,13 +53,13 @@ function App() {
         <Route path="/privacy" element={<PrivacyPolicyPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="reset-password" element={<ResetPasswordPage />} />
-        
+
         <Route element={<ProtectedRoute allowedRoles={["USER"]} />}>
           <Route element={<RoleBasedLayout />} >
             <Route path="/dashboard" element={<DashboardPage />} />
           </Route>
         </Route>
-            
+
 
 
         <Route element={<ProtectedRoute allowedRoles={["ADMIN", "MODERATOR"]} />}>
@@ -88,18 +89,19 @@ function App() {
             <Route path="/notifications" element={<NotifPage />} />
             <Route path="/destinations/:id" element={<DestinationDetailsPage />} />
 
+            <Route path="/posts/:postId" element={<PostDetailsPage />} />
+
             <Route path="/trips/:id" element={<TripDetailsLayout />} >
               <Route index element={<OverviewTrip />} />
               <Route path="itinerary" element={<ItineraryTrip />} />
               <Route path="participants" element={<ParticipantsTrips />} />
               <Route path="posts" element={<PostsTrip />} />
               <Route path="edit" element={<EditTripPage />} />
-                {/* <Route path="CheckList" element={<Checklist />} /> */}
-                {/* <Route path="chat" element={<GroupChat /> */}
+              <Route path="CheckList" element={<ChecklistPage />} />
             </Route>
           </Route>
-        </Route>   
-      
+        </Route>
+
       </Routes>
     </BrowserRouter>
   );

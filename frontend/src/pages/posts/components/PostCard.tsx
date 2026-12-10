@@ -7,7 +7,7 @@ import { MessageCircle , Pencil, MoreVertical, Trash2, UserPlus} from "lucide-re
 import PostComments from "./PostComments/PostComment";
 import EditPostForm from "./EditPostForm";
 import  ConfirmDeleteModal from "../../../components/ui/DeleteConfirm";
-import { Link } from "react-router-dom";
+import { Link , useLocation} from "react-router-dom";
 import { useAuth } from "@/context/useAuth";
 import { useSocket } from "@/context/SocketProvider";
 import { toast } from "sonner";
@@ -21,6 +21,11 @@ interface PostCardProps{
 	onPostUpdated : () => void | Promise<void>;
 	tripCreatorId? : string;
 	showFriendButton?: boolean;
+	friendshipUpdates: Record<string, { status: string; direction: string }>;
+
+	onFriendshipUpdated: (authorId: string, friendship: { status: string; direction: string }) => void;
+
+	detailPage?: boolean;
 }
 
 
@@ -32,13 +37,16 @@ export default function PostCard({
 	onPostUpdated,
 	tripCreatorId,
 	showFriendButton = false,
+	friendshipUpdates,
+	onFriendshipUpdated,
+	detailPage = false,
 	} : PostCardProps)
 {
 	const [isLiked, setIsLiked] = useState(post.likedByMe);
 	const [likesCount, setLikesCount] = useState(post._count.likes);
 	const [isLiking, setIsLiking] = useState(false);
 	const [likeError, setLikeError] = useState<string | null>(null);
-	const [showComments, setShowComments] = useState(false);
+	const [showComments, setShowComments] = useState(detailPage);
 	const [commentsCount, setCommentsCount] = useState(post._count.comments);
 
 	const [showMenu, setShowMenu] = useState(false);
@@ -59,15 +67,15 @@ export default function PostCard({
 
 	const socket = useSocket();
 
-	const [friendshipUpdate, setFriendshipUpdate] = useState<{
-		status: string;
-		direction: string;
-	} | null>(null);
+
+	const friendshipUpdate = friendshipUpdates[post.author.id];
 
 	const friendshipStatus = friendshipUpdate?.status ?? post.author.friendship?.status ?? "NONE";
 
 	const friendshipDirection = friendshipUpdate?.direction ?? post.author.friendship?.direction ?? "NONE";
 
+	const location = useLocation();
+	const isPostDetailsPage = location.pathname === `/posts/${post.id}`;
 
 	async function handleLike()
 	{
@@ -139,7 +147,7 @@ export default function PostCard({
 				throw new Error(response.error || "Failed to send friend request.");
 			}
 
-			setFriendshipUpdate({status : "PENDING", direction : "SENT"});
+			onFriendshipUpdated(post.author.id, {status: "PENDING", direction: "SENT",});
 			toast.success("Friend request sent successfully!");
 
 		} catch (error) {
@@ -157,7 +165,11 @@ export default function PostCard({
 
 
 	return (
-		<article className="rounded-2xl border border-[#323534] bg-[#1d201f] p-4">
+		<article
+			className={`min-w-0 w-full rounded-2xl border border-[#323534] bg-[#1d201f] shadow-lg
+				${detailPage ? "p-6 sm:p-8" : "p-4"}
+			`}
+		>
 
 				{isEditing ? (
 				<EditPostForm
@@ -183,7 +195,13 @@ export default function PostCard({
 					<div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-[#323534]">
 						{post.author.profile?.avatarUrl ? (
 							<img
-								src={`${API_URL}${post.author.profile.avatarUrl}`}
+								src={post.author.profile?.avatarUrl.startsWith("http")
+									? post.author.profile?.avatarUrl
+									: `${API_URL}${post.author.profile.avatarUrl}`
+								}
+
+
+
 								alt={`${post.author.profile.userName}'s avatar`}
 								className="h-full w-full object-cover"
 							/>
@@ -198,7 +216,15 @@ export default function PostCard({
 					<div className="flex flex-wrap items-center gap-x-3 gap-y-2">
 					{/* Username link */}
 					<Link
-						to={`/users/${post.author.id}`}
+						 to={
+							post.author.id === user?.id
+								? post.tripId
+									? `/profile?tripId=${post.tripId}`
+									: "/profile"
+								: post.tripId
+									? `/users/${post.author.id}?tripId=${post.tripId}`
+									: `/users/${post.author.id}`
+						}
 						className="group inline-flex items-center
 							text-sm font-semibold tracking-wide
 							text-[#e1e3e1]
@@ -206,8 +232,7 @@ export default function PostCard({
 							hover:text-[#accfb6]
 							focus-visible:outline-none
 							focus-visible:ring-2 focus-visible:ring-[#accfb6]/60
-							rounded-sm
-						"
+							rounded-sm"
 					>
 						<span className="relative">
 						{post.author.profile?.userName || "Unknown user"}
@@ -215,7 +240,6 @@ export default function PostCard({
 
 
 					</Link>
-
 					{showFriendButton && user?.id !== post.author.id && (
 					<>
 						{friendshipStatus === "NONE" && (
@@ -263,8 +287,6 @@ export default function PostCard({
 						{new Date(post.createdAt).toLocaleString()}
 					</p>
 					</div>
-
-
 				{canDelete && (
 					<div className="relative">
 						<button
@@ -328,9 +350,8 @@ export default function PostCard({
 				/>
 			)}
 
-
 			{/* post text content  */}
-			<div className="mt-4 whitespace-pre-wrap text-[#e1e3e1]">
+			<div className="mt-5 min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere] text-base leading-7 text-[#e1e3e1]">
 				{post.content}
 			</div>
 
@@ -339,37 +360,42 @@ export default function PostCard({
 								files={post.files}
 								accessToken={accessToken}
 			/>
-
+			{/* Open individual post details */}
+		{!isPostDetailsPage && (
+			<Link
+				to={`/posts/${post.id}`}
+				className="mt-3 inline-flex items-center gap-1 text-sm
+				font-medium text-[#accfb6] transition-colors
+				hover:text-[#D9A477]"
+			>
+				View post
+			</Link>
+		)}
 
 			{/* dispaly the count of comments and likes */}
 
-			<div className="mt-4 flex items-center gap-4 border-t border-[#323534] pt-3 text-sm">
-
+			<div className="mt-2 flex w-fit items-center gap-5">
 				<button
 					type="button"
 					onClick={handleLike}
 					disabled={isLiking}
-					className={`flex items-center gap-2 transition-colors disabled:opacity-50 ${
-					isLiked
-						? "text-[#ffb68c]"
-						: "text-[#8c928c] hover:text-[#ffb68c]"
+					className={`inline-flex items-center gap-2 rounded-lg px-2 py-1 text-sm transition hover:bg-[#282b29] ${
+						isLiked
+							? "text-[#ffb68c]"
+							: "text-[#8c928c] hover:text-[#ffb68c]"
 					}`}
 				>
-					<Heart
-						size={18}
-						fill={isLiked ? "currentColor" : "none"}
-					/>
-
-				<span>{likesCount} likes</span>
+					<Heart size={18} fill={isLiked ? "currentColor" : "none"} />
+					<span>{likesCount} likes</span>
 				</button>
-				{/* comment section  */}
+
 				<button
 					type="button"
-					onClick={() => setShowComments((previous) => !previous)}
-					className="flex items-center gap-2 text-[#8c928c] transition-colors hover:text-[#accfb6]"
+					onClick={() => setShowComments(previous => !previous)}
+					className="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-sm text-[#c2c8c1] transition hover:bg-[#282b29]"
 				>
-				<MessageCircle size={18} />
-				<span>{commentsCount} comments</span>
+					<MessageCircle size={18} />
+					<span>{commentsCount} comments</span>
 				</button>
 			</div>
 
@@ -378,18 +404,22 @@ export default function PostCard({
 					{likeError}
 				</p>
 			)}
+
 			{showComments && (
-				<PostComments
-					postId={post.id}
-					accessToken={accessToken}
-					onCommentAdded={() => {
-						setCommentsCount((previous) => previous + 1);
-					}}
-					currentUserId={user?.id ?? ""}
-					onCommentRemoved={() => {
-						setCommentsCount((previous) => Math.max(0, previous - 1));
-					}}
-				/>
+				<div className={detailPage ? "mt-6" : "mt-4"}>
+					<PostComments
+						postId={post.id}
+						post={post}
+						accessToken={accessToken}
+						onCommentAdded={() => {
+							setCommentsCount((previous) => previous + 1);
+						}}
+						currentUserId={user?.id ?? ""}
+						onCommentRemoved={() => {
+							setCommentsCount((previous) => Math.max(0, previous - 1));
+						}}
+					/>
+				</div>
 			)}
 
 		</>

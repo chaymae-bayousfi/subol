@@ -44,7 +44,11 @@ export default function ProfilePosts(
 
 					{profile.avatarUrl ? (
 					<img
-						src={`${API_URL}${profile.avatarUrl}`}
+						src={
+							profile.avatarUrl.startsWith("http")
+								? profile.avatarUrl
+								: `${API_URL}${profile.avatarUrl}`
+							}
 						alt="Your avatar"
 						className="h-12 w-12 shrink-0 rounded-full border border-[#323534] object-cover"
 						onError={(event) => {

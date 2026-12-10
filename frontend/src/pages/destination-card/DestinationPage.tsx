@@ -70,7 +70,7 @@ function Destinationpage(){
     },[accessToken]);
     useEffect(() => {
         fetchDestinations();
-    },[accessToken, currentPage, destination, activity, direction, season]);
+    },[accessToken, currentPage, destination, activity, direction, season, sortBy]);
     useEffect(() => {
         setCurrentPage(1);
     },[destination, activity, direction, season, sortBy]);
@@ -113,47 +113,6 @@ function Destinationpage(){
         season: item.season ?? "",
         duration: item.duration ?? "",
     }));
-    const filterDestinations = destinationsImages.filter((item) => {
-        console.log("ID sent to DestinationCard:", apiDestinations[0]?.id);
-        return (
-            (
-            item.name.toLowerCase().includes(destination.toLowerCase()) ||
-            (item.region ?? "").toLowerCase().includes(destination.toLowerCase()) ||
-            (item.location ?? "").toLowerCase().includes(destination.toLowerCase()) ||
-            (item.category ?? "").toLowerCase().includes(destination.toLowerCase()) || 
-            item.activities.some((activity) =>
-                activity.toLowerCase().includes(destination.toLowerCase())
-                )
-            )
-            &&
-            (
-                activity === "" ||
-                 item.activities.some((itemActivity) =>
-                    itemActivity.toLowerCase() === activity.toLowerCase()
-                )
-            )
-            &&
-            (
-                direction === "" ||
-                (item.region ??"").toLowerCase() === direction.toLowerCase()
-                
-            )
-            &&
-            (
-                season === "" ||
-                (item.season ?? "").toLowerCase().includes(season.toLowerCase())
-            )
-        );
-    });
-    const sortedDestination = [...filterDestinations].sort((a,b) =>{
-        if(sortBy === "name-asc"){
-            return a.name.localeCompare(b.name);
-        }
-        if(sortBy == "name-desc"){
-            return b.name.localeCompare(a.name);
-        }
-        return 0;
-    });
     return (
     <>
         {isAdmin && ( 
@@ -187,7 +146,7 @@ function Destinationpage(){
             setSeason={setSeason}
             activities={activitiesList}
         />
-        <DestinationCard destinations={sortedDestination}
+        <DestinationCard destinations={destinationsImages}
         onDelete={handleDeleteDestination}
         isAdmin={isAdmin}
         onEdit={(destination) => {
@@ -219,7 +178,7 @@ function Destinationpage(){
             onCreated={fetchDestinations}
             destination={selectedDestination} />
         )}
-        {filterDestinations.length === 0 && (
+        {apiDestinations.length === 0 && (
             <p className= "text-center text-lg font-semibold"> No destination found. Try another name</p>
         )}
     </>

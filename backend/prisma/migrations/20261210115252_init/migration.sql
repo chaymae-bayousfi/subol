@@ -182,13 +182,14 @@ CREATE TABLE "Trip" (
 -- CreateTable
 CREATE TABLE "TripChecklistItem" (
     "tripId" UUID NOT NULL,
+    "userId" UUID NOT NULL,
     "categoryId" INTEGER NOT NULL,
     "itemId" TEXT NOT NULL,
     "checked" BOOLEAN NOT NULL DEFAULT false,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
-    CONSTRAINT "TripChecklistItem_pkey" PRIMARY KEY ("tripId","categoryId","itemId")
+    CONSTRAINT "TripChecklistItem_pkey" PRIMARY KEY ("userId","tripId","categoryId","itemId")
 );
 
 -- CreateTable
@@ -463,6 +464,9 @@ ALTER TABLE "Trip" ADD CONSTRAINT "Trip_creatorId_fkey" FOREIGN KEY ("creatorId"
 
 -- AddForeignKey
 ALTER TABLE "TripChecklistItem" ADD CONSTRAINT "TripChecklistItem_tripId_fkey" FOREIGN KEY ("tripId") REFERENCES "Trip"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "TripChecklistItem" ADD CONSTRAINT "TripChecklistItem_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "DestinationImage" ADD CONSTRAINT "DestinationImage_destinationId_fkey" FOREIGN KEY ("destinationId") REFERENCES "Destination"("id") ON DELETE CASCADE ON UPDATE CASCADE;

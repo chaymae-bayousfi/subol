@@ -103,20 +103,25 @@ function DestinationDetailsPage(){
     return(
         <div className="min-h-screen bg-[#101311] px-6 py-8">
             <div className="flex items-center gap-3">
-            <button onClick={() => navigate(-1)} 
+            <button onClick={() => navigate(-1)}
             className="flex items-center gap-3 bg-[#181c1a] border border-white/10 rounded-2xl px-4 py-3 text-[#F0A477] hover:bg-[#202522] transition-colors">
                ←  Back To Destinations
             </button>
-            
             {destination && (
-            <button onClick={() => navigate("/trips/create",{
-                state: {selectedDestinationId: destination.id}
-            })}
-            className="bg-[#1c3024] text-[#a8d5ba] px-6 py-3 rounded-2xl font-semibold hover:bg-[#1c3024] transition-colors ml-190">
-                Create Trip
-            </button>
+                <button
+                    onClick={() =>
+                        navigate("/trips/create", {
+                            state: {
+                                selectedDestinationId: destination.id,
+                            },
+                        })
+                    }
+                    className="bg-[#1c3024] text-[#a8d5ba] px-6 py-3 rounded-2xl font-semibold hover:bg-[#294a35] transition-colors ml-auto"
+                >
+                    Add to Trip
+                </button>
             )}
-            </div>  
+            </div>
             {destination && (
                 <div className="w-full max-w-[1700px] mx-auto mt-8 flex flex-col gap-4">
                 <div className="grid grid-cols-[1.1fr_1fr] gap-4 h-[500px] min-h-0 w-full">
@@ -124,7 +129,7 @@ function DestinationDetailsPage(){
                 <img
                 src={`http://localhost:3000${destination.mainImageUrl}`}
                 alt={destination.name}
-                className="block w-full h-full min-h-0 object-cover rounded-3xl" 
+                className="block w-full h-full min-h-0 object-cover rounded-3xl"
                 />
                 ) : (
                     <div className="w-full h-full rounded-3xl bg-[#181c1a] flex items-center justify-center text-gray-400">
@@ -191,7 +196,7 @@ function DestinationDetailsPage(){
                 </p>
             )}
         </div>
-    
+
     );
 }
 export default DestinationDetailsPage;

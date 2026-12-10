@@ -2,7 +2,7 @@ import { Mountain } from "lucide-react";
 
 export default function Logo() {
   return (
-    <a href="/" className="flex items-center gap-2.5 no-underline">
+    <div className="flex items-center gap-2.5 no-underline">
       <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded border border-[#405844] bg-[#1c3025] text-[#a6c8ac]">
         <Mountain className="h-[1.7rem] w-[1.7rem]" strokeWidth={1.4} />
 
@@ -19,6 +19,6 @@ export default function Logo() {
           MOROCCO
         </span>
       </span>
-    </a>
+    </div>
   );
 }

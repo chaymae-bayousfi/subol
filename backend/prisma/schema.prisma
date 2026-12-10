@@ -115,6 +115,7 @@ model User {
   session       Session[]
   createdTrips       Trip[]            @relation("TripCreator")
   tripParticipations TripParticipant[]
+  checklistItems TripChecklistItem[]
 
   sentFriendships     Friendship[] @relation("FriendshipSender")
   receivedFriendships Friendship[] @relation("FriendshipReceiver")
@@ -296,6 +297,7 @@ model Trip {
 
 model TripChecklistItem {
   tripId     String   @db.Uuid
+  userId     String   @db.Uuid
   categoryId Int
   itemId     String
   checked    Boolean  @default(false)
@@ -304,8 +306,9 @@ model TripChecklistItem {
   updatedAt  DateTime @updatedAt
 
   trip       Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@id([tripId, categoryId, itemId])
+  @@id([userId, tripId, categoryId, itemId])
 }
 
 model Destination {

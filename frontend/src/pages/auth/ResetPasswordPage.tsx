@@ -73,7 +73,7 @@ export default function ResetPasswordPage(){
 
             if(!response.ok){
                 setError(
-                    Array.isArray(data.message) ? data.message.join(", ") : data.mmessage || "Password reset failed. Please try again."
+                    Array.isArray(data.message) ? data.message.join(", ") : data.message || "Password reset failed. Please try again."
                 );
                 return;
             }

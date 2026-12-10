@@ -30,6 +30,11 @@ export class DestinationsController {
 	){
          return this.destinationService.findAll(search, page, limit, activity, direction, season, sortBy);
     }
+
+	@Get('for-trip')
+	findAllDestinations(){
+		return this.destinationService.findAllDestination();
+	}
 	@Get(':id')
 	findOne(@Param('id') id: string){
 		return this.destinationService.findOne(id);
@@ -46,7 +51,7 @@ export class DestinationsController {
 	UpdateDestination(@Param('id') id:string , @Body() dto: UpdateDestinationDto){
 		return this.destinationService.updateDestination(id, dto);
 	}
-	
+
 	@Delete(':id')
 	@RbacPermissions(PERMISSIONS.DESTINATIONS_DELETE)
 	DeleteDestination(@Param('id') id: string){

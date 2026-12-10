@@ -1,5 +1,5 @@
 import { PrismaService } from '../prisma/prisma.service';
-import { Injectable, ForbiddenException, NotFoundException, BadRequestException} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException} from '@nestjs/common';
 import { unlink } from 'fs/promises';
 import { basename, extname, join } from 'path';
 import { CreateDestinationDto } from './dto/create-destination.dto';
@@ -89,6 +89,29 @@ export class DestinationsService {
 	totalPages: Math.ceil(totalItems / limit),
 };
 	}
+
+//change 
+async findAllDestination()
+	{
+		const destinations = await this.prisma.destination.findMany(
+			{
+				include : {
+					activities : {
+						include : {
+							activity : true,
+						},
+					},
+				},
+			});
+
+			return destinations.map((destination) => ({
+				...destination,
+				activities: destination.activities.map((item) => ({
+				...item.activity,
+				})),
+			}));
+	}
+
 	async findOne(id: string){
 		const destination = await this.prisma.destination.findUnique({
 			where: {
@@ -155,7 +178,7 @@ export class DestinationsService {
 			if(!destination){
 				throw new NotFoundException('Destination Not Found');
 			}
-			const { activities, ...destinationData } = dto;		
+			const { activities, ...destinationData } = dto;
 			if(activities !== undefined){
 			const newActivities = await tx.activity.findMany({
 				where:{
@@ -172,9 +195,9 @@ export class DestinationsService {
 				await tx.destinationActivity.deleteMany({
 					where: {
 						destinationId: destinationid
-						
+
 					}
-					
+
 			});
 			await tx.destinationActivity.createMany({
 				data: newActivities.map((activity) => ({
@@ -235,7 +258,11 @@ export class DestinationsService {
 	}
 
 
-	private getFullPath(storagePath : string) : string {
+	private getFullPath(storagePath : string) : string | null {
+		if (storagePath.startsWith('https://') || storagePath.startsWith('http://'))
+		{
+			return null;
+		}
 		if (!storagePath.startsWith('/uploads/destinations/'))
 		{
 			throw new BadRequestException('Invalid destination path');
@@ -339,13 +366,15 @@ export class DestinationsService {
 							},
 						});
 					if (!galleryImage){
-
-						await this.removeFile(OldImagePath);
+						if (OldImagePath)
+						{
+							await this.removeFile(OldImagePath);
+						}
 					}
 			}
 			catch(error)
 			{
-				console.error("Could not delete the previous destination image");
+				console.error("Could not delete the previous destination image: ", error);
 			}
 		}
 		return ({
@@ -379,6 +408,16 @@ export class DestinationsService {
 		{
 			await this.removeFile(file.path);
 			throw new NotFoundException('Destination not found');
+		}
+		const galleryCount = await this.prisma.destinationImage.count({
+			where: {
+				destinationId,
+			},
+		});
+
+		if (galleryCount >= 5) {
+			await this.removeFile(file.path);
+			throw new BadRequestException('A destination gallery can contain a maximum of 5 images');
 		}
 		try{
 
@@ -487,7 +526,11 @@ export class DestinationsService {
 			throw error;
 		}
 		try{
-			await this.removeFile(this.getFullPath(oldImage.imageUrl));
+			const imagePath =  this.getFullPath(oldImage.imageUrl);
+			if (imagePath)
+			{
+				await this.removeFile(imagePath);
+			}
 		}
 		catch(error)
 		{
@@ -549,7 +592,10 @@ export class DestinationsService {
 
 		if (!result.stillUsedINGallery)
 		{
-			await this.removeFile(coverPath);
+			if (coverPath)
+			{
+				await this.removeFile(coverPath);
+			}
 		}
 		return ({
 			message : 'Main image removed successfully',
@@ -621,7 +667,10 @@ export class DestinationsService {
 			return newMainImageUrl;
 		});
 
-		await this.removeFile(imagePath);
+		if(imagePath)
+		{
+			await this.removeFile(imagePath);
+		}
 
 		return ({
 			message :'Gallery image removed successfully',

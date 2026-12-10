@@ -1,0 +1,118 @@
+
+import {useEffect, useState } from "react";
+import { useParams, Link, useNavigate } from "react-router-dom";
+
+import { useAuth } from "@/context/useAuth";
+import type { Post } from "../types/post";
+
+import PostCard from "./PostCard";
+import { getPost } from "../services/post.service";
+
+export default function PostDetailsPage() {
+	const { postId } = useParams<{ postId: string }>();
+	const { accessToken } = useAuth();
+	const navigate = useNavigate();
+
+	const [post, setPost] = useState<Post | null>(null);
+	const [isLoading, setIsLoading] = useState(true);
+	const [error, setError] = useState<string | null>(null);
+	const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+	useEffect(() => {
+		let isActive = true;
+
+		const loadPost = async () => {
+			if (!postId || !accessToken) {
+				if (isActive) {
+					setError("You must be logged in to view this post.");
+					setIsLoading(false);
+				}
+				return;
+			}
+
+			try {
+				setIsLoading(true);
+				setError(null);
+
+				const result = await getPost(postId, accessToken);
+
+				if (isActive) {
+					setPost(result);
+				}
+			} catch (error) {
+				if (isActive) {
+					setError(error instanceof Error? error.message: "Could not load this post.");
+				}
+			} finally {
+				if (isActive) {
+					setIsLoading(false);
+				}
+			}
+		};
+
+		loadPost();
+
+		return () => {
+			isActive = false;
+		};
+	}, [postId, accessToken, refreshTrigger]);
+
+	if (isLoading) {
+		return (
+			<div className="flex min-h-screen items-center justify-center bg-[#111413]">
+				<p className="text-[#8c928c]">Loading post...</p>
+			</div>
+		);
+	}
+
+	if (error || !post || !accessToken) {
+		return (
+			<div className="min-h-screen bg-[#111413] px-4 py-20">
+				<div className="mx-auto max-w-xl text-center">
+					<h2 className="font-serif text-xl text-[#e1e3e1]">
+						Post unavailable
+					</h2>
+
+					<p className="mt-2 text-sm text-[#8c928c]">
+						{error || "This post could not be found."}
+					</p>
+
+					<Link
+						to="/feed"
+						className="mt-5 inline-block text-sm text-[#accfb6] hover:underline"
+					>
+					← Go back to feed
+					</Link>
+				</div>
+			</div>
+		);
+	}
+
+	return (
+		<main className="min-h-screen w-full bg-[#111413] px-4 py-6 sm:px-8">
+			<button
+				type="button"
+				onClick={() => navigate("/feed")}
+				className="mb-8 inline-flex items-center gap-2 text-sm
+				text-[#accfb6] transition-colors hover:text-[#D9A477]"
+			>
+				← Back to feed
+			</button>
+
+			<div className="mx-auto w-full max-w-6xl">
+				<PostCard
+					key={post.id}
+					post={post}
+					accessToken={accessToken}
+					onPostUpdated={() => setRefreshTrigger((prev) => prev + 1)}
+					tripCreatorId={post.trip?.creatorId}
+					showFriendButton={false}
+					friendshipUpdates={{}}
+					onFriendshipUpdated={() => {}}
+					detailPage={true}
+				/>
+			</div>
+
+		</main>
+	);
+}

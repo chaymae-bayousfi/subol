@@ -34,7 +34,7 @@ import { FriendsModule } from './friends/friends.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { ChatModule } from './chat/chat.module';
 import { DestinationsModule } from './destinations/destinations.module';
-
+import { AdminModule } from './admin/admin.module';
 
 import { ScheduleModule } from '@nestjs/schedule';
 
@@ -60,8 +60,9 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       },
     ),
       ScheduleModule.forRoot(),
-    TripsModule,
     AuthModule,
+    AdminModule,
+    TripsModule,
     PrismaModule,
     ItineraryModule,
     TripParticipantModule,
@@ -82,7 +83,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     DashboardModule,
     ChecklistModule,
   ],
-  controllers: [AppController, RbacController],
+  controllers: [AppController],
   providers: [AppService],
 })
 export class AppModule {}

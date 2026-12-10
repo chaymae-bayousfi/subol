@@ -7,6 +7,7 @@ import { unlink } from 'fs/promises';
 import { basename,extname, join } from 'path';
 import {Cron, CronExpression} from "@nestjs/schedule";
 import { NotificationsService } from './../notifications/notifications.service';
+import { Prisma } from '../generated/prisma/client';
 
 
 @Injectable()
@@ -93,7 +94,6 @@ export class TripsService {
 				}
 			},
 			include:{conversation:{select:{id:true}}}
-			//
 		});
 
 		return ({
@@ -118,7 +118,10 @@ export class TripsService {
 			}
 		}
 
-		private getFullPath(storagePath : string) : string {
+		private getFullPath(storagePath : string) : string  | null{
+			if (storagePath.startsWith('https://') || storagePath.startsWith('http://')) {
+				return null;
+			}
 			if (!storagePath.startsWith('/uploads/trip/'))
 			{
 				throw new BadRequestException('Invalid trip cover path');
@@ -221,7 +224,10 @@ export class TripsService {
 			try {
 
 				const oldCoverPath = this.getFullPath(oldCover);
-				await this.removeFile(oldCoverPath);
+				if (oldCoverPath)
+				{
+					await this.removeFile(oldCoverPath);
+				}
 			}
 			catch(error)
 			{
@@ -236,57 +242,148 @@ export class TripsService {
 
 
 
-	async findAll() {
-		return this.prisma.trip.findMany({
-			where : {
-				status: {
-					in : ['PLANNED', 'IN_PROGRESS', 'COMPLETED'],
-				} ,
+	async findAll(requesterId : string, page : number = 1 , limit : number = 12, category: 'ALL' | 'UPCOMING' | 'COMPLETED' = 'ALL',
+				scope : 'ALL' | 'MINE' = 'ALL', search : string ='')
+	{
+		const skip = (page - 1) * limit;
 
+		const today = new Date();
+		today.setHours(0, 0, 0, 0);
+
+		const where: Prisma.TripWhereInput = {
+			status: {
+				in: ['PLANNED', 'IN_PROGRESS', 'COMPLETED'],
 			},
-			orderBy : {
-				createdAt : 'asc',
-			}
-			,
-			select : {
-				id : true,
-				title : true,
-				coverImageUrl : true,
-				description :true,
-				startDate : true,
-				endDate : true,
-				maxParticipants  : true,
-				difficulty : true,
-				mainDestination : {
-					select : {
-						id : true,
-						name : true,
-						region : true,
-						mainImageUrl : true,
+		};
+
+		if (scope === 'MINE')
+		{
+			where.creatorId = requesterId;
+		}
+
+		if (category === 'UPCOMING')
+		{
+			where.status = {
+				in: ['PLANNED', 'IN_PROGRESS'],
+			};
+
+			where.endDate = {
+				gte: today,
+			};
+		}
+
+		if (category === 'COMPLETED')
+		{
+			where.OR = [
+				{
+					status: 'COMPLETED',
+				},
+				{
+					endDate: {
+						lt: today,
 					},
 				},
-				creator: {
-					select: {
-						id : true,
-						profile: {
-							select: {
-								userName: true,
-								firstName: true,
-								lastName: true,
-								avatarUrl: true,
+			];
+		}
+
+		if (search?.trim())
+		{
+			const searchTerm = search.trim();
+
+			where.AND = [
+				{
+					OR: [
+						{
+							title: {contains: searchTerm,mode: 'insensitive'},
+						},
+						{
+							mainDestination: {
+								is: {
+									name: {contains: searchTerm,mode: 'insensitive'},
+								},
+							},
+						},
+						{
+							mainDestination: {
+								is: {
+									region: {contains: searchTerm,mode: 'insensitive'},
+								},
+							},
+						},
+					],
+				},
+			];
+		}
+
+		const [trips, total] = await  Promise.all([
+
+			this.prisma.trip.findMany({
+				where,
+				skip,
+				take : limit,
+
+				orderBy: [
+					{ createdAt: 'desc' },
+					{ id: 'desc' },
+				],
+
+				select : {
+					id : true,
+					title : true,
+					coverImageUrl : true,
+					description :true,
+					startDate : true,
+					endDate : true,
+					maxParticipants  : true,
+					difficulty : true,
+
+					mainDestination : {
+						select : {
+							id : true,
+							name : true,
+							region : true,
+							mainImageUrl : true,
+						},
+					},
+					creator: {
+						select: {
+							id : true,
+							profile: {
+								select: {
+									userName: true,
+									firstName: true,
+									lastName: true,
+									avatarUrl: true,
+								},
 							},
 						},
 					},
-				},
-				participants : {
-					select : {
-						userId : true,
-						status : true,
+					participants : {
+						select : {
+							userId : true,
+							status : true,
 
+						},
 					},
 				},
-			},
-	});
+		}),
+
+		this.prisma.trip.count({where}),
+		]);
+
+		const totalPages = Math.ceil(total / limit);
+
+		return {
+			data : trips,
+			pagination : {
+				total,
+				page,
+				limit,
+				totalPages,
+				hasNextPage : page < totalPages,
+				hasPreviousPage: page > 1,
+			}
+		};
 	}
 
 
@@ -498,8 +595,12 @@ export class TripsService {
 						coverImageUrl : null,
 					},
 				},
-		);
-			await this.removeFile(coverPath);
+			);
+
+			if (coverPath)
+			{
+				await this.removeFile(coverPath);
+			}
 		}
 
 
@@ -545,7 +646,10 @@ export class TripsService {
 				},
 		);
 
-		await this.removeFile(coverPath);
+		if (coverPath)
+		{
+			await this.removeFile(coverPath);
+		}
 
 		return ({
 			message : 'Cover removed successfully',

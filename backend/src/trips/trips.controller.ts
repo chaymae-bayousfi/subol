@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Get, Param, Patch, Delete, Req} from '@nestjs/common';
+import { Body, Controller, Post, Get, Param, Patch, Delete, Req, Query} from '@nestjs/common';
 import { CreateTripDto } from './dto/create-trip.dto';
 import { TripsService } from './trips.service';
 import { UpdateTripDto } from './dto/update-trip.dto';
@@ -7,6 +7,8 @@ import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { BadRequestException , UseInterceptors, UploadedFile} from '@nestjs/common';
 import { createFileInterceptor } from '../files/file-upload.interceptor';
+import { PaginationQueryDto } from './dto/pagintaion.dto';
+
 
 
 
@@ -41,8 +43,8 @@ export class TripsController {
 
 
 	@Get()
-	getTrips() {
-		return this.tripsService.findAll();
+	getTrips(@Query() pagination : PaginationQueryDto, @Req() request : AuthenticatedRequest) {
+		return this.tripsService.findAll(request.user?.id,pagination.page, pagination.limit, pagination.category, pagination.scope, pagination.search);
 	}
 
 	@Get(':id')

@@ -5,25 +5,12 @@ import { RbacChangeRoleDto } from './dto/rbac-change-role.dto';
 @Injectable()
 export class RbacService {
     constructor(private readonly prisma: PrismaService) {}
-    async getAssignableRoles() {
-        return this.prisma.role.findMany({
-            where: {
-                name: {
-                    in: ['USER', 'MODERATOR'],
-                },
-            },
-            select: {
-                id: true,
-                name: true,
-                description: true,
-            },
-        });
-    }
     async changeUserRole(userId: string, data: RbacChangeRoleDto) {
         const targetUser = await this.prisma.user.findUnique({
             where: { id: userId },
             select: {
                 id: true,
+                isActive: true,
                 role: {
                     select: {
                         name: true,
@@ -35,9 +22,10 @@ export class RbacService {
             throw new NotFoundException('User not found');
         }
         if (targetUser.role.name === 'ADMIN') {
-            throw new ForbiddenException(
-                'The ADMIN role cannot be changed',
-            );
+            throw new ForbiddenException('The ADMIN role cannot be changed');
+        }
+        if(targetUser.isActive === false){
+            throw new ForbiddenException("Can't change the role of a BANNED user");
         }
         const newRole = await this.prisma.role.findUnique({
             where: {
