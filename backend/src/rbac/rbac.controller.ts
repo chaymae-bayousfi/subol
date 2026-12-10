@@ -1,4 +1,4 @@
-import { Controller, Get, Patch, Param, Body, UseGuards, ParseUUIDPipe } from '@nestjs/common';
+import { Controller, Patch, Param, Body, UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { RbacService } from './rbac.service';
 import { RbacChangeRoleDto } from './dto/rbac-change-role.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';

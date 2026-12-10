@@ -12,12 +12,12 @@ export class NotificationsController {
     @Get()
     get_notif(@Req() request: AuthenticatedRequest)
     {
-        return this.notif.getNotifications(request.user?.id!,1,10)
+        return this.notif.getNotifications(request.user.id,1,10)
     }
 
     @Patch(':id/read')
     readOne(@Req() request: AuthenticatedRequest, @Param('id', ParseUUIDPipe) id: string)
     {
-        return this.notif.markNotifAsRead(id, request.user?.id!)
+        return this.notif.markNotifAsRead(id, request.user.id)
     }
 }

@@ -8,13 +8,13 @@ export default function SafetyNotice({warning}: SafetyNoticeProps) {
   return (
     <div className="flex gap-3 rounded-2xl border
       border-[#293D30] bg-[#202322]/90 p-4 overflow-hidden">
-      <div className="flex h-10 w-10 shrink-0 items-center
-        justify-center rounded-xl bg-orange-100 text-[#547657]">
+      <div className="flex h-10 w-10 shrink-0 rounded-xl items-center
+        justify-center bg-[#70513E]/40 text-[#D9A477]">
         <AlertTriangle size={21} />
       </div>
       <div className="flex-1">
         <div className="flex items-center gap-2">
-          <h3 className="font-bold text-[#426B4B]">
+          <h3 className="font-bold text-[#A8B89A]">
             Outdoor Safety Reminder
           </h3>
         </div>

@@ -2,6 +2,7 @@
 import { UserPlus } from "lucide-react";
 import type { Suggestion } from "../types/friends_type";
 import { Link } from "react-router-dom";
+import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
 type FriendSuggestionCardProps = {
     suggestion: Suggestion;
@@ -19,7 +20,7 @@ export default function FriendSuggestionCard({
         <article className="flex items-center gap-3 rounded-xl border border-white/5 bg-[#1B201E] p-3 transition-all duration-300 hover:border-[#D9A477]/30">
             {suggestion.avatarUrl ? (
             <img
-                src={suggestion.avatarUrl}
+                src={getAvatarUrl(suggestion.avatarUrl)}
                 alt={displayName}
                 className="h-11 w-11 shrink-0 rounded-full object-cover"
             />

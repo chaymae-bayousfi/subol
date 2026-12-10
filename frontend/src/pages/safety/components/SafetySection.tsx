@@ -30,7 +30,7 @@ export default function SafetyGuidesSection() {
                     Step-by-step wilderness response manual for expeditions and trail teams
                 </p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 ">
                 {filteredGuides.length > 0 ? ( filteredGuides.map((guide) => ( <GuideCard key={guide.id} guide={guide} onClick={() => setSelectedGuide(guide)} /> ))
                 ) : (
                     <p className="col-span-full text-center text-neutral-400 py-10">

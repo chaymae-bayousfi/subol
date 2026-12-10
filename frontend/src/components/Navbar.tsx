@@ -22,7 +22,7 @@ import {
   DropdownMenuSeparator,
 } from "./ui/dropdown-menu";
 import SearchBar from "./ui/SearchBar";
-import { useSocket } from "@/context/SocketProvider";
+import { useSocket } from "@/context/useSocket";
 
 type NavbarProps = {
     onMenuClick?: () => void;
@@ -62,7 +62,11 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
 
   useEffect(() => {
     if (!accessToken) return;
-    fetch("http://localhost:3000/admin/users/usersProfiles", {
+    const timer = setTimeout(() => {
+    const query = search.trim()
+      ? `?search=${encodeURIComponent(search.trim())}`
+      : '';
+  fetch(`http://localhost:3000/admin/users/usersProfiles${query}`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     })
       .then((res) => (res.ok ? res.json() : []))
@@ -70,7 +74,9 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
         if (Array.isArray(data)) setUsers(data);
       })
       .catch(console.error);
-  }, [accessToken]);
+    }, 300);
+  return () => clearTimeout(timer);
+  }, [accessToken, search]);
 
   const query = search.trim().toLowerCase();
   const filteredUsers = query
@@ -122,7 +128,6 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
         const saveSeen = () => localStorage.setItem(seenKey, new Date().toISOString());
         if (onNotifPage) {
             saveSeen();
-            setHasUnread(false);
             return saveSeen; 
         }
 
@@ -197,7 +202,7 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
                     className="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-300 transition-colors hover:bg-white/10 hover:text-white"
                 >
                     <Bell size={21} />
-                    {hasUnread && (
+                    {hasUnread && !onNotifPage && (
                         <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-[#80b98b]" />
                     )}
                 </Link>

@@ -1,6 +1,6 @@
 import { Outlet } from "react-router-dom";
-import Sidebar from "./components/Sidebar";
-import Navebar from "../../components/Navbar";
+import Sidebar from "@/components/Sidebar";
+import Navebar from "@/components/Navbar";
 
 export default function DashboardLayout(){
     return (

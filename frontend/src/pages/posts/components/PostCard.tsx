@@ -9,7 +9,7 @@ import EditPostForm from "./EditPostForm";
 import  ConfirmDeleteModal from "../../../components/ui/DeleteConfirm";
 import { Link , useLocation} from "react-router-dom";
 import { useAuth } from "@/context/useAuth";
-import { useSocket } from "@/context/SocketProvider";
+import { useSocket } from "@/context/useSocket";
 import { toast } from "sonner";
 
 const API_URL = "http://localhost:3000";

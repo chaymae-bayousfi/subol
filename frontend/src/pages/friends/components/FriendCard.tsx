@@ -5,6 +5,7 @@ import type { Friend } from "../types/friends_type";
 import ConfirmDeleteModal from "@/components/ui/DeleteConfirm";
 import { useState } from "react";
 import { createPortal } from "react-dom";
+import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
 type FriendCardProps = {
     friend: Friend;
@@ -26,7 +27,7 @@ export default function FriendCard({ friend ,onRemove}: FriendCardProps) {
             <div className="relative shrink-0">
                 {friend.avatarUrl ? (
                     <img
-                        src={friend.avatarUrl}
+                        src={getAvatarUrl(friend.avatarUrl)}
                         alt={displayName}
                         className="h-11 w-11 rounded-full object-cover"
                     />

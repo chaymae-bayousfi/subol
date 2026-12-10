@@ -1,4 +1,4 @@
-import { Controller, Get, Delete, Param, Patch, ParseUUIDPipe, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Query, Delete, Param, Patch, ParseUUIDPipe, Req, UseGuards } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { RbacPermissionsGuard } from '../rbac/guards/rbac-permissions.guard';
 import { RbacPermissions } from '../rbac/decorators/rbac-permissions.decorator';
@@ -30,8 +30,8 @@ export class UsersController {
     }
 
     @Get('usersProfiles')
-    usersProfiles(){
-        return this.usersService.usersProfiles();
+    usersProfiles(@Query('search') search?: string,){
+        return this.usersService.usersProfiles(search);
     }
 
     @Delete(':id') 

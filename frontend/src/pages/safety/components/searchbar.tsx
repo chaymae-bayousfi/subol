@@ -30,7 +30,7 @@ export default function Searchbar({ search, setSearch, selectedCategory, setSele
                     </div>
                     <div className="flex items-center gap-2 text-xs text-neutral-400 w-full md:w-auto justify-between md:justify-end">
                         <span>Showing:</span>
-                        <span className="font-mono font-semibold px-2.5 py-1 bg-[#1A251E] text-[#EBC4A2] rounded-lg border border-[#D9A477]/30">
+                        <span className="font-mono font-semibold px-2.5 py-1 bg-[#70513E]/40 text-[#D9A477] rounded-lg border border-[#D9A477]/30">
                             {resultCount} Guides
                         </span>
                     </div>
@@ -44,7 +44,7 @@ export default function Searchbar({ search, setSearch, selectedCategory, setSele
                                 type="button"
                                 onClick={() => setSelectedCategory(category.value)}
                                 className={`whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wide transition-all ${ isActive
-                                        ? "bg-[#D9A477] text-[#0A0C0B] font-semibold shadow-sm"
+                                        ? "bg-[#D9A477]/70 text-[#0A0C0B] font-semibold shadow-sm"
                                         : "bg-[#101612] text-neutral-300 hover:text-white hover:bg-[#19201E] border border-[#1F2624]"
                                 }`}>
                                 {category.label}

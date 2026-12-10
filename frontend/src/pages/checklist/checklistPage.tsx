@@ -4,8 +4,8 @@ import CategoryCard from "./components/categoryCard";
 import ChecklistCategory from "./components/checklistCategory";
 import Progress from "./components/progress";
 import SafetyNotice from "./components/safetyNotice";
-import AccessDeniedPage from "./components/deniedAccsesPage";
 import { useAuth } from "@/context/useAuth";
+import PrivateAccessCard from "@/components/ui/PrivateInTrip";
 
 interface ChecklistItem {
     id: string;
@@ -118,7 +118,12 @@ export default function ChecklistPage() {
         }
     };
     if (isInitializing || loading) return <p className="p-6 text-[#898D82]">Loading checklist...</p>;
-    if (hasPermission) return <AccessDeniedPage />;
+    if (hasPermission) 
+        return <PrivateAccessCard
+                    title="Packing checklist is private"
+                    description="You need to be an accepted participant of this trip to view and manage the packing checklist."
+                    backTo={`/trips/${id}`} 
+                    backLabel="Back to trip"/>;
     if (error) return <div className="p-6 text-red-600">{error}</div>;
     if (!checklist) return <p className="p-6">No checklist found.</p>;
     const totalItems = checklist.lineChecker.reduce((sum, cat) => sum + cat.addedChecks.length, 0);
