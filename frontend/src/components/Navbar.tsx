@@ -62,7 +62,11 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
 
   useEffect(() => {
     if (!accessToken) return;
-    fetch("http://localhost:3000/admin/users/usersProfiles", {
+    const timer = setTimeout(() => {
+    const query = search.trim()
+      ? `?search=${encodeURIComponent(search.trim())}`
+      : '';
+  fetch(`http://localhost:3000/admin/users/usersProfiles${query}`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     })
       .then((res) => (res.ok ? res.json() : []))
@@ -70,7 +74,9 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
         if (Array.isArray(data)) setUsers(data);
       })
       .catch(console.error);
-  }, [accessToken]);
+    }, 300);
+  return () => clearTimeout(timer);
+  }, [accessToken, search]);
 
   const query = search.trim().toLowerCase();
   const filteredUsers = query

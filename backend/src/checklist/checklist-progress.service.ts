@@ -16,7 +16,7 @@ export class ChecklistProgressService {
         creatorId: true,
         participants: {
           where: { userId },
-          select: { userId: true },
+          select: { userId: true},
         },
       },
     });
@@ -24,8 +24,18 @@ export class ChecklistProgressService {
       throw new NotFoundException(`Trip ${tripId} not found`);
     }
     const isCreator = trip.creatorId === userId;
-    const isParticipant = trip.participants.length > 0;
-    if (!isCreator && !isParticipant) {
+    const participant = await this.prisma.tripParticipant.findFirst({
+        where: {
+          tripId: tripId,
+          userId: userId,
+          status: 'ACCEPTED',
+        },
+        select: {
+          userId: true,
+        },
+      })
+    const isparticipant = Boolean(participant);
+    if (!isCreator && !isparticipant) {
       throw new ForbiddenException('Only trip participants can access the checklist');
     }
   }

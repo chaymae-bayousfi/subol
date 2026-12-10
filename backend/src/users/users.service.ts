@@ -76,26 +76,41 @@ export class UsersService {
         });
     }
 
-      async usersProfiles(){
+    async usersProfiles(search?: string) {
+        const trimmedSearch = search?.trim();
+        const terms = trimmedSearch ? trimmedSearch.split(/\s+/) : [];
         return await this.prisma.user.findMany({
-            select:{
-                id: true,
-                profile: {
-                    select: {
-                        id: true,
-                        firstName: true,
-                        lastName: true,
-                        userName: true,
-                        avatarUrl: true,
-                    }
+            where: terms.length
+            ? {
+                AND: terms.map((term) => ({
+                    profile: {
+                    OR: [
+                        { firstName: { contains: term, mode: 'insensitive' } },
+                        { lastName: { contains: term, mode: 'insensitive' } },
+                        { userName: { contains: term, mode: 'insensitive' } },
+                    ],
+                    },
+                })),
+                }
+            : undefined,
+            select: {
+            id: true,
+            profile: {
+                select: {
+                    id: true,
+                    firstName: true,
+                    lastName: true,
+                    userName: true,
+                    avatarUrl: true,
                 },
             },
-            orderBy:{
-                createdAt: 'desc'
+            },
+            orderBy: {
+                createdAt: 'desc',
             },
         });
     }
-    
+
     async removeUser(id: string, currentUserId: string) {
         try {
         if (id === currentUserId) {
