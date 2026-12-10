@@ -316,7 +316,10 @@ export default function PostComments({
 
 											{comment.user.profile?.avatarUrl ? (
 												<img
-													src={`${API_URL}${comment.user.profile.avatarUrl}`}
+													src={ comment.user.profile?.avatarUrl.startsWith("http")
+														? comment.user.profile?.avatarUrl
+														:	`${API_URL}${comment.user.profile.avatarUrl}`
+														}
 													alt={`${userName}'s avatar`}
 													className="h-full w-full object-cover"
 												/>
@@ -416,7 +419,7 @@ export default function PostComments({
 													</div>
 												</div>
 											) : (
-												<p className="mt-1 whitespace-pre-wrap wrap-break text-sm text-[#c2c7c2]">
+												<p className="mt-4 min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere] text-[#e1e3e1]">
 													{comment.content}
 												</p>
 											)}
@@ -491,7 +494,7 @@ export default function PostComments({
 					{/* Add comment form */}
 					<form
 						onSubmit={handleSubmit}
-						className="flex items-center gap-2"
+						className="flex items-center gap-2 border-t border-[#323534] pt-3"
 					>
 
 						<input

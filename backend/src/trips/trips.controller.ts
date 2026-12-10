@@ -8,7 +8,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { BadRequestException , UseInterceptors, UploadedFile} from '@nestjs/common';
 import { createFileInterceptor } from '../files/file-upload.interceptor';
 import { PaginationQueryDto } from './dto/pagintaion.dto';
-import { A } from 'effect/net/Dns';
+
 
 
 

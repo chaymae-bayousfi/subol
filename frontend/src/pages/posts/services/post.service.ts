@@ -1,4 +1,4 @@
-import type { CreatePostData, CreatedPost, UpdatePostData, PaginatedPostsResponse, CreateCommentResponse, PaginatedCommentsResponse} from "../types/post";
+import type { Post,CreatePostData, CreatedPost, UpdatePostData, PaginatedPostsResponse, CreateCommentResponse, PaginatedCommentsResponse} from "../types/post";
 
 const API_URL = "http://localhost:3000";
 
@@ -362,7 +362,6 @@ export async function getUserPostTrip(tripId : string, userId: string, accessTok
 	);
 
 	const result = await response.json();
-	console.log(result);
 
 	if (!response.ok) {
 		throw new Error(result.message || "Could not retrieve user posts in trip.");
@@ -371,3 +370,23 @@ export async function getUserPostTrip(tripId : string, userId: string, accessTok
 	return result;
 }
 
+
+export async function getPost(postId : string, accessToken : string) : Promise<Post>
+{
+	const response = await fetch(`${API_URL}/posts/${postId}`,
+		{
+			method: "GET",
+			headers: {
+			Authorization: `Bearer ${accessToken}`,
+			},
+		}
+	);
+
+	const result = await response.json();
+
+	if (!response.ok) {
+		throw new Error(result.message || "Could not retrieve this post");
+	}
+
+	return result;
+}

@@ -5,8 +5,9 @@ import { useAuth } from "@/context/useAuth";
 
 import PostFeed from "../../posts/components/PostFeed";
 import PostComposer from "../../posts/components/composer/PostComposer";
-import { useParams, Link, useOutletContext } from "react-router-dom";
-import { ArrowLeft, Lock } from "lucide-react";
+import { useParams,  useOutletContext } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import PrivateAccessCard from "@/components/ui/PrivateInTrip";
 
 type TripPostsOutletContext = {
 	trip: {
@@ -57,28 +58,13 @@ export default function PostsTrip() {
 
 	if (!canAccessPosts) {
 		return (
-			<div className="flex flex-1 w-full items-center justify-center px-6">
-				<div className="w-full max-w-3xl rounded-2xl border border-[#323534] bg-[#191c1b] px-12 py-14 text-center shadow-xl">
-					<div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-[#282b29]">
-						<Lock size={34} className="text-[#accfb6]" />
-					</div>
+			<PrivateAccessCard
 
-					<h2 className="text-2xl font-serif">
-						Trip posts are private
-					</h2>
-
-					<p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-[#8c928c]">
-						You need to be an accepted participant of this trip to view its posts.
-					</p>
-
-					<Link
-						to={`/trips/${id}`}
-						className="mt-8 inline-flex items-center justify-center rounded-full bg-[#accfb6] px-7 py-3 text-sm font-medium text-[#111413] transition hover:bg-[#bdddc5]"
-					>
-						Back to trip
-					</Link>
-				</div>
-			</div>
+			title="Trip posts are private"
+			description="You need to be an accepted participant of this trip to view its posts."
+			backTo={`/trips/${id}`}
+			backLabel="Back to trip"
+			/>
 		);
 	}
 
