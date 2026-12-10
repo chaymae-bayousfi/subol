@@ -148,7 +148,8 @@ export class DestinationsService {
 		});
 	}
 	async updateDestination(destinationid:string, dto: UpdateDestinationDto){
-		const destination = await this.prisma.destination.findUnique({
+		return this.prisma.$transaction(async(tx) => {
+			const destination = await tx.destination.findUnique({
 			where:{ id: destinationid}
 		});
 			if(!destination){
@@ -156,7 +157,7 @@ export class DestinationsService {
 			}
 			const { activities, ...destinationData } = dto;		
 			if(activities !== undefined){
-			const newActivities = await this.prisma.activity.findMany({
+			const newActivities = await tx.activity.findMany({
 				where:{
 					name: {
 						in: activities,
@@ -168,14 +169,14 @@ export class DestinationsService {
 				throw new BadRequestException('one or more activities do not exist');
 			}
 			
-				await this.prisma.destinationActivity.deleteMany({
+				await tx.destinationActivity.deleteMany({
 					where: {
 						destinationId: destinationid
 						
 					}
 					
 			});
-			await this.prisma.destinationActivity.createMany({
+			await tx.destinationActivity.createMany({
 				data: newActivities.map((activity) => ({
 					destinationId: destinationid,
 					activityId: activity.id,
@@ -184,28 +185,39 @@ export class DestinationsService {
 			)),
 			});
 			}
-			return await this.prisma.destination.update({
+			return await tx.destination.update({
 			where:{id:destinationid},
 			data:{
 				...destinationData
-			}		
-			});
-		}
+			}
+		});
+	},
+	{
+		isolationLevel:Prisma.TransactionIsolationLevel.Serializable,
+	},
+);
+}
 		async deleteDestination(destinationid: string){
-			const destination = await this.prisma.destination.findUnique({
+			return this.prisma.$transaction(async(tx) => {
+			const destination = await tx.destination.findUnique({
 			where:{ id: destinationid}
 		});
 			if(!destination){
 				throw new NotFoundException('Destination Not Found');
 			}
-			await this.prisma.destinationActivity.deleteMany({
+			await tx.destinationActivity.deleteMany({
 				where: {
 					destinationId: destinationid
 				}
 			});
-			return this.prisma.destination.delete({
+			return tx.destination.delete({
 				where: {id: destinationid}
 			});
+		},
+		{
+			isolationLevel:Prisma.TransactionIsolationLevel.Serializable,
+		},
+	);
 		}
 		///
 	private async removeFile(filePath : string)

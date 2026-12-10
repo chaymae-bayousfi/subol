@@ -128,6 +128,7 @@ function ExplorePage(){
             setDirection={setDirection}
             season={season}
             setSeason={setSeason}
+            activities={apiActivities}
         />
         <DestinationCard destinations={displayedDestinations}/>
         {displayedDestinations.length === 0 && (
