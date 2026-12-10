@@ -59,7 +59,7 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
     const [isLoggingOut, setIsLoggingOut] = useState(false);
     const [search, setSearch] = useState("");
     const [users, setUsers] = useState<User[]>([]);
-
+    
   useEffect(() => {
     if (!accessToken) return;
     const timer = setTimeout(() => {
@@ -90,12 +90,9 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
       })
     : [];
 
-  const handleSearch = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!query) return;
-
-        const isAdmin = user?.role.name === "ADMIN" || user?.role.name === "MODERATOR";
-        navigate(isAdmin ? `/admin/destinations?q=${encodeURIComponent(query)}` : `/explore?q=${encodeURIComponent(query)}`);
+    const handleSearch = (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (!query) return;
     };
 
     const handleLogout = async () => {
@@ -163,10 +160,11 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
             <form
                 onSubmit={handleSearch}
                 className="relative min-w-0 w-full max-w-[480px] flex-1"
-            >
-                <SearchBar placeHolder="Search users"
-                        searchedValue={search}
-                        setSearch={setSearch}
+                >
+                <SearchBar 
+                    placeHolder="Search users"
+                    searchedValue={search}
+                    setSearch={setSearch}
                 />
 
             {query && (
