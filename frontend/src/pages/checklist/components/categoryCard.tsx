@@ -33,21 +33,19 @@ export default function CategoryCard({ title, completed, total, onClick}: Catego
         hover:-translate-y-1 hover:border-[#789477] hover:shadow-md overflow-hidden">
       <div className="mb-4 flex items-center justify-between">
         <div className="flex h-11 w-11 items-center justify-center
-          rounded-xl bg-orange-100 text-[#426B4B]
-          transition-colors group-hover:bg-[#426B4B]
-          group-hover:text-white">
+          rounded-xl bg-[#70513E]/40 text-[#D9A477]">
           <Icon size={22} />
         </div>
         {isComplete ? (<span className="rounded-full bg-green-100 px-2.5 py-1
             text-xs font-semibold text-green-700">
             Completed
           </span>
-        ) : (<span className="text-sm font-semibold text-[#658268]">
+        ) : (<span className="text-sm font-semibold text-[#A8B89A]">
             {percentage}%
           </span>
         )}
       </div>
-      <h3 className="min-h-10 text-sm font-semibold text-orange-200">
+      <h3 className="min-h-10 text-sm font-semibold text-[#A8B89A]">
         {title}
       </h3>
       <div className="mt-3 flex items-center justify-between text-xs

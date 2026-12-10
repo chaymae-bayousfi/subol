@@ -5,22 +5,14 @@ import DeleteConfirm from "./deleteconfirm";
 import BanConfirm from "./banUser";
 import { MdOutlineManageAccounts } from "react-icons/md";
 import { useAuth } from "@/context/useAuth";
-import EditProfileDialog from "./editingcard";
+import EditProfileDialog from "@/components/ui/editProfileDialog";
 import { Link } from "react-router-dom";
+import type { ProfileData } from "../../profile/ProfilePage";
 
-export interface Profile{
-  id: string;
-  firstName: string;
-  lastName: string;
-  userName: string;
-  bio: string | null;
-  location: string | null;
-  avatarUrl: string | null;
-}
 
 export interface User {
   id: string;
-  profile: Profile | null;
+  profile: ProfileData;
   email: string;
   role: {
     name: string;
@@ -230,7 +222,8 @@ export default function UserProfileCard({ err, user, onProfile, onRolechange, on
             }}
           />
         )}{isEditOpen && user.profile && (<EditProfileDialog
-            id= {user.id}
+            path={`admin/updateUser/${user.id}`}
+            path2={`admin/updateUser/avatar/${user.id}`}
             open={isEditOpen}
             onClose={()=> setIsEditOpen(false)}
             profile={user.profile}

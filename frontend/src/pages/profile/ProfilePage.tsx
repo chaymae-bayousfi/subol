@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import ProfileHeader from "./components/ProfileHeader";
 import { useAuth } from "@/context/useAuth";
-import EditProfileDialog from "./components/EditProfileDialog";
+import EditProfileDialog from "@/components/ui/editProfileDialog";
 import { Link } from "react-router-dom";
 import { Pencil, Plus, Settings, ArrowLeft } from "lucide-react";
 import ProfilePosts from "./ProfilePosts";
@@ -223,6 +223,8 @@ export default function ProfilePage(){
 			/>
 			{isEditOpen && (
 				<EditProfileDialog
+					path={"profile/me"}
+					path2={"profile/me/avatar"}
 					open={isEditOpen}
 					onClose={() => setIsEditOpen(false)}
 					profile={profile}
