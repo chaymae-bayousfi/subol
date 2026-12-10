@@ -8,6 +8,7 @@ type DestinationFiltersProps={
     setDirection:(value: string) => void;
     season:string;
     setSeason:(value: string) => void;
+    activities:{id:string; name:string}[]
 };
 
 
@@ -20,7 +21,8 @@ function DestinationFilters({
     direction,
     setDirection,
     season,
-    setSeason
+    setSeason,
+    activities
     }:DestinationFiltersProps) {
     return(
 
@@ -64,11 +66,12 @@ function DestinationFilters({
                 value={activity}
                 onChange={(e) => setActivity(e.target.value)}
                 className="appearance-none w-full pr-12 rounded-xl outline-none bg-[#191e1b] px-8 py-4 text-white">    
-                    <option value="">Activity Type</option>
-                    <option value="bivouac">bivouac</option>
-                    <option value="hiking">hiking</option>
-                    <option value="swimming">swimming</option>
-                    <option value="fishing">fishing</option>
+                    <option value="">All activities</option>
+                    {(activities ?? []).map((item) => (
+                        <option key={item.id} value={item.name}>
+                            {item.name}
+                        </option>
+                    ))}
             </select>
             <ChevronDown size={18} 
             className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white" />

@@ -37,14 +37,14 @@ function ExplorePage(){
     useEffect(() => {
         if(!accessToken)
             return;
-        fetch('http://localhost:3000/destinations',{
+        fetch('http://localhost:3000/destinations?page=1&limit=3',{
             headers:{authorization:`Bearer ${accessToken}`,},
         })
         .then((response) => response.json())
         .then((data) =>{
             console.log("Destinationd from API:", data); 
-            console.log("First destination activities:", data[0]?.activities);
-            setApiDestinations(data);
+            console.log("First destination activities:", data.data[0]?.activities);
+            setApiDestinations(data.data);
         })
         .catch((error) => console.error('Error fetcheing destinations', error));
     },[]);
@@ -128,6 +128,7 @@ function ExplorePage(){
             setDirection={setDirection}
             season={season}
             setSeason={setSeason}
+            activities={apiActivities}
         />
         <DestinationCard destinations={displayedDestinations}/>
         {displayedDestinations.length === 0 && (

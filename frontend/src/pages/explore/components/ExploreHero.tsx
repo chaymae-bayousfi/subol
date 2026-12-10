@@ -1,7 +1,10 @@
 import heroImage from "../../../images/explore-hero.jpg"
 import { Compass } from 'lucide-react';
+import { useAuth} from "@/context/useAuth";
+
 
 function ExploreHero(){
+    const {user} = useAuth();
     return(
         <div className="relative isolate flex min-h-[calc(8vh)] items-center overflow-hidden mx-2 rounded-3xl bg-[#101512] bg-cover bg-center px-6 pb-24 pt-8 text-white md:px-12 lg:px-18"
             style = {{backgroundImage:`url(${heroImage})`}}>
@@ -13,7 +16,7 @@ function ExploreHero(){
             </div>
             <h1 className="text-3xl font-bold leading-tight md:text-5xl">
                 EXPLORE THE OUTDOORS,
-                <span className="font-serif italic text-lime-200 "> hajar</span>
+                <span className="font-serif italic text-lime-200 "> {user?.profile?.firstName}</span>
 
             </h1>
                 <p className="mt-1 max-w-3xl text-lg leading-7 text-white/90 md:text-xl">

@@ -4,33 +4,69 @@ import { unlink } from 'fs/promises';
 import { basename, extname, join } from 'path';
 import { CreateDestinationDto } from './dto/create-destination.dto';
 import { UpdateDestinationDto } from './dto/update-destination.dto';
+import { Prisma } from '../generated/prisma/client';
 
 @Injectable()
 export class DestinationsService {
 
 	constructor(private readonly prisma : PrismaService){}
 
-	async findAll(search?: string){
-		const destinations = await this.prisma.destination.findMany({
-			where :search
-			?{
+	async findAll(search?: string, page = 1, limit = 6, activity?:string, direction?: string, season?: string, sortBy?: string,){
+
+		const where: Prisma.DestinationWhereInput = {
+			AND:[
+				...(search
+			?[{
 				OR :[
-					{name : {contains : search, mode : 'insensitive'}},
-					{location : {contains : search, mode : 'insensitive'}},
-					{region : {contains : search, mode : 'insensitive'}},
-					{category : {contains : search, mode : 'insensitive'}},
+					{name : {contains : search, mode : 'insensitive' as const}},
+					{location : {contains : search, mode : 'insensitive' as const}},
+					{region : {contains : search, mode : 'insensitive' as const}},
+					{category : {contains : search, mode : 'insensitive' as const}},
 					{
 						activities :{
 							some : {
 								activity : {
-									name :{contains : search, mode : 'insensitive'},
+									name :{contains : search, mode : 'insensitive' as const},
 								},
 							},
 						},
 					},
 				],
-			}
-			: {},
+			}]
+			: []),
+			...(activity
+			?[{
+				activities:{
+					some:{
+						activity:{
+							name:{equals: activity, mode: 'insensitive' as const},
+						},
+					},
+				},
+			}]
+			:[]),
+			...(direction
+			?[{
+				region:{equals:direction, mode:'insensitive' as const},
+			}]
+			:[]),
+			...(season
+			?[{
+				season:{equals:season, mode:'insensitive' as const},
+			}]
+			:[]),
+		],
+	};
+			const destinations = await this.prisma.destination.findMany({
+				skip:(page-1)*limit, 
+				take:limit,
+				where,
+				orderBy:
+				sortBy === "name-asc"
+				?{ name: "asc" }
+				:sortBy === "name-desc"
+				?{ name: "desc"}
+				: undefined,
 			include:{
 				activities:{
 					include:{
@@ -39,16 +75,23 @@ export class DestinationsService {
 				},
 			},
 		});
-		return destinations.map((destination) => {
-			return {
+		const totalItems = await this.prisma.destination.count({
+			where,
+		});
+		return{
+		data: destinations.map((destination) => ({
 				...destination,
 				activities: destination.activities.map((item) => item.activity.name
 			),
-		};
-	});
-}
+	})),
+	totalItems,
+	currentPage: page,
+	totalPages: Math.ceil(totalItems / limit),
+};
+	}
 
-	async findAllDestination()
+//change 
+async findAllDestination()
 	{
 		const destinations = await this.prisma.destination.findMany(
 			{
@@ -68,7 +111,6 @@ export class DestinationsService {
 				})),
 			}));
 	}
-
 
 	async findOne(id: string){
 		const destination = await this.prisma.destination.findUnique({
@@ -129,7 +171,8 @@ export class DestinationsService {
 		});
 	}
 	async updateDestination(destinationid:string, dto: UpdateDestinationDto){
-		const destination = await this.prisma.destination.findUnique({
+		return this.prisma.$transaction(async(tx) => {
+			const destination = await tx.destination.findUnique({
 			where:{ id: destinationid}
 		});
 			if(!destination){
@@ -137,7 +180,7 @@ export class DestinationsService {
 			}
 			const { activities, ...destinationData } = dto;
 			if(activities !== undefined){
-			const newActivities = await this.prisma.activity.findMany({
+			const newActivities = await tx.activity.findMany({
 				where:{
 					name: {
 						in: activities,
@@ -148,15 +191,15 @@ export class DestinationsService {
 			if(activities.length !== newActivities.length){
 				throw new BadRequestException('one or more activities do not exist');
 			}
-
-				await this.prisma.destinationActivity.deleteMany({
+			
+				await tx.destinationActivity.deleteMany({
 					where: {
 						destinationId: destinationid
 
 					}
 
 			});
-			await this.prisma.destinationActivity.createMany({
+			await tx.destinationActivity.createMany({
 				data: newActivities.map((activity) => ({
 					destinationId: destinationid,
 					activityId: activity.id,
@@ -165,28 +208,39 @@ export class DestinationsService {
 			)),
 			});
 			}
-			return await this.prisma.destination.update({
+			return await tx.destination.update({
 			where:{id:destinationid},
 			data:{
 				...destinationData
 			}
-			});
-		}
+		});
+	},
+	{
+		isolationLevel:Prisma.TransactionIsolationLevel.Serializable,
+	},
+);
+}
 		async deleteDestination(destinationid: string){
-			const destination = await this.prisma.destination.findUnique({
+			return this.prisma.$transaction(async(tx) => {
+			const destination = await tx.destination.findUnique({
 			where:{ id: destinationid}
 		});
 			if(!destination){
 				throw new NotFoundException('Destination Not Found');
 			}
-			await this.prisma.destinationActivity.deleteMany({
+			await tx.destinationActivity.deleteMany({
 				where: {
 					destinationId: destinationid
 				}
 			});
-			return this.prisma.destination.delete({
+			return tx.destination.delete({
 				where: {id: destinationid}
 			});
+		},
+		{
+			isolationLevel:Prisma.TransactionIsolationLevel.Serializable,
+		},
+	);
 		}
 		///
 	private async removeFile(filePath : string)
