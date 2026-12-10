@@ -19,12 +19,13 @@ export class AuthIoAdapter extends IoAdapter {
 
     const jwt = this.app.get(JwtService)
 
-    // runs once per connection, before any gateway's handleConnection
+
     server.use(async (socket: Socket, next) => {
       const token = socket.handshake.auth?.token;
       if (!token) return next(new Error('Unauthorized'))
 
       try {
+        // 7ta nswl chaymae 3la had lblan mzyan
         const payload = await jwt.verifyAsync<{ sub: string }>(token)
         socket.data.userId = payload.sub;
         next()

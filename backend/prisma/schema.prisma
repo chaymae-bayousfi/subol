@@ -18,6 +18,14 @@ enum TripDifficulty {
   EXPERT
 }
 
+enum ActivityCategory{
+    WINTER_SPORTS
+    WATER_SPORTS
+    RELAXATION
+    DESERT_SPORTS
+    MOUNTAIN_SPORTS
+}
+
 enum TripStatus {
   DRAFT
   PLANNED
@@ -56,17 +64,17 @@ enum NotificationType {
   FRIEND_ACCEPTED
   GROUP_ADDED
 
-  TRIP_JOIN_REQUEST
-  TRIP_JOIN_REQUEST_APPROVED
-  TRIP_JOIN_REQUEST_REJECTED
-  POST_LIKED
-  POST_COMMENTED
+  TRIP_JOIN_REQUEST //trip participent
+  TRIP_JOIN_REQUEST_APPROVED //trip
+  TRIP_JOIN_REQUEST_REJECTED //trip
+  POST_LIKED //post
+  POST_COMMENTED //post
 
-  TRIP_PARTICIPANT_LEFT
-  TRIP_PARTICIPANT_REMOVED
-  TRIP_UPDATED
-  TRIP_ITINERARY_UPDATED
-  TRIP_POST
+  TRIP_PARTICIPANT_LEFT //trip
+  TRIP_PARTICIPANT_REMOVED //trip
+  TRIP_UPDATED //trip
+  TRIP_ITINERARY_UPDATED //masar ri7la
+  TRIP_POST //trip post
 }
 
 model Role {
@@ -346,6 +354,8 @@ model Activity {
 
   description String? @db.Text
   imageUrl    String?
+  category ActivityCategory?
+  location String?
 
   difficulty TripDifficulty?
 

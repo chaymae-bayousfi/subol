@@ -39,16 +39,12 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
         : null;
 
     useEffect(() => {
-        if (!avatarFile) {
-            setLocalPreview(null);
-            return;
-        }
-
-        const url = URL.createObjectURL(avatarFile);
-        setLocalPreview(url);
-
-        return () => URL.revokeObjectURL(url);
-    }, [avatarFile]);
+        return () => {
+            if (localPreview) {
+                URL.revokeObjectURL(localPreview);
+            }
+        };
+    }, [localPreview]);
 
    const avatarPreview = removeAvatar ? null : localPreview ?? currentAvatar;
 
@@ -61,111 +57,113 @@ export default function EditProfileDialog({open, onClose, profile, onProfileUpda
 
         const validationError = validateImageFile(file);
 
-        if (validationError)
-        {
+        if (validationError) {
             setSaveError(validationError);
             setAvatarFile(null);
+            setLocalPreview(null);
             event.target.value = "";
             return;
         }
 
         setSaveError("");
         setAvatarFile(file);
+        setLocalPreview(URL.createObjectURL(file));
         setRemoveAvatar(false);
         setUploadProgress(0);
     }
 
     async function handelSaveChanges() {
-    if (isSaving)
-        return;
+        if (isSaving)
+            return;
 
-    setIsSaving(true);
-    setSaveError("");
-    setUploadProgress(0);
+        setIsSaving(true);
+        setSaveError("");
+        setUploadProgress(0);
 
-    try {
-        if (!accessToken) {
-        throw new Error("You must be logged in to update your profile.");
-        }
+        try {
+            if (!accessToken) {
+            throw new Error("You must be logged in to update your profile.");
+            }
 
-        const response = await fetch("http://localhost:3000/profile/me", {
-        method: "PATCH",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${accessToken}`,
-        },
-        body: JSON.stringify({
-            firstName: form.firstName.trim(),
-            lastName: form.lastName.trim(),
-            userName: form.userName.trim(),
-            location: form.location,
-            bio: form.bio,
-        }),
-        });
+            const response = await fetch("http://localhost:3000/profile/me", {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${accessToken}`,
+            },
+            body: JSON.stringify({
+                firstName: form.firstName.trim(),
+                lastName: form.lastName.trim(),
+                userName: form.userName.trim(),
+                location: form.location,
+                bio: form.bio,
+            }),
+            });
 
-        if (!response.ok) {
-        throw new Error("Failed to update profile.");
-        }
+            if (!response.ok) {
+            throw new Error("Failed to update profile.");
+            }
 
-        let updatedProfile: ProfileData = await response.json();
+            let updatedProfile: ProfileData = await response.json();
 
 
-        if (avatarFile)
-        {
-            const avatarResult = await uploadFile<{updateAvatar: {avatarUrl: string;};}>(
+            if (avatarFile)
             {
-                url: "http://localhost:3000/profile/me/avatar",
-                file: avatarFile,
-                accessToken,
-                fieldName: "file",
-                onProgress: (progress) => {
-                setUploadProgress(progress);
-                },
-        });
-
-        updatedProfile = {
-            ...updatedProfile,
-            avatarUrl: avatarResult.updateAvatar.avatarUrl,
-        };
-        }
-
-        else if (removeAvatar && profile.avatarUrl)
-        {
-            const deleteResponse = await fetch("http://localhost:3000/profile/me/avatar",
+                const avatarResult = await uploadFile<{updateAvatar: {avatarUrl: string;};}>(
                 {
-                    method: "DELETE",
-                    headers: {
-                        Authorization: `Bearer ${accessToken}`,
+                    url: "http://localhost:3000/profile/me/avatar",
+                    file: avatarFile,
+                    accessToken,
+                    fieldName: "file",
+                    onProgress: (progress) => {
+                    setUploadProgress(progress);
                     },
-                }
+            });
+
+            updatedProfile = {
+                ...updatedProfile,
+                avatarUrl: avatarResult.updateAvatar.avatarUrl,
+            };
+            }
+
+            else if (removeAvatar && profile.avatarUrl)
+            {
+                const deleteResponse = await fetch("http://localhost:3000/profile/me/avatar",
+                    {
+                        method: "DELETE",
+                        headers: {
+                            Authorization: `Bearer ${accessToken}`,
+                        },
+                    }
+                );
+
+            if (!deleteResponse.ok) {
+                throw new Error("Failed to remove profile photo.");
+            }
+
+            updatedProfile = {
+                ...updatedProfile,
+                avatarUrl: null,
+            };
+            }
+
+            onProfileUpdated(updatedProfile);
+            onClose();
+
+        } catch (error) {
+            setSaveError(
+            error instanceof Error
+                ? error.message
+                : "Something went wrong"
             );
-
-        if (!deleteResponse.ok) {
-            throw new Error("Failed to remove profile photo.");
+        } finally {
+            setIsSaving(false);
         }
-
-        updatedProfile = {
-            ...updatedProfile,
-            avatarUrl: null,
-        };
-        }
-
-        onProfileUpdated(updatedProfile);
-        onClose();
-
-    } catch (error) {
-        setSaveError(
-        error instanceof Error
-            ? error.message
-            : "Something went wrong"
-        );
-    } finally {
-        setIsSaving(false);
-    }
     }
 
     function handleRemovePhoto() {
         setAvatarFile(null);
+        setLocalPreview(null);
         setRemoveAvatar(true);
         setUploadProgress(0);
         setSaveError("");

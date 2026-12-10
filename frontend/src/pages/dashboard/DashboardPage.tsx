@@ -69,13 +69,11 @@ export default function DashboardPage(){
     const [destinationsRetry, setDestinationsRetry] = useState(0);
     const [tripsRetry, setTripsRetry] = useState(0);
     const [friendsRetry, setFriendsRetry] = useState(0);
+    const authError = !isInitializing && !accessToken;
+
 
     useEffect(() => {
-        if (isInitializing) return;
-        if (!accessToken) {
-            setStatsStatus("error");
-            return;
-        }
+        if (isInitializing || !accessToken) return;
 
         const controller = new AbortController();
         async function fetchStats(){
@@ -110,11 +108,7 @@ export default function DashboardPage(){
     },[accessToken, isInitializing, statsRetry]);
 
     useEffect(()=> {
-        if (isInitializing) return;
-        if (!accessToken) {
-            setDestinationsStatus("error");
-            return;
-        }
+        if (isInitializing || !accessToken) return;
 
         const controller = new AbortController();
 
@@ -150,11 +144,7 @@ export default function DashboardPage(){
     },[accessToken, isInitializing, destinationsRetry]);
 
     useEffect(()=>{
-        if (isInitializing) return;
-        if (!accessToken) {
-            setTripsStatus("error");
-            return;
-        }
+        if (isInitializing || !accessToken) return;
 
         const controller = new AbortController();
 
@@ -190,11 +180,8 @@ export default function DashboardPage(){
     },[accessToken, isInitializing, tripsRetry]);
 
     useEffect(()=>{
-        if (isInitializing) return;
-        if (!accessToken) {
-            setFriendsStatus("error");
-            return;
-        }
+        
+        if (isInitializing || !accessToken) return;
 
         const controller = new AbortController();
 
@@ -232,30 +219,35 @@ export default function DashboardPage(){
 
     return (
         <div>
+            {authError && (
+                <p className="text-red-400">
+                    Your session has expired. Please log in again.
+                </p>
+            )}
             <WelcomeBanner />
             <StatsCards
                 stats = {stats}
-                status={statsStatus}
+                status={authError ? "error" : statsStatus}
                 onRetry={() => setStatsRetry((retry) => retry + 1)}
             />
 
             <FeatureDestination
                 destinations={destinations}
-                status={destinationsStatus}
+                status={authError ? "error" : destinationsStatus}
                 onRetry={() => setDestinationsRetry((retry) => retry + 1)}
             />
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
                 <div className="xl:col-span-3">
                     <UpcomingTrips
                         trips={trips}
-                        status={tripsStatus}
+                        status={authError ? "error" : tripsStatus}
                         onRetry={() => setTripsRetry((retry) => retry + 1)}
                     />
                 </div>
                 <div className="xl:col-span-2">
                     <YourFriends
                         friends={friends}
-                        status={friendsStatus}
+                        status={authError ? "error" : friendsStatus}
                         onRetry={() => setFriendsRetry((retry) => retry + 1)}
                     />
                 </div>
