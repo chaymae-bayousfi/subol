@@ -67,6 +67,11 @@ export class PresenceGateway implements OnGatewayConnection,OnGatewayDisconnect 
         client.disconnect()
       }
     }
+
+    disconnectUser(userId: string)
+    {
+      this.server.in(`user:${userId}`).disconnectSockets();
+    }
 }
 
 
