@@ -68,7 +68,11 @@ export class ActivityService {
 			where: {id: activityid},
 			data:{
 
-				...dto
+				name: dto.name,
+				description: dto.description,
+				category: dto.category,
+				difficulty: dto.difficulty,
+				location: dto.location,
 			}
 		});
 	},

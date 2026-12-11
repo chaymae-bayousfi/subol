@@ -1,6 +1,6 @@
 import DestinationFilters from "../explore/components/DestinationFilters";
 import DestinationCard from "./cardsOfDestinations";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback} from "react";
 import { ChevronDown, ChevronLeft, ChevronRight} from "lucide-react"
 import CreateDestinationPage from "../create-destination/CreateDestinationPage";
 import { useAuth } from "@/context/useAuth"
@@ -36,7 +36,7 @@ function Destinationpage(){
      const [selectedDestination, setSelectedDestination] = useState<
      (typeof apiDestinations)[number] | undefined > (undefined);
     const[activitiesList, setActivitiesList] = useState<{id: string; name:string;}[]>([]);
-     const fetchDestinations =() => {
+     const fetchDestinations = useCallback(() => {
         if(!accessToken)
             return;
         fetch(`http://localhost:3000/destinations?page=${currentPage}&limit=${itemsPerPage}&search=${encodeURIComponent(destination)}&activity=${encodeURIComponent(activity)}&direction=${encodeURIComponent(direction)}&season=${encodeURIComponent(season)}&sortBy=${sortBy}`,{
@@ -54,7 +54,7 @@ function Destinationpage(){
             setTotalPages(data.totalPages);
         })
         .catch((error) => console.error('Error fetcheing destinations', error));
-    }
+    },[accessToken, currentPage,destination,itemsPerPage,activity, direction, season,sortBy]);
     useEffect(() => {
         if(!accessToken)
             return;
@@ -70,10 +70,10 @@ function Destinationpage(){
     },[accessToken]);
     useEffect(() => {
         fetchDestinations();
-    },[accessToken, currentPage, destination, activity, direction, season, sortBy]);
-    useEffect(() => {
-        setCurrentPage(1);
-    },[destination, activity, direction, season, sortBy]);
+    },[fetchDestinations]);
+    //useEffect(() => {
+    //    setCurrentPage(1);
+    //},[destination, activity, direction, season, sortBy]);
 
     const handleDeleteDestination = async(id:string) => {
         if(!window.confirm("are you sure you want to delete this destination??")){
@@ -126,7 +126,10 @@ function Destinationpage(){
         )}
         <div className="relative flex justify-end mx-8 mt-6 items-center">
         <select value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
+            onChange={(e) => {
+                setSortBy(e.target.value);
+                setCurrentPage(1);
+            }}
             className="appearance-none rounded-xl outline-none bg-[#191e1b] px-4 py-3 pr-12 text-whitecursor-pointer"> 
                     <option value="default"> Default order</option>
                     <option value="name-asc">Name : A - Z</option>
@@ -137,13 +140,25 @@ function Destinationpage(){
             </div>
         <DestinationFilters 
             destination={destination}
-            setDestination={setDestination}
+            setDestination={(value) =>{
+                setDestination(value);
+                setCurrentPage(1);
+            }}
             activity={activity}
-            setActivity={setActivity}
+            setActivity={(value)=>{
+                setActivity(value);
+                setCurrentPage(1);
+            }}
             direction={direction}
-            setDirection={setDirection}
+            setDirection={(value) =>{
+                setDirection(value);
+                setCurrentPage(1);
+            }}
             season={season}
-            setSeason={setSeason}
+            setSeason={(value) => {
+                setSeason(value);
+                setCurrentPage(1);
+            }}
             activities={activitiesList}
         />
         <DestinationCard destinations={destinationsImages}

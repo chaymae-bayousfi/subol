@@ -1,7 +1,7 @@
 import { ActivityService } from './activity.service';
 
 import {
-	Controller, Get, Patch, Query, Body, Post, Req,Param,Delete,
+	Controller, Get, Patch, Query, Body, Post,Param,Delete,
 	UseInterceptors, UploadedFile, BadRequestException, UseGuards
 } from '@nestjs/common';
  import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';

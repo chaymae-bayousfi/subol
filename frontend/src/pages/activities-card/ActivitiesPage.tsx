@@ -1,6 +1,6 @@
 
 import ActivitiesCard from "./CardsOfActivities";
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import ActivitiesFilters from "./ActivitiesFilters";
 import { useAuth} from "@/context/useAuth";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
@@ -29,7 +29,7 @@ function ActivitiesPage(){
     }[]>([]);
     const [selectedActivity, setSelectedActivity] = useState<
          (typeof apiActivities)[number] | undefined > (undefined);
-    const fetchActivities=() => {
+    const fetchActivities= useCallback(() => {
         if(!accessToken)
             return;
         fetch('http://localhost:3000/activities',{
@@ -41,10 +41,10 @@ function ActivitiesPage(){
             setApiActivities(data);
         })
         .catch((error) => console.error('Error fetcheing activities', error));
-    }
+    },[accessToken]);
     useEffect(() => {
         fetchActivities();
-    },[accessToken]);
+    },[fetchActivities]);
 
     const handleDeleteActivity = async(id:string) => {
         if(!window.confirm("are you sure you want to delete this activity??")){

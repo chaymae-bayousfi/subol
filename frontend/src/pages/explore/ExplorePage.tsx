@@ -47,7 +47,7 @@ function ExplorePage(){
             setApiDestinations(data.data);
         })
         .catch((error) => console.error('Error fetcheing destinations', error));
-    },[]);
+    },[accessToken]);
     useEffect(() => {
         if(!accessToken)
             return;
@@ -61,7 +61,7 @@ function ExplorePage(){
             setApiActivities(data);
         })
         .catch((error) => console.error('Error fetcheing activities', error));
-    },[]);
+    },[accessToken]);
       const activitiesImages = apiActivities.map((item) => ({
         ...item,
         image: item.imageUrl

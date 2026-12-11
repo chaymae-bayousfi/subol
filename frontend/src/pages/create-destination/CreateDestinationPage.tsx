@@ -27,38 +27,23 @@ type ActivityOption={
     }
 
 function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinationPageProps){
-    const[name, setName]=useState("");
-    const[description, setDescription] = useState("");
-    const[season, setSeason] = useState("");
-    const[location, setLocation] = useState("");
-    const[region, setRegion] = useState("");
-    const[category, setCategory] = useState("");
-    const[duration, setDuration] = useState("");
-    const[difficulty, setDifficulty] = useState("");
+    const[name, setName]=useState(destination?.name ?? "");
+    const[description, setDescription] = useState(destination?.description ??"");
+    const[season, setSeason] = useState(destination?.season ?? "");
+    const[location, setLocation] = useState(destination?.location ??"");
+    const[region, setRegion] = useState(destination?.region ??"");
+    const[category, setCategory] = useState(destination?.category ??"");
+    const[duration, setDuration] = useState(destination?.duration ??"");
+    const[difficulty, setDifficulty] = useState(destination?.difficulty ??"");
     const[error, setError] = useState("");
-    const [latitude, setLatitude]= useState("");
-    const [longitude, setLongitude]= useState("");
+    const [latitude, setLatitude]= useState(destination?.latitude?.toString() ??"");
+    const [longitude, setLongitude]= useState(destination?.longitude?.toString() ??"");
     const [mainImage, setMainImage] = useState<File | null>(null);
     const[galleryImages, setGalleryImages] = useState<File[]>([]);
     const { accessToken } = useAuth();
     const [availableActivities, setAvailableActivities]= useState<ActivityOption[]>([]);
-    const [selectedActivities, setSelectActivities] = useState<string[]>([]);
-    useEffect(() => {
-        if(destination){
-            setName(destination.name);
-            setDescription(destination.description);
-            setSeason(destination.season ?? "");
-            setLocation(destination.location ?? "");
-            setRegion(destination.region ?? "");
-            setCategory(destination.category ?? "");
-            setDuration(destination.duration ?? "");
-            setDifficulty(destination.difficulty ?? "");
-            setLatitude(destination.latitude?.toString() ?? "");
-            setLongitude(destination.longitude?.toString() ?? "");
-            setSelectActivities(destination.activities ?? []);
-        }
-    },[destination]);
-    
+    const [selectedActivities, setSelectActivities] = useState<string[]>(destination?.activities ??[]);
+
     useEffect(() => {
         if(!accessToken)
             return;
