@@ -13,7 +13,7 @@ type DashboardStats = {
 
 export default function StatsCards() {
 
-    const { accessToken, isInitializing } = useAuth();
+    const { accessToken, isInitializing, apiFetch } = useAuth();
     const [data , setData] = useState<DashboardStats>({
         TotalUsers: 0,
         Destinations: 0,
@@ -23,11 +23,7 @@ export default function StatsCards() {
     const [error, setError] = useState("");
     useEffect(() => {
         if (isInitializing || !accessToken) return;
-        fetch("http://localhost:3000/admin/users/getstats", {
-            headers: {
-                Authorization: `Bearer ${accessToken}`,
-            },
-        })
+        apiFetch("/admin/users/getstats")
         .then(async res => {
             if (!res.ok) {
                 const errData = await res.json().catch(() => null);
@@ -43,7 +39,7 @@ export default function StatsCards() {
             console.error(err);
             setError(err instanceof Error ? err.message : "Failed to fetch stats");
         });
-        }, [accessToken, isInitializing]);
+        }, [accessToken, isInitializing, apiFetch]);
     const cards = [
         {
             title: "Total Users",

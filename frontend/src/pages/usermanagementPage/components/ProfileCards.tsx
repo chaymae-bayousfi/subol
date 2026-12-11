@@ -31,7 +31,7 @@ interface Props {
   onDelete?: (id: string) => void;
 }
 export default function UserProfileCard({ user, onProfile, onRolechange, onEdit, onBan, onDelete }: Props) {
-  const { accessToken, user: currentUser } = useAuth();
+  const { accessToken, user: currentUser, apiFetch } = useAuth();
   const [saveError, setSaveError] = useState("");
   const [banError, setBanError] = useState("");
 
@@ -148,13 +148,10 @@ export default function UserProfileCard({ user, onProfile, onRolechange, onEdit,
                 if (!accessToken) {
                   throw new Error("No access token available");
                 }
-                const response = await fetch(
-                  `http://localhost:3000/admin/users/${selectedUserDelete.id}`,
+                const response = await apiFetch(
+                  `/admin/users/${selectedUserDelete.id}`,
                   {
                     method: "DELETE",
-                    headers: {
-                      Authorization: `Bearer ${accessToken}`,
-                    },
                   }
                 );
                 if (!response.ok) {
@@ -190,13 +187,10 @@ export default function UserProfileCard({ user, onProfile, onRolechange, onEdit,
               try {
                 setBanError("");
                 if (!accessToken) throw new Error("No access token available");
-                const response = await fetch(
-                  `http://localhost:3000/admin/users/${selectedUserBan.id}`,
+                const response = await apiFetch(
+                  `/admin/users/${selectedUserBan.id}`,
                   {
                     method: "PATCH",
-                    headers: {
-                      Authorization: `Bearer ${accessToken}`,
-                    },
                   }
                 );
                 if (!response.ok) {

@@ -24,7 +24,7 @@ interface Checklist {
 
 export default function ChecklistPage() {
     const { id } = useParams<{ id: string }>();
-    const { accessToken, isInitializing } = useAuth();
+    const { accessToken, isInitializing, apiFetch } = useAuth();
     const [checklist, setChecklist] = useState<Checklist | null>(null);
     const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
     const [loading, setLoading] = useState(true);
@@ -44,10 +44,9 @@ export default function ChecklistPage() {
                 return;
             }
             try {
-                const response = await fetch(
-                    `http://localhost:3000/trips/${id}/checklist/data`, {
-                    headers: { Authorization: `Bearer ${accessToken}` },
-                });
+                const response = await apiFetch(
+                    `/trips/${id}/checklist/data`
+                );
                 if (response.status === 403) {
                     setHasPermission(true);
                     return;
@@ -68,7 +67,7 @@ export default function ChecklistPage() {
             }
         };
         fetchChecklist();
-    }, [id, accessToken, isInitializing]);
+    }, [id, accessToken, isInitializing, apiFetch]);
     const handleToggle = async (categoryId: number, itemId: string) => {
         if (!checklist || !id || !accessToken) return;
         const itemKey = `${categoryId}:${itemId}`;
@@ -80,13 +79,12 @@ export default function ChecklistPage() {
         setPendingItems((prev) => ({ ...prev, [itemKey]: true }));
         setToggleError(null);
         try {
-            const response = await fetch(
-                `http://localhost:3000/trips/${id}/checklist/${categoryId}/items/${itemId}`,
+            const response = await apiFetch(
+                `/trips/${id}/checklist/${categoryId}/items/${itemId}`,
                 {
                     method: "PATCH",
                     headers: {
                         "Content-Type": "application/json",
-                        Authorization: `Bearer ${accessToken}`,
                     },
                     body: JSON.stringify({ checked: newChecked }),
                 }
