@@ -34,7 +34,7 @@ export default function UserProfilePage(){
 
 	const navigate = useNavigate();
 	const {userId} = useParams<{userId: string}>();
-	const {accessToken} = useAuth();
+	const {accessToken, apiFetch} = useAuth();
 
 	const [profile, setProfile] = useState<UserProfileData | null>(null);
 	const [stats, setStats] = useState<ProfileStats | null>(null);
@@ -79,17 +79,14 @@ export default function UserProfilePage(){
 					throw new Error(response.error || "Friend request failed.");
 			} else {
 				const endpoints = {
-					accept: `http://localhost:3000/friends/${friendshipId}/accept`,
-					decline: `http://localhost:3000/friends/${friendshipId}/decline`,
-					remove: `http://localhost:3000/friends/${friendshipId}/remove`,
-					cancel: `http://localhost:3000/friends/${friendshipId}/cancel`,
+					accept: `/friends/${friendshipId}/accept`,
+					decline: `/friends/${friendshipId}/decline`,
+					remove: `/friends/${friendshipId}/remove`,
+					cancel: `/friends/${friendshipId}/cancel`,
 				};
 
-				const response = await fetch(endpoints[action], {
+				const response = await apiFetch(endpoints[action], {
 					method: "POST",
-					headers: {
-						Authorization: `Bearer ${accessToken}`,
-					},
 				});
 
 				const data = await response.json();
@@ -132,21 +129,16 @@ export default function UserProfilePage(){
 			}
 
 			try{
-				const headers = {
-					Authorization: `Bearer ${accessToken}`,
-				};
 
 				const [profileResponse, statsResponse] = await Promise.all([
-					fetch(`http://localhost:3000/profile/${userId}`,
+					apiFetch(`/profile/${userId}`,
 						{
-							headers,
 							signal: controller.signal
 						}
 					),
 
-					fetch(`http://localhost:3000/profile/${userId}/stats`,
+					apiFetch(`/profile/${userId}/stats`,
 						{
-							headers,
 							signal: controller.signal,
 						}
 					),

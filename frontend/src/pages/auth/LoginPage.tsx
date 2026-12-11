@@ -34,7 +34,7 @@ export default function LoginPage(){
 
     const [authError, setAuthError] = useState("");
     const [isLoading, setIsLoading] = useState(false);
-    const {login, isInitializing } = useAuth();
+    const {login, isInitializing, apiFetch } = useAuth();
 
     function updateField(field: keyof LoginForm, value: string){
         setForm((previous)=>({
@@ -79,12 +79,11 @@ export default function LoginPage(){
         setAuthError("");
         setIsLoading(true);
         try{
-            const response = await fetch("http://localhost:3000/auth/login", {
+            const response = await apiFetch("/auth/login", {
                 method: "POST",
                 headers: {
                     "content-type": "application/json",
                 },
-                credentials: "include",
                 body: JSON.stringify(loginData),
             });
             console.log("status: ",response.status);
@@ -128,7 +127,7 @@ export default function LoginPage(){
     }
 
     function handelGoogleRegister(){
-        window.location.href = "http://localhost:3000/auth/google";
+        window.location.href = "/api/auth/google";
     }
 
     return (

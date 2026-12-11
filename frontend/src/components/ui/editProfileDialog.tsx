@@ -17,7 +17,7 @@ type EditProfileDialogProps = {
 
 export default function EditProfileDialog({path, path2, open, onClose, profile, onProfileUpdated}: EditProfileDialogProps){
 
-    const {accessToken} = useAuth();
+    const {accessToken, apiFetch} = useAuth();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [form, setForm] = useState({
         firstName: profile.firstName,
@@ -87,19 +87,18 @@ export default function EditProfileDialog({path, path2, open, onClose, profile, 
             throw new Error("You must be logged in to update your profile.");
             }
 
-            const response = await fetch(`http://localhost:3000/${path}`, {
-            method: "PATCH",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${accessToken}`,
-            },
-            body: JSON.stringify({
-                firstName: form.firstName.trim(),
-                lastName: form.lastName.trim(),
-                userName: form.userName.trim(),
-                location: form.location,
-                bio: form.bio,
-            }),
+            const response = await apiFetch(`/${path}`, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    firstName: form.firstName.trim(),
+                    lastName: form.lastName.trim(),
+                    userName: form.userName.trim(),
+                    location: form.location,
+                    bio: form.bio,
+                }),
             });
 
             if (!response.ok) {
@@ -130,12 +129,9 @@ export default function EditProfileDialog({path, path2, open, onClose, profile, 
 
             else if (removeAvatar && profile.avatarUrl)
             {
-                const deleteResponse = await fetch(`http://localhost:3000/${path2}`,
+                const deleteResponse = await apiFetch(`/${path2}`,
                     {
                         method: "DELETE",
-                        headers: {
-                            Authorization: `Bearer ${accessToken}`,
-                        },
                     }
                 );
 

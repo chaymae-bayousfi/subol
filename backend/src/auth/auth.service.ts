@@ -354,7 +354,7 @@ export class AuthService {
             },
         });
 
-        const resetLink = `http://localhost:2000/reset-password?token=${restToken}`;
+        const resetLink = `${process.env.FRONTEND_URL}/reset-password?token=${restToken}`;
 
         await this.emailService.sendPasswordResetEmail(user.email, resetLink);
         
