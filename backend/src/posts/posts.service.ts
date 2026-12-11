@@ -62,11 +62,11 @@ export class PostsService {
 			throw new BadRequestException(`A post can have a maximum of ${MAX_FILE_PER_POST} files`);
 		}
 
-		return this.prisma.$transaction(async (tx) => {
+		const result = await this.prisma.$transaction(async (tx) => {
 			// create the post.
 			const post = await tx.post.create({
 				data: {
-					content: data.content,
+					content: data.content.trim(),
 					authorId: requesterId,
 					tripId: data.tripId ?? null,
 				},
@@ -93,54 +93,64 @@ export class PostsService {
 				}
 			}
 
-			if (post.tripId)
-			{
-				const tripInfo = await this.prisma.trip.findUnique(
-					{where : {id : post.tripId}},
-				);
 
+			let notificationRecipients: string[] = [];
+        	let tripTitle: string | null = null;
 
-
-				const participants = await this.prisma.tripParticipant.findMany({
+			if (post.tripId) {
+				const trip = await tx.trip.findUnique({
+					where: {
+						id: post.tripId,
+					},
+					select: {
+						id: true,
+						title: true,
+						creatorId: true,
+					},
+				});
+				
+				if (!trip)
+				{
+					throw new NotFoundException('Trip not found');
+				}
+	
+				tripTitle = trip.title;
+	
+				const recipientIds = new Set<string>();
+				recipientIds.add(trip.creatorId);
+	
+				const participants = await tx.tripParticipant.findMany({
 					where: {
 						tripId: post.tripId,
-						status: 'ACCEPTED',
-						userId: {
-							not: requesterId,
-						},
+						status: ParticipantStatus.ACCEPTED,
 					},
 					select: {
 						userId: true,
 					},
 				});
-
-				await Promise.all(
-					participants.map((participant) =>
-					this.notificationsService.createNotif({
-							userId: participant.userId,
-							actorId: requesterId,
-							type: NotificationType.TRIP_POST,
-							title: 'New trip post',
-							message: `A new post was shared in the trip "${tripInfo?.title}".`,
-							entityType: 'POST',
-							entityId: post.id,
-						}),
-					),
-				);
+	
+				for (const participant of participants) {
+					recipientIds.add(participant.userId);
+				}
+				// here we removed the one that created the post so he does not get any notif
+				recipientIds.delete(requesterId);
+	
+				notificationRecipients = Array.from(recipientIds);
 			}
-
-
-
-			return tx.post.findUniqueOrThrow({
+	
+			const createdPost = await tx.post.findUniqueOrThrow({
 				where: {
 					id: post.id,
 				},
 				include: {
 					author: {
-						include: {
+						select: {
+							id: true,
 							profile: {
 								select: {
 									userName: true,
+									firstName: true,
+									lastName: true,
 									avatarUrl: true,
 								},
 							},
@@ -159,11 +169,44 @@ export class PostsService {
 					},
 				},
 			});
-
-
+	
+			return {
+				post: createdPost,
+				notificationRecipients,
+				tripTitle,
+			};
 		});
+	
+		// here after the post is created we send the notif for members of trip and it creator
+		if (result.post.tripId && result.tripTitle)
+		{
+			const notificationResults = await Promise.allSettled(
+				result.notificationRecipients.map((userId) =>
+					this.notificationsService.createNotif({
+						userId,
+						actorId: requesterId,
+						type: NotificationType.TRIP_POST,
+						title: 'New trip post',
+						message: `A new post was shared in the trip "${result.tripTitle}".`,
+						entityType: 'POST',
+						entityId: result.post.id,
+					}),
+				),
+			);
+	
+			notificationResults.forEach((notification, index) => {
+				if (notification.status === 'rejected') {
+					console.error(
+						`Failed to notify user ${result.notificationRecipients[index]} about post ${result.post.id}:`,
+						notification.reason,
+					);
+				}
+			});
+		}
 
-	}
+	return result.post;
+}
+	
 
 
 	async getPersonalPosts(requesterId : string, cursor?: string,  limit : number = 10)
@@ -202,12 +245,29 @@ export class PostsService {
 				skip : 1
 			}),
 			include : {
-				author :{
-					include : {
-						profile : true,
+				author: {
+					select: {
+						id: true,
+						profile: {
+							select: {
+								userName: true,
+								firstName: true,
+								lastName: true,
+								avatarUrl: true,
+							},
+						},
 					},
 				},
-				files : true,
+				files:{
+						select : {
+							id : true,
+							originalName : true,
+							mimeType : true,
+							fileSize : true,
+							category : true,
+							createdAt : true,
+						}
+					},
 				likes : {
 					where : {
 						userId : requesterId,
@@ -309,12 +369,29 @@ export class PostsService {
 				skip : 1
 			}),
 			include : {
-				author :{
-					include : {
-						profile : true,
+				author: {
+					select: {
+						id: true,
+						profile: {
+							select: {
+								userName: true,
+								firstName: true,
+								lastName: true,
+								avatarUrl: true,
+							},
+						},
 					},
 				},
-				files : true,
+				files:{
+						select : {
+							id : true,
+							originalName : true,
+							mimeType : true,
+							fileSize : true,
+							category : true,
+							createdAt : true,
+						}
+					},
 				likes : {
 					where : {
 						userId : requesterId,
@@ -459,13 +536,29 @@ export class PostsService {
 				skip : 1,
 			}),
 			include : {
-				author :{
+				author: {
 					select: {
-						id : true,
-						profile : true,
+						id: true,
+						profile: {
+							select: {
+								userName: true,
+								firstName: true,
+								lastName: true,
+								avatarUrl: true,
+							},
+						},
 					},
 				},
-				files : true,
+				files:{
+						select : {
+							id : true,
+							originalName : true,
+							mimeType : true,
+							fileSize : true,
+							category : true,
+							createdAt : true,
+						}
+					},
 				likes: {
 				where: {
 					userId: requesterId,
@@ -585,12 +678,29 @@ export class PostsService {
 						id : true,
 					},
 				},
-				author :{
-					include : {
-						profile : true,
+				author: {
+					select: {
+						id: true,
+						profile: {
+							select: {
+								userName: true,
+								firstName: true,
+								lastName: true,
+								avatarUrl: true,
+							},
+						},
 					},
 				},
-				files : true,
+				files:{
+						select : {
+							id : true,
+							originalName : true,
+							mimeType : true,
+							fileSize : true,
+							category : true,
+							createdAt : true,
+						}
+					},
 				likes: {
 					where: {
 						userId: requesterId,
@@ -639,11 +749,28 @@ export class PostsService {
 			},
 			include: {
 				author: {
-					include: {
-						profile: true,
+					select : {
+						id: true,
+						profile : {
+							select : {
+								 	userName: true,
+									firstName: true,
+									lastName: true,
+									avatarUrl: true,
+								},
+						},
 					},
 				},
-				files: true,
+				files:{
+						select : {
+							id : true,
+							originalName : true,
+							mimeType : true,
+							fileSize : true,
+							category : true,
+							createdAt : true,
+						}
+					},
 				trip: true,
 				likes: {
 					where: {
@@ -886,13 +1013,16 @@ export class PostsService {
 
 			include: {
 				author: {
-					include: {
-					profile: {
-						select: {
-						userName: true,
-						avatarUrl: true,
+					select: {
+						id: true,
+						profile: {
+							select: {
+								userName: true,
+								firstName: true,
+								lastName: true,
+								avatarUrl: true,
+							},
 						},
-					},
 					},
 				},
 				trip: true,
@@ -967,14 +1097,16 @@ export class PostsService {
 			throw new ForbiddenException('You cannot remove this post');
 		}
 
-		for (const file of post.files) {
-			await this.removeStoredFile(file.storagePath);
-		}
+		const filePaths = post.files.map((file) => file.storagePath);
+
 
 		await this.prisma.post.delete({
 			where : {id : postId},
 		});
 
+		await Promise.all(
+        			filePaths.map((filePath) => this.removeStoredFile(filePath)));
+		
 		return ({
 			message : "Post removed successfully",
 		});
@@ -1031,7 +1163,16 @@ export class PostsService {
 						},
 						},
 					},
-					files: true,
+					files:{
+						select : {
+							id : true,
+							originalName : true,
+							mimeType : true,
+							fileSize : true,
+							category : true,
+							createdAt : true,
+						}
+					},
 					likes: {
 						where: {
 							userId: requesterId,

@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Get, Param, Patch, Delete, Req, Query} from '@nestjs/common';
+import { Body, Controller, Post, Get, Param, Patch, Delete, Req, Query, ParseUUIDPipe} from '@nestjs/common';
 import { CreateTripDto } from './dto/create-trip.dto';
 import { TripsService } from './trips.service';
 import { UpdateTripDto } from './dto/update-trip.dto';
@@ -30,7 +30,7 @@ export class TripsController {
 				['image/jpeg', 'image/png', 'image/webp',]
 			)
 		)
-		uploadCover(@Param('id') tripId : string,
+		uploadCover(@Param('id', ParseUUIDPipe) tripId : string,
 					@UploadedFile() file: Express.Multer.File, @Req() request: AuthenticatedRequest)
 		{
 			if (!file)
@@ -48,27 +48,27 @@ export class TripsController {
 	}
 
 	@Get(':id')
-	findOne(@Param('id') id: string) {
+	findOne(@Param('id', ParseUUIDPipe) id: string) {
 		return this.tripsService.findOne(id);
 	}
 
 	@Patch(':id')
-	update(@Param('id') id : string, @Body() updateTripDto : UpdateTripDto, @Req() request : AuthenticatedRequest ) {
+	update(@Param('id', ParseUUIDPipe) id : string, @Body() updateTripDto : UpdateTripDto, @Req() request : AuthenticatedRequest ) {
 		return this.tripsService.update(id, updateTripDto, request.user!.id);
 	}
 
 	@Delete(':id')
-	remove(@Param('id') id : string, @Req() request : AuthenticatedRequest ) {
+	remove(@Param('id', ParseUUIDPipe) id : string, @Req() request : AuthenticatedRequest ) {
 		return this.tripsService.remove(id, request.user!.id);
 	}
 	@Delete(':id/cover')
-	removeCover(@Param('id') tripId : string, @Req() request : AuthenticatedRequest)
+	removeCover(@Param('id', ParseUUIDPipe) tripId : string, @Req() request : AuthenticatedRequest)
 	{
 			return this.tripsService.removeCover(tripId, request.user!.id);
 	}
 
 	@Patch(':id/publish')
-	async publishTrip(@Param('id') id : string, @Req() request : AuthenticatedRequest ) {
+	async publishTrip(@Param('id',ParseUUIDPipe) id : string, @Req() request : AuthenticatedRequest ) {
 		return this.tripsService.publishTrip(id, request.user!.id);
 	}
 

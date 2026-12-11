@@ -469,7 +469,7 @@ export class TripsService {
 							},
 
 							orderBy: {
-								createdAt: "asc",
+								order: "asc",
 							},
 						},
 						participants : {
