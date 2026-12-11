@@ -1,6 +1,3 @@
-
-
-
 all: up
 
 build:

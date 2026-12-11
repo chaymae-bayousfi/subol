@@ -147,7 +147,7 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
                 <button
                     type="button"
                     onClick={onMenuClick}
-                    aria-label="Open dashboard navigation"
+                    aria-label={isSidebarOpen ? "Close dashboard navigation" : "Open dashboard navigation"}
                     aria-controls="mobile-dashboard-sidebar"
                     aria-expanded={isSidebarOpen}
                     className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-gray-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A5CFB2] lg:hidden"

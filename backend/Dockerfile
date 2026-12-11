@@ -1,4 +1,3 @@
-
 FROM node:22-alpine
 
 WORKDIR /app
@@ -9,6 +8,12 @@ RUN npm ci
 
 COPY . .
 
+# Generate Prisma Client
+RUN DATABASE_URL="postgresql://user:password@localhost:5432/subol" npx prisma generate
+
+# Build NestJS application
+RUN npm run build
+
 EXPOSE 3000
 
-CMD ["npm", "run", "start:dev"]
+CMD ["sh", "-c", "npx prisma migrate deploy &&  npm run start:prod"]

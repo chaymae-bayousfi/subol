@@ -8,7 +8,7 @@ export const oauthStateCookieOptions = {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax' as const,
-    path: '/auth/google',
+    path: '/api/auth/google',
     maxAge: 5 * 60 * 1000,
 };
 
@@ -21,7 +21,7 @@ type VerifyCallback = (
 ) => void;
 
 export class CookieStateStore {
-    store(
+    store(                                                                                                                                                                                                              
         req: Request,
         meta: unknown,
         callback: StoreCallback,
