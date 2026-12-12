@@ -5,7 +5,8 @@ import ActivitiesFilters from "./ActivitiesFilters";
 import { useAuth} from "@/context/useAuth";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import CreateActivityPage from "../create-edit-activity/CreateEdiactivity";
-
+import { toast } from "sonner";
+import DeleteConfirm from "../usermanagementPage/components/deleteconfirm";
 
 
 function ActivitiesPage(){
@@ -29,6 +30,7 @@ function ActivitiesPage(){
     }[]>([]);
     const [selectedActivity, setSelectedActivity] = useState<
          (typeof apiActivities)[number] | undefined > (undefined);
+    const [activityToDelete, setActivityToDelete] = useState<(typeof apiActivities)[number] | null>(null)
     const fetchActivities= useCallback(() => {
         if(!accessToken)
             return;
@@ -46,17 +48,25 @@ function ActivitiesPage(){
         fetchActivities();
     },[fetchActivities]);
 
-    const handleDeleteActivity = async(id:string) => {
-        if(!window.confirm("are you sure you want to delete this activity??")){
+    const handleDeleteActivity = (id:string) => {
+        const activity = apiActivities.find((item) => item.id === id);
+        if(activity){
+            setActivityToDelete(activity);
+        }
+    };
+
+    const confirmDeleteActivity = async() => {
+        if(!activityToDelete){
             return;
         }
         if(!accessToken){
-            alert("you must be logged in.");
+            toast.error("you must be logged in.");
+            setActivityToDelete(null);
             return;
         }
         try{
             const response = await fetch(
-                `http://localhost:3000/activities/${id}`,
+                `http://localhost:3000/activities/${activityToDelete.id}`,
                 {
                     method:"DELETE",
                     headers:{authorization:`Bearer ${accessToken}`,},
@@ -64,13 +74,15 @@ function ActivitiesPage(){
             );
             if(!response.ok){
                 const data= await response.json();
-                alert(data.message || "failed to delete this activity.");
+                toast.error(data.message || "failed to delete this activity.");
                 return;
             }
+            toast.success("Activity deleted successfully.");
+            setActivityToDelete(null);
             await fetchActivities();
         }catch(error){
             console.error("Delete activity error:", error);
-            alert("something went wrong while deleting this activity.");
+            toast.error("something went wrong while deleting this activity.");
         }
     };
       const activitiesImages = apiActivities.map((item) => ({
@@ -172,8 +184,17 @@ function ActivitiesPage(){
                 </button>
             </div>
         )}
+        {activityToDelete && (
+            <DeleteConfirm
+            title="Delete Activity"
+            username={activityToDelete.name}
+            error=""
+            onCancel={() => setActivityToDelete(null)}
+            onConfirm={confirmDeleteActivity}
+            />
+        )}
         {isCreateModalOpen && (
-            <CreateActivityPage onClose={() => {setIsCreateModalOpen(false); setSelectedActivity(undefined);}}
+            <CreateActivityPage key={selectedActivity?.id ?? "new"} onClose={() => {setIsCreateModalOpen(false); setSelectedActivity(undefined);}}
             onCreated={fetchActivities}
             activity={selectedActivity} />
         )}

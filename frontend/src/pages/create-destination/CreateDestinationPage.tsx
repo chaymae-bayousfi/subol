@@ -72,6 +72,14 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 setError("you must logged in.");
             return;
             }
+        if(availableActivities.length === 0) {
+            setError("please add activities first before creating a destination");
+            return;
+        }
+        if(selectedActivities.length === 0){
+            setError("please select at least one activity");
+            return;
+        }
             
             if(!name.trim() || !description.trim() || !region.trim()){
                 setError("Name, description and region are required !");
@@ -90,7 +98,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 const lgtd= Number(longitude);
                 if(!Number.isFinite(ltd) ||
                 !Number.isFinite(lgtd) || 
-                ltd < -90 || lgtd > 90 || 
+                ltd < -90 || ltd > 90 || 
                 lgtd < -180 || lgtd > 180) 
             {
             setError("Please enter valid latitude and longitude values !");
@@ -108,7 +116,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
             ...(location.trim() && {location: location.trim() }),
             ...(category.trim() && {category: category.trim() }),
             ...(duration.trim() && {duration: duration.trim() }),
-            ...(difficulty.trim() && {difficulty: difficulty.trim().toUpperCase() }),
+            ...(difficulty.trim() && {difficulty: difficulty.trim() }),
         };
         try{
             const isEditting = Boolean(destination);
@@ -210,12 +218,17 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 <label className="mb-2 block text-sm text-gray-300">
                     Season
                 </label>
-                <input type="text"
+                <select
                 value={season}
                 onChange={(e) => setSeason(e.target.value)}
-                placeholder="the best season to visite this destination"
                 className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
-                />
+                >
+                <option value="">select</option>
+                <option value="SPRING">Spring</option>
+                <option value="SUMMER" >Summer</option>
+                <option value="AUTUMN" >Autumn</option>
+                <option value="WINTER" >Winter</option>
+                </select>
                 </div>
                   <div>
                 <label className="mb-2 block text-sm text-gray-300">
@@ -232,12 +245,25 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 <label className="mb-2 block text-sm text-gray-300">
                     Region
                 </label>
-                <input type="text"
+                <select
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
-                placeholder="which region this destination"
                 className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
-                />
+                >
+                <option value=""> Select Region</option>
+                    <option value="TANGER_TETOUAN_ALHOCEIMA">Tanger-Tetouan-Al Hoceima</option>
+                    <option value="ORIENTAL">Oriental</option>
+                    <option value="FES_MEKNES">Fes-Meknes</option>
+                    <option value="RABAT_SALE_KENITRA">Rabat-Sale-Kenitra</option>
+                    <option value="BENI_MELLAAL_KHENIFRA">Beni Mellal-Khenifra</option>
+                    <option value="CASABLANCA_SETTAT">Casablanca-Settat</option>
+                    <option value="MARRAKECH_SAFI">Marrakech-Safi</option>
+                    <option value="DRAA_TAFILALET">Draa Tafilalet</option>
+                    <option value="SOUS_MASSA">Sous Massa</option>
+                    <option value="GUELMIM_OUED_NOUN">Guelmim-Oued Noun</option>
+                    <option value="LAAYOUNE_SAKIA_ELHAMRA">Laayoune-Sakia El Hamra</option>
+                    <option value="DAKHLA_OUED_ED_DHAB">Dakhla-oued Ed Dhab</option> 
+                </select>
             </div>
              <div>
                 <label className="mb-2 block text-sm text-gray-300">
@@ -254,12 +280,17 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 <label className="mb-2 block text-sm text-gray-300">
                     Difficulty
                 </label>
-                <input type="text"
+                <select
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value)}
-                placeholder="Exemple: Begginner, Intermediate, Expert"
                 className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
-                />
+                >
+                <option value=""> select a value </option>
+                <option value="BEGINNER"> Beginner</option>
+                <option value="INTERMEDIATE"> Intermediate</option>
+                <option value="EXPERT"> expert</option>
+                </select>
+
             </div>
             <div>
                 <label className="mb-2 block text-sm text-gray-300">
@@ -290,7 +321,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                     ))}
                     {availableActivities.length === 0 && (
                         <p className= "text-gray-400 col-span-2">
-                            No Activities available.
+                            No Activities available. please add activities first before creating a destination.
                         </p>
                     )}
                 </div>
@@ -306,7 +337,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 value={latitude}
                 onChange={(e) => setLatitude(e.target.value)}
                 placeholder="The north-south position of the destination. Example: 35.23429"
-                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-2hite outline-none focus:border-[#b9d8b1]" />
+                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]" />
             </div>
              <div>
                 <label className="mb-2 block text-sm text-gray-300">
@@ -319,7 +350,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 value={longitude}
                 onChange={(e) => setLongitude(e.target.value)}
                 placeholder="The east-west position of the destination. Example: -3.99099"
-                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-2hite outline-none focus:border-[#b9d8b1]" />
+                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]" />
             </div>
             <div>
                 <label className="mb-2 block text-sm text-gray-300">
@@ -329,7 +360,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 value={duration}
                 onChange={(e) => setDuration(e.target.value)}
                 placeholder="the time can spent in this destination"
-                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white online-none focus:border-[#b9d8b1]"
+                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
                 />
             </div>
             <div>
@@ -360,6 +391,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
             </div>
             <button type="button"
             onClick={handleSubmit}
+            disabled={availableActivities.length === 0}
             className="rounded-lg bg-[#b9d8b1] px-6 py-3 font-semibold text-black">
                 {destination ? "Save Changes" : "Create Destination"}
             </button>

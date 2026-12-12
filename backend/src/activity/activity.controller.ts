@@ -48,6 +48,7 @@ export class ActivityController {
 	}
 ///
 	@Post('/:activityId/image')
+	@RbacPermissions(PERMISSIONS.ACTIVITIES_EDIT)
 	@UseInterceptors(
 		createFileInterceptor('public/activities',
 			['image/jpeg',
@@ -63,6 +64,8 @@ export class ActivityController {
 		return this.activityService.uploadimage(activityId, file);
 	}
 	@Delete(':activityId/icon')
+	@RbacPermissions(PERMISSIONS.ACTIVITIES_EDIT)
+
 		removeCover(@Param('activityId') activityId : string)
 			{
 				return this.activityService.removeImage(activityId);

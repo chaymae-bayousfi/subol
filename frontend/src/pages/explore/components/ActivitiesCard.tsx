@@ -8,7 +8,7 @@ type ActivityCardProps={
         id: string;
         name: string;
         description: string;
-        imageUrl: string | null;
+        image: string | null;
         category: string;
         difficulty: string;
         location: string;
@@ -31,7 +31,7 @@ function ActivitiesCard({activities, isAdmin=false, onEdit}:ActivityCardProps){
                 {activities.map((activity) => (
                 <div key={activity.name} className="w-full min-w-0 overflow-hidden rounded-3xl bg-[#181c1a] border border-white/5 pb-5">
                 <div className="relative h-[240px] w-full bg-cover bg-center flex flex-col justify-between p-4"
-            style={{backgroundImage:`url(${activity.imageUrl})`}}>
+            style={{backgroundImage:`url(${activity.image})`}}>
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
         <div className="relative z-10 flex flex-wrap items-center gap-1">
         <span className="rounded-md bg-[#202322]/95 px-3 py-1 text-[11px] font-medium tracking-wider text-white uppercase">

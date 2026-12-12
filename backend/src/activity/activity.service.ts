@@ -17,20 +17,22 @@ export class ActivityService {
 	constructor(private readonly prisma : PrismaService) {}
 
 	async getAllActivities(search?: string) {
+		const where: Prisma.ActivityWhereInput = {
+			OR: [
+				{name: {contains: search, mode: 'insensitive'   }},
+				{description: {contains: search, mode: 'insensitive'  }},
+				{location: {contains: search, mode: 'insensitive'  }},
+				...(Object.values(ActivityCategory).includes(search as ActivityCategory)
+			?[{category:{equals: search as ActivityCategory}}]
+		:[]),
+				...(Object.values(TripDifficulty).includes(search as TripDifficulty)
+			?[{difficulty:{equals: search as TripDifficulty}}]
+		:[]),
+		],
+		};
 		return this.prisma.activity.findMany({
-			where: search ?{
-				OR: [
-					{name: {contains: search, mode: 'insensitive'}},
-					{description: {contains: search, mode: 'insensitive'}},
-					{category: {equals: search as ActivityCategory}},
-					{difficulty: {equals: search as TripDifficulty}},
-					{location: {contains: search, mode: 'insensitive'}},
-
-				],
-			}
-			:{},
-		});
-	}
+			where: search ? where: {}, });
+		}
 
 	async getActivityById(activityID: string){
 		const activity = await this.prisma.activity.findUnique({
@@ -89,6 +91,14 @@ export class ActivityService {
 		});
 		if(!activity){
 			throw new NotFoundException('Activity Not Found');
+		}
+		const itineraryCount = await tx.itineraryItem.count({
+			where: {
+				activityId: activityid,
+			},
+		});
+		if(itineraryCount > 0){
+			throw new BadRequestException(`this activity is used by ${itineraryCount} itinerary items`);
 		}
 		await tx.destinationActivity.deleteMany({
 			where:{

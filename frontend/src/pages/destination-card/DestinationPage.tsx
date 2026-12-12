@@ -3,7 +3,11 @@ import DestinationCard from "./cardsOfDestinations";
 import { useEffect, useState, useCallback} from "react";
 import { ChevronDown, ChevronLeft, ChevronRight} from "lucide-react"
 import CreateDestinationPage from "../create-destination/CreateDestinationPage";
-import { useAuth } from "@/context/useAuth"
+import { useAuth } from "@/context/useAuth";
+import DeleteConfirm from "../usermanagementPage/components/deleteconfirm";
+import { toast } from "sonner";
+
+
 
 function Destinationpage(){
     
@@ -13,7 +17,7 @@ function Destinationpage(){
     const [totalPages, setTotalPages] = useState(1);
     const[destination, setDestination] = useState("");
     const[activity, setActivity] = useState("");
-    const[direction, setDirection] = useState("");
+    const[region, setRegion] = useState("");
     const[season, setSeason] = useState("");
     const[sortBy, setSortBy] = useState("default");
     const isAdmin = user?.role.name === "ADMIN";
@@ -36,10 +40,25 @@ function Destinationpage(){
      const [selectedDestination, setSelectedDestination] = useState<
      (typeof apiDestinations)[number] | undefined > (undefined);
     const[activitiesList, setActivitiesList] = useState<{id: string; name:string;}[]>([]);
+    const [destinationToDelete, setDestinationToDelete] = useState<(typeof apiDestinations)[number] | null>(null)
      const fetchDestinations = useCallback(() => {
         if(!accessToken)
             return;
-        fetch(`http://localhost:3000/destinations?page=${currentPage}&limit=${itemsPerPage}&search=${encodeURIComponent(destination)}&activity=${encodeURIComponent(activity)}&direction=${encodeURIComponent(direction)}&season=${encodeURIComponent(season)}&sortBy=${sortBy}`,{
+        const params = new URLSearchParams({
+            page: String(currentPage),
+            limit: String(itemsPerPage),
+        });
+        if(destination.trim())
+            params.set("search", destination);
+        if(activity.trim())
+            params.set("activity", activity);
+        if(region.trim())
+            params.set("region", region);
+        if(season.trim())
+            params.set("season", season);
+        if(sortBy !== "default")
+            params.set("sortBy", sortBy);
+        fetch(`http://localhost:3000/destinations?${params.toString()}`,{
             headers:{authorization:`Bearer ${accessToken}`,},
         })
         .then((response) => response.json())
@@ -54,7 +73,7 @@ function Destinationpage(){
             setTotalPages(data.totalPages);
         })
         .catch((error) => console.error('Error fetcheing destinations', error));
-    },[accessToken, currentPage,destination,itemsPerPage,activity, direction, season,sortBy]);
+    },[accessToken, currentPage,destination,itemsPerPage,activity, region, season,sortBy]);
     useEffect(() => {
         if(!accessToken)
             return;
@@ -73,19 +92,26 @@ function Destinationpage(){
     },[fetchDestinations]);
     //useEffect(() => {
     //    setCurrentPage(1);
-    //},[destination, activity, direction, season, sortBy]);
+    //},[destination, activity, region, season, sortBy]);
 
-    const handleDeleteDestination = async(id:string) => {
-        if(!window.confirm("are you sure you want to delete this destination??")){
+    const handleDeleteDestination = (id:string) => {
+        const destination = apiDestinations.find((item) => item.id === id);
+        if(destination){
+            setDestinationToDelete(destination);
+        }
+    };
+    const confirmDeleteDestination = async() => {
+        if(!destinationToDelete){
             return;
         }
         if(!accessToken){
-            alert("you must be logged in.");
+            toast.error("you must be logged in.");
+            setDestinationToDelete(null);
             return;
         }
         try{
             const response = await fetch(
-                `http://localhost:3000/destinations/${id}`,
+                `http://localhost:3000/destinations/${destinationToDelete.id}`,
                 {
                     method:"DELETE",
                     headers:{authorization:`Bearer ${accessToken}`,},
@@ -93,15 +119,17 @@ function Destinationpage(){
             );
             if(!response.ok){
                 const data= await response.json();
-                alert(data.message || "failed to delete destination.");
+                toast.error(data.message || "failed to delete destination.");
                 return;
             }
+            toast.success("Destination deleted successfully");
+            setDestinationToDelete(null);
             await fetchDestinations();
         }catch(error){
             console.error("Delete destination error:", error);
-            alert("something went wrong while deleting the destination.");
+            toast.error("something went wrong while deleting the destination.");
         }
-    };
+    };  
     const destinationsImages = apiDestinations.map((item) => ({
         ...item,
         image: item.mainImageUrl
@@ -149,9 +177,9 @@ function Destinationpage(){
                 setActivity(value);
                 setCurrentPage(1);
             }}
-            direction={direction}
-            setDirection={(value) =>{
-                setDirection(value);
+            region={region}
+            setRegion={(value) =>{
+                setRegion(value);
                 setCurrentPage(1);
             }}
             season={season}
@@ -188,13 +216,25 @@ function Destinationpage(){
                 </button>
             </div>
         )}
+        {destinationToDelete && (
+            <DeleteConfirm
+            title="Delete Destination"
+            username={destinationToDelete.name}
+            error=""
+            onCancel={() => setDestinationToDelete(null)}
+            onConfirm={confirmDeleteDestination} />
+        )}
         {isCreateModalOpen && (
             <CreateDestinationPage onClose={() => {setIsCreateModalOpen(false); setSelectedDestination(undefined);}}
             onCreated={fetchDestinations}
             destination={selectedDestination} />
         )}
         {apiDestinations.length === 0 && (
-            <p className= "text-center text-lg font-semibold"> No destination found. Try another name</p>
+            <p className= "text-center text-lg font-semibold"> 
+            {destination || activity || region || season
+            ? "No destination found. Try changing your search"
+            : "No destination available yet"}
+            </p>
         )}
     </>
     );

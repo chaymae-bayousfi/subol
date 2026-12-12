@@ -1,4 +1,4 @@
-import {useState, useEffect } from "react"
+import {useState } from "react"
 import { useAuth } from "@/context/useAuth";
 
 type CreateActivityPageProps ={
@@ -18,23 +18,14 @@ type ActivityToEdit={
 }
 
 function CreateActivityPage({onClose, onCreated, activity}: CreateActivityPageProps){
-    const[name, setName]=useState("");
-    const[description, setDescription] = useState("");
-    const[difficulty, setDifficulty] = useState("");
-    const[category, setCategory] = useState("");
-    const[location, setLocation] = useState("");
+    const[name, setName]=useState(activity?.name ?? "");
+    const[description, setDescription] = useState(activity?.description ?? "");
+    const[difficulty, setDifficulty] = useState(activity?.difficulty ?? "");
+    const[category, setCategory] = useState(activity?.category ?? "");
+    const[location, setLocation] = useState(activity?.location ??"");
     const[error, setError] = useState("");
     const [image, setImage] = useState<File | null>(null);
     const { accessToken } = useAuth();
-    useEffect(() => {
-        if(activity){
-            setName(activity.name);
-            setDescription(activity.description ?? "");
-            setDifficulty(activity.difficulty ?? "");
-            setCategory(activity.category ?? "");
-            setLocation(activity.location ?? "");
-        }
-    },[activity]);
 async function handleSubmit(){
     console.log("Access token:", accessToken);
     if(!accessToken){
@@ -53,8 +44,8 @@ async function handleSubmit(){
     const playload={
         name: name.trim(),
         description: description.trim(),
-        ...(difficulty.trim() && {difficulty: difficulty.trim().toUpperCase() }),
-        ...(category.trim() && {category: category.trim().toUpperCase()}),
+        ...(difficulty.trim() && {difficulty: difficulty.trim() }),
+        ...(category.trim() && {category: category.trim()}),
         ...(location.trim() && {location: location.trim()}),
     };
     try{
@@ -138,23 +129,33 @@ async function handleSubmit(){
                 <label className="mb-2 block text-sm text-gray-300">
                     Difficulty
                 </label>
-                <input type="text"
+                <select
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value)}
-                placeholder="Exemple: Begginner, Intermediate, Expert"
                 className="w-full rounded-lg border border-gray-700 g=[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
-                />
+                >
+                <option value=""> Select </option>
+                <option value="BEGINNER">Beginner</option>
+                <option value="INTERMEDIATE">Intermediate</option>
+                <option value="EXPERT">Expert</option>
+            </select>
             </div>
             <div>
                 <label className="mb-2 block text-sm text-gray-300">
                     Category
                 </label>
-                <input type="text"
+                <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                placeholder="Exemple: winter_sport, desert-sport, mountain_sport"
                 className="w-full rounded-lg border border-gray-700 g=[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
-                />
+                >
+                    <option value="">Select</option>
+                    <option value="WINTER_SPORTS">Winter Sports</option>
+                    <option value="WATER_SPORTS">Water Sports</option>
+                    <option value="RELAXATION">Relaxation</option>
+                    <option value="DESERT_SPORTS">Desert Sports</option>
+                    <option value="MOUNTAIN_SPORTS">Mountain Sports</option>
+                </select>
             </div>
             <div>
                 <label className="mb-2 block text-sm text-gray-300">

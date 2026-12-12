@@ -3,8 +3,11 @@ import { IsString,
    IsEnum,
    IsNumber,
    IsArray,
+   ArrayNotEmpty,
   } from "class-validator";
 import {TripDifficulty} from '../../generated/prisma/client';
+import {Season} from '../../generated/prisma/client';
+import {Region} from '../../generated/prisma/client';
 export class UpdateDestinationDto {
   @IsString()
   @IsOptional()
@@ -13,13 +16,14 @@ export class UpdateDestinationDto {
   @IsString()
   @IsOptional()
   description?: string;
- @IsEnum(TripDifficulty)
+ 
+  @IsEnum(TripDifficulty)
   @IsOptional()
  difficulty?: TripDifficulty;
 
- @IsString()
+  @IsEnum(Region)
   @IsOptional()
- region?: string;
+  region?: Region;
   
   @IsString()
   @IsOptional()
@@ -38,8 +42,8 @@ export class UpdateDestinationDto {
   longitude?: number;
 
   @IsOptional()
-  @IsString()
-  season?: string;
+  @IsEnum(Season)
+  season?: Season;
 
   @IsOptional()
   @IsString()
@@ -50,6 +54,7 @@ export class UpdateDestinationDto {
   mainImageUrl?: string;
 
   @IsArray()
+  @ArrayNotEmpty()
   @IsOptional()
   @IsString({ each: true })
   activities?: string[];

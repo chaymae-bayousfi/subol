@@ -11,7 +11,7 @@ function ExplorePage(){
     const {accessToken } = useAuth();
     const[destination, setDestination] = useState("");
     const[activity, setActivity] = useState("");
-    const[direction, setDirection] = useState("");
+    const[region, setRegion] = useState("");
     const[season, setSeason] = useState("");
     const[apiDestinations, setApiDestinations] = useState<{
         id: string;
@@ -103,8 +103,8 @@ function ExplorePage(){
             )
             &&
             (
-                direction === "" ||
-                (item.region ??"").toLowerCase() === direction.toLowerCase()
+                region === "" ||
+                (item.region ??"").toLowerCase() === region.toLowerCase()
                 
             )
             &&
@@ -124,8 +124,8 @@ function ExplorePage(){
             setDestination={setDestination}
             activity={activity}
             setActivity={setActivity}
-            direction={direction}
-            setDirection={setDirection}
+            region={region}
+            setRegion={setRegion}
             season={season}
             setSeason={setSeason}
             activities={apiActivities}

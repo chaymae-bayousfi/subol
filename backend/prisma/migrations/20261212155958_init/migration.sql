@@ -5,6 +5,12 @@ CREATE TYPE "TripDifficulty" AS ENUM ('BEGINNER', 'INTERMEDIATE', 'EXPERT');
 CREATE TYPE "ActivityCategory" AS ENUM ('WINTER_SPORTS', 'WATER_SPORTS', 'RELAXATION', 'DESERT_SPORTS', 'MOUNTAIN_SPORTS');
 
 -- CreateEnum
+CREATE TYPE "Season" AS ENUM ('SPRING', 'SUMMER', 'AUTUMN', 'WINTER');
+
+-- CreateEnum
+CREATE TYPE "Region" AS ENUM ('TANGER_TETOUAN_ALHOCEIMA', 'ORIENTAL', 'FES_MEKNES', 'RABAT_SALE_KENITRA', 'BENI_MELLAAL_KHENIFRA', 'CASABLANCA_SETTAT', 'MARRAKECH_SAFI', 'DRAA_TAFILALET', 'SOUS_MASSA', 'GUELMIM_OUED_NOUN', 'LAAYOUNE_SAKIA_ELHAMRA', 'DAKHLA_OUED_ED_DHAB');
+
+-- CreateEnum
 CREATE TYPE "TripStatus" AS ENUM ('DRAFT', 'PLANNED', 'IN_PROGRESS', 'COMPLETED');
 
 -- CreateEnum
@@ -198,11 +204,11 @@ CREATE TABLE "Destination" (
     "name" TEXT NOT NULL,
     "description" TEXT NOT NULL,
     "mainImageUrl" TEXT,
-    "region" TEXT NOT NULL,
+    "region" "Region" NOT NULL,
     "latitude" DOUBLE PRECISION,
     "longitude" DOUBLE PRECISION,
     "location" TEXT,
-    "season" TEXT,
+    "season" "Season",
     "category" TEXT,
     "duration" TEXT,
     "difficulty" "TripDifficulty",
