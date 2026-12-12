@@ -1,42 +1,49 @@
-import { IsDateString, IsEnum, IsInt, IsNotEmpty,
-	IsOptional, IsString,
-	IsUUID, MaxLength, MinLength, Min, Max } from "class-validator";
-import { TripDifficulty, TripStatus } from "../../generated/prisma/enums";
 
-export class CreateTripDto{
+import {
+	IsDateString,
+	IsEnum,
+	IsInt,
+	IsNotEmpty,
+	IsOptional,
+	IsString,
+	IsUUID,
+	MaxLength,
+	MinLength,
+	Min,
+	Max,
+} from 'class-validator';
 
+import { TripDifficulty } from '../../generated/prisma/enums';
+
+export class CreateTripDto {
 	@IsString()
 	@IsNotEmpty()
 	@MinLength(3)
 	@MaxLength(100)
 	title!: string;
-
-
+	
 	@IsOptional()
 	@IsString()
 	@MaxLength(2000)
 	description?: string;
-
+	
 	@IsUUID()
-	mainDestinationId: string;
-
-
+	@IsNotEmpty()
+	mainDestinationId!: string;
+	
 	@IsDateString()
-	startDate!:string;
-
-
+	startDate!: string;
+	
 	@IsDateString()
 	endDate!: string;
-
+	
+	@IsOptional()
 	@IsInt()
 	@Min(1)
 	@Max(100)
 	maxParticipants?: number;
-
+	
 	@IsOptional()
-	@IsEnum(TripStatus)
-	status?: TripStatus;
-
 	@IsEnum(TripDifficulty)
-	difficulty?:'BEGINNER'| 'INTERMEDIATE'|'EXPERT'
+	difficulty?: TripDifficulty;
 }

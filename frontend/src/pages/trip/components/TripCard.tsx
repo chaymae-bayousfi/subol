@@ -19,25 +19,24 @@ interface TripCardProps {
 
 
 
-function TripCard({ userId, trip, onJoin, membershipStatus, isJoining, isCompleted = false} : TripCardProps) {
-
-
-
+function TripCard({ userId, trip, onJoin, membershipStatus, isJoining, isCompleted = false} : TripCardProps) 
+{
 
 	const isCreator = trip.creator.id === userId;
 
-
-
-
-
-	const myParticipation = trip.participants?.find((participant) => participant.userId === userId);
+	const myParticipation = trip.participants?.find(
+		(participant) => participant.userId === userId
+		);
 
 	const isMember = myParticipation?.status === "ACCEPTED";
-	const isPending =membershipStatus[trip.id] === "PENDING" || myParticipation?.status === "PENDING";
 
-	const participantCount = trip.participants?.filter((participant)=> participant.status === 'ACCEPTED').length ?? 0;
+	const isPending = membershipStatus[trip.id] === "PENDING" || myParticipation?.status === "PENDING";
 
-	const isFull = participantCount >= trip.maxParticipants;
+	const acceptedParticipantCount = trip._count.participants;
+
+	const totalParticipantCount = acceptedParticipantCount + 1;
+	
+	const isFull = totalParticipantCount >= trip.maxParticipants;
 
 
 	return (

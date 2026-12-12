@@ -197,7 +197,11 @@ export default function TripDetailsLayout() {
 	const isPending = currentParticipant?.status === "PENDING";
 
 
-	const isFull = acceptedParticipants.length >= trip.maxParticipants;
+	const totalParticipants = acceptedParticipants.length + 1;
+
+	const isFull = totalParticipants >= trip.maxParticipants;
+
+	const remainingSpots = Math.max(0, trip.maxParticipants - totalParticipants);
 
 	const today = new Date();
 	today.setHours(0, 0, 0, 0);
@@ -207,10 +211,15 @@ export default function TripDetailsLayout() {
 
 	const isCompleted = trip.status === "COMPLETED" || tripEndDate < today;
 
-	const canJoin = !isCreator &&
-	!isAcceptedParticipant &&
-	!isPending &&
-	!isFull;
+	const isJoinable =
+    trip.status === "PLANNED" ||
+    trip.status === "IN_PROGRESS";
+
+	const showJoinButton =
+		!isCreator &&
+		!isAcceptedParticipant &&
+		!isPending &&
+		!isFull;
 
 	const canAccessChat = isCreator || isAcceptedParticipant;
 	const coverImage = getImageUrl(trip.coverImageUrl);
@@ -232,11 +241,18 @@ export default function TripDetailsLayout() {
 
 
 	const handleJoinTrip = async () => {
-		if (isCompleted || !accessToken || !trip)
+		if (!accessToken ||
+			!trip ||
+			isJoining ||
+			isCompleted ||
+			!isJoinable ||
+			isFull ||
+			isCreator ||
+			isAcceptedParticipant ||
+			isPending) 
+		{
 			return;
-
-		if (!accessToken || !trip)
-			return;
+		}
 
 		try {
 				setIsJoining(true);
@@ -464,7 +480,10 @@ export default function TripDetailsLayout() {
 							Participants
 							</p>
 							<p className="text-sm font-semibold text-[#e1e3e1]">
-							{acceptedParticipants.length} / {trip.maxParticipants} spots
+							{totalParticipants} / {trip.maxParticipants} spots
+							</p>
+							<p className="text-xs text-[#8c928c]">
+								{isFull ? "No spots available" : `${remainingSpots} spots remaining`}
 							</p>
 						</div>
 						</div>
@@ -482,18 +501,18 @@ export default function TripDetailsLayout() {
 						<Share2 size={18} />
 						Share trip
 						</button>
-						{canJoin && (
+						{showJoinButton && (
 							<button
 								type="button"
 								onClick={handleJoinTrip}
-								disabled={isCompleted || isJoining}
+								disabled={isCompleted || !isJoinable || isJoining}
 								className={`rounded-xl px-5 py-3 text-sm font-medium transition-all ${
-								isCompleted
+								isCompleted || !isJoinable
 									? "cursor-not-allowed bg-[#323534] text-[#8c928c]"
-									: "bg-[#accfb6] text-[#111413] hover:bg-[#c0ddc8]"
+									: "bg-[#accfb6] text-[#111413] hover:bg-[#c0ddc8] disabled:cursor-not-allowed disabled:opacity-40"
 								}`}
 							>
-								Join Trip
+								{isJoining ? "Sending..." : "Join Trip"}
 							</button>
 						)}
 
@@ -506,29 +525,51 @@ export default function TripDetailsLayout() {
 						)}
 
 						{/* Full trip */}
-						{!isCreator && !isAcceptedParticipant && !isPending && isFull && (
-						<span className="rounded-xl border border-red-500/30
-							bg-red-500/10 px-5 py-3 text-sm text-red-400">
-							Trip full
-						</span>
+						{!isCreator &&
+							!isAcceptedParticipant &&
+							!isPending &&
+							isFull && (
+								<button
+									type="button"
+									disabled
+									className="cursor-not-allowed rounded-xl border border-red-500/30
+										bg-red-500/10 px-5 py-3 text-sm font-medium text-red-400
+										opacity-80"
+								>
+									Trip Full
+								</button>
 						)}
-
+											
 						{/* Creator actions */}
-					{trip.creator.id === user?.id && (
-					<>
-						<button
-						type="button"
-						onClick={handleEditTrip}
-						className="inline-flex items-center gap-2 rounded-xl
-							border border-[#accfb6]/30 bg-[#accfb6]/10
-							px-5 py-3 text-sm font-medium text-[#accfb6]
-							transition hover:bg-[#accfb6]/20"
-						>
-						<Pencil size={17} />
-						Edit trip
-						</button>
-					</>
-					)}
+						{isCreator && (
+						<>
+							<button
+								type="button"
+								onClick={handleEditTrip}
+								className="inline-flex items-center gap-2 rounded-xl
+									border border-[#accfb6]/30 bg-[#accfb6]/10
+									px-5 py-3 text-sm font-medium text-[#accfb6]
+									transition hover:bg-[#accfb6]/20"
+							>
+							<Pencil size={17} />
+							Edit trip
+							</button>
+
+							<button
+								type="button"
+								onClick={() => {
+									setLeaveError(null);
+									setShowLeaveModal(true);
+								}}
+								className="inline-flex items-center gap-2 rounded-xl
+									border border-red-500/30 bg-red-500/10
+									px-5 py-3 text-sm font-medium text-red-400
+									transition hover:bg-red-500/20"
+							>
+							Leave trip
+							</button>
+						</>
+						)}
 
 					{/* Participant action */}
 					{trip.creator.id !== user?.id &&
@@ -603,9 +644,11 @@ export default function TripDetailsLayout() {
 			<ConfirmDeleteModal
 				title="Leave this trip?"
 				message={
-					trip.creator.id === user?.id
-					? "You are the trip creator. If other members have joined, ownership will be transferred to an accepted member. If you are alone, the trip and its associated data will be deleted."
-					: "Are you sure you want to leave this trip? You will lose access to its itinerary and members-only content."
+					isCreator
+					? acceptedParticipants.length > 0
+					 ? "You are the trip creator. If you leave, ownership will be transferred to the oldest accepted participant. You will lose access to the trip and its group chat."
+						: "You are the only member of this trip. Leaving will permanently delete the trip and its associated data. This action cannot be undone."
+						: "Are you sure you want to leave this trip? You will lose access to its itinerary, group chat, and members-only content."
 				}
 				isDeleting={isLeaving}
 				error={leaveError}

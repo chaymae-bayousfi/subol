@@ -15,7 +15,7 @@ export class TripsService {
 	constructor(private readonly prisma: PrismaService,
 			private readonly notificationsService : NotificationsService) {}
 
-	@Cron(CronExpression.EVERY_HOUR)
+	@Cron(CronExpression.EVERY_MINUTE)
 	async updateTripStatuses(){
 		const now = new Date();
 
@@ -358,11 +358,23 @@ export class TripsService {
 							},
 						},
 					},
-					participants : {
-						select : {
-							userId : true,
-							status : true,
+					participants: {
+							where: {
+								userId: requesterId,
+							},
+							select: {
+								userId: true,
+								status: true,
+							},
+					},
 
+					_count: {
+						select: {
+							participants: {
+								where: {
+									status: "ACCEPTED",
+								},
+							},
 						},
 					},
 				},
@@ -491,58 +503,101 @@ export class TripsService {
 	}
 
 
-	async update(id : string, updatedData: UpdateTripDto, requesterId	: string) {
-		const trip = await this.prisma.trip.findUnique({
-			where : {id}
-		});
-		if (!trip){
-			throw new NotFoundException('Trips not found');
-		}
-		if (trip.creatorId !== requesterId)
-		{
-			throw new ForbiddenException('Your are not allowed to update this trip');
-		}
+	
+	async update(id: string, updatedData: UpdateTripDto,requesterId: string) 
+	{
+		const updatedTrip = await this.prisma.$transaction(async (tx) => {
+			
+			const trip = await tx.trip.findUnique({
+				where: { id },
+			});
 
-		const startDate = updatedData.startDate ? new Date(updatedData.startDate) : trip.startDate;
-
-		const endDate = updatedData.endDate ? new Date(updatedData.endDate) : trip.endDate;
-
-		if (endDate <= startDate) {
-			throw new BadRequestException('End date must be after start date');
-		}
-
-		if (updatedData.mainDestinationId)
-		{
-			const destination = await this.prisma.destination.findUnique(
-			{where : {id : updatedData.mainDestinationId}});
-
-			if(!destination)
+			if (!trip) 
 			{
-				throw new NotFoundException('Desstination not found');
+				throw new NotFoundException('Trip not found');
 			}
-		}
 
+			if (trip.creatorId !== requesterId) 
+			{
+				throw new ForbiddenException('You are not allowed to update this trip');
+			}
 
-		const updated_trip = await this.prisma.trip.update({
-			where: { id },
-			data: {
-				title : updatedData.title,
-				description: updatedData.description,
-				startDate: startDate,
-				endDate: endDate,
-				status: updatedData.status,
-				difficulty: updatedData.difficulty,
-				mainDestinationId : updatedData.mainDestinationId,
-				maxParticipants: updatedData.maxParticipants,
-			},
+			const startDate = updatedData.startDate ? new Date(updatedData.startDate) : trip.startDate;
+
+			const endDate = updatedData.endDate ? new Date(updatedData.endDate) : trip.endDate;
+
+			if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime()))
+			{
+				throw new BadRequestException('Invalid trip dates');
+			}
+
+			if (endDate <= startDate) 
+			{
+				throw new BadRequestException('End date must be after start date');
+			}
+
+			if (updatedData.mainDestinationId) 
+			{
+				const destination = await tx.destination.findUnique({
+					where: {
+						id: updatedData.mainDestinationId,
+					},
+				});
+
+				if (!destination) {
+					throw new NotFoundException('Destination not found');
+				}
+			}
+
+			// do not change the maxParticipants if the number of  users in trip is bigger than what you wanna do 
+			const newMaxParticipants = updatedData.maxParticipants ?? trip.maxParticipants;
+
+			const acceptedParticipants = await tx.tripParticipant.count({
+				where: {
+					tripId: id,
+					status: 'ACCEPTED',
+				},
+			});
+
+			if (newMaxParticipants < acceptedParticipants) 
+			{
+				throw new BadRequestException(`You cannot reduce the maximum participants below ${acceptedParticipants}, because this trip already has that many accepted participants.`);
+			}
+
+			const updatedTrip = await tx.trip.update({
+				where: { id },
+				data: {
+					title: updatedData.title,
+					description: updatedData.description,
+					startDate,
+					endDate,
+					difficulty: updatedData.difficulty,
+					mainDestinationId: updatedData.mainDestinationId,
+					maxParticipants: updatedData.maxParticipants,
+				},
+			});
+
+			if (updatedData.title !== undefined && updatedData.title !== trip.title)
+			{
+				await tx.conversation.updateMany({
+					where : {
+						tripId : id,
+					},
+					data : {
+						name : updatedData.title,
+					},
+				});
+			}
+			return updatedTrip;
 		});
 
+		// send notifi to all users in trip but the creator of it
 		const participants = await this.prisma.tripParticipant.findMany({
 			where: {
 				tripId: id,
 				status: 'ACCEPTED',
 				userId: {
-					not: trip.creatorId,
+					not: requesterId,
 				},
 			},
 			select: {
@@ -550,27 +605,25 @@ export class TripsService {
 			},
 		});
 
-		await Promise.all(
-		participants.map((participant) =>
-			this.notificationsService.createNotif({
-			userId: participant.userId,
-			actorId: requesterId,
-			type: NotificationType.TRIP_UPDATED,
-			title: 'Trip updated',
-			message: `The trip "${updated_trip.title}" has been updated by its creator.`,
-			entityType: 'TRIP',
-			entityId: id,
-			}),
-		),
+		await Promise.allSettled(
+			participants.map((participant) =>
+				this.notificationsService.createNotif({
+					userId: participant.userId,
+					actorId: requesterId,
+					type: NotificationType.TRIP_UPDATED,
+					title: 'Trip updated',
+					message: `The trip "${updatedTrip.title}" has been updated by its creator.`,
+					entityType: 'TRIP',
+					entityId: id,
+				}),
+			),
 		);
 
-		return ({
-			message : "Trip updated successfuly",
-			updated_trip,
-		});
+		return {
+			message: 'Trip updated successfully',
+			updated_trip: updatedTrip,
+		};
 	}
-
-
 
 
 	private getPostFileFullPath(storagePath: string): string
@@ -673,6 +726,7 @@ export class TripsService {
 		});
 	}
 
+	
 	async publishTrip(tripId : string, requesterId : string)
 	{
 		const trip = await this.prisma.trip.findUnique({
@@ -702,6 +756,11 @@ export class TripsService {
 			throw new BadRequestException('A trip must have an itinerary before publishing,');
 		}
 
+		 if (trip.endDate <= new Date()) 
+		{
+			throw new BadRequestException('You cannot publish a trip that has already ended');
+		}
+
 		return  this.prisma.trip.update({
 			where : {id : tripId},
 			data : {
@@ -709,4 +768,5 @@ export class TripsService {
 			},
 		});
 	}
+
 }

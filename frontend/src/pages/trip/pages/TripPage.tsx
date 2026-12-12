@@ -45,6 +45,10 @@ export interface trip {
 		status : "PENDING" | "ACCEPTED" | "REJECTED";
 	}[];
 
+	_count: {
+		participants: number;
+	};
+
 	mainDestination?: {
 		name: string;
 		region?: string;

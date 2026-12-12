@@ -58,7 +58,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
         serveRoot: '/uploads',
       },
     ),
-      ScheduleModule.forRoot(),
+    ScheduleModule.forRoot(),
     AuthModule,
     AdminModule,
     TripsModule,

@@ -2,11 +2,11 @@
 import { Controller, Delete, UseGuards } from '@nestjs/common';
 import { Post, Param , Get, Body, Patch, Req, ParseUUIDPipe} from '@nestjs/common';
 import {TripParticipantService} from "./trip-participant.service";
-import { UpdateTripParticipantDto } from './dto/update-trip-participant.dto';
+import { TripParticipanStatustDto} from "./dto/trip-participan-status.dto";
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from '../auth/authenticated-request.interface';
 
-@Controller('/trips/:tripId/participants')
+@Controller('trips/:tripId/participants')
 @UseGuards(JwtAuthGuard)
 export class TripParticipantController {
 
@@ -34,7 +34,7 @@ export class TripParticipantController {
 
 	@Patch(':userId')
 	updateRequest(@Param('tripId',ParseUUIDPipe) tripId : string,
-				@Param('userId',ParseUUIDPipe) userId : string, @Req() request : AuthenticatedRequest, @Body() updataData : UpdateTripParticipantDto)
+				@Param('userId',ParseUUIDPipe) userId : string, @Req() request : AuthenticatedRequest, @Body() updataData : TripParticipanStatustDto)
 	{
 		return this.tripParticipantService.treatRequest(tripId, userId, request.user!.id, updataData);
 	}
