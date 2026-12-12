@@ -307,9 +307,10 @@ async function main() {
   // ==========================================
 
   const destinationData = [
+
     {
       name: 'Essaouira',
-      region: 'Marrakech-Safi',
+      region: 'MARRAKECH_SAFI',
       location: 'Essaouira, Morocco',
       category: 'Coastal Escape',
       description: 'Discover the charming coastal city, historic medina and beautiful Atlantic beaches.',
@@ -317,7 +318,7 @@ async function main() {
     },
     {
       name: 'Marrakech',
-      region: 'Marrakech-Safi',
+      region: 'MARRAKECH_SAFI',
       location: 'Marrakech, Morocco',
       category: 'Cultural Escape',
       description: 'Explore traditional markets, historic palaces and the vibrant atmosphere of Marrakech.',
@@ -325,7 +326,7 @@ async function main() {
     },
     {
       name: 'Legzira',
-      region: 'Souss-Massa',
+      region: 'SOUS_MASSA',
       location: 'Sidi Ifni, Morocco',
       category: 'Beach Escape',
       description: 'Visit the spectacular red rock arches and enjoy the Atlantic coastline.',
@@ -333,7 +334,7 @@ async function main() {
     },
     {
       name: 'Ouzoud Waterfalls',
-      region: 'Beni Mellal-Khenifra',
+      region: 'BENI_MELLAAL_KHENIFRA',
       location: 'Azilal, Morocco',
       category: 'Nature Escape',
       description: 'Discover impressive waterfalls surrounded by green landscapes.',
@@ -341,7 +342,7 @@ async function main() {
     },
     {
       name: 'Merzouga',
-      region: 'Draa-Tafilalet',
+      region: 'DRAA_TAFILALET',
       location: 'Merzouga, Morocco',
       category: 'Desert Adventure',
       description: 'Experience the Sahara, golden dunes and unforgettable desert sunsets.',
@@ -349,7 +350,7 @@ async function main() {
     },
     {
       name: 'Paradise Valley',
-      region: 'Souss-Massa',
+      region: 'SOUS_MASSA',
       location: 'Agadir, Morocco',
       category: 'Nature Escape',
       description: 'Explore natural pools, palm trees and beautiful mountain scenery.',
@@ -357,7 +358,7 @@ async function main() {
     },
     {
       name: 'Dades Gorges',
-      region: 'Draa-Tafilalet',
+      region: 'DRAA_TAFILALET',
       location: 'Boumalne Dades, Morocco',
       category: 'Mountain Adventure',
       description: 'Discover dramatic rock formations and winding mountain roads.',
@@ -365,7 +366,7 @@ async function main() {
     },
     {
       name: 'Rif Mountains',
-      region: 'Tanger-Tetouan-Al Hoceima',
+      region: 'TANGER_TETOUAN_ALHOCEIMA',
       location: 'Rif Mountains, Morocco',
       category: 'Mountain Adventure',
       description: 'Enjoy mountain trails, forests and beautiful panoramic views.',
@@ -373,7 +374,7 @@ async function main() {
     },
     {
       name: 'Agafay Desert',
-      region: 'Marrakech-Safi',
+      region: 'MARRAKECH_SAFI',
       location: 'Agafay, Morocco',
       category: 'Desert Escape',
       description: 'Enjoy desert camping, open landscapes and peaceful evenings.',
@@ -381,7 +382,7 @@ async function main() {
     },
     {
       name: 'Ait Ben Haddou',
-      region: 'Draa-Tafilalet',
+      region: 'DRAA_TAFILALET',
       location: 'Ouarzazate, Morocco',
       category: 'Cultural Escape',
       description: 'Explore the famous fortified village and its traditional architecture.',
@@ -389,15 +390,16 @@ async function main() {
     },
     {
       name: 'Al Hoceima',
-      region: 'Tanger-Tetouan-Al Hoceima',
+      region: 'TANGER_TETOUAN_ALHOCEIMA',
       location: 'Al Hoceima, Morocco',
+
       category: 'Beach Escape',
       description: 'Discover beautiful Mediterranean beaches and coastal landscapes.',
       image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200',
     },
     {
       name: 'Moulay Idriss',
-      region: 'Fes-Meknes',
+      region: 'FES_MEKNES',
       location: 'Moulay Idriss Zerhoun, Morocco',
       category: 'Cultural Escape',
       description: 'Discover a historic Moroccan town surrounded by beautiful hills.',
@@ -405,7 +407,7 @@ async function main() {
     },
     {
       name: 'Sidi Ifni',
-      region: 'Guelmim-Oued Noun',
+      region: 'GUELMIM_OUED_NOUN',
       location: 'Sidi Ifni, Morocco',
       category: 'Coastal Escape',
       description: 'Enjoy quiet beaches, coastal cliffs and a charming seaside atmosphere.',
@@ -413,7 +415,7 @@ async function main() {
     },
     {
       name: 'Tafraoute',
-      region: 'Souss-Massa',
+      region: 'SOUS_MASSA',
       location: 'Tafraoute, Morocco',
       category: 'Mountain Adventure',
       description: 'Explore the Anti-Atlas mountains and their remarkable painted rocks.',
@@ -421,7 +423,7 @@ async function main() {
     },
     {
       name: 'Volubilis',
-      region: 'Fes-Meknes',
+      region: 'FES_MEKNES',
       location: 'Volubilis, Morocco',
       category: 'Cultural Escape',
       description: 'Visit the ancient Roman ruins and discover Morocco’s rich history.',
@@ -429,7 +431,7 @@ async function main() {
     },
     {
       name: 'Oukaïmeden',
-      region: 'Marrakech-Safi',
+      region: 'MARRAKECH_SAFI',
       location: 'Oukaïmeden, Morocco',
       category: 'Mountain Adventure',
       description: 'Discover mountain scenery, winter sports and high-altitude trails.',
@@ -437,7 +439,7 @@ async function main() {
     },
     {
       name: 'Tangier',
-      region: 'Tanger-Tetouan-Al Hoceima',
+      region: 'TANGER_TETOUAN_ALHOCEIMA',
       location: 'Tangier, Morocco',
       category: 'Coastal Escape',
       description: 'Explore the Mediterranean coastline, historic medina and lively port city.',
@@ -445,7 +447,7 @@ async function main() {
     },
     {
       name: 'Zagora',
-      region: 'Draa-Tafilalet',
+      region: 'DRAA_TAFILALET',
       location: 'Zagora, Morocco',
       category: 'Desert Adventure',
       description: 'Discover desert landscapes, palm groves and traditional villages.',
@@ -453,7 +455,7 @@ async function main() {
     },
     {
       name: 'Beni Mellal',
-      region: 'Beni Mellal-Khenifra',
+      region: 'BENI_MELLAAL_KHENIFRA',
       location: 'Beni Mellal, Morocco',
       category: 'Nature Escape',
       description: 'Explore mountain scenery, natural springs and nearby outdoor adventures.',
@@ -461,7 +463,7 @@ async function main() {
     },
     {
       name: 'Oualidia',
-      region: 'Casablanca-Settat',
+      region: 'CASABLANCA_SETTAT',
       location: 'Oualidia, Morocco',
       category: 'Coastal Escape',
       description: 'Enjoy the peaceful lagoon, coastal views and relaxing beach activities.',
@@ -469,7 +471,7 @@ async function main() {
     },
     {
       name: "M'Goun",
-      region: 'Beni Mellal-Khenifra',
+      region: 'BENI_MELLAAL_KHENIFRA',
       location: 'M’Goun Massif, Morocco',
       category: 'Mountain Adventure',
       description: 'Challenge yourself with spectacular trekking routes in the M’Goun massif.',
@@ -477,7 +479,7 @@ async function main() {
     },
     {
       name: 'Atlas Mountains',
-      region: 'High Atlas',
+      region: 'ORIENTAL',
       location: 'High Atlas, Morocco',
       category: 'Mountain Adventure',
       description: 'Discover breathtaking mountains and hiking trails.',
@@ -485,7 +487,7 @@ async function main() {
     },
     {
       name: 'Sahara Desert',
-      region: 'Draa-Tafilalet',
+      region: 'DRAA_TAFILALET',
       location: 'Merzouga, Morocco',
       category: 'Desert Escape',
       description: 'Explore golden dunes and unforgettable desert nights.',
@@ -493,7 +495,7 @@ async function main() {
     },
     {
       name: 'Akchour',
-      region: 'Tanger-Tetouan-Al Hoceima',
+      region: 'TANGER_TETOUAN_ALHOCEIMA',
       location: 'Chefchaouen, Morocco',
       category: 'Nature Escape',
       description: 'Discover waterfalls, rivers and green valleys.',
@@ -501,7 +503,7 @@ async function main() {
     },
     {
       name: 'Ifrane',
-      region: 'Fes-Meknes',
+      region: 'FES_MEKNES',
       location: 'Ifrane, Morocco',
       category: 'Forest Escape',
       description: 'Enjoy forests, lakes and peaceful camping.',
@@ -509,7 +511,7 @@ async function main() {
     },
     {
       name: 'Ourika Valley',
-      region: 'Marrakech-Safi',
+      region: 'MARRAKECH_SAFI',
       location: 'Ourika, Morocco',
       category: 'Nature Escape',
       description: 'Explore beautiful valleys and mountain landscapes.',
@@ -517,7 +519,7 @@ async function main() {
     },
     {
       name: 'Toubkal',
-      region: 'Marrakech-Safi',
+      region: 'MARRAKECH_SAFI',
       location: 'High Atlas, Morocco',
       category: 'Mountain Adventure',
       description: 'A challenging mountain trekking destination.',
@@ -525,7 +527,7 @@ async function main() {
     },
     {
       name: 'Chefchaouen',
-      region: 'Tanger-Tetouan-Al Hoceima',
+      region: 'TANGER_TETOUAN_ALHOCEIMA',
       location: 'Chefchaouen, Morocco',
       category: 'Mountain Escape',
       description: 'Discover the blue city and nearby trails.',
@@ -533,7 +535,7 @@ async function main() {
     },
     {
       name: 'Dades Valley',
-      region: 'Draa-Tafilalet',
+      region: 'DRAA_TAFILALET',
       location: 'Dades Valley, Morocco',
       category: 'Mountain Adventure',
       description: 'Explore dramatic landscapes and mountain roads.',
@@ -541,7 +543,7 @@ async function main() {
     },
     {
       name: 'Agadir Beach',
-      region: 'Souss-Massa',
+      region: 'SOUS_MASSA',
       location: 'Agadir, Morocco',
       category: 'Beach Escape',
       description: 'Enjoy the ocean, beach camping and outdoor activities.',
@@ -549,13 +551,14 @@ async function main() {
     },
     {
       name: 'Erg Chebbi',
-      region: 'Draa-Tafilalet',
+      region: 'DRAA_TAFILALET',
       location: 'Merzouga, Morocco',
       category: 'Desert Adventure',
       description: 'Experience camel rides and golden sand dunes.',
       image: 'https://images.unsplash.com/photo-1473580044384-7ba9967e16a0?w=1200',
     },
   ];
+
 
   const destinations = new Map<string, string>();
 

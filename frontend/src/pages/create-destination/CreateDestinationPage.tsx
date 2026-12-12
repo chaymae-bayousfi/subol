@@ -27,46 +27,28 @@ type ActivityOption={
     }
 
 function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinationPageProps){
-    const[name, setName]=useState("");
-    const[description, setDescription] = useState("");
-    const[season, setSeason] = useState("");
-    const[location, setLocation] = useState("");
-    const[region, setRegion] = useState("");
-    const[category, setCategory] = useState("");
-    const[duration, setDuration] = useState("");
-    const[difficulty, setDifficulty] = useState("");
+    const { apiFetch } = useAuth();
+    const[name, setName]=useState(destination?.name ?? "");
+    const[description, setDescription] = useState(destination?.description ??"");
+    const[season, setSeason] = useState(destination?.season ?? "");
+    const[location, setLocation] = useState(destination?.location ??"");
+    const[region, setRegion] = useState(destination?.region ??"");
+    const[category, setCategory] = useState(destination?.category ??"");
+    const[duration, setDuration] = useState(destination?.duration ??"");
+    const[difficulty, setDifficulty] = useState(destination?.difficulty ??"");
     const[error, setError] = useState("");
-    const [latitude, setLatitude]= useState("");
-    const [longitude, setLongitude]= useState("");
+    const [latitude, setLatitude]= useState(destination?.latitude?.toString() ??"");
+    const [longitude, setLongitude]= useState(destination?.longitude?.toString() ??"");
     const [mainImage, setMainImage] = useState<File | null>(null);
     const[galleryImages, setGalleryImages] = useState<File[]>([]);
     const { accessToken } = useAuth();
     const [availableActivities, setAvailableActivities]= useState<ActivityOption[]>([]);
-    const [selectedActivities, setSelectActivities] = useState<string[]>([]);
-    useEffect(() => {
-        if(destination){
-            setName(destination.name);
-            setDescription(destination.description);
-            setSeason(destination.season ?? "");
-            setLocation(destination.location ?? "");
-            setRegion(destination.region ?? "");
-            setCategory(destination.category ?? "");
-            setDuration(destination.duration ?? "");
-            setDifficulty(destination.difficulty ?? "");
-            setLatitude(destination.latitude?.toString() ?? "");
-            setLongitude(destination.longitude?.toString() ?? "");
-            setSelectActivities(destination.activities ?? []);
-        }
-    },[destination]);
-    
+    const [selectedActivities, setSelectActivities] = useState<string[]>(destination?.activities ??[]);
+
     useEffect(() => {
         if(!accessToken)
             return;
-        fetch("http://localhost:3000/activities",{
-            headers:{
-                Authorization: `Bearer ${accessToken}`,
-            }
-        })
+        apiFetch("/activities")
         .then((response) =>{
             if(!response.ok){
                 throw new Error(`failed to fetch activities: ${response.status}`);
@@ -79,7 +61,10 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 console.log("available activities:", data);
             }
         })
-        .catch((error) => console.error("Error fetching activivties:", error));
+        .catch((error) => {
+            console.error("Error fetching activivties:", error);
+            setError("could not load activities please try again");
+        });
     },[accessToken]);
     async function handleSubmit(){
         console.log("Access token:", accessToken);
@@ -87,6 +72,14 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 setError("you must logged in.");
             return;
             }
+        if(availableActivities.length === 0) {
+            setError("please add activities first before creating a destination");
+            return;
+        }
+        if(selectedActivities.length === 0){
+            setError("please select at least one activity");
+            return;
+        }
             
             if(!name.trim() || !description.trim() || !region.trim()){
                 setError("Name, description and region are required !");
@@ -105,7 +98,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 const lgtd= Number(longitude);
                 if(!Number.isFinite(ltd) ||
                 !Number.isFinite(lgtd) || 
-                ltd < -90 || lgtd > 90 || 
+                ltd < -90 || ltd > 90 || 
                 lgtd < -180 || lgtd > 180) 
             {
             setError("Please enter valid latitude and longitude values !");
@@ -123,18 +116,17 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
             ...(location.trim() && {location: location.trim() }),
             ...(category.trim() && {category: category.trim() }),
             ...(duration.trim() && {duration: duration.trim() }),
-            ...(difficulty.trim() && {difficulty: difficulty.trim().toUpperCase() }),
+            ...(difficulty.trim() && {difficulty: difficulty.trim() }),
         };
         try{
             const isEditting = Boolean(destination);
-            const response = await fetch(isEditting?
-                `http://localhost:3000/destinations/${destination!.id}`
-                : "http://localhost:3000/destinations",
+            const response = await apiFetch(isEditting?
+                `/destinations/${destination!.id}`
+                : "/destinations",
                 {
                     method: isEditting ? "PATCH" : "POST",
                     headers:{
                     "content-type": "application/json",
-                    Authorization:`Bearer ${accessToken}`,
                 },
                 body:JSON.stringify(playload),
             }
@@ -149,13 +141,10 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 if(mainImage){
                     const formData = new FormData();
                     formData.append("file", mainImage);
-                    const imageResponse = await fetch(
-                        `http://localhost:3000/destinations/${destinationId}/main-image`,
+                    const imageResponse = await apiFetch(
+                        `/destinations/${destinationId}/main-image`,
                         {
                             method: "POST",
-                            headers:{
-                                Authorization:`Bearer ${accessToken}`,
-                            },
                             body:formData,
                         }
                     );
@@ -167,13 +156,10 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 for(const image of galleryImages){
                     const formData = new FormData();
                     formData.append("file", image);
-                    const imageResponse = await fetch(
-                        `http://localhost:3000/destinations/${destinationId}/images`,
+                    const imageResponse = await apiFetch(
+                        `/destinations/${destinationId}/images`,
                         {
                             method: "POST",
-                            headers:{
-                                Authorization:`Bearer ${accessToken}`,
-                            },
                             body: formData,
                         }
                     );
@@ -225,12 +211,17 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 <label className="mb-2 block text-sm text-gray-300">
                     Season
                 </label>
-                <input type="text"
+                <select
                 value={season}
                 onChange={(e) => setSeason(e.target.value)}
-                placeholder="the best season to visite this destination"
                 className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
-                />
+                >
+                <option value="">select</option>
+                <option value="SPRING">Spring</option>
+                <option value="SUMMER" >Summer</option>
+                <option value="AUTUMN" >Autumn</option>
+                <option value="WINTER" >Winter</option>
+                </select>
                 </div>
                   <div>
                 <label className="mb-2 block text-sm text-gray-300">
@@ -247,12 +238,25 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 <label className="mb-2 block text-sm text-gray-300">
                     Region
                 </label>
-                <input type="text"
+                <select
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
-                placeholder="which region this destination"
                 className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
-                />
+                >
+                <option value=""> Select Region</option>
+                    <option value="TANGER_TETOUAN_ALHOCEIMA">Tanger-Tetouan-Al Hoceima</option>
+                    <option value="ORIENTAL">Oriental</option>
+                    <option value="FES_MEKNES">Fes-Meknes</option>
+                    <option value="RABAT_SALE_KENITRA">Rabat-Sale-Kenitra</option>
+                    <option value="BENI_MELLAAL_KHENIFRA">Beni Mellal-Khenifra</option>
+                    <option value="CASABLANCA_SETTAT">Casablanca-Settat</option>
+                    <option value="MARRAKECH_SAFI">Marrakech-Safi</option>
+                    <option value="DRAA_TAFILALET">Draa Tafilalet</option>
+                    <option value="SOUS_MASSA">Sous Massa</option>
+                    <option value="GUELMIM_OUED_NOUN">Guelmim-Oued Noun</option>
+                    <option value="LAAYOUNE_SAKIA_ELHAMRA">Laayoune-Sakia El Hamra</option>
+                    <option value="DAKHLA_OUED_ED_DHAB">Dakhla-oued Ed Dhab</option> 
+                </select>
             </div>
              <div>
                 <label className="mb-2 block text-sm text-gray-300">
@@ -269,12 +273,17 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 <label className="mb-2 block text-sm text-gray-300">
                     Difficulty
                 </label>
-                <input type="text"
+                <select
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value)}
-                placeholder="Exemple: Begginner, Intermediate, Expert"
                 className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
-                />
+                >
+                <option value=""> select a value </option>
+                <option value="BEGINNER"> Beginner</option>
+                <option value="INTERMEDIATE"> Intermediate</option>
+                <option value="EXPERT"> expert</option>
+                </select>
+
             </div>
             <div>
                 <label className="mb-2 block text-sm text-gray-300">
@@ -305,7 +314,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                     ))}
                     {availableActivities.length === 0 && (
                         <p className= "text-gray-400 col-span-2">
-                            No Activities available.
+                            No Activities available. please add activities first before creating a destination.
                         </p>
                     )}
                 </div>
@@ -321,7 +330,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 value={latitude}
                 onChange={(e) => setLatitude(e.target.value)}
                 placeholder="The north-south position of the destination. Example: 35.23429"
-                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-2hite outline-none focus:border-[#b9d8b1]" />
+                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]" />
             </div>
              <div>
                 <label className="mb-2 block text-sm text-gray-300">
@@ -334,7 +343,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 value={longitude}
                 onChange={(e) => setLongitude(e.target.value)}
                 placeholder="The east-west position of the destination. Example: -3.99099"
-                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-2hite outline-none focus:border-[#b9d8b1]" />
+                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]" />
             </div>
             <div>
                 <label className="mb-2 block text-sm text-gray-300">
@@ -344,7 +353,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 value={duration}
                 onChange={(e) => setDuration(e.target.value)}
                 placeholder="the time can spent in this destination"
-                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white online-none focus:border-[#b9d8b1]"
+                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
                 />
             </div>
             <div>
@@ -375,6 +384,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
             </div>
             <button type="button"
             onClick={handleSubmit}
+            disabled={availableActivities.length === 0}
             className="rounded-lg bg-[#b9d8b1] px-6 py-3 font-semibold text-black">
                 {destination ? "Save Changes" : "Create Destination"}
             </button>

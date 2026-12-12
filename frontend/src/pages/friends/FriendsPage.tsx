@@ -8,7 +8,7 @@ import { useSocket } from "@/context/useSocket";
 import { toast } from "sonner";
 
 
-const API_URL = 'http://localhost:3000';
+
 
 export interface Friend {
   friendshipId: string;
@@ -40,7 +40,7 @@ export interface Suggestion {
 
 export default function FriendsPage(){
 
-    const { accessToken } = useAuth();
+    const { accessToken,apiFetch } = useAuth();
     const [friends,setFriends] = useState<Friend[]>([])
     const [requests,setRequests] = useState<FriendRequest[]>([])
     const [suggestions,setSuggestions] = useState<Suggestion[]>([])
@@ -67,13 +67,12 @@ export default function FriendsPage(){
         {
             try
             {
-                const headers = { Authorization: `Bearer ${accessToken}` };
 
             
                 const [friendsRes, requestsRes, suggestionsRes] = await Promise.all([
-                fetch(`${API_URL}/friends`, { headers }),
-                fetch(`${API_URL}/friends/requests`, { headers }),
-                fetch(`${API_URL}/friends/suggestions`, { headers }),
+                apiFetch(`/friends`),
+                apiFetch(`/friends/requests`),
+                apiFetch(`/friends/suggestions`),
                 ]);
 
                 if (!friendsRes.ok || !requestsRes.ok || !suggestionsRes.ok)
@@ -157,9 +156,7 @@ export default function FriendsPage(){
       if (isLoadingMore || !hasMore) return;
       setIsLoadingMore(true);
       try {
-          const res = await fetch(`${API_URL}/friends?skip=${friends.length}`, {
-              headers: { Authorization: `Bearer ${accessToken}` },
-          });
+          const res = await apiFetch(`/friends?skip=${friends.length}`);
           if (!res.ok) throw new Error("Failed to load friends");
           const data: Friend[] = await res.json();
 
@@ -179,9 +176,7 @@ export default function FriendsPage(){
     if (loadingRequests || !hasMoreRequests) return;
     setLoadingRequests(true);
     try {
-        const res = await fetch(`${API_URL}/friends/requests?skip=${requests.length}`, {
-            headers: { Authorization: `Bearer ${accessToken}` },
-        });
+        const res = await apiFetch(`/friends/requests?skip=${requests.length}`);
         if (!res.ok) throw new Error("Failed to load requests");
         const data: FriendRequest[] = await res.json();
 
@@ -201,9 +196,7 @@ async function loadMoreSuggestions() {
     if (loadingSuggestions || !hasMoreSuggestions) return;
     setLoadingSuggestions(true);
     try {
-        const res = await fetch(`${API_URL}/friends/suggestions?skip=${suggestions.length}`, {
-            headers: { Authorization: `Bearer ${accessToken}` },
-        });
+        const res = await apiFetch(`/friends/suggestions?skip=${suggestions.length}`);
         if (!res.ok) throw new Error("Failed to load suggestions");
         const data: Suggestion[] = await res.json();
 
@@ -250,9 +243,8 @@ async function loadMoreSuggestions() {
     setRequests((prev) => prev.filter((r) => r.friendshipId !== friendshipId));
 
     try {
-      const res = await fetch(`${API_URL}/friends/${friendshipId}/accept`, {
+      const res = await apiFetch(`/friends/${friendshipId}/accept`, {
         method: "POST",
-        headers: { Authorization: `Bearer ${accessToken}` },
       });
       if (!res.ok) {
         const data = await res.json();
@@ -277,9 +269,8 @@ async function loadMoreSuggestions() {
     setRequests((prev) => prev.filter((r) => r.friendshipId !== friendshipId));
 
     try {
-      const res = await fetch(`${API_URL}/friends/${friendshipId}/decline`, {
+      const res = await apiFetch(`/friends/${friendshipId}/decline`, {
         method: "POST",
-        headers: { Authorization: `Bearer ${accessToken}` },
       });
       if (!res.ok) {
         const data = await res.json();
@@ -303,9 +294,8 @@ async function loadMoreSuggestions() {
     setFriends((prev) => prev.filter((f) => f.friendshipId !== friendshipId));
 
     try {
-      const res = await fetch(`${API_URL}/friends/${friendshipId}/remove`, {
+      const res = await apiFetch(`/friends/${friendshipId}/remove`, {
         method: "POST",
-        headers: { Authorization: `Bearer ${accessToken}` },
       });
       if (!res.ok) {
         const data = await res.json();

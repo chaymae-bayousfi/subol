@@ -14,7 +14,6 @@ import type { Socket } from "socket.io-client";
 import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
 
-const API_URL = "http://localhost:3000";
 
 
 interface ApiConversation {
@@ -202,7 +201,7 @@ async function markAsRead(socket: Socket, conversationId: string) {
 
 function convsUrl(tab: ChatTab, skip: number) {
   const path = tab === "GROUP" ? "/conversations/groups" : "/conversations";
-  return `${API_URL}${path}?skip=${skip}`;
+  return `${path}?skip=${skip}`;
 }
 
 function toConversation(conversation: ApiConversation): Conversation {
@@ -244,7 +243,7 @@ function mapConvs(tab: ChatTab, myId: string, data: ApiConversation[] | ApiGroup
 export default function ChatPage() {
   
 
-  const { accessToken, user } = useAuth();
+  const { accessToken, user ,apiFetch} = useAuth();
   const MY_ID = user?.id ?? "";
   const [conversations, setConversations] = useState<Conversation[]>([]);
 
@@ -299,7 +298,7 @@ export default function ChatPage() {
 
   async function refreshFirstPage() {
     try {
-      const res = await fetch(convsUrl(tab,0), {
+      const res = await apiFetch(convsUrl(tab,0), {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       if (!res.ok) return;
@@ -319,11 +318,10 @@ useEffect(() => {
 
   async function openDirect() {
     try {
-      const res = await fetch(`${API_URL}/conversations`, {
+      const res = await apiFetch("/conversations", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${accessToken}`,
         },
         body: JSON.stringify({ userId: targetUserId }),
       });
@@ -372,9 +370,8 @@ useEffect(() => {
     if (!selectedId || loadingOlder || !hasOlder) return;
     setLoadingOlder(true);
     try {
-      const res = await fetch(
-        `${API_URL}/conversations/${selectedId}/messages?skip=${messages.length}`,
-        { headers: { Authorization: `Bearer ${accessToken}` } },
+      const res = await apiFetch(
+        `/conversations/${selectedId}/messages?skip=${messages.length}`,
       );
       if (!res.ok) throw new Error("Failed to load messages");
       const data = await res.json();
@@ -502,10 +499,7 @@ function handleNewMessages(data:{conversationId:string,type:ChatTab,message:ApiM
       setError("");
 
       try {
-        const response = await fetch(convsUrl(tab,0), {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
+        const response = await apiFetch(convsUrl(tab,0), {
           signal: controller.signal,
         });
         const data = await response.json();
@@ -555,12 +549,9 @@ function handleNewMessages(data:{conversationId:string,type:ChatTab,message:ApiM
       setMessages([]);
       setHasOlder(false);
       try {
-        const response = await fetch(
-          `${API_URL}/conversations/${selectedId}/messages?skip=0`,
+        const response = await apiFetch(
+          `/conversations/${selectedId}/messages?skip=0`,
           {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-            },
             signal: controller.signal,
           },
         );
@@ -627,9 +618,8 @@ function handleNewMessages(data:{conversationId:string,type:ChatTab,message:ApiM
   if (loadingMoreConvs || !hasMoreConvs) return;
   setLoadingMoreConvs(true);
   try {
-    const res = await fetch(
+    const res = await apiFetch(
       convsUrl(tab,conversations.length),
-      { headers: { Authorization: `Bearer ${accessToken}` } },
     );
     if (!res.ok) throw new Error("Failed to load conversations");
     const data: ApiConversation[] = await res.json();
