@@ -47,7 +47,7 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
     const socket = useSocket();
     const location = useLocation();
     const onNotifPage = location.pathname === "/notifications";
-    const { user, logout, accessToken } = useAuth();
+    const { user, logout, accessToken,apiFetch } = useAuth();
     const firstName = user?.profile?.firstName || "User";
     const lastName = user?.profile?.lastName || "";
     const avatarUrl = getAvatarUrl(user?.profile?.avatarUrl);
@@ -122,10 +122,9 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
 
     useEffect(() => {
 
-        if (!accessToken) return;
-        fetch("http://localhost:3000/notifications/unread-count", {
-            headers: { Authorization: `Bearer ${accessToken}` },
-        })
+        if (!accessToken) 
+            return;
+        apiFetch("/notifications/unread-count")
             .then((res) => res.json())
             .then((data) => setHasUnread(data.count > 0))
             .catch(()=>setHasUnread(false));
