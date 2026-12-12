@@ -174,7 +174,7 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
                 filteredUsers.map((u) => (
                     <Link key={u.id} to={`/users/${u.id}`} onClick={() => setSearch("")} className="flex items-center gap-3 px-3 py-2.5 text-gray-200 transition-colors hover:bg-white/10">
                     <Avatar className="h-8 w-8">
-                        <AvatarImage src={u.profile?.avatarUrl || undefined}
+                        <AvatarImage src={getAvatarUrl(u.profile?.avatarUrl)}
                         alt={u.profile?.userName}/>
                         <AvatarFallback className="bg-[#294633] text-xs text-green-200">
                         {u.profile?.firstName?.[0]?.toUpperCase() || "U"}
