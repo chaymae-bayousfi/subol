@@ -11,6 +11,7 @@ import PostContentInput from "./PostContentInput";
 import PostFilePicker from "./PostFilePicker";
 import PostAttachmentPreview from "./PostAttachmentPreview";
 import PostComposerActions from "./PostComposerActions";
+import {toast} from "sonner";
 
 interface PostComposerProps {
 	context: PostContext;
@@ -56,6 +57,7 @@ export default function PostComposer({
 		if (createdPost) {
 			onPostCreated?.(createdPost);
 			setIsExpanded(false);
+			toast.success("Post created successfully!");
 		}
 	}
 

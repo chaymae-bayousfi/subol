@@ -1,11 +1,11 @@
 import { Transform } from "class-transformer";
-import {IsInt, IsOptional, IsString, Max, Min,IsNotEmpty} from 'class-validator';
+import {IsInt, IsOptional, Max, Min, IsUUID} from 'class-validator';
 
 export class CursorPaginationQueryDto {
 
 	@IsOptional()
-	@IsString()
-	@IsNotEmpty()
+	@IsUUID()
+	@IsUUID()
 	cursor? :string;
 
 	@Transform(({value}) => value === undefined ? 10 : Number(value))

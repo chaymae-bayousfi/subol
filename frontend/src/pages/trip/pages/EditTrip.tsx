@@ -395,7 +395,7 @@ const API_URL = "http://localhost:3000";
 								Trip Information
 							</h2>
 
-							<EditTripInformationForm />
+							<EditTripInformationForm currentDestination={trip.mainDestination} />
 						</section>
 
 						<div className="border-t border-white/10" />

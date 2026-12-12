@@ -369,6 +369,11 @@ export class PostsService {
 				skip : 1
 			}),
 			include : {
+				trip : {
+					select : {
+						creatorId : true,
+					},
+				},
 				author: {
 					select: {
 						id: true,
@@ -676,6 +681,7 @@ export class PostsService {
 				trip : {
 					select: {
 						id : true,
+						creatorId : true,
 					},
 				},
 				author: {

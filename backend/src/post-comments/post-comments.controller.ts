@@ -37,7 +37,7 @@ export class PostCommentsController {
 	}
 
 	@Delete(':postId/comments/:commentId')
-	removeComment(@Param('postId', ParseUUIDPipe) postId : string, @Param('commentId, ParseUUIDPipe') commentId : string, @Req() request :AuthenticatedRequest)
+	removeComment(@Param('postId', ParseUUIDPipe) postId : string, @Param('commentId', ParseUUIDPipe) commentId : string, @Req() request :AuthenticatedRequest)
 	{
 		return this.postCommentsService.removeComment(postId, commentId, request.user!.id);
 	}

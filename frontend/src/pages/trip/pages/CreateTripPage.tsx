@@ -425,7 +425,7 @@ function getSubmissionErrorMessage(error: unknown): string {
 		}
 
 		methods.reset(initialFormData);
-		navigate("/trips");
+		navigate(-1);
 	};
 
 	return (

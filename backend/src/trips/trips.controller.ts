@@ -48,8 +48,8 @@ export class TripsController {
 	}
 
 	@Get(':id')
-	findOne(@Param('id', ParseUUIDPipe) id: string) {
-		return this.tripsService.findOne(id);
+	findOne(@Param('id', ParseUUIDPipe) id: string,@Req() request : AuthenticatedRequest) {
+		return this.tripsService.findOne(id, request.user!.id);
 	}
 
 	@Patch(':id')

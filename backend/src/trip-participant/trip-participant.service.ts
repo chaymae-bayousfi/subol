@@ -512,6 +512,13 @@ export class TripParticipantService {
 										},
 									},
 								});
+								// here we remove the owner checklist
+								await tx.tripChecklistItem.deleteMany({
+										where: {
+											tripId,
+											userId: requesterId,
+										},
+									});
 
 								return {
 										deleted: false as const,
@@ -630,6 +637,14 @@ export class TripParticipantService {
 				tripId,
 				},
 			},
+			});
+
+
+			await tx.tripChecklistItem.deleteMany({
+				where : {
+					tripId,
+					userId,
+				},
 			});
 
 			await tx.conversationMember.deleteMany({

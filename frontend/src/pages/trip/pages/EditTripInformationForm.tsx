@@ -25,13 +25,24 @@ interface Destination {
 	activities: Activity[];
 }
 
+interface DestinationUsed {
+	id: string;
+	name: string;
+	region: string | null;
+	mainImageUrl: string | null;
+}
+
+
+interface Props {
+	currentDestination : DestinationUsed;
+}
 const API_URL = "http://localhost:3000";
 
 const labelClass ="mb-3 block text-xs font-semibold uppercase tracking-[0.12em] text-[#c2c8c1]";
 
 const inputClass ="w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-4 py-3.5 text-sm text-[#e1e3e1] outline-none transition-all duration-200 placeholder:text-[#737a73] hover:border-[#69766b] focus:border-[#accfb6] focus:ring-2 focus:ring-[#accfb6]/10";
 
-	export default function EditTripInformationForm() {
+	export default function EditTripInformationForm({currentDestination} : Props) {
 	const {
 		register,
 		watch,
@@ -85,6 +96,19 @@ const inputClass ="w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-
 							if (!cancelled)
 							{
 								setDestinations(destinationList);
+							}
+
+							const hasCurrentDestination = destinationList.some(
+								(destination: Destination) =>
+									destination.id === currentDestination.id
+							);
+
+							const updatedDestinations = hasCurrentDestination
+								? destinationList
+								: [currentDestination, ...destinationList];
+
+							if (!cancelled) {
+								setDestinations(updatedDestinations);
 							}
 					} catch (error)
 					{

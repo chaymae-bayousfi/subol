@@ -45,14 +45,28 @@ function TripCard({ userId, trip, onJoin, membershipStatus, isJoining, isComplet
 		{/* Cover image */}
 		<div className="relative h-52 overflow-hidden bg-[#191c1b]">
 			{trip.coverImageUrl ? (
+
 			<img
-				src={`http://localhost:3000${trip.coverImageUrl}`}
+				src={
+					trip.coverImageUrl.startsWith("http://") ||
+					trip.coverImageUrl.startsWith("https://")
+						? trip.coverImageUrl
+						: `http://localhost:3000${
+							trip.coverImageUrl.startsWith("/")
+								? ""
+								: "/"
+						}${trip.coverImageUrl}`
+				}
 				alt={trip.title}
 				className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-				 onError={(event) => {
-					console.error("Failed to load trip cover:", event.currentTarget.src);
+				onError={(event) => {
+					console.error(
+						"Failed to load trip cover:",
+						event.currentTarget.src
+					);
 				}}
 			/>
+				
 		) : (
 			<div className="flex h-full items-center justify-center">
 			  <Mountain size={42} className="text-[#8c928c]" />

@@ -1,9 +1,7 @@
 import { CreateItineraryItemDto } from './dto/create-itinerary-item.dto';
 import { UpdateItineraryItemDto } from './dto/update-itinerary-item.dto';
 import { ItineraryService } from './itinerary.service';
-import { Controller, Param, Delete, Req, ParseUUIDPipe } from '@nestjs/common';
-import { Post , Body, Get, Patch} from '@nestjs/common';
-import { UseGuards } from '@nestjs/common';
+import { Controller, Param, Delete, Req, ParseUUIDPipe, UseGuards ,Post , Body, Get, Patch } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from './../auth/authenticated-request.interface';
 

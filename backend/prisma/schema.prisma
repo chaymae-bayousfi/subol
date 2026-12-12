@@ -75,6 +75,9 @@ enum NotificationType {
   TRIP_UPDATED //trip
   TRIP_ITINERARY_UPDATED //masar ri7la
   TRIP_POST //trip post
+
+  TRIP_DELETED // Trip Deleted  // here direct to the trip explore
+  TRIP_PUBLISHED
 }
 
 model Role {
