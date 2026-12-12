@@ -56,6 +56,13 @@ export class RbacPermissionsGuard implements CanActivate {
                 throw new ForbiddenException('Admin and Moderators profiles cannot be edited by other Moderators');
             }
         }
+        if (requiredPermissions.includes(PERMISSIONS.USER_BAN) && targetId && userId !== targetId) {
+            const targetUser = await this.prisma.user.findUnique({where: { id: targetId }, select: { role: { select: { name: true } } }});
+            const targetRole = targetUser?.role?.name.toUpperCase();
+            if (role.toUpperCase() === 'MODERATOR' && (targetRole === 'MODERATOR' || targetRole === 'ADMIN')) {
+                throw new ForbiddenException('Moderators cannot ban other moderators or admins');
+            }
+        }
         return true;
     }
 }
