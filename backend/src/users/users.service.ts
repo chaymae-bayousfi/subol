@@ -1,9 +1,10 @@
 import { Injectable, NotFoundException, ForbiddenException, InternalServerErrorException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { PresenceGateway } from '../PresenceUser/presence-user/presence.gateway';
 @Injectable()
 export class UsersService {
 
-    constructor(private prisma: PrismaService) {}
+    constructor(private prisma: PrismaService,private pres: PresenceGateway,) {}
     
     async getstats(){
         const [users, destinations, activities, trips] = await Promise.all([
@@ -192,6 +193,7 @@ export class UsersService {
             await this.prisma.session.deleteMany({
                 where: { userId: id },
             });
+            this.pres.disconnectUser(id);
         }
         return {
             message: updatedUser.isActive

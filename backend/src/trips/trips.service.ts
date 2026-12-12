@@ -536,7 +536,12 @@ export class TripsService {
 				maxParticipants: updatedData.maxParticipants,
 			},
 		});
-
+		if (updatedData.title !== undefined) {
+			await this.prisma.conversation.updateMany({
+				where: { tripId: id },
+				data: { name: updatedData.title },
+			});
+		}
 		const participants = await this.prisma.tripParticipant.findMany({
 			where: {
 				tripId: id,

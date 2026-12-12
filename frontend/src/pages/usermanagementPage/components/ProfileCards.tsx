@@ -9,6 +9,7 @@ import EditProfileDialog from "@/components/ui/editProfileDialog";
 import { Link } from "react-router-dom";
 import type { ProfileData } from "../../profile/ProfilePage";
 import { toast } from "sonner";
+import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
 export interface User {
   id: string;
@@ -49,11 +50,7 @@ export default function UserProfileCard({ user, onProfile, onRolechange, onEdit,
   const displayName = user.profile
     ? `${user.profile.firstName} ${user.profile.lastName}`.trim()
     : username;
-  const avatarSrc = user.profile?.avatarUrl
-    ? user.profile.avatarUrl.startsWith("http")
-      ? user.profile.avatarUrl
-      : `http://localhost:3000${user.profile.avatarUrl}`
-    : `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}`;
+  const avatarSrc = getAvatarUrl(user.profile.avatarUrl);
   const buttonStyle ="flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-2 py-2.5 text-xs font-medium text-gray-300 transition-all duration-200 hover:border-white/20 hover:bg-white/10 hover:text-white";
   return (
     <div className="group relative overflow-hidden rounded-2xl border p-5  transition-all border-white/10 

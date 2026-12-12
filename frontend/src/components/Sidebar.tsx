@@ -67,8 +67,6 @@ export default function Sidebar({onNavigate}: SidebarProps) {
     const [chatDot,setChatDot] = useState(false);
     const [notifDot,setNotifDot] = useState(false);
     const {pathname} = useLocation();
-    const seenKey = `notifSeenAt:${user?.id}`
-
 
     const firstName = user?.profile?.firstName || "User";
     const lastName = user?.profile?.lastName || "";
@@ -117,8 +115,7 @@ export default function Sidebar({onNavigate}: SidebarProps) {
         if (!socket)
             return;
         function onNotif() {
-            if (pathname !== "/notifications")
-                setNotifDot(true);
+            setNotifDot(true);
         }
         socket.on("notification:new", onNotif);
         return () => {
@@ -127,28 +124,16 @@ export default function Sidebar({onNavigate}: SidebarProps) {
     }, [socket, pathname]);
 
     useEffect(() => {
-        if (!user?.id)
-            return;
-
-        if (pathname === "/notifications") {
-            const saveSeen = () => localStorage.setItem(seenKey, new Date().toISOString());
-            saveSeen();
-            return saveSeen;
-        }
 
         if (!accessToken)
             return;
-        fetch("http://localhost:3000/notifications", {
+        fetch("http://localhost:3000/notifications/unread-count", {
             headers: { Authorization: `Bearer ${accessToken}` },
         })
             .then((res) => res.json())
-            .then((data) => {
-                const newest = data.notifications?.[0]?.createdAt ?? "";
-                const seenAt = localStorage.getItem(seenKey) ?? "";
-                setNotifDot(newest > seenAt);
-            })
-            .catch(console.error);
-    }, [pathname, accessToken, seenKey, user?.id]);
+            .then((data) => setNotifDot(data.count > 0))
+            .catch(()=>setNotifDot(false));
+    }, [pathname, accessToken]);
 
     return (
         <div className="flex h-full min-h-0 flex-col p-4">
@@ -174,7 +159,7 @@ export default function Sidebar({onNavigate}: SidebarProps) {
                         >
                             <Icon className="h-5 w-5 shrink-0" />
                             <span className="truncate">{item.label}</span>
-                            {((item.path === "/chat" && chatDot)  || (item.path === "/notifications" && notifDot && pathname !== "/notifications")) && (
+                            {((item.path === "/chat" && chatDot)  || (item.path === "/notifications" && notifDot)) && (
                                 <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-[#D9A477]" />
                                 )}
                         </NavLink>
