@@ -13,9 +13,10 @@ export class ChatService{
             throw new BadRequestException('You can not chat with ursel')
         const other = await this.prisma.user.findUnique({
             where: { id: otherId},
+            select:{id: true,isActive:true}
         })
-        if(!other)
-            throw new NotFoundException('User not found')
+        if(!other || !other.isActive)
+            throw new NotFoundException('This user is not available')
         const directKey = [me,otherId].sort().join(':')
         const include = {
             members: {
@@ -52,7 +53,7 @@ export class ChatService{
         }
     }
 
-    async get_convs(me: string,skip = 0, take = 20) {
+    async get_convs(me: string,skip = 0) {
         const conversations = await this.prisma.conversation.findMany({
             where: {
             type: 'DIRECT',
@@ -107,7 +108,7 @@ export class ChatService{
             },
             { id: 'desc' }],
             skip,
-            take
+            take:20
         });
             const result = await Promise.all(
             conversations.map(async (conversation) => {
@@ -140,16 +141,8 @@ export class ChatService{
     }
 
 
-    async getMessages(me: string,conversationId: string,page: number,limit: number,) {
-        if (
-            !Number.isInteger(page) ||
-            !Number.isInteger(limit) ||
-            page < 1 ||
-            limit < 1 ||
-            limit > 100
-        ) {
-            throw new BadRequestException('Invalid page or limit');
-        }
+    async getMessages(me: string,conversationId: string,skip: number) {
+        
 
         const conversation = await this.prisma.conversation.findUnique({
             where: { id: conversationId },
@@ -175,8 +168,6 @@ export class ChatService{
             );
         }
 
-        // Calculate how many messages to skip
-        const skip = (page - 1) * limit;
 
         // Retrieve messages and count them
         const [messages, total] = await Promise.all([
@@ -184,7 +175,7 @@ export class ChatService{
             where: { conversationId },
             orderBy: { sentAt: 'desc' },
             skip,
-            take: limit,
+            take: 20,
             include: {
                 sender: {
                 select: {
@@ -209,12 +200,7 @@ export class ChatService{
 
         return {
             messages: messages.reverse(),
-            pagination: {
-            page,
-            limit,
             total,
-            totalPages: Math.ceil(total / limit),
-            },
         };
     }
 
@@ -246,7 +232,15 @@ export class ChatService{
             'You are not a member of this conversation',
             );
         }
-
+        if (conversation.type === 'DIRECT') {
+            const other = await this.prisma.conversationMember.findFirst({
+                where: { conversationId, userId: { not: me } },
+                select: { user: { select: { isActive: true } } },
+            });
+            if (!other || !other.user.isActive) {
+                throw new ForbiddenException('This user is not available');
+            }
+        }
         return this.prisma.$transaction(async (tx) => {
             const message = await tx.message.create({
                 data: {
@@ -271,7 +265,7 @@ export class ChatService{
                 },
                 });
 
-            return message;
+            return {message, type:conversation.type};
         });
     }
 
@@ -327,7 +321,7 @@ export class ChatService{
         })
     }
 
-    async get_group_convs(me :string,skip=0,take=20)
+    async get_group_convs(me :string,skip=0)
     {
         const convs = await this.prisma.conversation.findMany({
             where:{
@@ -349,7 +343,7 @@ export class ChatService{
             },
             orderBy:[{updatedAt:'desc'},{id:'desc'}],
             skip,
-            take
+            take:20
         });
         const result = await Promise.all(
             convs.map(async(conv)=>{

@@ -15,7 +15,8 @@ export class FriendsService {
         const rows = await this.prisma.friendship.findMany({
       where: {
         status: 'ACCEPTED',
-        OR: [{ senderId: me }, { receiverId: me }],
+        OR: [{ senderId: me , receiver:{isActive:true}}, 
+            { receiverId: me , sender:{isActive:true}}],
       },
       include: {
         sender: { include: { profile: true } },
@@ -42,7 +43,7 @@ export class FriendsService {
 
     async listPendingRequests(me:string,skip: number){
         const rows = await this.prisma.friendship.findMany({
-            where:{receiverId:me,status:"PENDING"},
+            where:{receiverId:me,status:"PENDING",sender:{isActive:true}},
             include:{
                 sender: {include:{profile: true}}
             },
@@ -88,7 +89,9 @@ export class FriendsService {
         where: {
             id: {
                 notIn: Array.from(excludedIds)
-            }
+            },
+            isActive: true,
+            role:{name:{not : 'ADMIN'}},
         },
         include: {
             profile: true
@@ -179,6 +182,13 @@ export class FriendsService {
         throw new NotFoundException("Request not found")
       if(fs.status !== "PENDING")
         throw new BadRequestException("Request already handled")
+
+      const sd = await this.prisma.user.findUnique({
+        where: { id: fs.senderId },
+        select: { isActive: true },
+      })
+      if (!sd?.isActive)
+        throw new NotFoundException("Request not found")
 
       const updated = await this.prisma.friendship.update({
         where:{id:friendshipId,receiverId:me, status:"PENDING"},

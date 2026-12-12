@@ -71,6 +71,9 @@ interface RightSideProps {
   isLoading: boolean;
   error: string;
   onSend: (content: string) => void | Promise<void>;
+  hasOlder: boolean;
+  loadingOlder: boolean;
+  onLoadOlder: () => void;
 }
 
 function Left_side({
@@ -119,16 +122,20 @@ function Right_side({
   messages,
   isLoading,
   error,
-  onSend
+  onSend,
+  hasOlder,
+  loadingOlder,
+  onLoadOlder,
 }: RightSideProps) {
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const lastMessageId = messages[messages.length - 1]?.id;
 
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
     el.scrollTop = el.scrollHeight;
-  }, [messages, isLoading, conversation?.id]);
+  }, [lastMessageId, isLoading, conversation?.id]);
 
   if (!conversation)
     return (
@@ -146,7 +153,11 @@ function Right_side({
         tripId={conversation.tripId}
       />
 
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto p-4">
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto p-4"
+      onScroll={(e) => {
+          if (e.currentTarget.scrollTop <= 50 && hasOlder && !loadingOlder) onLoadOlder();
+        }}
+      >
         {isLoading ? (
           <p className="p-4 text-center text-sm text-muted-foreground">
             Loading messages...
@@ -154,12 +165,19 @@ function Right_side({
         ) : error ? (
           <p className="p-4 text-center text-sm text-red-400">{error}</p>
         ) : (
-          <MessageList
-            messages={messages}
-            myId={id_me}
-            otherName={conversation.name}
-            otherAvatar={conversation.avatar}
-          />
+          <>
+            {loadingOlder && (
+                <p className="pb-2 text-center text-xs text-muted-foreground">
+                  Loading older messages...
+                </p>
+              )}
+            <MessageList
+              messages={messages}
+              myId={id_me}
+              otherName={conversation.name}
+              otherAvatar={conversation.avatar}
+            />
+          </>
         )}
       </div>
 
@@ -184,7 +202,7 @@ async function markAsRead(socket: Socket, conversationId: string) {
 
 function convsUrl(tab: ChatTab, skip: number) {
   const path = tab === "GROUP" ? "/conversations/groups" : "/conversations";
-  return `${API_URL}${path}?skip=${skip}&take=20`;
+  return `${API_URL}${path}?skip=${skip}`;
 }
 
 function toConversation(conversation: ApiConversation): Conversation {
@@ -249,6 +267,11 @@ export default function ChatPage() {
   const targetUserId = searchParams.get("userId");
 
   const selectedId = searchParams.get("c");
+
+  const [hasOlder, setHasOlder] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+
+
   function setSelectedId(id: string) {
     setSearchParams({ c: id }, { replace: true });
   }
@@ -344,6 +367,31 @@ useEffect(() => {
   openDirect();
 }, [targetUserId, accessToken, MY_ID, setSearchParams]);
 
+
+  async function loadOlderMessages() {
+    if (!selectedId || loadingOlder || !hasOlder) return;
+    setLoadingOlder(true);
+    try {
+      const res = await fetch(
+        `${API_URL}/conversations/${selectedId}/messages?skip=${messages.length}`,
+        { headers: { Authorization: `Bearer ${accessToken}` } },
+      );
+      if (!res.ok) throw new Error("Failed to load messages");
+      const data = await res.json();
+
+      setMessages((prev) => {
+        const ids = new Set(prev.map((m) => m.id));
+        return [...data.messages.filter((m: ApiMessage) => !ids.has(m.id)), ...prev];
+      });
+      setHasOlder(data.messages.length === 20);
+    } catch {
+      toast.error("Couldn't load older messages");
+    } finally {
+      setLoadingOlder(false);
+    }
+  }
+
+
   async function handleSendMessage(content: string) {
   if (!selectedId) return;
 
@@ -361,11 +409,12 @@ useEffect(() => {
 }
 
 
-function handleNewMessages(data:{conversationId:string,message:ApiMessage})
+function handleNewMessages(data:{conversationId:string,type:ChatTab,message:ApiMessage})
 {
     const isKnown = knownIdsRef.current.has(data.conversationId);
     if (!isKnown) {
-      refreshFirstPage();
+      if(data.type === tab)
+        refreshFirstPage();
       return;
     }
     const isSelected = data.conversationId === selectedId;
@@ -415,7 +464,7 @@ function handleNewMessages(data:{conversationId:string,message:ApiMessage})
 
     if(!socket)
       return
-    function onNewMessage(data: { conversationId: string; message: ApiMessage }) {
+    function onNewMessage(data: { conversationId: string; type:ChatTab; message: ApiMessage }) {
       newMessageRef.current(data);
     }
     function handleREadConv(conversationId: string)
@@ -446,6 +495,8 @@ function handleNewMessages(data:{conversationId:string,message:ApiMessage})
   useEffect(() => {
     if(!accessToken)
         return
+    
+    const controller = new AbortController();
     async function loadConversations() {
       setIsLoading(true);
       setError("");
@@ -455,6 +506,7 @@ function handleNewMessages(data:{conversationId:string,message:ApiMessage})
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
+          signal: controller.signal,
         });
         const data = await response.json();
 
@@ -469,7 +521,8 @@ function handleNewMessages(data:{conversationId:string,message:ApiMessage})
         });
         setHasMoreConvs(formatted.length === 20);
       } catch (err) {
-        console.error("Error loading conversations:", err);
+        if(controller.signal.aborted)
+          return;
 
         setError(
           err instanceof Error
@@ -477,11 +530,15 @@ function handleNewMessages(data:{conversationId:string,message:ApiMessage})
             : "Unable to connect to the server.",
         );
       } finally {
-        setIsLoading(false);
+        if(!controller.signal.aborted)
+          setIsLoading(false);
       }
     }
 
     loadConversations();
+    return () => {
+      controller.abort();
+    };
   }, [accessToken,tab,MY_ID]);
 
   // Load messages whenever selectedId changes
@@ -490,17 +547,21 @@ function handleNewMessages(data:{conversationId:string,message:ApiMessage})
       return;
     }
 
+    const controller = new AbortController();
+
     async function loadMessages() {
       setIsMessagesLoading(true);
       setMessagesError("");
       setMessages([]);
+      setHasOlder(false);
       try {
         const response = await fetch(
-          `${API_URL}/conversations/${selectedId}/messages?page=1&limit=20`,
+          `${API_URL}/conversations/${selectedId}/messages?skip=0`,
           {
             headers: {
               Authorization: `Bearer ${accessToken}`,
             },
+            signal: controller.signal,
           },
         );
 
@@ -512,8 +573,10 @@ function handleNewMessages(data:{conversationId:string,message:ApiMessage})
         }
 
         setMessages(data.messages as ApiMessage[]);
+        setHasOlder(data.messages.length === 20);
       } catch (err) {
-        console.error("Error loading messages:", err);
+        if(controller.signal.aborted)
+          return;
 
         setMessagesError(
           err instanceof Error
@@ -521,10 +584,14 @@ function handleNewMessages(data:{conversationId:string,message:ApiMessage})
             : "Unable to connect to the server.",
         );
       } finally {
-        setIsMessagesLoading(false);
+        if(!controller.signal.aborted)
+          setIsMessagesLoading(false);
       }
     }
     loadMessages();
+    return()=>{
+      controller.abort();
+    }
   }, [selectedId,accessToken]);
 
   useEffect(() => {
@@ -605,6 +672,9 @@ function handleNewMessages(data:{conversationId:string,message:ApiMessage})
           isLoading={isMessagesLoading}
           error={messagesError}
           onSend={handleSendMessage}
+          hasOlder={hasOlder}
+          loadingOlder={loadingOlder}
+          onLoadOlder={loadOlderMessages}
         />
       </div>
   );
