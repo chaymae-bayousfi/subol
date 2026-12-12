@@ -223,7 +223,11 @@ async function loadMoreSuggestions() {
 
 
     async function handleAdd(userId: string) {
-      if (!socket || !socket.connected) return;
+      if (!socket || !socket.connected)
+      {
+        toast.error("You're offline. Try again in a moment.");
+         return;
+      }
 
       try {
         const response = await socket

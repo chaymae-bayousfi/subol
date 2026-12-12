@@ -48,7 +48,6 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
     const location = useLocation();
     const onNotifPage = location.pathname === "/notifications";
     const { user, logout, accessToken } = useAuth();
-    const seenKey = `notifSeenAt:${user?.id}`;
     const firstName = user?.profile?.firstName || "User";
     const lastName = user?.profile?.lastName || "";
     const avatarUrl = getAvatarUrl(user?.profile?.avatarUrl);
@@ -113,33 +112,24 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
      useEffect(() => {
         if (!socket) return;
         const showDot = () => {
-            if (!onNotifPage) setHasUnread(true);
+            setHasUnread(true);
         };
         socket.on("notification:new", showDot);
         return () => {
             socket.off("notification:new", showDot);
         };
-    }, [socket, onNotifPage]);
+    }, [socket]);
 
     useEffect(() => {
-        const saveSeen = () => localStorage.setItem(seenKey, new Date().toISOString());
-        if (onNotifPage) {
-            saveSeen();
-            return saveSeen; 
-        }
 
         if (!accessToken) return;
-        fetch("http://localhost:3000/notifications", {
+        fetch("http://localhost:3000/notifications/unread-count", {
             headers: { Authorization: `Bearer ${accessToken}` },
         })
             .then((res) => res.json())
-            .then((data) => {
-                const newest = data.notifications?.[0]?.createdAt ?? "";
-                const seenAt = localStorage.getItem(seenKey) ?? "";
-                setHasUnread(newest > seenAt);
-            })
-            .catch(console.error);
-    }, [onNotifPage, accessToken, seenKey]);
+            .then((data) => setHasUnread(data.count > 0))
+            .catch(()=>setHasUnread(false));
+    }, [onNotifPage, accessToken]);
 
     return (
         <div className="flex h-full min-w-0 items-center justify-between gap-2 bg-[#0c100e] px-3 sm:gap-4 sm:px-6">
@@ -200,7 +190,7 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
                     className="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-300 transition-colors hover:bg-white/10 hover:text-white"
                 >
                     <Bell size={21} />
-                    {hasUnread && !onNotifPage && (
+                    {hasUnread && (
                         <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-[#80b98b]" />
                     )}
                 </Link>

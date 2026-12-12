@@ -44,13 +44,13 @@ export class ChatGateway{
 
 
 
-      const msg = await this.chatService.sendMsg(senderId,payload.conversationId,payload.content.trim())
+      const {message: msg,type} = await this.chatService.sendMsg(senderId,payload.conversationId,payload.content.trim())
 
       const members_ids = await this.chatService.getMemberIds(payload.conversationId)
 
       for(const memberId of members_ids)
       {
-        this.server.to(`user:${memberId}`).emit('message:new',{conversationId: payload.conversationId,message:msg})
+        this.server.to(`user:${memberId}`).emit('message:new',{conversationId: payload.conversationId, type,message:msg})
       }
 
 
