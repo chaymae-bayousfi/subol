@@ -20,7 +20,7 @@ CREATE TYPE "FriendshipStatus" AS ENUM ('PENDING', 'ACCEPTED');
 CREATE TYPE "ConversationType" AS ENUM ('DIRECT', 'GROUP');
 
 -- CreateEnum
-CREATE TYPE "NotificationType" AS ENUM ('FRIEND_REQUEST', 'FRIEND_ACCEPTED', 'GROUP_ADDED', 'TRIP_JOIN_REQUEST', 'TRIP_JOIN_REQUEST_APPROVED', 'TRIP_JOIN_REQUEST_REJECTED', 'POST_LIKED', 'POST_COMMENTED', 'TRIP_PARTICIPANT_LEFT', 'TRIP_PARTICIPANT_REMOVED', 'TRIP_UPDATED', 'TRIP_ITINERARY_UPDATED', 'TRIP_POST');
+CREATE TYPE "NotificationType" AS ENUM ('FRIEND_REQUEST', 'FRIEND_ACCEPTED', 'TRIP_JOIN_REQUEST', 'TRIP_JOIN_REQUEST_APPROVED', 'TRIP_JOIN_REQUEST_REJECTED', 'POST_LIKED', 'POST_COMMENTED', 'TRIP_PARTICIPANT_LEFT', 'TRIP_PARTICIPANT_REMOVED', 'TRIP_UPDATED', 'TRIP_ITINERARY_UPDATED', 'TRIP_POST');
 
 -- CreateTable
 CREATE TABLE "Role" (
@@ -101,6 +101,7 @@ CREATE TABLE "Friendship" (
     "id" UUID NOT NULL,
     "senderId" UUID NOT NULL,
     "receiverId" UUID NOT NULL,
+    "pairKey" TEXT NOT NULL,
     "status" "FriendshipStatus" NOT NULL DEFAULT 'PENDING',
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
@@ -355,6 +356,9 @@ CREATE UNIQUE INDEX "Profile_userId_key" ON "Profile"("userId");
 CREATE UNIQUE INDEX "Profile_userName_key" ON "Profile"("userName");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "Friendship_pairKey_key" ON "Friendship"("pairKey");
+
+-- CreateIndex
 CREATE INDEX "Friendship_receiverId_status_idx" ON "Friendship"("receiverId", "status");
 
 -- CreateIndex
@@ -497,9 +501,6 @@ ALTER TABLE "File" ADD CONSTRAINT "File_uploaderId_fkey" FOREIGN KEY ("uploaderI
 
 -- AddForeignKey
 ALTER TABLE "File" ADD CONSTRAINT "File_postId_fkey" FOREIGN KEY ("postId") REFERENCES "Post"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "File" ADD CONSTRAINT "File_messageId_fkey" FOREIGN KEY ("messageId") REFERENCES "Message"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Post" ADD CONSTRAINT "Post_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

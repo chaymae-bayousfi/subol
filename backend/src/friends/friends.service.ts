@@ -4,6 +4,7 @@ import { PresenceUserService } from "../PresenceUser/presence-user/presence-user
 import { NotificationsService } from "../notifications/notifications.service";
 import { NotificationType } from "../generated/prisma/enums";
 import { isUUID } from "class-validator";
+import { Prisma } from "../generated/prisma/client";
 
 
 
@@ -136,10 +137,14 @@ export class FriendsService {
         if (existing)
           throw new BadRequestException(existing.status === "ACCEPTED" ? "You are already friends" : "A request is already pending");
 
-        const fs = await this.prisma.friendship.create({
+        let fs;
+        try
+        {
+          fs = await this.prisma.friendship.create({
           data: {
               senderId: me,
               receiverId: receiver,
+              pairKey: [me, receiver].sort().join(':'),
               status: "PENDING"
           },
           include: {
@@ -157,8 +162,13 @@ export class FriendsService {
               }
           }
         })
-
-
+        }
+        catch(error)
+        {
+          if(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')
+            throw new BadRequestException("A request is already pending");
+          throw error;
+        }
         await this.notif.createNotif({userId: receiver,actorId: me,type: NotificationType.FRIEND_REQUEST,
           title: 'New friend request',message: `${fs.sender.profile!.userName} sent you a friend request`})
 

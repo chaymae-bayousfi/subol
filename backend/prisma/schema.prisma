@@ -62,7 +62,6 @@ enum ConversationType {
 enum NotificationType {
   FRIEND_REQUEST
   FRIEND_ACCEPTED
-  GROUP_ADDED
 
   TRIP_JOIN_REQUEST //trip participent
   TRIP_JOIN_REQUEST_APPROVED //trip
@@ -181,6 +180,7 @@ model Friendship {
   id         String           @id @default(uuid()) @db.Uuid
   senderId   String           @db.Uuid
   receiverId String           @db.Uuid
+  pairKey    String           @unique
   status     FriendshipStatus @default(PENDING)
   createdAt  DateTime         @default(now())
   updatedAt  DateTime         @updatedAt
@@ -235,7 +235,6 @@ model Message {
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender       User         @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
 
-  files   File[]
 
   @@index([conversationId, sentAt])
 }
@@ -436,8 +435,6 @@ model File {
 
   uploader User @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
   post     Post? @relation(fields: [postId], references: [id], onDelete: Cascade)
-
-  message Message? @relation(fields: [messageId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
