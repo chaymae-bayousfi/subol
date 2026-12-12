@@ -1,7 +1,7 @@
 
 import { useAuth } from "@/context/useAuth";
 import DashboardLayout from "./DashboardLayout";
-import AdminDashboard from "@/pages/admindashboard/AdminDashboardLayout";
+import AdminDashboardLayout from "../../pages/admindashboard/AdminDashboardLayout";
 
 export default function RoleBasedLayout() {
   const { user } = useAuth();
@@ -14,7 +14,7 @@ export default function RoleBasedLayout() {
     user?.role.name === "ADMIN" ||
     user?.role.name === "MODERATOR"
   ) {
-    return <AdminDashboard />;
+    return <AdminDashboardLayout />;
   }
 
   return null;

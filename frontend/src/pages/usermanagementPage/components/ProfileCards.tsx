@@ -9,6 +9,7 @@ import EditProfileDialog from "@/components/ui/editProfileDialog";
 import { Link } from "react-router-dom";
 import type { ProfileData } from "../../profile/ProfilePage";
 import { toast } from "sonner";
+import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
 export interface User {
   id: string;
@@ -31,7 +32,7 @@ interface Props {
   onDelete?: (id: string) => void;
 }
 export default function UserProfileCard({ user, onProfile, onRolechange, onEdit, onBan, onDelete }: Props) {
-  const { accessToken, user: currentUser } = useAuth();
+  const { accessToken, user: currentUser, apiFetch } = useAuth();
   const [saveError, setSaveError] = useState("");
   const [banError, setBanError] = useState("");
 
@@ -49,11 +50,7 @@ export default function UserProfileCard({ user, onProfile, onRolechange, onEdit,
   const displayName = user.profile
     ? `${user.profile.firstName} ${user.profile.lastName}`.trim()
     : username;
-  const avatarSrc = user.profile?.avatarUrl
-    ? user.profile.avatarUrl.startsWith("http")
-      ? user.profile.avatarUrl
-      : `http://localhost:3000${user.profile.avatarUrl}`
-    : `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}`;
+  const avatarSrc = getAvatarUrl(user.profile.avatarUrl);
   const buttonStyle ="flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-2 py-2.5 text-xs font-medium text-gray-300 transition-all duration-200 hover:border-white/20 hover:bg-white/10 hover:text-white";
   return (
     <div className="group relative overflow-hidden rounded-2xl border p-5  transition-all border-white/10 
@@ -148,13 +145,10 @@ export default function UserProfileCard({ user, onProfile, onRolechange, onEdit,
                 if (!accessToken) {
                   throw new Error("No access token available");
                 }
-                const response = await fetch(
-                  `http://localhost:3000/admin/users/${selectedUserDelete.id}`,
+                const response = await apiFetch(
+                  `/admin/users/${selectedUserDelete.id}`,
                   {
                     method: "DELETE",
-                    headers: {
-                      Authorization: `Bearer ${accessToken}`,
-                    },
                   }
                 );
                 if (!response.ok) {
@@ -190,13 +184,10 @@ export default function UserProfileCard({ user, onProfile, onRolechange, onEdit,
               try {
                 setBanError("");
                 if (!accessToken) throw new Error("No access token available");
-                const response = await fetch(
-                  `http://localhost:3000/admin/users/${selectedUserBan.id}`,
+                const response = await apiFetch(
+                  `/admin/users/${selectedUserBan.id}`,
                   {
                     method: "PATCH",
-                    headers: {
-                      Authorization: `Bearer ${accessToken}`,
-                    },
                   }
                 );
                 if (!response.ok) {
