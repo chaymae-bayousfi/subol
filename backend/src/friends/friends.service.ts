@@ -4,6 +4,7 @@ import { PresenceUserService } from "../PresenceUser/presence-user/presence-user
 import { NotificationsService } from "../notifications/notifications.service";
 import { NotificationType } from "../generated/prisma/enums";
 import { isUUID } from "class-validator";
+import { Prisma } from "../generated/prisma/client";
 
 
 
@@ -15,7 +16,8 @@ export class FriendsService {
         const rows = await this.prisma.friendship.findMany({
       where: {
         status: 'ACCEPTED',
-        OR: [{ senderId: me }, { receiverId: me }],
+        OR: [{ senderId: me , receiver:{isActive:true}}, 
+            { receiverId: me , sender:{isActive:true}}],
       },
       include: {
         sender: { include: { profile: true } },
@@ -42,7 +44,7 @@ export class FriendsService {
 
     async listPendingRequests(me:string,skip: number){
         const rows = await this.prisma.friendship.findMany({
-            where:{receiverId:me,status:"PENDING"},
+            where:{receiverId:me,status:"PENDING",sender:{isActive:true}},
             include:{
                 sender: {include:{profile: true}}
             },
@@ -88,7 +90,9 @@ export class FriendsService {
         where: {
             id: {
                 notIn: Array.from(excludedIds)
-            }
+            },
+            isActive: true,
+            role:{name:{not : 'ADMIN'}},
         },
         include: {
             profile: true
@@ -118,7 +122,7 @@ export class FriendsService {
         }
 
         const other = await this.prisma.user.findUnique({ where: { id: receiver } });
-        if (!other) {
+        if (!other || !other.isActive) {
           throw new NotFoundException("User not found");
         }
 
@@ -133,10 +137,14 @@ export class FriendsService {
         if (existing)
           throw new BadRequestException(existing.status === "ACCEPTED" ? "You are already friends" : "A request is already pending");
 
-        const fs = await this.prisma.friendship.create({
+        let fs;
+        try
+        {
+          fs = await this.prisma.friendship.create({
           data: {
               senderId: me,
               receiverId: receiver,
+              pairKey: [me, receiver].sort().join(':'),
               status: "PENDING"
           },
           include: {
@@ -154,8 +162,13 @@ export class FriendsService {
               }
           }
         })
-
-
+        }
+        catch(error)
+        {
+          if(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')
+            throw new BadRequestException("A request is already pending");
+          throw error;
+        }
         await this.notif.createNotif({userId: receiver,actorId: me,type: NotificationType.FRIEND_REQUEST,
           title: 'New friend request',message: `${fs.sender.profile!.userName} sent you a friend request`})
 
@@ -179,6 +192,13 @@ export class FriendsService {
         throw new NotFoundException("Request not found")
       if(fs.status !== "PENDING")
         throw new BadRequestException("Request already handled")
+
+      const sd = await this.prisma.user.findUnique({
+        where: { id: fs.senderId },
+        select: { isActive: true },
+      })
+      if (!sd?.isActive)
+        throw new NotFoundException("Request not found")
 
       const updated = await this.prisma.friendship.update({
         where:{id:friendshipId,receiverId:me, status:"PENDING"},

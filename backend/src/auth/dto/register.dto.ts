@@ -3,7 +3,7 @@ import { Transform } from "class-transformer";
 import { Matches } from "class-validator";
 
 export class RegisterDto {
-    @Transform(({ value }) => value.trim())
+    @Transform(({ value }) => value?.trim?.() ?? value)
     @IsEmail()
     email: string;
 
@@ -17,17 +17,17 @@ export class RegisterDto {
     })
     password: string;
 
-    @Transform(({ value }) => value.trim())
+    @Transform(({ value }) => value?.trim?.() ?? value)
     @IsString()
     @MinLength(2)
     firstName: string;
 
-    @Transform(({ value }) => value.trim())
+    @Transform(({ value }) => value?.trim?.() ?? value)
     @IsString()
     @MinLength(2)
     lastName: string;
 
-    @Transform(({ value }) => value.trim())
+    @Transform(({ value }) => value?.trim?.() ?? value)
     @IsString()
     @MinLength(3)
     @MaxLength(30)

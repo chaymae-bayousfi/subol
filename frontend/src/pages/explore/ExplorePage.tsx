@@ -7,7 +7,7 @@ import { useAuth } from "@/context/useAuth";
 
 
 function ExplorePage(){
-    
+    const { apiFetch } = useAuth();
     const {accessToken } = useAuth();
     const[destination, setDestination] = useState("");
     const[activity, setActivity] = useState("");
@@ -37,9 +37,7 @@ function ExplorePage(){
     useEffect(() => {
         if(!accessToken)
             return;
-        fetch('http://localhost:3000/destinations?page=1&limit=3',{
-            headers:{authorization:`Bearer ${accessToken}`,},
-        })
+        apiFetch('/destinations?page=1&limit=3',)
         .then((response) => response.json())
         .then((data) =>{
             console.log("Destinationd from API:", data); 
@@ -51,9 +49,7 @@ function ExplorePage(){
     useEffect(() => {
         if(!accessToken)
             return;
-        fetch('http://localhost:3000/activities',{
-            headers:{authorization:`Bearer ${accessToken}`,},
-        })
+        apiFetch('/activities',)
         .then((response) => response.json())
         .then((data) =>{
             console.log("Activities from API:", data); 

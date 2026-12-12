@@ -27,6 +27,7 @@ type ActivityOption={
     }
 
 function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinationPageProps){
+    const { apiFetch } = useAuth();
     const[name, setName]=useState(destination?.name ?? "");
     const[description, setDescription] = useState(destination?.description ??"");
     const[season, setSeason] = useState(destination?.season ?? "");
@@ -47,11 +48,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
     useEffect(() => {
         if(!accessToken)
             return;
-        fetch("http://localhost:3000/activities",{
-            headers:{
-                Authorization: `Bearer ${accessToken}`,
-            }
-        })
+        apiFetch("/activities")
         .then((response) =>{
             if(!response.ok){
                 throw new Error(`failed to fetch activities: ${response.status}`);
@@ -64,7 +61,10 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 console.log("available activities:", data);
             }
         })
-        .catch((error) => console.error("Error fetching activivties:", error));
+        .catch((error) => {
+            console.error("Error fetching activivties:", error);
+            setError("could not load activities please try again");
+        });
     },[accessToken]);
     async function handleSubmit(){
         console.log("Access token:", accessToken);
@@ -120,14 +120,13 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
         };
         try{
             const isEditting = Boolean(destination);
-            const response = await fetch(isEditting?
-                `http://localhost:3000/destinations/${destination!.id}`
-                : "http://localhost:3000/destinations",
+            const response = await apiFetch(isEditting?
+                `/destinations/${destination!.id}`
+                : "/destinations",
                 {
                     method: isEditting ? "PATCH" : "POST",
                     headers:{
                     "content-type": "application/json",
-                    Authorization:`Bearer ${accessToken}`,
                 },
                 body:JSON.stringify(playload),
             }
@@ -142,13 +141,10 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 if(mainImage){
                     const formData = new FormData();
                     formData.append("file", mainImage);
-                    const imageResponse = await fetch(
-                        `http://localhost:3000/destinations/${destinationId}/main-image`,
+                    const imageResponse = await apiFetch(
+                        `/destinations/${destinationId}/main-image`,
                         {
                             method: "POST",
-                            headers:{
-                                Authorization:`Bearer ${accessToken}`,
-                            },
                             body:formData,
                         }
                     );
@@ -160,13 +156,10 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 for(const image of galleryImages){
                     const formData = new FormData();
                     formData.append("file", image);
-                    const imageResponse = await fetch(
-                        `http://localhost:3000/destinations/${destinationId}/images`,
+                    const imageResponse = await apiFetch(
+                        `/destinations/${destinationId}/images`,
                         {
                             method: "POST",
-                            headers:{
-                                Authorization:`Bearer ${accessToken}`,
-                            },
                             body: formData,
                         }
                     );

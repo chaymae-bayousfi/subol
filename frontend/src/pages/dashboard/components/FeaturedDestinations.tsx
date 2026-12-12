@@ -26,7 +26,7 @@ export default function FeatureDestination({destinations, status, onRetry}: Feat
                     </h2>
                 </div>
 
-                <Link to="/explore"
+                <Link to="/destinations"
                     className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-[#D9A477] transition hover:text-[#EBC4A2]"
                 >
                     View all destinations

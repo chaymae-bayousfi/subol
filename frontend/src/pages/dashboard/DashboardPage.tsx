@@ -50,7 +50,7 @@ export type FriendPreview = {
 type RequestStatus = "loading" | "success" | "error";
 
 export default function DashboardPage(){
-    const {accessToken, isInitializing} = useAuth();
+    const {accessToken, isInitializing, apiFetch} = useAuth();
     const [stats, setStats] = useState<DashboardStats>({
         myTrips: 0,
         upcomingTrips: 0,
@@ -79,12 +79,8 @@ export default function DashboardPage(){
         async function fetchStats(){
             setStatsStatus("loading");
             try{
-                const response = await fetch(
-                    "http://localhost:3000/api/dashboard/stats",
+                const response = await apiFetch("/dashboard/stats",
                     {
-                        headers: {
-                            Authorization: `Bearer ${accessToken}`,
-                        },
                         signal: controller.signal
                     }
                 );
@@ -115,12 +111,8 @@ export default function DashboardPage(){
         async function fetchDestinations(){
             setDestinationsStatus("loading");
             try{
-                const response = await fetch(
-                    "http://localhost:3000/api/dashboard/featured-destinations",
+                const response = await apiFetch("/dashboard/featured-destinations",
                     {
-                        headers: {
-                            Authorization: `Bearer ${accessToken}`,
-                        },
                         signal: controller.signal
                     }
                 );
@@ -151,12 +143,8 @@ export default function DashboardPage(){
         async function fetchTrips(){
             setTripsStatus("loading");
             try{
-                const response = await fetch(
-                    "http://localhost:3000/api/dashboard/upcoming-trips",
+                const response = await apiFetch("/dashboard/upcoming-trips",
                     {
-                        headers: {
-                            Authorization: `Bearer ${accessToken}`,
-                        },
                         signal: controller.signal,
                     }
                 );
@@ -188,12 +176,8 @@ export default function DashboardPage(){
         async function fetchFriends(){
             setFriendsStatus("loading");
             try{
-                const response= await fetch(
-                    "http://localhost:3000/api/dashboard/friends",
+                const response= await apiFetch("/dashboard/friends",
                     {
-                        headers: {
-                            Authorization: `Bearer ${accessToken}`,
-                        },
                         signal: controller.signal
                     }
                 );

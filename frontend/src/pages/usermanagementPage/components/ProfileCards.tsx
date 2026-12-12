@@ -5,22 +5,15 @@ import DeleteConfirm from "./deleteconfirm";
 import BanConfirm from "./banUser";
 import { MdOutlineManageAccounts } from "react-icons/md";
 import { useAuth } from "@/context/useAuth";
-import EditProfileDialog from "./editingcard";
+import EditProfileDialog from "@/components/ui/editProfileDialog";
 import { Link } from "react-router-dom";
-
-export interface Profile{
-  id: string;
-  firstName: string;
-  lastName: string;
-  userName: string;
-  bio: string | null;
-  location: string | null;
-  avatarUrl: string | null;
-}
+import type { ProfileData } from "../../profile/ProfilePage";
+import { toast } from "sonner";
+import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
 export interface User {
   id: string;
-  profile: Profile | null;
+  profile: ProfileData;
   email: string;
   role: {
     name: string;
@@ -31,7 +24,6 @@ export interface User {
 }
 
 interface Props {
-  err: string;
   user: User;
   onProfile?: (user: User) => void;
   onRolechange?: (id: string, newRole: string) => void;
@@ -39,8 +31,8 @@ interface Props {
   onBan?: (id: string, isActive: boolean) => void;
   onDelete?: (id: string) => void;
 }
-export default function UserProfileCard({ err, user, onProfile, onRolechange, onEdit, onBan, onDelete }: Props) {
-  const { accessToken, user: currentUser } = useAuth();
+export default function UserProfileCard({ user, onProfile, onRolechange, onEdit, onBan, onDelete }: Props) {
+  const { accessToken, user: currentUser, apiFetch } = useAuth();
   const [saveError, setSaveError] = useState("");
   const [banError, setBanError] = useState("");
 
@@ -58,11 +50,7 @@ export default function UserProfileCard({ err, user, onProfile, onRolechange, on
   const displayName = user.profile
     ? `${user.profile.firstName} ${user.profile.lastName}`.trim()
     : username;
-  const avatarSrc = user.profile?.avatarUrl
-    ? user.profile.avatarUrl.startsWith("http")
-      ? user.profile.avatarUrl
-      : `http://localhost:3000${user.profile.avatarUrl}`
-    : `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}`;
+  const avatarSrc = getAvatarUrl(user.profile.avatarUrl);
   const buttonStyle ="flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-2 py-2.5 text-xs font-medium text-gray-300 transition-all duration-200 hover:border-white/20 hover:bg-white/10 hover:text-white";
   return (
     <div className="group relative overflow-hidden rounded-2xl border p-5  transition-all border-white/10 
@@ -107,11 +95,6 @@ export default function UserProfileCard({ err, user, onProfile, onRolechange, on
           {status}
         </span>
       </div>
-      {err && (
-        <p className=" pl-14 max-w-40 break-words text-xs font-normal text-red-400">
-          {err}
-        </p>
-      )}
       <div className="relative mt-4 flex items-center gap-2 border-t border-white/[0.07] pt-4 text-xs text-gray-400">
         <CalendarDays size={15} className="text-gray-500" />
         <span>
@@ -162,13 +145,10 @@ export default function UserProfileCard({ err, user, onProfile, onRolechange, on
                 if (!accessToken) {
                   throw new Error("No access token available");
                 }
-                const response = await fetch(
-                  `http://localhost:3000/admin/users/${selectedUserDelete.id}`,
+                const response = await apiFetch(
+                  `/admin/users/${selectedUserDelete.id}`,
                   {
                     method: "DELETE",
-                    headers: {
-                      Authorization: `Bearer ${accessToken}`,
-                    },
                   }
                 );
                 if (!response.ok) {
@@ -186,7 +166,9 @@ export default function UserProfileCard({ err, user, onProfile, onRolechange, on
                     ? error.message
                     : "Something went wrong while deleting the user."
                 );
+                toast.error(saveError);
               }
+              toast.success("User deleted successfully!");
             }}
           />
         )}
@@ -202,13 +184,10 @@ export default function UserProfileCard({ err, user, onProfile, onRolechange, on
               try {
                 setBanError("");
                 if (!accessToken) throw new Error("No access token available");
-                const response = await fetch(
-                  `http://localhost:3000/admin/users/${selectedUserBan.id}`,
+                const response = await apiFetch(
+                  `/admin/users/${selectedUserBan.id}`,
                   {
                     method: "PATCH",
-                    headers: {
-                      Authorization: `Bearer ${accessToken}`,
-                    },
                   }
                 );
                 if (!response.ok) {
@@ -226,11 +205,14 @@ export default function UserProfileCard({ err, user, onProfile, onRolechange, on
                     ? error.message
                     : "Something went wrong while updating user status."
                 );
+                toast.error(banError);
               }
+              toast.success("updated user status successfully!");
             }}
           />
         )}{isEditOpen && user.profile && (<EditProfileDialog
-            id= {user.id}
+            path={`admin/updateUser/${user.id}`}
+            path2={`admin/updateUser/avatar/${user.id}`}
             open={isEditOpen}
             onClose={()=> setIsEditOpen(false)}
             profile={user.profile}
@@ -239,6 +221,7 @@ export default function UserProfileCard({ err, user, onProfile, onRolechange, on
               onEdit?.({ ...user, profile: next });
               setIsEditOpen(false);
               setSaveError("");
+              toast.success("Profile updated successfully!");
             }}
           />
         )}

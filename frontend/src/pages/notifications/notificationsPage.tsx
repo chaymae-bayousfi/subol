@@ -1,7 +1,7 @@
 import NotificationItem from "./components/notifItem";
 import { useAuth } from "@/context/useAuth";
 import { useEffect, useState } from "react"
-import { useSocket } from "@/context/SocketProvider";
+import { useSocket } from "@/context/useSocket";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 
@@ -9,9 +9,16 @@ import { useNavigate } from "react-router-dom";
 const API_URL = 'http://localhost:3000';
 
 
+export type NotificationType =
+    | "FRIEND_REQUEST" | "FRIEND_ACCEPTED"
+    | "TRIP_JOIN_REQUEST" | "TRIP_JOIN_REQUEST_APPROVED" | "TRIP_JOIN_REQUEST_REJECTED"
+    | "POST_LIKED" | "POST_COMMENTED"
+    | "TRIP_PARTICIPANT_LEFT" | "TRIP_PARTICIPANT_REMOVED"
+    | "TRIP_UPDATED" | "TRIP_ITINERARY_UPDATED" | "TRIP_POST";
+
  export interface AppNotification {
     id: string;
-    type: string;
+    type: NotificationType;
     title: string;
     message: string;
     createdAt: string;
@@ -21,8 +28,10 @@ const API_URL = 'http://localhost:3000';
     entityId: string | null;
     actor: {
         id: string;
-        username: string;
-        avatar: string | null;
+        profile:{
+        userName: string;
+        avatarUrl: string | null;
+        } | null;
     } | null;
 }
 
@@ -31,6 +40,8 @@ export default function NotifPage() {
 
     const [notifications, setNotifications] = useState<AppNotification[]>([]);
     const { accessToken } = useAuth();
+    const [hasMore, setHasMore] = useState(false);
+    const [loadingMore, setLoadingMore] = useState(false);
     const socket = useSocket();
     const navigate = useNavigate();
 
@@ -38,20 +49,18 @@ export default function NotifPage() {
         switch(n.type)
         {
             case "TRIP_JOIN_REQUEST":
-            case "TRIP_PARTICIPENT_LEFT":
+            case "TRIP_PARTICIPANT_LEFT":
                 return n.entityId ? `/trips/${n.entityId}/participants` : null;
-            case "TRIP_ITINERARY_UPDATE":
-                return n.entityId ? `/trips/${n.entityId}/itinerary` : null;
-            case "TRIP_POST":
-                return n.entityId ? `/trips/${n.entityId}/post` : null;
+            case "TRIP_ITINERARY_UPDATED":
             case "TRIP_JOIN_REQUEST_APPROVED":
             case "TRIP_JOIN_REQUEST_REJECTED":
             case "TRIP_PARTICIPANT_REMOVED":
             case "TRIP_UPDATED":
                 return n.entityId ? `/trips/${n.entityId}` : null;
+            case "TRIP_POST":
             case "POST_LIKED":
             case "POST_COMMENTED":
-                return "/profile";
+                return n.entityId ? `/posts/${n.entityId}` : null;
             case "FRIEND_REQUEST":
                 return `/users/${n.actorId}`;
             case "FRIEND_ACCEPTED":
@@ -65,7 +74,7 @@ export default function NotifPage() {
         if (!socket) return;
 
         const handleNotification = (notification: AppNotification) => {
-            setNotifications(prev => [notification, ...prev]);
+            setNotifications(prev => prev.some(n => n.id === notification.id) ? prev : [notification, ...prev]);
         }
 
         socket.on("notification:new", handleNotification);
@@ -93,6 +102,7 @@ export default function NotifPage() {
 
                 const data = await response.json();
                 setNotifications(data.notifications);
+                setHasMore(data.notifications.length === 20);
             } catch (error) {
                 console.error(error);
             }
@@ -105,7 +115,7 @@ export default function NotifPage() {
 
     async function handleNotificationClick(id: string) {
         const notif = notifications.find((n) => n.id === id);
-        if (!notif) 
+        if (!notif)
             return;
 
         if(!notif.isRead)
@@ -117,7 +127,7 @@ export default function NotifPage() {
                     headers: { Authorization: `Bearer ${accessToken}` },
                 });
                 if (!res.ok) throw new Error("Failed to mark as read");
-            } catch (error) {
+            } catch {
                 toast.error("Failed to mark as read")
                 setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: false } : n)));
             }
@@ -127,10 +137,48 @@ export default function NotifPage() {
             navigate(link);
     }
 
+        async function loadMore() {
+        if (loadingMore) 
+            return;
+        setLoadingMore(true);
+        try {
+            const res = await fetch(`${API_URL}/notifications?skip=${notifications.length}`, {
+                headers: { Authorization: `Bearer ${accessToken}` },
+            });
+            if (!res.ok) throw new Error();
+            const data = await res.json();
+            setNotifications(prev => [
+                ...prev,
+                ...data.notifications.filter((n: AppNotification) => !prev.some(p => p.id === n.id)),
+            ]);
+            setHasMore(data.notifications.length === 20);
+        } catch {
+            toast.error("Failed to load more notifications");
+        } finally {
+            setLoadingMore(false);
+        }
+    }
+
+    async function markAllAsRead() {
+        const before = notifications;
+        setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
+        try {
+            const res = await fetch(`${API_URL}/notifications/read-all`, {
+                method: "PATCH",
+                headers: { Authorization: `Bearer ${accessToken}` },
+            });
+            if (!res.ok) throw new Error();
+        } catch {
+            toast.error("Failed to mark all as read");
+            setNotifications(before);
+        }
+    }
+
 
 
     return (
         <>
+        <div className="flex items-start justify-between gap-4">
             <div>
                 <h1 className="text-2xl font-semibold text-[#e8e8e5]">
                     Notifications
@@ -138,6 +186,12 @@ export default function NotifPage() {
                 <p className="text-[#89958d] mt-2">
                     Stay updated with what's happening.
                 </p>
+            </div>
+            {notifications.length > 0 && (
+                    <button onClick={markAllAsRead} className="text-sm text-[#89958d] hover:text-[#e8e8e5]">
+                        Mark all as read
+                    </button>
+                )}
             </div>
 
              <div className="flex flex-col gap-3 mt-7">
@@ -148,8 +202,14 @@ export default function NotifPage() {
                         onClick={handleNotificationClick}
                     />
                 ))}
+                {hasMore && (
+                    <button onClick={loadMore} disabled={loadingMore}
+                        className="mt-2 self-center text-sm text-[#89958d] hover:text-[#e8e8e5] disabled:opacity-50">
+                        {loadingMore ? "Loading..." : "Load more"}
+                    </button>
+                )}
             </div>
-        </>
+            </>
     );
 }
 

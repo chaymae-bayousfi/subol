@@ -34,6 +34,7 @@ type Activity={
 function DestinationDetailsPage(){
 
     const { id } = useParams();
+    const { apiFetch } = useAuth();
     const {accessToken } = useAuth();
     const [destination, setDestination] = useState<Destination | null>(null);
     const[loadingDestinationId, setLoadingDestinationId]= useState<string | null >(null);
@@ -47,9 +48,7 @@ function DestinationDetailsPage(){
     useEffect(()=>{
         if(!accessToken)
             return;
-        fetch("http://localhost:3000/activities",{
-            headers:{authorization:`Bearer ${accessToken}`,},
-        })
+        apiFetch("/activities",)
         .then((response) => response.json())
         .then((data) => {
             if(Array.isArray(data)){
@@ -72,9 +71,7 @@ function DestinationDetailsPage(){
     useEffect(() => {
         if(!accessToken)
             return;
-        fetch(`http://localhost:3000/destinations/${id}`,{
-            headers:{authorization:`Bearer ${accessToken}`,},
-        })
+        apiFetch(`/destinations/${id}`)
         .then((response) => {
             if(!response.ok){
                 if(response.status === 404){

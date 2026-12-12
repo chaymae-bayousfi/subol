@@ -24,7 +24,7 @@ export default function ChecklistCategory({ title, items, checkedItems, onToggle
        bg-[#202322]/90 p-5">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-orange-200">
+            <h2 className="text-lg font-bold text-[#D9A477]">
               {title}
             </h2>
             <p className="mt-1 text-sm text-[#898D82]">

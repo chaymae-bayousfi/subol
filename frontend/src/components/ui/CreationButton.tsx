@@ -21,14 +21,7 @@ function CreateButton({to,label, icon: Icon = Plus , classStyle=0, iconColor=1}:
                         hover:border-[#D9A477]/30\
                         hover:bg-white/10\
                         hover:text-white"
-					, "inline-flex items-center justify-center gap-2 ]\
-                        rounded-xl bg-[#D9A477]\
-                        px-4 py-3 text-xs font-semibold uppercase\
-                        tracking-wide text-[#171C1A]\
-                        transition-all duration-300 ease-out\
-                        hover:-translate-y-0.5\
-                        hover:bg-[#EAC39E]\
-                        hover:shadow-[0_8px_20px_rgba(217,164,119,0.15)"
+					, "inline-flex items-center justify-center gap-2 rounded-xl bg-[#D9A477] px-4 py-3 text-xs font-semibold uppercase tracking-wide text-[#171C1A] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-[#EAC39E] hover:shadow-[0_8px_20px_rgba(217,164,119,0.15)]"
                     , "inline-flex items-center justify-center gap-2\
                         rounded-xl border border-white/10 bg-white/5\
                         px-4 py-3 text-xs font-semibold uppercase\

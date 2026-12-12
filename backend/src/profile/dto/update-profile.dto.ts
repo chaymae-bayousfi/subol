@@ -1,4 +1,5 @@
-import { IsNotEmpty, isNotEmpty, IsOptional, IsString, MaxLength, maxLength } from "class-validator";
+import { Transform } from "class-transformer";
+import { IsNotEmpty, IsOptional, IsString, MaxLength, MinLength } from "class-validator";
 
 export class UpdateProfileDto {
 
@@ -15,9 +16,10 @@ export class UpdateProfileDto {
     lastName?: string;
 
     @IsOptional()
+    @Transform(({ value }) => value?.trim?.() ?? value)
     @IsString()
-    @IsNotEmpty()
-    @MaxLength(50)
+    @MinLength(3)
+    @MaxLength(30)
     userName?: string;
 
     @IsOptional()

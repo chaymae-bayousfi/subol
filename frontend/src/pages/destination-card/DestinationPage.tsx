@@ -10,7 +10,7 @@ import { toast } from "sonner";
 
 
 function Destinationpage(){
-    
+    const { apiFetch } = useAuth();
     const { accessToken, user }= useAuth();
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 6;
@@ -58,9 +58,7 @@ function Destinationpage(){
             params.set("season", season);
         if(sortBy !== "default")
             params.set("sortBy", sortBy);
-        fetch(`http://localhost:3000/destinations?${params.toString()}`,{
-            headers:{authorization:`Bearer ${accessToken}`,},
-        })
+        apiFetch(`/destinations?${params.toString()}`)
         .then((response) => response.json())
         .then((data) =>{
             console.log("Destinations from API:", data.data);
@@ -77,9 +75,7 @@ function Destinationpage(){
     useEffect(() => {
         if(!accessToken)
             return;
-        fetch('http://localhost:3000/activities',{
-            headers:{authorization:`Bearer ${accessToken}`,},
-        })
+        apiFetch('/activities',)
         .then((response) => response.json())
         .then((data) => {
             console.log("Activities from API: ", data);
@@ -110,11 +106,10 @@ function Destinationpage(){
             return;
         }
         try{
-            const response = await fetch(
-                `http://localhost:3000/destinations/${destinationToDelete.id}`,
+            const response = await apiFetch(
+                `/destinations/${destinationToDelete.id}`,
                 {
                     method:"DELETE",
-                    headers:{authorization:`Bearer ${accessToken}`,},
                 }
             );
             if(!response.ok){

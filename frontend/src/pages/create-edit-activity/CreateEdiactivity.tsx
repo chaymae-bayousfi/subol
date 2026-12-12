@@ -18,6 +18,7 @@ type ActivityToEdit={
 }
 
 function CreateActivityPage({onClose, onCreated, activity}: CreateActivityPageProps){
+    const { apiFetch } = useAuth();
     const[name, setName]=useState(activity?.name ?? "");
     const[description, setDescription] = useState(activity?.description ?? "");
     const[difficulty, setDifficulty] = useState(activity?.difficulty ?? "");
@@ -50,14 +51,13 @@ async function handleSubmit(){
     };
     try{
         const isEditting = Boolean(activity);
-        const response = await fetch(isEditting?
-            `http://localhost:3000/activities/${activity!.id}`
-            : "http://localhost:3000/activities",
+        const response = await apiFetch(isEditting?
+            `/activities/${activity!.id}`
+            : "/activities",
             {
                 method: isEditting ? "PATCH" : "POST",
                 headers:{
                 "content-type": "application/json",
-                Authorization:`Bearer ${accessToken}`,
             },
             body:JSON.stringify(playload),
         }
@@ -71,13 +71,10 @@ async function handleSubmit(){
     if(image){
         const formData = new FormData();
         formData.append("file", image);
-        const imageResponse = await fetch(
-            `http://localhost:3000/activities/${activityId}/image`,
+        const imageResponse = await apiFetch(
+            `/activities/${activityId}/image`,
             {
                 method: "POST",
-                headers:{
-                    Authorization:`Bearer ${accessToken}`,
-                },
                 body:formData,
             }
         );

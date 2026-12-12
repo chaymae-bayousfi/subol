@@ -22,7 +22,7 @@ import {
   DropdownMenuSeparator,
 } from "./ui/dropdown-menu";
 import SearchBar from "./ui/SearchBar";
-import { useSocket } from "@/context/SocketProvider";
+import { useSocket } from "@/context/useSocket";
 
 type NavbarProps = {
     onMenuClick?: () => void;
@@ -47,8 +47,7 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
     const socket = useSocket();
     const location = useLocation();
     const onNotifPage = location.pathname === "/notifications";
-    const { user, logout, accessToken } = useAuth();
-    const seenKey = `notifSeenAt:${user?.id}`;
+    const { user, logout, accessToken, apiFetch } = useAuth();
     const firstName = user?.profile?.firstName || "User";
     const lastName = user?.profile?.lastName || "";
     const avatarUrl = getAvatarUrl(user?.profile?.avatarUrl);
@@ -59,18 +58,22 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
     const [isLoggingOut, setIsLoggingOut] = useState(false);
     const [search, setSearch] = useState("");
     const [users, setUsers] = useState<User[]>([]);
-
+    
   useEffect(() => {
     if (!accessToken) return;
-    fetch("http://localhost:3000/admin/users/usersProfiles", {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    })
+    const timer = setTimeout(() => {
+    const query = search.trim()
+      ? `?search=${encodeURIComponent(search.trim())}`
+      : '';
+  apiFetch(`/admin/users/usersProfiles${query}`)
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => {
         if (Array.isArray(data)) setUsers(data);
       })
       .catch(console.error);
-  }, [accessToken]);
+    }, 300);
+  return () => clearTimeout(timer);
+  }, [accessToken, search, apiFetch]);
 
   const query = search.trim().toLowerCase();
   const filteredUsers = query
@@ -84,12 +87,9 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
       })
     : [];
 
-  const handleSearch = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!query) return;
-
-        const isAdmin = user?.role.name === "ADMIN" || user?.role.name === "MODERATOR";
-        navigate(isAdmin ? `/admin/destinations?q=${encodeURIComponent(query)}` : `/explore?q=${encodeURIComponent(query)}`);
+    const handleSearch = (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (!query) return;
     };
 
     const handleLogout = async () => {
@@ -110,34 +110,24 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
      useEffect(() => {
         if (!socket) return;
         const showDot = () => {
-            if (!onNotifPage) setHasUnread(true);
+            setHasUnread(true);
         };
         socket.on("notification:new", showDot);
         return () => {
             socket.off("notification:new", showDot);
         };
-    }, [socket, onNotifPage]);
+    }, [socket]);
 
     useEffect(() => {
-        const saveSeen = () => localStorage.setItem(seenKey, new Date().toISOString());
-        if (onNotifPage) {
-            saveSeen();
-            setHasUnread(false);
-            return saveSeen; 
-        }
 
         if (!accessToken) return;
-        fetch("http://localhost:3000/notifications", {
+        fetch("http://localhost:3000/notifications/unread-count", {
             headers: { Authorization: `Bearer ${accessToken}` },
         })
             .then((res) => res.json())
-            .then((data) => {
-                const newest = data.notifications?.[0]?.createdAt ?? "";
-                const seenAt = localStorage.getItem(seenKey) ?? "";
-                setHasUnread(newest > seenAt);
-            })
-            .catch(console.error);
-    }, [onNotifPage, accessToken, seenKey]);
+            .then((data) => setHasUnread(data.count > 0))
+            .catch(()=>setHasUnread(false));
+    }, [onNotifPage, accessToken]);
 
     return (
         <div className="flex h-full min-w-0 items-center justify-between gap-2 bg-[#0c100e] px-3 sm:gap-4 sm:px-6">
@@ -145,7 +135,7 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
                 <button
                     type="button"
                     onClick={onMenuClick}
-                    aria-label="Open dashboard navigation"
+                    aria-label={isSidebarOpen ? "Close dashboard navigation" : "Open dashboard navigation"}
                     aria-controls="mobile-dashboard-sidebar"
                     aria-expanded={isSidebarOpen}
                     className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-gray-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A5CFB2] lg:hidden"
@@ -157,10 +147,11 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
             <form
                 onSubmit={handleSearch}
                 className="relative min-w-0 w-full max-w-[480px] flex-1"
-            >
-                <SearchBar placeHolder="Search users"
-                        searchedValue={search}
-                        setSearch={setSearch}
+                >
+                <SearchBar 
+                    placeHolder="Search users"
+                    searchedValue={search}
+                    setSearch={setSearch}
                 />
 
             {query && (
@@ -171,7 +162,7 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
                 filteredUsers.map((u) => (
                     <Link key={u.id} to={`/users/${u.id}`} onClick={() => setSearch("")} className="flex items-center gap-3 px-3 py-2.5 text-gray-200 transition-colors hover:bg-white/10">
                     <Avatar className="h-8 w-8">
-                        <AvatarImage src={u.profile?.avatarUrl || undefined}
+                        <AvatarImage src={getAvatarUrl(u.profile?.avatarUrl)}
                         alt={u.profile?.userName}/>
                         <AvatarFallback className="bg-[#294633] text-xs text-green-200">
                         {u.profile?.firstName?.[0]?.toUpperCase() || "U"}

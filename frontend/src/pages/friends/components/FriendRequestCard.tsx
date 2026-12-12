@@ -2,6 +2,7 @@
 import { Check, X } from "lucide-react";
 import type { FriendRequest } from "../types/friends_type";
 import { Link } from "react-router-dom";
+import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
 type FriendRequestCardProps = {
     request: FriendRequest;
@@ -23,7 +24,7 @@ export default function FriendRequestCard({
         <article className="flex items-center gap-3 rounded-xl border border-white/5 bg-[#1B201E] p-3">
             {request.avatarUrl ? (
             <img
-                src={request.avatarUrl}
+                src={getAvatarUrl(request.avatarUrl)}
                 alt={displayName}
                 className="h-11 w-11 shrink-0 rounded-full object-cover"
             />

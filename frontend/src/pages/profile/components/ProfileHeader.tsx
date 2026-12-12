@@ -1,3 +1,4 @@
+import { getAvatarUrl } from "@/utils/getAvatarUrl";
 import type { ProfileData, ProfileStats as ProfileStatsData } from "../ProfilePage";
 
 import ProfileAvatar from "./ProfileAvatar";
@@ -13,14 +14,14 @@ type ProfileHeaderProps = {
 export default function ProfileHeader({profile, stats, actions, isOnline}: ProfileHeaderProps ) {
 
     const fullName = `${profile.firstName} ${profile.lastName}`.trim();
-    
+    const avatarUrl = getAvatarUrl(profile.avatarUrl);
 
     return (
         <section className="border-b border-white/10 px-4 py-10 md:px-8">
             <div className="flex flex-col gap-10 lg:flex-row lg:items-start">
                 
                 <ProfileAvatar
-                    avatarUrl={profile.avatarUrl}
+                    avatarUrl={avatarUrl}
                     fullName={fullName}
                     isOnline={isOnline}
                 />

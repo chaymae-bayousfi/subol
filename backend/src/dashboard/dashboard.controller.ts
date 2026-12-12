@@ -5,7 +5,7 @@ import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
 import type { AuthenticatedRequest } from "../auth/authenticated-request.interface";
 
 @UseGuards(JwtAuthGuard)
-@Controller('api/dashboard')
+@Controller('dashboard')
 export class DashboardController{
     constructor(private readonly dashboardService: DashboardService){}
 

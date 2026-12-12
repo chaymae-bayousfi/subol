@@ -1,117 +1,33 @@
-# services:
-
-#   frontend:
-#     build:
-#       context: ./frontend
-#     container_name: frontend
-#     restart: unless-stopped
-#     env_file:
-#       - .env
-#     ports:
-#       - "2000:4173"
-#     networks:
-#       - trip_network
-
-#   backend:
-#     build:
-#       context: ./backend
-#     container_name: backend
-#     restart: unless-stopped
-#     depends_on:
-#       postgres:
-#         condition: service_healthy
-#     env_file:
-#       - .env
-#     ports:
-#       - "3000:3000"
-#     volumes:
-#       - ./backend/prisma:/app/prisma
-#     networks:
-#       - trip_network
-
-
-#   postgres:
-#     image: postgres:16-alpine
-#     container_name: postgres
-#     restart: unless-stopped
-#     env_file:
-#       - .env
-#     ports:
-#       - "5432:5432"
-#     volumes:
-#       - postgres_data:/var/lib/postgresql/data
-#     healthcheck:
-#       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-#       interval: 5s
-#       timeout: 5s
-#       retries: 5
-#     networks:
-#       - trip_network
-
-
-# #nginx:
-# #    build:
-# #      context: ./nginx
-# #    container_name: nginx
-# #    restart: unless-stopped
-# #    ports:
-# #      - "443:443"
-# #    depends_on:
-# #      - frontend
-# #      - backend
-# #    env_file:
-# #      - .env
-# #    networks:
-# #      - trip_network
-
-# volumes:
-#   postgres_data:
-
-# networks:
-#   trip_network:
-#     driver: bridge
-
-
-
-
-
-
-
-
-
 services:
-
-  # frontend:
-  #   build:
-  #     context: ./frontend
-  #   container_name: frontend
-  #   restart: unless-stopped
-  #   env_file:
-  #     - .env
-  #   ports:
-  #     - "2000:4173"
-  #   networks:
-  #     - trip_network
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    container_name: nginx
+    restart: unless-stopped
+    ports:
+      - "8443:443"
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - subol_network
 
   frontend:
     build:
       context: ./frontend
-      dockerfile: Dockerfile.dev
+      dockerfile: Dockerfile
     container_name: frontend
     restart: unless-stopped
-    env_file:
-      - .env
-    ports:
-      - "2000:5173"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
+    expose:
+      - "2000"
     networks:
-      - trip_network
+      - subol_network
 
   backend:
     build:
       context: ./backend
+      dockerfile: Dockerfile
     container_name: backend
     restart: unless-stopped
     depends_on:
@@ -119,13 +35,12 @@ services:
         condition: service_healthy
     env_file:
       - .env
-    ports:
-      - "3000:3000"
+    expose:
+      - "3000"
     volumes:
-      - ./backend/prisma:/app/prisma
       - uploaded_files:/app/uploads
     networks:
-      - trip_network
+      - subol_network
 
   postgres:
     image: postgres:16-alpine
@@ -134,46 +49,24 @@ services:
     env_file:
       - .env
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
       interval: 5s
       timeout: 5s
       retries: 5
+      start_period: 10s
     networks:
-      - trip_network
-
-#nginx:
-#    build:
-#      context: ./nginx
-#    container_name: nginx
-#    restart: unless-stopped
-#    ports:
-#      - "443:443"
-#    depends_on:
-#      - frontend
-#      - backend
-#    env_file:
-#      - .env
-#    networks:
-#      - trip_network
+      - subol_network
 
 volumes:
   postgres_data:
-    # driver: local
-    # driver_opts:
-    #  type: none
-    #  o : bind
-    #  device : /media/slakhrou/USB_LINUX/data/postgre
   uploaded_files:
-    # driver: local
-    # driver_opts:
-    #  type: none
-    #  o : bind
-    #  device : /media/slakhrou/USB_LINUX/data/uploaded_files
 
 networks:
-  trip_network:
-    driver : bridge
+  subol_network:
+    driver: bridge

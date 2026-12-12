@@ -61,7 +61,7 @@ export default function TripInformationForm() {
 					try {
 							setDestinationError("");
 
-							const response = await fetch(`${API_URL}/destinations`,
+							const response = await fetch(`${API_URL}/destinations/for-trip`,
 							{
 								method: "GET",
 								headers: {

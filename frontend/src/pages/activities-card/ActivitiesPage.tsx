@@ -10,6 +10,7 @@ import DeleteConfirm from "../usermanagementPage/components/deleteconfirm";
 
 
 function ActivitiesPage(){
+    const { apiFetch } = useAuth();
     const [search, setSearch] = useState("");
     const {accessToken, user } = useAuth();
     const [currentPage, setCurrentPage] = useState(1);
@@ -34,9 +35,7 @@ function ActivitiesPage(){
     const fetchActivities= useCallback(() => {
         if(!accessToken)
             return;
-        fetch('http://localhost:3000/activities',{
-            headers:{authorization:`Bearer ${accessToken}`,},
-        })
+        apiFetch('/activities')
         .then((response) => response.json())
         .then((data) =>{
             console.log("Activities from API:", data); 
@@ -65,11 +64,9 @@ function ActivitiesPage(){
             return;
         }
         try{
-            const response = await fetch(
-                `http://localhost:3000/activities/${activityToDelete.id}`,
+            const response = await apiFetch(`/activities/${activityToDelete.id}`,
                 {
                     method:"DELETE",
-                    headers:{authorization:`Bearer ${accessToken}`,},
                 }
             );
             if(!response.ok){
