@@ -298,7 +298,9 @@ export default function ChatPage() {
 
   async function refreshFirstPage() {
     try {
-      const res = await apiFetch(convsUrl(tab,0));
+      const res = await apiFetch(convsUrl(tab,0), {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
       if (!res.ok) return;
       const fresh = mapConvs(tab,MY_ID,await res.json());
       setConversations((prev) => {

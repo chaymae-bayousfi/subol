@@ -4,7 +4,6 @@ import { useAuth } from "@/context/useAuth";
 import { SocketContext } from "./useSocket";
 import { toast } from "sonner";
 
-const API_URL = "http://localhost:3000";
 
 
 export function SocketProvider({ children }: { children: ReactNode }) {
@@ -16,7 +15,7 @@ export function SocketProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const newSocket = io(API_URL, {auth: { token: accessToken },});
+    const newSocket = io({auth: { token: accessToken },});
 
 
 
