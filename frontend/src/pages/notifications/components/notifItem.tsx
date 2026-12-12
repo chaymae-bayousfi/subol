@@ -72,7 +72,7 @@ export default function NotificationItem({
                 <p className="text-sm text-[#a0aaa3]">
                     {notification.actor && (
                         <span className="font-semibold text-[#e8e8e5]">
-                            {notification.actor.username}{" "}
+                            {notification.actor.profile?.userName}{" "}
                         </span>
                     )}
                     {notification.message}

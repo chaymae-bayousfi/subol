@@ -121,7 +121,7 @@ export class FriendsService {
         }
 
         const other = await this.prisma.user.findUnique({ where: { id: receiver } });
-        if (!other) {
+        if (!other || !other.isActive) {
           throw new NotFoundException("User not found");
         }
 
