@@ -58,7 +58,7 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
     const [isLoggingOut, setIsLoggingOut] = useState(false);
     const [search, setSearch] = useState("");
     const [users, setUsers] = useState<User[]>([]);
-
+    
   useEffect(() => {
     if (!accessToken) return;
     const timer = setTimeout(() => {
@@ -89,12 +89,9 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
       })
     : [];
 
-  const handleSearch = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!query) return;
-
-        const isAdmin = user?.role.name === "ADMIN" || user?.role.name === "MODERATOR";
-        navigate(isAdmin ? `/admin/destinations?q=${encodeURIComponent(query)}` : `/explore?q=${encodeURIComponent(query)}`);
+    const handleSearch = (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (!query) return;
     };
 
     const handleLogout = async () => {
@@ -140,7 +137,7 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
                 <button
                     type="button"
                     onClick={onMenuClick}
-                    aria-label="Open dashboard navigation"
+                    aria-label={isSidebarOpen ? "Close dashboard navigation" : "Open dashboard navigation"}
                     aria-controls="mobile-dashboard-sidebar"
                     aria-expanded={isSidebarOpen}
                     className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-gray-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A5CFB2] lg:hidden"
@@ -152,10 +149,11 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
             <form
                 onSubmit={handleSearch}
                 className="relative min-w-0 w-full max-w-[480px] flex-1"
-            >
-                <SearchBar placeHolder="Search users"
-                        searchedValue={search}
-                        setSearch={setSearch}
+                >
+                <SearchBar 
+                    placeHolder="Search users"
+                    searchedValue={search}
+                    setSearch={setSearch}
                 />
 
             {query && (
@@ -166,7 +164,7 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
                 filteredUsers.map((u) => (
                     <Link key={u.id} to={`/users/${u.id}`} onClick={() => setSearch("")} className="flex items-center gap-3 px-3 py-2.5 text-gray-200 transition-colors hover:bg-white/10">
                     <Avatar className="h-8 w-8">
-                        <AvatarImage src={u.profile?.avatarUrl || undefined}
+                        <AvatarImage src={getAvatarUrl(u.profile?.avatarUrl)}
                         alt={u.profile?.userName}/>
                         <AvatarFallback className="bg-[#294633] text-xs text-green-200">
                         {u.profile?.firstName?.[0]?.toUpperCase() || "U"}

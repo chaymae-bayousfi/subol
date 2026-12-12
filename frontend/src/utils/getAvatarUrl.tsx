@@ -1,11 +1,25 @@
-const API_URL = "http://localhost:3000";
-
-export function getAvatarUrl(avatarUrl: string | null | undefined) {
-    if (!avatarUrl) return undefined;
+export function getAvatarUrl(avatarUrl: string | null | undefined): string {
+    if (!avatarUrl) {
+        return "/default-avatar.png";
+    }
 
     if (avatarUrl.startsWith("http")) {
         return avatarUrl;
     }
 
-    return `${API_URL}${avatarUrl}`;
+    return avatarUrl.startsWith("/")
+        ? avatarUrl
+        : `/${avatarUrl}`;
+}
+
+export function getImageUrl(imageUrl: string | null | undefined): string | undefined {
+    if (!imageUrl) return undefined;
+
+    if (imageUrl.startsWith("http")) {
+        return imageUrl;
+    }
+
+    return imageUrl.startsWith("/")
+        ? imageUrl
+        : `/${imageUrl}`;
 }

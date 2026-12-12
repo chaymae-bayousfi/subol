@@ -7,8 +7,12 @@ import { Button } from "@/components/ui/button";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useState, type FormEvent } from "react";
 
+import { useAuth } from "@/context/useAuth";
+
 export default function ResetPasswordPage(){
 
+    const { apiFetch } = useAuth();
+    
     const navigate = useNavigate();
 
     const [isLoading, setIsLoading] = useState(false);
@@ -56,7 +60,7 @@ export default function ResetPasswordPage(){
         setIsLoading(true);
 
         try{
-            const response = await fetch("http://localhost:3000/auth/reset-password",
+            const response = await apiFetch("/auth/reset-password",
                 {
                     method: "POST",
                     headers: {

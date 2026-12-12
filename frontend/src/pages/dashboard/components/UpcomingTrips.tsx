@@ -62,7 +62,7 @@ export default function UpcomingTrips({trips, status, onRetry} : UpcomingTripsPr
                         Your next adventure starts here. Create a trip
                         and start planning your journey.
                     </p>
-                    <CreateButton to="/trips/create"  label="Create a Trip" />
+                    <CreateButton to="/trips/create"  label="Create a Trip" classStyle={1} />
                     {/* <Link to=
                         className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#D9A477] px-4 py-2.5 text-sm font-semibold text-[#171C1A] transition hover:bg-[#EAC39E]"
                     >

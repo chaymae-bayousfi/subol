@@ -9,7 +9,7 @@ import {
 import { AuthContext } from "./AuthContextValue";
 import type { User } from "./AuthContextValue";
 
-const API_URL = "http://localhost:3000";
+const API_URL = "/api";
 
 // Share one refresh request between simultaneous API calls.
 let refreshPromise: Promise<string> | null = null;
@@ -98,19 +98,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return data;
     }, []);
 
+
     // API requests automatically use the current access token.
     // If the token expires, refresh it and retry the request once.
     const apiFetch = useCallback(
         async (input: string, init: RequestInit = {}): Promise<Response> => {
-            const url = input.startsWith("http")
-                ? input
-                : `${API_URL}${input}`;
+            // All API endpoints must start after /api.
+            const endpoint = input.startsWith("/") ? input : `/${input}`;
+            const url = `${API_URL}${endpoint}`;
 
             const doFetch = (token: string | null) => {
                 const headers = new Headers(init.headers);
 
                 if (token) {
                     headers.set("Authorization", `Bearer ${token}`);
+                } else {
+                    headers.delete("Authorization");
                 }
 
                 return fetch(url, {
@@ -120,14 +123,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 });
             };
 
-            let response = await doFetch(tokenRef.current);
+            // Remember which token was used for this request.
+            const tokenUsed = tokenRef.current;
+
+            let response = await doFetch(tokenUsed);
 
             if (response.status === 401) {
                 try {
-                    const newToken = await refreshAccessToken();
+                    let newToken: string;
 
-                    updateToken(newToken);
+                    // Another request may already have refreshed the token.
+                    const latestToken = tokenRef.current;
 
+                    if (latestToken && latestToken !== tokenUsed) {
+                        newToken = latestToken;
+                    } else {
+                        newToken = await refreshAccessToken();
+                        updateToken(newToken);
+                    }
+
+                    // Retry the original request with the new token.
                     response = await doFetch(newToken);
 
                     if (response.status === 401) {

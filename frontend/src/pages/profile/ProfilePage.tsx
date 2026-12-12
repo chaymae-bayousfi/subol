@@ -29,7 +29,7 @@ export type ProfileStats = {
 
 
 export default function ProfilePage(){
-	const {accessToken, user, updateUser}=useAuth();
+	const {accessToken, user, updateUser, apiFetch}=useAuth();
 
 	const [profile, setProfile]=useState<ProfileData>({
 		firstName: "",
@@ -64,12 +64,8 @@ export default function ProfilePage(){
 		const controller = new AbortController();
 		async function fetchStats(){
 			try{
-				const response = await fetch(
-					"http://localhost:3000/api/dashboard/stats",
+				const response = await apiFetch("/dashboard/stats",
 					{
-						headers: {
-							Authorization: `Bearer ${accessToken}`,
-						},
 						signal: controller.signal
 					}
 				);
@@ -98,12 +94,8 @@ export default function ProfilePage(){
 
 		async function fetchProfile(){
 			try{
-				const response = await fetch(
-					"http://localhost:3000/profile/me",
+				const response = await apiFetch("/profile/me",
 					{
-						headers: {
-							Authorization: `Bearer ${accessToken}`,
-						},
 						signal: controller.signal,
 					}
 				);

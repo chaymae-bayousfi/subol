@@ -1,0 +1,21 @@
+#!/bin/sh
+
+CERT_DIR="/etc/nginx/certs"
+
+mkdir -p "$CERT_DIR"
+
+if [ ! -f "$CERT_DIR/localhost.crt" ] || [ ! -f "$CERT_DIR/localhost.key" ]; then
+    echo "Generating local HTTPS certificate..."
+
+    openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+        -keyout "$CERT_DIR/localhost.key" \
+        -out "$CERT_DIR/localhost.crt" \
+        -subj "/CN=localhost" \
+        -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+
+    echo "Certificate generated successfully."
+else
+    echo "HTTPS certificate already exists."
+fi
+
+exec nginx -g "daemon off;"

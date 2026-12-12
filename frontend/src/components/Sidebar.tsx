@@ -13,8 +13,8 @@ import { MdLocationPin } from "react-icons/md";
 import { FaUsersCog } from "react-icons/fa";
 
 const navigationItems = [
-    {label: "Home", path: "/feed", icon : HomeIcon},
     { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
+    {label: "Home", path: "/feed", icon : HomeIcon},
     { label: "Trips", path: "/trips", icon: Map },
     { label: "Explore", path: "/explore", icon: Compass },
     { label: "Messages", path: "/chat", icon: MessageCircle },

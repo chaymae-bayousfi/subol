@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-
+import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
 import type { ProfileData } from "../../pages/profile/ProfilePage";
-import { Camera, Check, UserRound, X } from "lucide-react";
+import { Camera, Check, X } from "lucide-react";
 import { useAuth } from "@/context/useAuth";
 import UploadProgress from "@/components/fileUpload/fileUpload";
 import {uploadFile, validateImageFile} from "@/components/fileUpload/fileUploadTools";
@@ -17,7 +17,7 @@ type EditProfileDialogProps = {
 
 export default function EditProfileDialog({path, path2, open, onClose, profile, onProfileUpdated}: EditProfileDialogProps){
 
-    const {accessToken} = useAuth();
+    const {accessToken, apiFetch} = useAuth();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [form, setForm] = useState({
         firstName: profile.firstName,
@@ -34,11 +34,7 @@ export default function EditProfileDialog({path, path2, open, onClose, profile, 
     const [localPreview, setLocalPreview] = useState<string | null>(null);
 
 
-    const currentAvatar = profile.avatarUrl
-        ? profile.avatarUrl.startsWith("http")
-            ? profile.avatarUrl
-            : `http://localhost:3000${profile.avatarUrl}`
-        : null;
+    const currentAvatar = getAvatarUrl(profile.avatarUrl);
 
     useEffect(() => {
         return () => {
@@ -48,7 +44,7 @@ export default function EditProfileDialog({path, path2, open, onClose, profile, 
         };
     }, [localPreview]);
 
-   const avatarPreview = removeAvatar ? null : localPreview ?? currentAvatar;
+   const avatarPreview = removeAvatar ? "/default-avatar.png" : localPreview ?? currentAvatar;
 
 
     function handlePhotoChange(event: ChangeEvent<HTMLInputElement>){
@@ -87,19 +83,18 @@ export default function EditProfileDialog({path, path2, open, onClose, profile, 
             throw new Error("You must be logged in to update your profile.");
             }
 
-            const response = await fetch(`http://localhost:3000/${path}`, {
-            method: "PATCH",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${accessToken}`,
-            },
-            body: JSON.stringify({
-                firstName: form.firstName.trim(),
-                lastName: form.lastName.trim(),
-                userName: form.userName.trim(),
-                location: form.location,
-                bio: form.bio,
-            }),
+            const response = await apiFetch(`/${path}`, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    firstName: form.firstName.trim(),
+                    lastName: form.lastName.trim(),
+                    userName: form.userName.trim(),
+                    location: form.location,
+                    bio: form.bio,
+                }),
             });
 
             if (!response.ok) {
@@ -113,7 +108,7 @@ export default function EditProfileDialog({path, path2, open, onClose, profile, 
             {
                 const avatarResult = await uploadFile<{updateAvatar: {avatarUrl: string;};}>(
                 {
-                    url: `http://localhost:3000/${path2}`,
+                    url: `/${path2}`,
                     file: avatarFile,
                     accessToken,
                     fieldName: "file",
@@ -130,12 +125,9 @@ export default function EditProfileDialog({path, path2, open, onClose, profile, 
 
             else if (removeAvatar && profile.avatarUrl)
             {
-                const deleteResponse = await fetch(`http://localhost:3000/${path2}`,
+                const deleteResponse = await apiFetch(`/${path2}`,
                     {
                         method: "DELETE",
-                        headers: {
-                            Authorization: `Bearer ${accessToken}`,
-                        },
                     }
                 );
 
@@ -209,18 +201,11 @@ export default function EditProfileDialog({path, path2, open, onClose, profile, 
                     <div className="relative">
                         <div className="flex h-24 w-24 items-center justify-center rounded-full bg-[conic-gradient(from_45deg,#A8CBB4_0%,#A8CBB4_55%,#D9A477_78%,#A8CBB4_100%)] p-[2px] shadow-[0_0_15px_rgba(168,203,180,0.18)]">
                             <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-[3px] border-[#151A17] bg-[#203B2C]">
-                                {avatarPreview ? (
-                                    <img
-                                        src={avatarPreview}
-                                        alt="Profile avatar"
-                                        className="h-full w-full rounded-full object-cover"
-                                    />
-                                ) : (
-                                    <UserRound
-                                        size={36}
-                                        className="text-[#A8CBB4]"
-                                    />
-                                )}
+                                <img
+                                    src={avatarPreview ?? "/default-avatar.png"}
+                                    alt="Profile avatar"
+                                    className="h-full w-full rounded-full object-cover"
+                                />
                             </div>
                         </div>
 
