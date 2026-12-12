@@ -17,7 +17,7 @@ export default function SafetyGuidesSection() {
         return matchesSearch && matchesCategory;
     });
     return (
-        <section>
+        <div>
             <div className="pointer-events-none absolute -top-32 left-1/3 h-80 w-80 rounded-full bg-[#344d39]/15 blur-3xl mb-9" />
             <div className="mt-8">
                 <Searchbar search={search} setSearch={setSearch} selectedCategory={selectedCategory} setSelectedCategory={setSelectedCategory} resultCount={filteredGuides.length} />
@@ -39,6 +39,6 @@ export default function SafetyGuidesSection() {
                 )}
             </div>
             {selectedGuide && (<GuideDetails guide={selectedGuide} onClose={() => setSelectedGuide(null)}/>)}
-        </section>
+        </div>
     );
 }

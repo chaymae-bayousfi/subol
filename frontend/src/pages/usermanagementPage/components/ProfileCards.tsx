@@ -160,6 +160,7 @@ export default function UserProfileCard({ user, onProfile, onRolechange, onEdit,
                 }
                 onDelete?.(selectedUserDelete.id);
                 setSelectedUserDelete(null);
+                toast.success("User deleted successfully!");
               } catch (error) {
                 setSaveError(
                   error instanceof Error
@@ -168,7 +169,6 @@ export default function UserProfileCard({ user, onProfile, onRolechange, onEdit,
                 );
                 toast.error(saveError);
               }
-              toast.success("User deleted successfully!");
             }}
           />
         )}

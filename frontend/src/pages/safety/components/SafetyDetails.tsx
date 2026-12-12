@@ -7,11 +7,10 @@ interface GuideDetailsProps {
 }
 export default function GuideDetails({guide, onClose}: GuideDetailsProps) {
       return (
-            <div className="fixed inset-0 bg-black/80 flex
-            items-center justify-center p-4">
+            <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50">
                   <div className="bg-[#101813] border border-[#1D2921] p-6 rounded-lg
                   max-w-xl w-full">
-                        <h2 className="text-xl font-bold text-stone mb-3">
+                        <h2 className=" font-bold text-lg sm:text-xl text-stone-100 mb-2 sm:mb-3">
                               {guide.title}
                         </h2>
                         <p className="text-stone-400 mb-4">
