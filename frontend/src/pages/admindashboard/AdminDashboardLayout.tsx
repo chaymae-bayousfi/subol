@@ -25,7 +25,7 @@ export default function AdminDashboardLayout(){
                 window.removeEventListener("keydown", closeOnEscape);
                 document.body.style.overflow = previousOverflow;
             };
-        }, [isSidebarOpen]);
+        }, [isSidebarOpen] );
     return (
         <div className="flex min-h-dvh min-w-0 overflow-x-hidden bg-[#101412] text-[#e8e8e5]">
             <aside className="sticky top-0 hidden h-dvh w-[16.25rem] shrink-0 overflow-y-auto overflow-x-hidden border-r border-[#252a27] bg-[#0c100e] lg:block">
