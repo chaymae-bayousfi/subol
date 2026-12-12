@@ -8,6 +8,7 @@ import { basename,extname, join } from 'path';
 import {Cron, CronExpression} from "@nestjs/schedule";
 import { NotificationsService } from './../notifications/notifications.service';
 import { Prisma } from '../generated/prisma/client';
+import {Region} from '../generated/prisma/client';
 
 
 @Injectable()
@@ -306,7 +307,7 @@ export class TripsService {
 						{
 							mainDestination: {
 								is: {
-									region: {contains: searchTerm,mode: 'insensitive'},
+									region: {equals: searchTerm as Region},
 								},
 							},
 						},

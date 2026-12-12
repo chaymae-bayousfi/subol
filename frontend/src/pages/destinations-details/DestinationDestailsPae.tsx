@@ -34,9 +34,11 @@ type Activity={
 function DestinationDetailsPage(){
 
     const { id } = useParams();
+    const { apiFetch } = useAuth();
     const {accessToken } = useAuth();
     const [destination, setDestination] = useState<Destination | null>(null);
-    const[loading, setLoading]= useState(true);
+    const[loadingDestinationId, setLoadingDestinationId]= useState<string | null >(null);
+    const loading = loadingDestinationId != id;
     const[error, setError] = useState("");
     const navigate = useNavigate();
     const location = useLocation();
@@ -46,9 +48,7 @@ function DestinationDetailsPage(){
     useEffect(()=>{
         if(!accessToken)
             return;
-        fetch("http://localhost:3000/activities",{
-            headers:{authorization:`Bearer ${accessToken}`,},
-        })
+        apiFetch("/activities",)
         .then((response) => response.json())
         .then((data) => {
             if(Array.isArray(data)){
@@ -61,7 +61,7 @@ function DestinationDetailsPage(){
         .catch((error) => {
             console.error("Error fetching activities:", error);
         });
-    }, []);
+    }, [accessToken]);
     const destinationActivities = allActivities.filter((activity) =>
         destination?.activities?.some(
             (name) => name.toLocaleLowerCase() === activity.name.toLowerCase()
@@ -71,11 +71,7 @@ function DestinationDetailsPage(){
     useEffect(() => {
         if(!accessToken)
             return;
-        setLoading(true);
-        setError("");
-        fetch(`http://localhost:3000/destinations/${id}`,{
-            headers:{authorization:`Bearer ${accessToken}`,},
-        })
+        apiFetch(`/destinations/${id}`)
         .then((response) => {
             if(!response.ok){
                 if(response.status === 404){
@@ -88,6 +84,7 @@ function DestinationDetailsPage(){
         .then((data) => {
             if(data && data.id){
                 setDestination(data);
+                setError("");
             }
             else{
                 throw new Error("Invalid destination data");
@@ -97,9 +94,9 @@ function DestinationDetailsPage(){
             setError(error.message)
         })
         .finally(() => {
-            setLoading(false);
+            setLoadingDestinationId(id ?? null);
         });
-    },[id]);
+    },[id, accessToken]);
     return(
         <div className="min-h-screen bg-[#101311] px-6 py-8">
             <div className="flex items-center gap-3">
@@ -107,7 +104,7 @@ function DestinationDetailsPage(){
             className="flex items-center gap-3 bg-[#181c1a] border border-white/10 rounded-2xl px-4 py-3 text-[#F0A477] hover:bg-[#202522] transition-colors">
                ←  Back To Destinations
             </button>
-            {destination && (
+            {destination && loadingDestinationId === id && (
                 <button
                     onClick={() =>
                         navigate("/trips/create", {
@@ -122,7 +119,7 @@ function DestinationDetailsPage(){
                 </button>
             )}
             </div>
-            {destination && (
+            {destination && loadingDestinationId === id && (
                 <div className="w-full max-w-[1700px] mx-auto mt-8 flex flex-col gap-4">
                 <div className="grid grid-cols-[1.1fr_1fr] gap-4 h-[500px] min-h-0 w-full">
                 {destination.mainImageUrl ? (
