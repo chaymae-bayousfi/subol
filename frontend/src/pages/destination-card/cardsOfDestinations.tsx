@@ -2,7 +2,8 @@
 import { MapPin, Pencil,Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 type DestinationCardProps={
-    isAdmin?:boolean;
+    canEdit?:boolean;
+    canDelete?:boolean;
     destinations: {
         id: string;
         name: string;
@@ -23,7 +24,7 @@ type DestinationCardProps={
     onDelete?: (destinationID: string) => void;
 };
 
-function DestinationCard({ destinations, isAdmin=false, onEdit, onDelete }: DestinationCardProps){
+function DestinationCard({ destinations, canEdit=false, canDelete= false, onEdit, onDelete }: DestinationCardProps){
     return(
         <section className="mt-6 mx-8" >
                <h1 className="font-bold leading-tight md:text-3xl mx-3 mb-4">
@@ -64,8 +65,9 @@ function DestinationCard({ destinations, isAdmin=false, onEdit, onDelete }: Dest
             {destination.name}
         </h2>
         </Link>
-        {isAdmin && (
+        {(canEdit || canDelete) && (
             <div className="flex shrink-0 items-center gap-2">
+                {canEdit && (
                 <button 
                 type="button"
                 onClick={() => onEdit?.(destination)}
@@ -74,7 +76,8 @@ function DestinationCard({ destinations, isAdmin=false, onEdit, onDelete }: Dest
                     <Pencil size={14} />
                     Edit
                 </button>
-
+                )}
+                {canDelete && (
                 <button type="button"
                 onClick={() => onDelete?.(destination.id)}
                 className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2 text-xs font-semibold text-red-300"
@@ -82,6 +85,7 @@ function DestinationCard({ destinations, isAdmin=false, onEdit, onDelete }: Dest
                     <Trash2 size={14} />
                     Delete
                 </button>
+                )}
                 </div>
 )}
                 </div>

@@ -27,7 +27,6 @@ type ActivityOption={
     }
 
 function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinationPageProps){
-    const { apiFetch } = useAuth();
     const[name, setName]=useState(destination?.name ?? "");
     const[description, setDescription] = useState(destination?.description ??"");
     const[season, setSeason] = useState(destination?.season ?? "");
@@ -41,7 +40,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
     const [longitude, setLongitude]= useState(destination?.longitude?.toString() ??"");
     const [mainImage, setMainImage] = useState<File | null>(null);
     const[galleryImages, setGalleryImages] = useState<File[]>([]);
-    const { accessToken } = useAuth();
+    const { accessToken, apiFetch} = useAuth();
     const [availableActivities, setAvailableActivities]= useState<ActivityOption[]>([]);
     const [selectedActivities, setSelectActivities] = useState<string[]>(destination?.activities ??[]);
 
@@ -65,7 +64,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
             console.error("Error fetching activivties:", error);
             setError("could not load activities please try again");
         });
-    },[accessToken]);
+    },[accessToken, apiFetch]);
     async function handleSubmit(){
         console.log("Access token:", accessToken);
         if(!accessToken){
@@ -174,9 +173,9 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
     }
     return(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4  overflow-hidden">
-            <div className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl bg-[#181c1a] p-8 text-white">
+            <div className="relative w-full max-w-3xl max-h-[85vh] overflow-y-auto overscroll-contain rounded-2xl bg-[#181c1a] p-4 sm:p-8 text-white">
                 <div className="mb-8 flex items-center justify-between">
-                <h1 className="text-2xl font-bold">
+                <h1 className="text-xl sm:text-2xl font-bold">
                     {destination ? "Edit Destination " : "Add New Destination"}
                 </h1>
                 <button type="button"
@@ -211,17 +210,26 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 <label className="mb-2 block text-sm text-gray-300">
                     Season
                 </label>
-                <select
-                value={season}
-                onChange={(e) => setSeason(e.target.value)}
-                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
-                >
-                <option value="">select</option>
-                <option value="SPRING">Spring</option>
-                <option value="SUMMER" >Summer</option>
-                <option value="AUTUMN" >Autumn</option>
-                <option value="WINTER" >Winter</option>
-                </select>
+                
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {[
+                ["SPRING" ,"Spring"],
+                ["SUMMER" ,"Summer"],
+                ["AUTUMN" ,"Autumn"],
+                ["WINTER" ,"Winter"],
+
+            ].map(([value, label]) => (
+                <button key={value}
+                type="button"
+                onClick={() => setSeason(value)}
+                className={`rounded-lg border p-3 text-sm text-left ${season === value 
+                    ? "border-[#b9d8b1] bg-[#29352b] text-[#b9d8b1]"
+                    :"border-gray-700 bg-[#101311] text-white"
+                }`} >
+                    {label}
+                </button>
+            ))}
+                </div>
                 </div>
                   <div>
                 <label className="mb-2 block text-sm text-gray-300">
@@ -238,25 +246,32 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 <label className="mb-2 block text-sm text-gray-300">
                     Region
                 </label>
-                <select
-                value={region}
-                onChange={(e) => setRegion(e.target.value)}
-                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
-                >
-                <option value=""> Select Region</option>
-                    <option value="TANGER_TETOUAN_ALHOCEIMA">Tanger-Tetouan-Al Hoceima</option>
-                    <option value="ORIENTAL">Oriental</option>
-                    <option value="FES_MEKNES">Fes-Meknes</option>
-                    <option value="RABAT_SALE_KENITRA">Rabat-Sale-Kenitra</option>
-                    <option value="BENI_MELLAAL_KHENIFRA">Beni Mellal-Khenifra</option>
-                    <option value="CASABLANCA_SETTAT">Casablanca-Settat</option>
-                    <option value="MARRAKECH_SAFI">Marrakech-Safi</option>
-                    <option value="DRAA_TAFILALET">Draa Tafilalet</option>
-                    <option value="SOUS_MASSA">Sous Massa</option>
-                    <option value="GUELMIM_OUED_NOUN">Guelmim-Oued Noun</option>
-                    <option value="LAAYOUNE_SAKIA_ELHAMRA">Laayoune-Sakia El Hamra</option>
-                    <option value="DAKHLA_OUED_ED_DHAB">Dakhla-oued Ed Dhab</option> 
-                </select>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {[
+                    ["TANGER_TETOUAN_ALHOCEIMA", "Tanger-Tetouan-Al Hoceima"],
+                    ["ORIENTAL", "Oriental"],
+                    ["FES_MEKNES", "Fes-Meknes"],
+                    ["RABAT_SALE_KENITRA", "Rabat-Sale-Kenitra"],
+                    ["BENI_MELLAAL_KHENIFRA", "Beni Mellal-Khenifra"],
+                    ["CASABLANCA_SETTAT", "Casablanca-Settat"],
+                    ["MARRAKECH_SAFI", "Marrakech-Safi"],
+                    ["DRAA_TAFILALET", "Draa Tafilalet"],
+                    ["SOUS_MASSA", "Sous Massa"],
+                    ["GUELMIM_OUED_NOUN", "Guelmim-Oued Noun"],
+                    ["LAAYOUNE_SAKIA_ELHAMRA", "Laayoune-Sakia El Hamra"],
+                    ["DAKHLA_OUED_ED_DHAB", "Dakhla-oued Ed Dhab"], 
+                    ].map(([value, label]) => (
+                        <button key={value}
+                        type="button"
+                        onClick={() => setRegion(value)}
+                        className={`rounded-lg border p-3 text-sm text-left ${region === value 
+                            ? "border-[#b9d8b1] bg-[#29352b] text-[#b9d8b1]"
+                            :"border-gray-700 bg-[#101311] text-white"
+                        }`} >
+                            {label}
+                        </button>
+                    ))}
+            </div>
             </div>
              <div>
                 <label className="mb-2 block text-sm text-gray-300">
@@ -273,26 +288,33 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 <label className="mb-2 block text-sm text-gray-300">
                     Difficulty
                 </label>
-                <select
-                value={difficulty}
-                onChange={(e) => setDifficulty(e.target.value)}
-                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
-                >
-                <option value=""> select a value </option>
-                <option value="BEGINNER"> Beginner</option>
-                <option value="INTERMEDIATE"> Intermediate</option>
-                <option value="EXPERT"> expert</option>
-                </select>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {[
+                ["BEGINNER", "Beginner"],
+                ["INTERMEDIATE", "Intermediate"],
+                ["EXPERT", "expert"],
+            ].map(([value, label]) => (
+                <button key={value}
+                type="button"
+                onClick={() => setDifficulty(value)}
+                className={`rounded-lg border p-3 text-sm text-left ${difficulty === value 
+                    ? "border-[#b9d8b1] bg-[#29352b] text-[#b9d8b1]"
+                    :"border-gray-700 bg-[#101311] text-white"
+                }`} >
+                    {label}
+                </button>
+            ))}
 
+            </div>
             </div>
             <div>
                 <label className="mb-2 block text-sm text-gray-300">
                     Available Activities
                 </label>
-                <div className="grid grid-cols-2 gap-3 rounded-lg border border-gray-700 bg-[#101311] p-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-lg border border-gray-700 bg-[#101311] p-4">
                     {availableActivities.map((activity) => (
                         <label key={activity.id}
-                        className="flex items-center gap-2 text-white">
+                        className="flex min-w-0 items-center gap-2 text-white">
                             <input type="checkbox"
                             checked={selectedActivities.includes(activity.name)}
                             onChange={(e) => {
@@ -309,7 +331,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                     }}
                     className="accent-[#b9d8b1]"
                     />
-                    {activity.name}
+                    <span className="break-words"> {activity.name} </span>
                         </label>
                     ))}
                     {availableActivities.length === 0 && (
@@ -385,7 +407,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
             <button type="button"
             onClick={handleSubmit}
             disabled={availableActivities.length === 0}
-            className="rounded-lg bg-[#b9d8b1] px-6 py-3 font-semibold text-black">
+            className="w-full sm:w-auto rounded-lg bg-[#b9d8b1] px-6 py-3 font-semibold text-black">
                 {destination ? "Save Changes" : "Create Destination"}
             </button>
             </div>
