@@ -14,8 +14,10 @@ import {
 import { useAuth } from "@/context/useAuth";
 import ConfirmDeleteModal from "@/components/ui/DeleteConfirm";
 import type { TripDetails } from "../types/trip";
+import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
-const API_URL = "http://localhost:3000";
+
+
 
 interface Participant {
 	userId: string;
@@ -54,29 +56,14 @@ function getPersonName(person: Participant["user"] | TripDetails["creator"]) {
 	return fullName || profile.userName || "Unknown user";
 }
 
-function getImageUrl(path: string | null | undefined) {
-	if (!path) return null;
-	if (path.startsWith("http")) return path;
-	return `${API_URL}${path}`;
-}
-
-function getInitial(name: string) {
-	return name.charAt(0).toUpperCase();
-}
 
 async function getTripParticipants(
 	tripId: string,
-	accessToken: string,
+	apiFetch: (input: string, init?: RequestInit) => Promise<Response>,
 	isCreator: boolean
 ): Promise<{participants: Participant[];pendingRequests: Participant[];}>
 	{
-		const headers = {
-			Authorization: `Bearer ${accessToken}`,
-		};
-
-		const participantsResponse = await fetch(`${API_URL}/trips/${tripId}/participants`,
-			{ headers }
-		);
+		const participantsResponse = await apiFetch(`/trips/${tripId}/participants`);
 
 		const participantsData = await participantsResponse.json();
 
@@ -89,9 +76,7 @@ async function getTripParticipants(
 
 		if (isCreator)
 		{
-			const requestsResponse = await fetch(`${API_URL}/trips/${tripId}/participants/requests`,
-				{ headers }
-			);
+			const requestsResponse = await apiFetch(`/trips/${tripId}/participants/requests`);
 
 			const requestsData = await requestsResponse.json();
 
@@ -110,7 +95,7 @@ async function getTripParticipants(
 
 	export default function ParticipantsTrips() {
 	const { trip, refreshTrip } = useOutletContext<TripOutletContext>();
-	const { user, accessToken } = useAuth();
+	const { user, accessToken , apiFetch} = useAuth();
 
 	const isCreator = user?.id === trip.creator.id;
 
@@ -139,7 +124,7 @@ async function getTripParticipants(
 		try {
 			const result = await getTripParticipants(
 				trip.id,
-				accessToken,
+				apiFetch,
 				isCreator
 			);
 
@@ -159,7 +144,7 @@ async function getTripParticipants(
 
 		let cancelled = false;
 
-		getTripParticipants(trip.id, accessToken, isCreator)
+		getTripParticipants(trip.id, apiFetch, isCreator)
 		.then((result) => {
 			if (cancelled)
 				return;
@@ -183,7 +168,7 @@ async function getTripParticipants(
 		return () => {
 			cancelled = true;
 		};
-	}, [trip.id, accessToken, isCreator]);
+	}, [trip.id, accessToken,apiFetch, isCreator]);
 
 
 	const handleRequest = async (userId: string,status: ParticipantStatus) => {
@@ -195,11 +180,10 @@ async function getTripParticipants(
 				setError(null);
 				setSuccessMessage("");
 
-				const response = await fetch(`${API_URL}/trips/${trip.id}/participants/${userId}`,
+				const response = await apiFetch(`/trips/${trip.id}/participants/${userId}`,
 					{
 					method: "PATCH",
 					headers: {
-						Authorization: `Bearer ${accessToken}`,
 						"Content-Type": "application/json",
 					},
 					body: JSON.stringify({ status }),
@@ -238,12 +222,9 @@ async function getTripParticipants(
 				setIsRemoving(true);
 				setRemoveError(null);
 
-				const response = await fetch(`${API_URL}/trips/${trip.id}/participants/${participantToRemove.userId}`,
+				const response = await apiFetch(`/trips/${trip.id}/participants/${participantToRemove.userId}`,
 					{
 						method: "DELETE",
-						headers: {
-							Authorization: `Bearer ${accessToken}`,
-						},
 					}
 				);
 
@@ -267,7 +248,7 @@ async function getTripParticipants(
 	};
 
 	const creatorName = getPersonName(trip.creator);
-	const creatorAvatar = getImageUrl(trip.creator.profile?.avatarUrl);
+	const creatorAvatar = getAvatarUrl(trip.creator.profile?.avatarUrl);
 
 	if (!accessToken)
 	{
@@ -355,17 +336,11 @@ async function getTripParticipants(
 
 				<div className="flex items-center gap-4 rounded-2xl border border-[#accfb6]/30 bg-[#191c1b] p-5">
 				<div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#accfb6]/30 bg-[#282b29]">
-					{creatorAvatar ? (
 					<img
 						src={creatorAvatar}
 						alt={creatorName}
 						className="h-full w-full object-cover"
 					/>
-					) : (
-					<span className="text-lg font-semibold text-[#accfb6]">
-						{getInitial(creatorName)}
-					</span>
-					)}
 				</div>
 
 				<div className="min-w-0 flex-1">
@@ -419,9 +394,7 @@ async function getTripParticipants(
 					{participants.map((participant) => {
 					const name = getPersonName(participant.user);
 
-					const avatar = getImageUrl(
-						participant.user.profile?.avatarUrl
-					);
+					const avatar = getAvatarUrl(participant.user.profile?.avatarUrl);
 
 					return (
 						<div
@@ -429,17 +402,11 @@ async function getTripParticipants(
 						className="flex items-center gap-3 rounded-2xl border border-[#282b29] bg-[#191c1b] p-4"
 						>
 						<div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#282b29]">
-							{avatar ? (
 							<img
 								src={avatar}
 								alt={name}
 								className="h-full w-full object-cover"
 							/>
-							) : (
-							<span className="font-semibold text-[#accfb6]">
-								{getInitial(name)}
-							</span>
-							)}
 						</div>
 
 						<div className="min-w-0 flex-1">
@@ -506,9 +473,7 @@ async function getTripParticipants(
 					{pendingRequests.map((request) => {
 						const name = getPersonName(request.user);
 
-						const avatar = getImageUrl(
-						request.user.profile?.avatarUrl
-						);
+						const avatar = getAvatarUrl(request.user.profile?.avatarUrl);
 
 						const isProcessing =
 						processingUserId === request.userId;
@@ -519,17 +484,11 @@ async function getTripParticipants(
 							className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#282b29] bg-[#191c1b] p-4"
 						>
 							<div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#282b29]">
-							{avatar ? (
 								<img
-								src={avatar}
-								alt={name}
-								className="h-full w-full object-cover"
+									src={avatar}
+									alt={name}
+									className="h-full w-full object-cover"
 								/>
-							) : (
-								<span className="font-semibold text-[#accfb6]">
-								{getInitial(name)}
-								</span>
-							)}
 							</div>
 
 							<div className="min-w-0 flex-1">

@@ -12,14 +12,6 @@ import SearchBar from "@/components/ui/SearchBar";
 
 
 
-
-
-
-
-
-const API_URL = "http://localhost:3000";
-
-
 export interface trip {
 
 	id: string;
@@ -59,7 +51,7 @@ export interface trip {
 
 function TripsPage() {
 
-	const { accessToken, isInitializing, user } = useAuth();
+	const { accessToken, isInitializing, user, apiFetch } = useAuth();
 
 	const [trips, setTrips] = useState<trip[]>([]);
 	const [loading, setLoading] = useState(true);
@@ -106,12 +98,9 @@ function TripsPage() {
 
 						const params = new URLSearchParams({page: String(currentPage), limit: "12", category, scope, search : debouncedSearch});
 
-						const response = await fetch(`${API_URL}/trips?${params.toString()}`,
+						const response = await apiFetch(`/trips?${params.toString()}`,
 							{
 								method: "GET",
-								headers: {
-									Authorization: `Bearer ${accessToken}`,
-								},
 								signal: controller.signal,
 							}
 						);
@@ -181,12 +170,9 @@ function TripsPage() {
 						setJoiningTripId(tripId);
 						setJoinError("");
 
-						const response = await fetch(`${API_URL}/trips/${tripId}/participants`,
+						const response = await apiFetch(`/trips/${tripId}/participants`,
 							{
 								method: "POST",
-								headers: {
-								Authorization: `Bearer ${accessToken}`,
-								},
 							});
 
 						const data = await response.json();

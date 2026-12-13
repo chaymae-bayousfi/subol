@@ -49,7 +49,7 @@ function formatTime(date: string) {
 export default function ItineraryTrip() {
 	const { trip, refreshTrip } = useOutletContext<TripOutletContext>();
 
-	const { user, accessToken } = useAuth();
+	const { user, accessToken, apiFetch } = useAuth();
 
 	const isCreator = user?.id === trip.creator.id;
 
@@ -104,13 +104,9 @@ export default function ItineraryTrip() {
 		setDeleteError(null);
 
 		try {
-			const response = await fetch(
-				`${API_URL}/trips/${trip.id}/itinerary/${deletingItem.id}`,
+			const response = await apiFetch(`/trips/${trip.id}/itinerary/${deletingItem.id}`,
 				{
 					method: "DELETE",
-					headers: {
-						Authorization: `Bearer ${accessToken}`,
-					},
 				}
 			);
 

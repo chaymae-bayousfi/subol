@@ -6,7 +6,7 @@ import AuthLayout from "./components/AuthLayout";
 import GoogleAuthButton from "./components/GoogleAuthButton";
 import AuthInpute from "./components/AuthInput";
 import { useAuth } from "@/context/useAuth";
-
+import { useSearchParams } from "react-router-dom";
 import { ArrowRight, Mail, LockKeyhole, Info, X} from 'lucide-react';
 
 // import { Checkbox } from "@/components/ui/checkbox";
@@ -18,6 +18,10 @@ type LoginForm = {
 };
 
 export default function LoginPage(){
+
+    const [searchParams] = useSearchParams();
+
+    const googleError = searchParams.get("error");
 
     const navigate = useNavigate();
 
@@ -34,7 +38,7 @@ export default function LoginPage(){
 
     const [authError, setAuthError] = useState("");
     const [isLoading, setIsLoading] = useState(false);
-    const {login, isInitializing } = useAuth();
+    const {login, isInitializing, apiFetch } = useAuth();
 
     function updateField(field: keyof LoginForm, value: string){
         setForm((previous)=>({
@@ -79,12 +83,11 @@ export default function LoginPage(){
         setAuthError("");
         setIsLoading(true);
         try{
-            const response = await fetch("http://localhost:3000/auth/login", {
+            const response = await apiFetch("/auth/login", {
                 method: "POST",
                 headers: {
                     "content-type": "application/json",
                 },
-                credentials: "include",
                 body: JSON.stringify(loginData),
             });
             console.log("status: ",response.status);
@@ -128,7 +131,7 @@ export default function LoginPage(){
     }
 
     function handelGoogleRegister(){
-        window.location.href = "http://localhost:3000/auth/google";
+        window.location.href = "/api/auth/google";
     }
 
     return (
@@ -174,6 +177,22 @@ export default function LoginPage(){
                         >
                             <X size={18} />
                         </button>
+                    </div>
+                )}
+
+
+                {googleError === "google_auth_failed" && (
+                    <div className="mb-6 flex items-start gap-3 rounded-lg border border-[#75482c] bg-[#41291c] px-4 py-3 text-[#f3b38c]">
+                        <Info size={19} className="mt-0.5 shrink-0" />
+
+                        <div className="flex-1">
+                            <p className="text-sm font-semibold">
+                                Google Sign-in Failed
+                            </p>
+                            <p className="mt-1 text-sm">
+                                Unable to sign in with Google. Please try again or use your email and password.
+                            </p>
+                        </div>
                     </div>
                 )}
 

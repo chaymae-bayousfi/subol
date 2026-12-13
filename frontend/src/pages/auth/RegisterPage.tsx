@@ -11,6 +11,9 @@ import { ArrowRight,UserRoundCheck,  AtSign, Mail, LockKeyhole, Info, X} from 'l
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 
+import { useAuth } from "@/context/useAuth";
+
+
 type RegisterForm = {
    firstName: string;
    lastName: string;
@@ -21,6 +24,8 @@ type RegisterForm = {
 }
 export default function RegisterPage(){
 
+   const { apiFetch } = useAuth();
+   
    const navigate = useNavigate();
    const [form, setForm] = useState<RegisterForm>({
       firstName: "",
@@ -109,12 +114,11 @@ export default function RegisterPage(){
       setAuthError("");
       setIsLoading(true);
       try {
-         const response = await fetch("http://localhost:3000/auth/register", {
+         const response = await apiFetch("/auth/register", {
             method: "POST",
             headers: {
                "content-type": "application/json",
             },
-            credentials: "include",
             body: JSON.stringify(registerData),
          });
          console.log("status: ",response.status);
@@ -139,7 +143,7 @@ export default function RegisterPage(){
    }
 
    function handelGoogleRegister(){
-      window.location.href = "http://localhost:3000/auth/google";
+      window.location.href = "/api/auth/google";
    }
 
     return (

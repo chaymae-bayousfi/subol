@@ -6,7 +6,11 @@ import {Link} from "react-router-dom";
 import { ArrowLeft, ArrowRight, CheckCircle2, Info, Mail, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+import { useAuth } from "@/context/useAuth";
 export default function ForgotPasswordPage(){
+
+    const { apiFetch } = useAuth();
+    
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [authError, setAuthError] = useState("");
     const [email, setEmail] = useState("");
@@ -38,7 +42,7 @@ export default function ForgotPasswordPage(){
 
 
         try {
-            const response = await fetch("http://localhost:3000/auth/forgot-password", 
+            const response = await apiFetch("/auth/forgot-password", 
                 {
                     method: "POST",
                     headers: {

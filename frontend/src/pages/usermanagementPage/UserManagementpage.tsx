@@ -5,7 +5,7 @@ import StatCards, { type DashboardStats } from "./components/StatCardSection";
 import { useAuth } from "@/context/useAuth";
 
 export default function UsermanagentPage() {
-    const { accessToken, isInitializing } = useAuth();
+    const { accessToken, isInitializing, apiFetch } = useAuth();
     const [stats, setStats] = useState<DashboardStats>({
         TotalUsers: 0,
         NewUsers: 0,
@@ -16,9 +16,8 @@ export default function UsermanagentPage() {
         if (isInitializing || !accessToken) return;
         async function fetchStats() {
             try {
-                const response = await fetch(
-                    "http://localhost:3000/admin/users/usermanagementstats",
-                    { headers: { Authorization: `Bearer ${accessToken}` } }
+                const response = await apiFetch(
+                    "/admin/users/usermanagementstats"
                 );
                 if (!response.ok) return;
                 const result: DashboardStats = await response.json();
@@ -28,7 +27,7 @@ export default function UsermanagentPage() {
             }
         }
         void fetchStats();
-    }, [accessToken, isInitializing]);
+    }, [accessToken, isInitializing, apiFetch]);
     return (
         <div className="mx-auto max-w-9xl">
             <HeadSection />

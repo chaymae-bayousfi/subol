@@ -36,7 +36,6 @@ interface DestinationUsed {
 interface Props {
 	currentDestination : DestinationUsed;
 }
-const API_URL = "http://localhost:3000";
 
 const labelClass ="mb-3 block text-xs font-semibold uppercase tracking-[0.12em] text-[#c2c8c1]";
 
@@ -49,7 +48,7 @@ const inputClass ="w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-
 		formState: { errors },
 	} = useFormContext<CreateTripFormData>();
 
-	const { accessToken, isInitializing } = useAuth();
+	const { accessToken, isInitializing, apiFetch } = useAuth();
 
 	const [destinations, setDestinations] = useState<Destination[]>([]);
 	const [loadingDestinations, setLoadingDestinations] = useState(true);
@@ -71,12 +70,9 @@ const inputClass ="w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-
 							setLoadingDestinations(true);
 							setDestinationError("");
 
-							const response = await fetch(`${API_URL}/destinations`,
+							const response = await apiFetch(`/destinations`,
 							{
 								method: "GET",
-								headers: {
-									Authorization: `Bearer ${accessToken}`,
-								},
 							});
 
 							if (!response.ok)

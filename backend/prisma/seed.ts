@@ -857,6 +857,7 @@ async function main() {
       create: {
         senderId: uid(sender),
         receiverId: uid(receiver),
+        pairKey: [uid(sender), uid(receiver)].sort().join(':'),
         status,
       },
     });
@@ -906,6 +907,7 @@ async function main() {
       create: {
         senderId: mainId,
         receiverId: friend.id,
+        pairKey: [mainId, friend.id].sort().join(':'),
         status: 'ACCEPTED',
       },
     });
@@ -1920,15 +1922,6 @@ async function main() {
       entityType: 'FRIENDSHIP',
       entityId: null,
       isRead: true,
-    },
-    {
-      actor: 'omar@example.com',
-      type: 'GROUP_ADDED' as const,
-      title: 'Added to a group',
-      message: 'You were added to Atlas Adventure Team.',
-      entityType: 'CONVERSATION',
-      entityId: group.id,
-      isRead: false,
     },
   ];
 

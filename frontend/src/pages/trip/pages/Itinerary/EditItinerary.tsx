@@ -12,8 +12,8 @@ import type {
 	DestinationOption,
 	UpdateItineraryItemDto,
 } from "../../types/trip";
+import { useAuth } from "@/context/useAuth";
 
-const API_URL = "http://localhost:3000";
 
 type EditItineraryModalProps = {
 	item: ItineraryItemDetails;
@@ -62,6 +62,7 @@ export default function EditItineraryModal({
 	const [loadingDestinations, setLoadingDestinations] = useState(true);
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState("");
+	const {apiFetch} = useAuth();
 
 	const [form, setForm] = useState<EditForm>(() => {
 	const start = new Date(item.startAt);
@@ -84,11 +85,7 @@ export default function EditItineraryModal({
 					setLoadingDestinations(true);
 					setError("");
 
-					const response = await fetch(`${API_URL}/destinations/for-trip`, {
-						headers: {
-							Authorization: `Bearer ${accessToken}`,
-						},
-					});
+					const response = await apiFetch(`/destinations/for-trip`);
 
 					if (!response.ok)
 					{
@@ -152,12 +149,11 @@ export default function EditItineraryModal({
 		try {
 			setSaving(true);
 
-			const response = await fetch(`${API_URL}/trips/${trip.id}/itinerary/${item.id}`,
+			const response = await apiFetch(`/trips/${trip.id}/itinerary/${item.id}`,
 				{
 					method: "PATCH",
 					headers: {
 						"Content-Type": "application/json",
-						Authorization: `Bearer ${accessToken}`,
 					},
 					body: JSON.stringify(updateData),
 				},

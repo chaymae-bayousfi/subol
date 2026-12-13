@@ -607,7 +607,6 @@ export class TripsService {
 			{
 				throw new BadRequestException('Invalid trip dates');
 			}
-
 			const today = this.getUtcStartOfToday();
 			
 			if ( updatedData.startDate && startDate.getTime() !== trip.startDate.getTime() && startDate < today) 

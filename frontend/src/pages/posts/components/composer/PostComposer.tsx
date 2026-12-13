@@ -12,6 +12,7 @@ import PostFilePicker from "./PostFilePicker";
 import PostAttachmentPreview from "./PostAttachmentPreview";
 import PostComposerActions from "./PostComposerActions";
 import {toast} from "sonner";
+import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
 interface PostComposerProps {
 	context: PostContext;
@@ -19,7 +20,6 @@ interface PostComposerProps {
 	onPostCreated?: (post: CreatedPost) => void;
 	initiallyExpanded?: boolean;
 	onExpand?: () => void;
-	userName?: string;
 	avatarUrl?: string | null;
 }
 
@@ -29,7 +29,6 @@ export default function PostComposer({
 	onPostCreated,
 	initiallyExpanded = false,
 	onExpand,
-	userName= "You",
 	avatarUrl,
 }: PostComposerProps) {
 	const {
@@ -77,24 +76,14 @@ export default function PostComposer({
 			{!isExpanded ? (
 				<section className="mb-6 flex w-full items-center gap-2">
 
-					{avatarUrl ? (
 						<img
-							src={avatarUrl.startsWith("http")
-									? avatarUrl
-									: `http://localhost:3000${avatarUrl}`
-							}
+							src={getAvatarUrl(avatarUrl)}
 							alt="Your avatar"
 							className="h-15 w-15 shrink-0 rounded-full border border-[#323534] object-cover"
 							onError={(event) => {
 								event.currentTarget.style.display = "none";
 							}}
 						/>
-					) : (
-						<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#282b29] text-sm font-medium text-[#accfb6]">
-							{userName.charAt(0).toUpperCase() || "U"}
-						</div>
-					)}
-
 					<button
 						type="button"
 						onClick={() => {

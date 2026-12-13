@@ -2,6 +2,7 @@
 import { useEffect,useMemo, useState } from "react";
 import { getPostFile } from "../services/post.service";
 import type { PostAttachment } from "../types/post";
+import { useAuth } from "@/context/useAuth";
 
 interface PostAttachmentsProps {
 	postId: string;
@@ -24,7 +25,7 @@ export default function PostAttachments({
 	const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
 	const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
 	const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-
+	const {apiFetch} = useAuth();
 
 	useEffect(() => {
 		let cancelled = false;
@@ -40,7 +41,7 @@ export default function PostAttachments({
 						const blob = await getPostFile(
 							postId,
 							file.id,
-							accessToken
+							apiFetch
 						);
 
 						if (cancelled)
@@ -257,6 +258,7 @@ function PostAttachmentItem({
 	const [fileUrl, setFileUrl] = useState<string | null>(null);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(false);
+	const {apiFetch} = useAuth();
 
 	useEffect(() => {
 		let cancelled = false;
@@ -264,7 +266,7 @@ function PostAttachmentItem({
 
 		async function loadFile() {
 			try {
-				const blob = await getPostFile(postId, file.id, accessToken);
+				const blob = await getPostFile(postId, file.id, apiFetch);
 
 				if (cancelled)
 					return;

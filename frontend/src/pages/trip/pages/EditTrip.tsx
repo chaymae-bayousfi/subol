@@ -37,7 +37,7 @@ const API_URL = "http://localhost:3000";
 	export default function EditTripPage() {
 	const { id } = useParams<{ id: string }>();
 
-	const { accessToken, user, isInitializing } = useAuth();
+	const { accessToken, user, isInitializing, apiFetch } = useAuth();
 
 	const navigate = useNavigate();
 
@@ -93,11 +93,8 @@ const API_URL = "http://localhost:3000";
 					setLoading(true);
 					setError("");
 
-					const response = await fetch(`${API_URL}/trips/${id}`,
+					const response = await apiFetch(`/trips/${id}`,
 					{
-						headers: {
-							Authorization: `Bearer ${accessToken}`,
-						},
 						signal: controller.signal,
 					});
 
@@ -219,11 +216,10 @@ const API_URL = "http://localhost:3000";
 				setError("");
 				setCoverUploadProgress(null);
 
-				const response = await fetch(`${API_URL}/trips/${id}`,
+				const response = await apiFetch(`/trips/${id}`,
 				{
 					method: "PATCH",
 					headers: {
-						Authorization: `Bearer ${accessToken}`,
 						"Content-Type": "application/json",
 					},
 					body: JSON.stringify({

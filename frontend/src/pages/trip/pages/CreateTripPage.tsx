@@ -88,7 +88,7 @@ function getSubmissionErrorMessage(error: unknown): string {
 
 	export default function CreateTripPage() {
 
-	const { accessToken, user, isInitializing } = useAuth();
+	const { accessToken, user, isInitializing, apiFetch } = useAuth();
 
 
 	const TRIP_DRAFT_KEY = user?.id ? `trip-creation-draft-${user.id}` : null;
@@ -170,12 +170,9 @@ function getSubmissionErrorMessage(error: unknown): string {
 					setLoadingDestinations(true);
 					setDestinationError(null);
 
-					const response = await fetch("http://localhost:3000/destinations/for-trip",
+					const response = await apiFetch("/destinations/for-trip",
 					{
 						method: "GET",
-						headers: {
-							Authorization: `Bearer ${accessToken}`,
-						},
 					});
 
 					if (!response.ok)
@@ -262,12 +259,11 @@ function getSubmissionErrorMessage(error: unknown): string {
 					difficulty: formData.difficulty,
 				};
 
-				const tripResponse = await fetch("http://localhost:3000/trips",
+				const tripResponse = await apiFetch("/trips",
 					{
 						method: "POST",
 						headers: {
 						"Content-Type": "application/json",
-						Authorization: `Bearer ${accessToken}`,
 						},
 						body: JSON.stringify(tripData),
 				});
@@ -309,12 +305,11 @@ function getSubmissionErrorMessage(error: unknown): string {
 							order,
 						};
 
-						const itineraryResponse = await fetch(`http://localhost:3000/trips/${activeTripId}/itinerary`,
+						const itineraryResponse = await apiFetch(`/trips/${activeTripId}/itinerary`,
 						{
 							method: "POST",
 							headers: {
 								"Content-Type": "application/json",
-								Authorization: `Bearer ${accessToken}`,
 							},
 							body: JSON.stringify(itineraryItem),
 						}
@@ -356,12 +351,9 @@ function getSubmissionErrorMessage(error: unknown): string {
 					setCoverUploadProgress(100);
 				}
 
-				const publishResponse = await fetch(`http://localhost:3000/trips/${activeTripId}/publish`,
+				const publishResponse = await apiFetch(`/trips/${activeTripId}/publish`,
 					{
 						method: "PATCH",
-						headers: {
-							Authorization: `Bearer ${accessToken}`,
-						},
 					}
 				);
 
@@ -385,12 +377,9 @@ function getSubmissionErrorMessage(error: unknown): string {
 
 				if (activeTripId) {
 					try {
-							const deleteResponse = await fetch(`http://localhost:3000/trips/${activeTripId}`,
+							const deleteResponse = await apiFetch(`/trips/${activeTripId}`,
 								{
-								method: "DELETE",
-								headers: {
-									Authorization: `Bearer ${accessToken}`,
-								},
+									method: "DELETE",
 								}
 							);
 

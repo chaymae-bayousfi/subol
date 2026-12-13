@@ -33,7 +33,7 @@ export class AuthController {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'lax',
-            path: '/auth',
+            path: '/api/auth',
             maxAge: 7 * 24 * 60 * 60 * 1000,
         });
 
@@ -52,19 +52,27 @@ export class AuthController {
     @Get('google/callback')
     @UseGuards(GoogleAuthGuard)
     async googleAuthRedirect(@Req() request: Request & {user: GoogleProfile},
-        @Res() response: Response,
+            @Res() response: Response,
     ){
-        const { refreshToken} = await this.authservice.googleLogin(request.user);
+        if (response.headersSent) {
+            return;
+        }
+        try {
+            const { refreshToken} = await this.authservice.googleLogin(request.user);
+    
+            response.cookie('refresh_token', refreshToken, {
+                httpOnly: true,
+                secure:  process.env.NODE_ENV === 'production',
+                sameSite: 'lax',
+                path: '/api/auth',
+                maxAge: 7 * 24 * 60 * 60 * 1000,
+            });
+    
+            return response.redirect(`${process.env.FRONTEND_URL}/dashboard`);
+        } catch (error) {
+            return response.redirect(`${process.env.FRONTEND_URL}/login?error=google_auth_failed`);
+        }
 
-        response.cookie('refresh_token', refreshToken, {
-            httpOnly: true,
-            secure:  process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
-            path: '/auth',
-            maxAge: 7 * 24 * 60 * 60 * 1000,
-        });
-
-        return response.redirect(`${process.env.FRONTEND_URL}/dashboard`);
     }
 
     @Get('me')
@@ -86,7 +94,7 @@ export class AuthController {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'lax',
-            path: '/auth',
+            path: '/api/auth',
             maxAge: 7 * 24 * 60 * 60 * 1000,
         });
 
@@ -107,7 +115,7 @@ export class AuthController {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'lax',
-            path: '/auth',
+            path: '/api/auth',
         });
 
         return {

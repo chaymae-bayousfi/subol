@@ -6,8 +6,8 @@ import type {
 	TripOutletContext,
 	DestinationOption,
 } from "../../types/trip";
+import { useAuth } from "@/context/useAuth";
 
-const API_URL = "http://localhost:3000";
 
 type AddItineraryModalProps = {
 	trip: TripOutletContext["trip"];
@@ -40,6 +40,7 @@ export default function AddItineraryModal({
 	const [loadingDestinations, setLoadingDestinations] = useState(true);
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState("");
+	const {apiFetch} = useAuth();
 
 	const [form, setForm] = useState<AddForm>({
 		title: "",
@@ -57,11 +58,7 @@ export default function AddItineraryModal({
 					setLoadingDestinations(true);
 					setError("");
 
-					const response = await fetch(`${API_URL}/destinations/for-trip`, {
-					headers: {
-						Authorization: `Bearer ${accessToken}`,
-					},
-					});
+					const response = await apiFetch(`/destinations/for-trip`);
 
 					if (!response.ok)
 					{
@@ -127,13 +124,11 @@ export default function AddItineraryModal({
 		try {
 			setSaving(true);
 
-			const response = await fetch(
-				`${API_URL}/trips/${trip.id}/itinerary`,
+			const response = await apiFetch(`/trips/${trip.id}/itinerary`,
 				{
 				method: "POST",
 				headers: {
 					"Content-Type": "application/json",
-					Authorization: `Bearer ${accessToken}`,
 				},
 				body: JSON.stringify({
 					title: form.title.trim(),

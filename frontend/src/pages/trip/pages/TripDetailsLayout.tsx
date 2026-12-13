@@ -44,7 +44,7 @@ function getImageUrl(path: string | null) {
 
 export default function TripDetailsLayout() {
 	const { id } = useParams<{ id: string }>();
-	const { accessToken, user, isInitializing } = useAuth();
+	const { accessToken, user, isInitializing, apiFetch } = useAuth();
 
 	const [trip, setTrip] = useState<TripDetails | null>(null);
 	const [loading, setLoading] = useState(true);
@@ -72,13 +72,9 @@ export default function TripDetailsLayout() {
 			setIsLeaving(true);
 			setLeaveError(null);
 
-			const response = await fetch(
-			`${API_URL}/trips/${trip.id}/participants/${user.id}`,
+			const response = await apiFetch(`/trips/${trip.id}/participants/${user.id}`,
 			{
 				method: "DELETE",
-				headers: {
-				Authorization: `Bearer ${accessToken}`,
-				},
 			}
 			);
 
@@ -103,10 +99,7 @@ export default function TripDetailsLayout() {
 		if (!id || !accessToken)
 			return;
 
-		const response = await fetch(`${API_URL}/trips/${id}`, {
-			headers: {
-			Authorization: `Bearer ${accessToken}`,
-			},
+		const response = await apiFetch(`/trips/${id}`, {
 			signal,
 		});
 
@@ -259,12 +252,11 @@ export default function TripDetailsLayout() {
 				setJoinError(null);
 				setJoinMessage("");
 
-				const response = await fetch(`${API_URL}/trips/${trip.id}/participants`,
+				const response = await apiFetch(`/trips/${trip.id}/participants`,
 				{
 					method: "POST",
 					headers: {
-					Authorization: `Bearer ${accessToken}`,
-					"Content-Type": "application/json",
+						"Content-Type": "application/json",
 					},
 				}
 				);
@@ -320,12 +312,9 @@ export default function TripDetailsLayout() {
 				setIsDeleting(true);
 				setDeleteError(null);
 
-				const response = await fetch(`${API_URL}/trips/${trip.id}`,
+				const response = await apiFetch(`/trips/${trip.id}`,
 				{
 					method: "DELETE",
-					headers: {
-						Authorization: `Bearer ${accessToken}`,
-					},
 				});
 
 				const data = await response.json().catch(() => null);

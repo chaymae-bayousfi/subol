@@ -10,12 +10,17 @@ import {forgetPasswordDto} from "./dto/forgetPassword.dto";
 import { EmailService } from "../email/email.service";
 import { ResetPasswordDto } from './dto/reset-password.dto';
 
+import { Logger } from '@nestjs/common';
+
 @Injectable()
 export class AuthService {
+
+    private readonly logger = new Logger(AuthService.name);
 
     constructor(private readonly prisma: PrismaService,
                 private readonly jwtService: JwtService,
                 private readonly emailService: EmailService,
+                
     ){}
 
     private async createSessionTokens(userId: string){
@@ -137,7 +142,7 @@ export class AuthService {
             where: {email: data.email},
         });
         if(existingUser){
-            throw new ConflictException('Email already registerd');
+            throw new ConflictException('Email already registered');
         }
 
         // check if username exist
@@ -181,7 +186,7 @@ export class AuthService {
             },
         });
         return {
-            message: "account creted successfuly",
+            message: "Account created successfully",
             user: {
                 id: user.id,
                 email: user.email,
@@ -201,18 +206,18 @@ export class AuthService {
         });
 
         if(!user) {
-            throw new UnauthorizedException('Invalide credentials');
+            throw new UnauthorizedException('Invalid credentials');
         }
 
         if(!user || !user.passwordHash)
-            throw new UnauthorizedException('Invalide credentials');
+            throw new UnauthorizedException('Invalid credentials');
         const isPasswordValid = await bcrypt.compare(data.password, user.passwordHash);
         if(!isPasswordValid){
-            throw new UnauthorizedException('Invalide credentials');
+            throw new UnauthorizedException('Invalid credentials');
         }
 
         if(!user.isActive){
-            throw new UnauthorizedException('Invalide credentials');
+            throw new UnauthorizedException('Account is inactive');
         }
 
         const tokens = await this.createSessionTokens(user.id);
@@ -224,7 +229,7 @@ export class AuthService {
 
     async refresh(refreshToken: string){
         if(!refreshToken)
-            throw new UnauthorizedException('Redresh token missing');
+            throw new UnauthorizedException('Refresh token missing');
 
         const tokenHash = createHash("sha256").update(refreshToken).digest("hex");
 
@@ -354,9 +359,13 @@ export class AuthService {
             },
         });
 
-        const resetLink = `http://localhost:2000/reset-password?token=${restToken}`;
+        const resetLink = `${process.env.FRONTEND_URL}/reset-password?token=${restToken}`;
 
-        await this.emailService.sendPasswordResetEmail(user.email, resetLink);
+        try {
+            await this.emailService.sendPasswordResetEmail(user.email, resetLink);
+        } catch (error) {
+            this.logger.error('Failed to send password reset email', error);
+        }
         
         return {
             message: genericMessage,

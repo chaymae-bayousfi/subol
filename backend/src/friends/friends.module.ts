@@ -12,7 +12,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
   imports: [AuthModule,PrismaModule,PresenceUserModule,NotificationsModule],
   controllers: [FriendsController],
   providers: [FriendsService,PresenceGateway, FriendsGateway],
-  exports: [FriendsService]
+  exports: [FriendsService,PresenceGateway]
 })
 export class FriendsModule {}
 

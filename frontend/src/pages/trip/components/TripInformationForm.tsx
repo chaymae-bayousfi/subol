@@ -28,7 +28,7 @@ export default function TripInformationForm() {
 		formState: { errors },
 	} = useFormContext<CreateTripFormData>();
 
-	const { accessToken } = useAuth();
+	const { accessToken , apiFetch} = useAuth();
 
 	const navigate = useNavigate();
 	const location = useLocation();
@@ -61,12 +61,9 @@ export default function TripInformationForm() {
 					try {
 							setDestinationError("");
 
-							const response = await fetch(`${API_URL}/destinations/for-trip`,
+							const response = await apiFetch(`/destinations/for-trip`,
 							{
 								method: "GET",
-								headers: {
-									Authorization: `Bearer ${accessToken}`,
-								},
 							});
 
 							if (!response.ok) {

@@ -10,7 +10,7 @@ type SearchUserProps = {
 };
 
 export default function SearchUser({ setStats }: SearchUserProps) {
-    const { accessToken, isInitializing } = useAuth();
+    const { accessToken, isInitializing, apiFetch } = useAuth();
     const [search, setSearch] = useState("");
     const [users, setUsers] = useState<User[]>([]);
     const [fetchError, setFetchError] = useState("");
@@ -19,11 +19,7 @@ export default function SearchUser({ setStats }: SearchUserProps) {
     const perPage = 9;
     useEffect(() => {
         if (isInitializing || !accessToken) return;
-        fetch("http://localhost:3000/admin/users/profilecontent", {
-            headers: {
-                Authorization: `Bearer ${accessToken}`,
-            },
-        })
+        apiFetch("/admin/users/profilecontent")
             .then(async res => {
                 if (!res.ok) {
                     const error = await res.json().catch(() => null);
@@ -40,7 +36,7 @@ export default function SearchUser({ setStats }: SearchUserProps) {
                 console.error(err);
                 setFetchError(err instanceof Error ? err.message : "Failed to fetch users");
             });
-    }, [accessToken, isInitializing]);
+    }, [accessToken, isInitializing, apiFetch]);
     const searchQuery = search.trim().toLowerCase();
     const filteredUsers = users.filter(user =>
         `${user.profile?.userName ?? ""} ${user.profile?.firstName ?? ""} ${user.profile?.lastName ?? ""} ${user.email}`
@@ -57,13 +53,12 @@ export default function SearchUser({ setStats }: SearchUserProps) {
         const targetUser = users.find((u) => u.id === id);
         const oldRole = targetUser?.role?.name;
         try {
-            const res = await fetch(
-                `http://localhost:3000/admin/rbac/users/${id}`,
+            const res = await apiFetch(
+                `/admin/rbac/users/${id}`,
                 {
                     method: "PATCH",
                     headers: {
                         "Content-Type": "application/json",
-                        Authorization: `Bearer ${accessToken}`,
                     },
                     body: JSON.stringify({ role: newRole }),
                 }

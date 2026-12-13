@@ -120,7 +120,7 @@ export default function PostsTrip() {
 						setRefreshTrigger((previous) => previous + 1);
 					}}
 					onExpand={() => setIsComposing(true)}
-					userName={user.profile?.userName}
+					// userName={user.profile?.userName}
 					avatarUrl={user.profile?.avatarUrl}
 
 				/>
