@@ -52,8 +52,23 @@ export class RbacPermissionsGuard implements CanActivate {
         const targetId = (request.params as { id?: string })?.id;
         if (requiredPermissions.includes(PERMISSIONS.USERS_EDIT_REGULAR) && targetId && userId !== targetId) {
             const targetUser = await this.prisma.user.findUnique({where: { id: targetId }, select: { role: { select: { name: true } } }});
-            if (targetUser?.role?.name.toUpperCase() === 'ADMIN') {
-                throw new ForbiddenException('Admin profiles cannot be edited by other users');
+            const targetRole = targetUser?.role?.name.toUpperCase();
+            if (role.toUpperCase() === 'MODERATOR' && (targetRole === 'ADMIN' || targetRole === 'MODERATOR')) {
+                throw new ForbiddenException('Moderators cannot edit admin or other moderator profiles');
+            }
+        }
+        if (requiredPermissions.includes(PERMISSIONS.USER_BAN) && targetId && userId !== targetId) {
+            const targetUser = await this.prisma.user.findUnique({where: { id: targetId }, select: { role: { select: { name: true } } }});
+            const targetRole = targetUser?.role?.name.toUpperCase();
+            if (role.toUpperCase() === 'MODERATOR' && (targetRole === 'MODERATOR' || targetRole === 'ADMIN')) {
+                throw new ForbiddenException('Moderators cannot ban other moderators or admins');
+            }
+        }
+        if (requiredPermissions.includes(PERMISSIONS.USER_BAN) || requiredPermissions.includes(PERMISSIONS.USER_DELETE)) {
+            const targetUser = await this.prisma.user.findUnique({where: { id: targetId }, select: { role: { select: { name: true } } }});
+            const targetRole = targetUser?.role?.name.toUpperCase();
+            if ((role.toUpperCase() === 'MODERATOR' || role.toUpperCase() === 'ADMIN') && targetRole === 'ADMIN') {
+                throw new ForbiddenException('Admins cannot be banned or deleted.');
             }
         }
         return true;

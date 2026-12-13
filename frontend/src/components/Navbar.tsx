@@ -65,7 +65,7 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
     const query = search.trim()
       ? `?search=${encodeURIComponent(search.trim())}`
       : '';
-  apiFetch(`/admin/users/usersProfiles${query}`)
+  apiFetch(`/users/usersProfiles${query}`)
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => {
         if (Array.isArray(data)) setUsers(data);
