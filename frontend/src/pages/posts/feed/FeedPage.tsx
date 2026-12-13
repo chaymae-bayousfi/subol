@@ -91,7 +91,6 @@ import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
 				<PostComposer
 						context={{ type: "feed" }}
-						accessToken={accessToken}
 						initiallyExpanded={true}
 						onPostCreated={() => {
 							setRefreshTrigger(previous => previous + 1);

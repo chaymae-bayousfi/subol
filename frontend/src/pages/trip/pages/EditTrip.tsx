@@ -29,15 +29,14 @@ import type {
 } from "../types/trip";
 
 import EditTripInformationForm from "./EditTripInformationForm";
-import axios from "axios";
 import { toast } from "sonner";
 
 const API_URL = "http://localhost:3000";
 
-	export default function EditTripPage() {
+export default function EditTripPage() {
 	const { id } = useParams<{ id: string }>();
 
-	const { accessToken, user, isInitializing, apiFetch } = useAuth();
+	const { accessToken, user, isInitializing, apiFetch, apiUpload } = useAuth();
 
 	const navigate = useNavigate();
 
@@ -247,24 +246,11 @@ const API_URL = "http://localhost:3000";
 						formData.append("file", coverFile);
 
 						setCoverUploadProgress(0);
-						await axios.post(`${API_URL}/trips/${id}/cover`,
+						await apiUpload(`/trips/${id}/cover`,
 							formData,
 							{
-							headers: {
-								Authorization: `Bearer ${accessToken}`,
+								onProgress : setCoverUploadProgress,
 							},
-
-							onUploadProgress: (progressEvent) => {
-									if (progressEvent.total)
-									{
-										const percentage = Math.round(
-											(progressEvent.loaded * 100) / progressEvent.total
-									);
-
-										setCoverUploadProgress(percentage);
-									}
-							},
-							}
 						);
 
 						setCoverUploadProgress(100);
@@ -275,12 +261,7 @@ const API_URL = "http://localhost:3000";
 				navigate(`/trips/${id}`);
 			} catch (err) {
 				setCoverUploadProgress(null);
-
-				const errorMessage = axios.isAxiosError(err)
-				? (err.response?.data?.message ||"Something went wrong while updating the trip.")
-				: err instanceof Error
-				? err.message
-				: "Something went wrong while updating the trip.";
+				const errorMessage = err instanceof Error ? err.message : "Something went wrong while updating the trip.";
 
 				setError(errorMessage);
 				toast.error(errorMessage);

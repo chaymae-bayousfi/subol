@@ -3,18 +3,17 @@ import { PrismaService } from '../prisma/prisma.service';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreatePostDto } from './dto/create-post.dto';
 import { ParticipantStatus } from '../generated/prisma/enums';
-import { UpdatePostDto } from './dto/update-post.dto';
-import { join, basename } from 'path';
-import { unlink } from 'fs/promises';
+import { UpdatePostDto } from './dto/update-post.dto';;
 import { NotificationsService } from '../notifications/notifications.service';
-
+import { StorageService } from '../storage/storage.service';
 
 
 @Injectable()
 export class PostsService {
 
 	constructor ( private readonly prisma : PrismaService,
-				private readonly notificationsService : NotificationsService) {}
+				private readonly notificationsService : NotificationsService,
+				private readonly storageService : StorageService) {}
 
 	async create(data : CreatePostDto, requesterId : string)
 	{
@@ -828,64 +827,6 @@ export class PostsService {
 		};
 	}
 
-
-	private async removeFile(filePath : string)
-	{
-		try{
-			await unlink(filePath);
-		}
-		catch(error)
-		{
-			if ((error as NodeJS.ErrnoException).code !== 'ENOENT')
-			{
-				throw error;
-			}
-		}
-	}
-
-	private getFullPath(storagePath : string) : string | null
-	{
-		if (storagePath.startsWith('https://') || storagePath.startsWith('http://'))
-		{
-			return null;
-		}
-		const allowedReps = ["/uploads/private/posts/","/uploads/private/chatImages/"];
-
-		const directory = allowedReps.find((path) => storagePath.startsWith(path));
-
-		if (!directory)
-		{
-			throw new BadRequestException('Invalid file path');
-		}
-
-		const fileName = storagePath.slice(directory.length);
-
-		if (!fileName || fileName !== basename(storagePath) || fileName === '.' || fileName === '..')
-		{
-			throw new BadRequestException('Invalid filename');
-		}
-
-		const filename = basename(storagePath);
-
-		return join(process.cwd(), 'uploads', directory.replace(/^\/uploads\//, '').replace(/\/$/, ''), filename);
-	}
-
-
-
-	async removeStoredFile(storagePath: string) {
-		try {
-				const filePath = this.getFullPath(storagePath);
-				if (filePath)
-				{
-					await this.removeFile(filePath);
-				}
-		} catch (error) {
-			console.error('Could not delete the stored file:', error);
-		}
-	}
-
-
-
 	async updatePost(postId: string, requesterId: string, updatedData: UpdatePostDto)
 	{
 		const MAX_FILE_PER_POST = 5;
@@ -1052,9 +993,15 @@ export class PostsService {
 		});
 
 
-		for (const file of result.filesToRemove) {
-			await this.removeStoredFile(file.storagePath);
-		}
+		await Promise.allSettled(
+			result.filesToRemove.map(async (file) => {
+				try {
+					await this.storageService.removeByStoragePath(file.storagePath);
+				} catch (error) {
+					console.error(`Could not delete removed post attachment ${file.storagePath}:`,error);
+				}
+			}),
+		);
 
 		return {
 			message: 'Post updated successfully',
@@ -1110,9 +1057,18 @@ export class PostsService {
 			where : {id : postId},
 		});
 
-		await Promise.all(
-        			filePaths.map((filePath) => this.removeStoredFile(filePath)));
-		
+		await Promise.allSettled(
+			filePaths.map(async (filePath) => {
+				try {
+					await this.storageService.removeByStoragePath(filePath);
+				} catch (error) {
+					console.error(
+						`Could not delete post attachment ${filePath}:`,
+						error,
+					);
+				}
+			}),
+	);
 		return ({
 			message : "Post removed successfully",
 		});

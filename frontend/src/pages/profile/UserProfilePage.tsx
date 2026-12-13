@@ -186,7 +186,7 @@ export default function UserProfilePage(){
 		fetchUserProfile();
 
 		return ()=> controller.abort();
-	}, [userId, accessToken, profileRefresh]);
+	}, [userId, accessToken, profileRefresh, apiFetch]);
 
 	if (loading) {
 		return (

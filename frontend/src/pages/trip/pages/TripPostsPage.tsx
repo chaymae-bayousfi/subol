@@ -96,7 +96,6 @@ export default function PostsTrip() {
 
 					<PostComposer
 						context={{ type: "trip", id }}
-						accessToken={accessToken}
 						initiallyExpanded={true}
 						onPostCreated={() => {
 							setRefreshTrigger((previous) => previous + 1);
@@ -115,7 +114,6 @@ export default function PostsTrip() {
 
 				<PostComposer
 					context={{ type: "trip", id }}
-					accessToken={accessToken}
 					onPostCreated={() => {
 						setRefreshTrigger((previous) => previous + 1);
 					}}

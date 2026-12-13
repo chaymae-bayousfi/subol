@@ -11,14 +11,12 @@ import { useAuth } from "@/context/useAuth";
 
 interface EditPostFormProps {
 	post: Post;
-	accessToken: string;
 	onCancel: () => void;
 	onSuccess: () => void | Promise<void>;
 }
 
 function EditPostForm({
 	post,
-	accessToken,
 	onCancel,
 	onSuccess,
 }: EditPostFormProps) {
@@ -36,7 +34,7 @@ function EditPostForm({
 		removeFile,
 		resetUploads,
 		isUploading,
-	} = useUploadPostFiles(accessToken);
+	} = useUploadPostFiles();
 
 
 	const remainingFiles = post.files.filter(

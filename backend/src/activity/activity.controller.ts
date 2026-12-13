@@ -47,7 +47,9 @@ export class ActivityController {
 		return this.activityService.deleteActivity(id);
 	}
 ///
-	@Post('/:activityId/image')
+
+	@Post(':activityId/image')
+
 	@UseInterceptors(
 		createFileInterceptor('public/activities',
 			['image/jpeg',

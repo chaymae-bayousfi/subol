@@ -13,12 +13,10 @@ import { useAuth } from "@/context/useAuth";
 
 interface UsePostComposerProps {
 	context: PostContext;
-	accessToken: string;
 }
 
 export function usePostComposer({
 	context,
-	accessToken,
 }: UsePostComposerProps) {
 	//post text
 	const [content, setContent] = useState("");
@@ -43,7 +41,7 @@ export function usePostComposer({
 			resetUploads,
 			isUploading,
 			hasFailedUploads,
-	} = useUploadPostFiles(accessToken);
+	} = useUploadPostFiles();
 
 	// check if the post can be submitted
 	const canSubmit = content.trim().length > 0 && !isSubmitting && !isUploading && !hasFailedUploads;

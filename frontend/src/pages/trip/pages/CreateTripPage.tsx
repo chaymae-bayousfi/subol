@@ -1,18 +1,13 @@
 
 import { useEffect, useState, useRef } from "react";
-
 import CreateTripForm from "../components/CreateTripForm";
 import type { CreateTripFormData, Destination } from "../types/trip";
-
 import { useForm, FormProvider, useWatch } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { tripSchema } from "../validations/tripSchema";
-
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/useAuth";
-
 import { DestinationContext } from "../context/DestinationContext";
-import axios from "axios";
 import { toast } from "sonner";
 
 
@@ -63,32 +58,13 @@ async function getErrorMessage(response: Response): Promise<string> {
 	}
 }
 
-function getSubmissionErrorMessage(error: unknown): string {
-	if (axios.isAxiosError(error))
-	{
-		const responseData = error.response?.data as | { message?: string | string[]; error?: string } | undefined;
-
-		const message = responseData?.message || responseData?.error;
-
-		if (Array.isArray(message))
-		{
-			return message.join(", ");
-		}
-
-		if (typeof message === "string")
-		{
-			return message;
-		}
-
-		return error.message || "Something went wrong. Please try again.";
-	}
-
+function getSubmissionErrorMessage(error: unknown): string {	
 	return error instanceof Error ? error.message : "Unable to create trip.";
 }
 
 	export default function CreateTripPage() {
 
-	const { accessToken, user, isInitializing, apiFetch } = useAuth();
+	const { accessToken, user, isInitializing, apiFetch, apiUpload } = useAuth();
 
 
 	const TRIP_DRAFT_KEY = user?.id ? `trip-creation-draft-${user.id}` : null;
@@ -332,23 +308,11 @@ function getSubmissionErrorMessage(error: unknown): string {
 
 					setCoverUploadProgress(0);
 
-					await axios.post(`http://localhost:3000/trips/${activeTripId}/cover`,
-					coverData,
-					{
-						headers: {
-						Authorization: `Bearer ${accessToken}`,
-						},
-						onUploadProgress: (progressEvent) =>
+					await apiUpload(`/trips/${activeTripId}/cover`,
+						coverData,
 						{
-						if (progressEvent.total) {
-							const percentage = Math.round(
-							(progressEvent.loaded * 100) / progressEvent.total);
-							setCoverUploadProgress(percentage);
-							}
-						},
-					}
-					);
-					setCoverUploadProgress(100);
+							onProgress: setCoverUploadProgress,
+						});
 				}
 
 				const publishResponse = await apiFetch(`/trips/${activeTripId}/publish`,

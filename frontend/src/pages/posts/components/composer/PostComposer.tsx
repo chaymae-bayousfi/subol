@@ -16,7 +16,6 @@ import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
 interface PostComposerProps {
 	context: PostContext;
-	accessToken: string;
 	onPostCreated?: (post: CreatedPost) => void;
 	initiallyExpanded?: boolean;
 	onExpand?: () => void;
@@ -25,7 +24,6 @@ interface PostComposerProps {
 
 export default function PostComposer({
 	context,
-	accessToken,
 	onPostCreated,
 	initiallyExpanded = false,
 	onExpand,
@@ -44,7 +42,7 @@ export default function PostComposer({
 		isUploading,
 		hasFailedUploads,
 		error,
-	} = usePostComposer({ context, accessToken });
+	} = usePostComposer({ context });
 
 	const [attachmentError, setAttachmentError] = useState<string | null>(null);
 	const [isExpanded, setIsExpanded] = useState(initiallyExpanded);

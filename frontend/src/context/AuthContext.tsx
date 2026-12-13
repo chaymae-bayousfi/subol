@@ -7,7 +7,7 @@ import {
 } from "react";
 
 import { AuthContext } from "./AuthContextValue";
-import type { User } from "./AuthContextValue";
+import type { User , UploadOptions} from "./AuthContextValue";
 
 const API_URL = "/api";
 
@@ -249,6 +249,125 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
     }
 
+
+    const apiUpload = useCallback(async <T,>(
+        input: string,
+        formData: FormData,
+        options: UploadOptions = {},
+	): Promise<T> => {
+		const {
+			method = "POST",
+			onProgress,
+		} = options;
+
+		const endpoint = input.startsWith("/") ? input : `/${input}`;
+		const url = `${API_URL}${endpoint}`;
+
+		const sendRequest = (token: string | null): Promise<{
+			status: number;
+			data: unknown;
+				}> => {
+					return new Promise((resolve, reject) => {
+						const xhr = new XMLHttpRequest();
+
+						xhr.open(method, url);
+						xhr.withCredentials = true;
+
+						if (token) {
+							xhr.setRequestHeader(
+								"Authorization",
+								`Bearer ${token}`,
+							);
+						}
+
+						xhr.upload.addEventListener("progress", (event) => {
+							if (event.lengthComputable) {
+								const progress = Math.min(
+									100,
+									Math.round((event.loaded / event.total) * 100),
+								);
+
+								onProgress?.(progress);
+							}
+						});
+
+						xhr.onload = () => {
+							let data: unknown = null;
+
+							try {
+								data = xhr.responseText
+									? JSON.parse(xhr.responseText)
+									: null;
+							} catch {
+								reject(new Error("Invalid server response."));
+								return;
+							}
+
+							resolve({
+								status: xhr.status,
+								data,
+							});
+						};
+
+						xhr.onerror = () => {
+							reject(new Error("Network error while uploading file."));
+						};
+
+						xhr.onabort = () => {
+							reject(new Error("Upload was cancelled."));
+						};
+
+						xhr.send(formData);
+					});
+				};
+
+		const tokenUsed = tokenRef.current;
+		let result = await sendRequest(tokenUsed);
+
+		if (result.status === 401) {
+			try {
+				const latestToken = tokenRef.current;
+
+				const newToken =
+					latestToken && latestToken !== tokenUsed
+						? latestToken
+						: await refreshAccessToken();
+
+				updateToken(newToken);
+
+				result = await sendRequest(newToken);
+
+				if (result.status === 401) {
+					clearSession();
+				}
+			} catch {
+				clearSession();
+				throw new Error("Your session has expired. Please log in again.");
+			}
+		}
+
+		if (result.status < 200 || result.status >= 300) {
+			const data = result.data as {
+				message?: string | string[];
+			} | null;
+
+			const message = data?.message;
+
+			throw new Error(
+				Array.isArray(message)
+					? message.join(", ")
+					: message || `Upload failed (${result.status}).`,
+			);
+		}
+
+		onProgress?.(100);
+
+		return result.data as T;
+	},
+    [updateToken, clearSession],
+);
+
+
     return (
         <AuthContext.Provider
             value={{
@@ -259,6 +378,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 logout,
                 apiFetch,
                 updateUser,
+				apiUpload
             }}
         >
             {children}

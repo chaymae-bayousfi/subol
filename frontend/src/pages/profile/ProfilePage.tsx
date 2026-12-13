@@ -154,7 +154,6 @@ export default function ProfilePage(){
 					context={	tripId
 								? { type: "trip", id: tripId }
 								: { type: "personal" }}
-					accessToken={accessToken}
 					initiallyExpanded={true}
 					onPostCreated={() => {
 						setRefreshTrigger((previous) => previous + 1);

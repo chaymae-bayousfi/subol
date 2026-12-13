@@ -38,7 +38,7 @@ services:
     expose:
       - "3000"
     volumes:
-      - uploaded_files:/app/uploads
+      - uploaded_files:/app/uploads/public
     networks:
       - subol_network
 

@@ -1,20 +1,18 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { Injectable, NotFoundException, BadRequestException} from '@nestjs/common';
-import { unlink } from 'fs/promises';
-import { basename, extname, join } from 'path';
+import {extname} from 'path';
 import { CreateActivityDto } from './dto/create-activity.dto';
 import {ActivityCategory} from '../generated/prisma/client';
 import { UpdateActivityDto } from './dto/update-activity.dto';
 import {TripDifficulty} from '../generated/prisma/client';
 import { Prisma } from '../generated/prisma/client';
-
-
-
+import { StorageService } from '../storage/storage.service';
 
 
 @Injectable()
 export class ActivityService {
-	constructor(private readonly prisma : PrismaService) {}
+	constructor(private readonly prisma : PrismaService,
+				private readonly storageService : StorageService) {}
 
 	async getAllActivities(search?: string) {
 		return this.prisma.activity.findMany({
@@ -102,36 +100,6 @@ export class ActivityService {
 	}
 
 	///
-	private async removeFile(filePath : string)
-	{
-		try{
-			await unlink(filePath);
-		}
-		catch(error)
-		{
-			if ((error as NodeJS.ErrnoException).code !== 'ENOENT')
-			{
-				throw error;
-			}
-		}
-	}
-
-
-	private getFullPath(storagePath : string) : string | null {
-		if (storagePath.startsWith('https://') || storagePath.startsWith('http://'))
-		{
-				return null;
-		}
-		if (!storagePath.startsWith('/uploads/activities/'))
-		{
-			throw new BadRequestException('Invalid activity path');
-		}
-		const filename = basename(storagePath);
-
-		return join(process.cwd(), 'uploads','public', 'activities', filename);
-	}
-
-
 		private async validateFileSignature(file  : Express.Multer.File)
 		{
 			const extension = extname(file.originalname).toLowerCase();
@@ -168,7 +136,7 @@ export class ActivityService {
 		}
 		catch(error)
 		{
-			await this.removeFile(file.path);
+			await this.storageService.removeUploadedFile(file.path);
 			throw error;
 		}
 
@@ -183,7 +151,7 @@ export class ActivityService {
 
 		if (!activity)
 		{
-			await this.removeFile(file.path);
+			await this.storageService.removeUploadedFile(file.path);
 			throw new NotFoundException('activity not found');
 		}
 
@@ -207,23 +175,19 @@ export class ActivityService {
 		}
 		catch(error)
 		{
-			await this.removeFile(file.path);
+			await this.storageService.removeUploadedFile(file.path);
 			throw error;
 		}
 
 		if (oldImage)
 		{
 			try{
-					const OldImagePath = this.getFullPath(oldImage);
-					if (OldImagePath)
-					{
-						await this.removeFile(OldImagePath);
-					}
-			}
+					await this.storageService.removeByStoragePath(oldImage);
+				}
 
 			catch(error)
 			{
-				console.error("Could not delete the previous activity image");
+				console.error("Could not delete the previous activity image: ", error);
 			}
 		}
 		return ({
@@ -247,10 +211,7 @@ export class ActivityService {
 			throw new BadRequestException('The activity does not have a image')
 		}
 
-		const coverPath = this.getFullPath(activity.imageUrl);
-
-
-		const apdated = await this.prisma.activity.update(
+		const updated = await this.prisma.activity.update(
 			{
 				where : {
 					id : activityId},
@@ -259,14 +220,19 @@ export class ActivityService {
 					},
 				},
 		);
-		if (coverPath)
+		if (activity.imageUrl)
 		{
-			await this.removeFile(coverPath);
+			try{
+				await this.storageService.removeByStoragePath(activity.imageUrl);
+			}catch(error)
+			{
+				console.error('Could not delete the activity image:', error);
+			}
 		}
 
 		return ({
 			message : 'image removed successfully',
-			apdated,
+			updated,
 		});
 	}
 }

@@ -175,7 +175,6 @@ export default function PostCard({
 				{isEditing ? (
 				<EditPostForm
 					post={post}
-					accessToken={accessToken}
 					onCancel={() => setIsEditing(false)}
 					onSuccess={async () => {
 						setIsEditing(false);

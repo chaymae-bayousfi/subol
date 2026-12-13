@@ -3,17 +3,17 @@ import { CreateTripDto } from './dto/create-trip.dto';
 import { Injectable, NotFoundException , BadRequestException, ForbiddenException} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateTripDto } from './dto/update-trip.dto';
-import { unlink } from 'fs/promises';
-import { basename,extname, join } from 'path';
+import { extname } from 'path';
 import {Cron, CronExpression} from "@nestjs/schedule";
 import { NotificationsService } from './../notifications/notifications.service';
 import { Prisma } from '../generated/prisma/client';
-
+import { StorageService } from '../storage/storage.service';
 
 @Injectable()
 export class TripsService {
 	constructor(private readonly prisma: PrismaService,
-			private readonly notificationsService : NotificationsService) {}
+				private readonly notificationsService : NotificationsService,
+				private readonly storageService: StorageService) {}
 
 	@Cron(CronExpression.EVERY_MINUTE)
 		async updateTripStatuses() 
@@ -148,35 +148,7 @@ export class TripsService {
 		});
 	}
 
-
-
-	private async removeFile(filePath : string)
-		{
-			try{
-				await unlink(filePath);
-			}
-			catch(error)
-			{
-				if ((error as NodeJS.ErrnoException).code !== 'ENOENT')
-				{
-					throw error;
-				}
-			}
-		}
-
-		private getFullPath(storagePath : string) : string  | null{
-			if (storagePath.startsWith('https://') || storagePath.startsWith('http://')) {
-				return null;
-			}
-			if (!storagePath.startsWith('/uploads/trip/'))
-			{
-				throw new BadRequestException('Invalid trip cover path');
-			}
-				const filename = basename(storagePath);
-
-				return join(process.cwd(), 'uploads','public','trip', filename);
-
-			}
+	
 		private async validateFileSignature(file  : Express.Multer.File)
 			{
 				const extension = extname(file.originalname).toLowerCase();
@@ -217,7 +189,7 @@ export class TripsService {
 		}
 		catch(error)
 		{
-			await this.removeFile(file.path);
+			await this.storageService.removeUploadedFile(file.path);
 			throw error;
 		}
 
@@ -232,13 +204,13 @@ export class TripsService {
 		});
 		if (!trip)
 		{
-			await this.removeFile(file.path);
+			await this.storageService.removeUploadedFile(file.path);
 			throw new NotFoundException('Trip Not Found');
 		}
 
 		if (trip.creatorId !== requesterId)
 		{
-			await this.removeFile(file.path);
+			await this.storageService.removeUploadedFile(file.path);
 			throw new ForbiddenException('Only the trip owner can change or add a cover to the trip');
 		}
 
@@ -261,19 +233,14 @@ export class TripsService {
 		}
 		catch (error)
 		{
-			await this.removeFile(file.path);
+			await this.storageService.removeUploadedFile(file.path);
 			throw error;
 		}
 
 		if (oldCover)
 		{
 			try {
-
-				const oldCoverPath = this.getFullPath(oldCover);
-				if (oldCoverPath)
-				{
-					await this.removeFile(oldCoverPath);
-				}
+					await this.storageService.removeByStoragePath(oldCover);
 			}
 			catch(error)
 			{
@@ -756,8 +723,7 @@ export class TripsService {
 			throw new ForbiddenException('Your are not allowed to remove this trip');
 		}
 
-		const coverPath = trip.coverImageUrl ? this.getFullPath(trip.coverImageUrl) : null;
-		
+	
 		const participants = await this.prisma.tripParticipant.findMany({
 			where : {
 				tripId : id,
@@ -771,15 +737,36 @@ export class TripsService {
 			}
 		});
 
+		const tripFiles = await this.prisma.file.findMany({
+			where: {
+				post: {
+					tripId: id,
+				},
+			},
+			select: {
+				storagePath: true,
+			},
+		});
+				
 		await this.prisma.trip.delete({where : {id : id}});
 
-		if (coverPath) {
+		if (trip.coverImageUrl) {
 			try {
-				await this.removeFile(coverPath);
+				await this.storageService.removeByStoragePath(trip.coverImageUrl);
 			} catch (error) {
 				console.error('Could not delete the trip cover:',error);
 			}
 		}
+			//delete files attached to trip posts
+			await Promise.allSettled(
+				tripFiles.map(async (file) => {
+					try {
+							await this.storageService.removeByStoragePath(file.storagePath);
+					} catch (error) {
+						console.error(`Could not delete post attachment ${file.storagePath}:`,error);
+					}
+				}),
+			);
 
 		await Promise.allSettled(
 			participants.map((participant) =>
@@ -823,9 +810,6 @@ export class TripsService {
 			throw new BadRequestException('The trip does not have a cover')
 		}
 
-		const coverPath = this.getFullPath(trip.coverImageUrl);
-
-
 		const updated = await this.prisma.trip.update(
 			{
 				where : {
@@ -835,10 +819,10 @@ export class TripsService {
 					},
 				},
 		);
-
-		if (coverPath)
-		{
-			await this.removeFile(coverPath);
+		try{
+			await this.storageService.removeByStoragePath(trip.coverImageUrl);
+		}catch(error){
+			console.error('Could not delete the trip cover: ',error);
 		}
 
 		return ({

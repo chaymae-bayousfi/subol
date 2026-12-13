@@ -1,11 +1,10 @@
 import { PrismaService } from '../prisma/prisma.service';
-import { Injectable,NotFoundException, BadRequestException, ForbiddenException} from '@nestjs/common';
-import { unlink } from 'fs/promises';
-import { basename,extname, join } from 'path';
+import { Injectable,NotFoundException, BadRequestException} from '@nestjs/common';
+import { extname } from 'path';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { DashboardService } from '../dashboard/dashboard.service';
 import { PresenceUserService } from '../PresenceUser/presence-user/presence-user.service';
-
+import { StorageService } from '../storage/storage.service';
 
 @Injectable()
 
@@ -14,6 +13,7 @@ export class ProfileService {
 	constructor(private readonly prisma : PrismaService,
 				private readonly dashboardService: DashboardService,
 				private readonly presence: PresenceUserService,
+				private readonly storageService : StorageService,
 	)
 	{}
 
@@ -145,33 +145,7 @@ export class ProfileService {
 
 		return this.dashboardService.getStats(userId);
 	}
-	private async removeFile(filePath : string)
-	{
-		try{
-			await unlink(filePath);
-		}
-		catch(error)
-		{
-			if ((error as NodeJS.ErrnoException).code !== 'ENOENT')
-			{
-				throw error;
-			}
-		}
-	}
-	private getFullPath(storagePath : string) : string | null {
-		if (storagePath.startsWith('https://') || storagePath.startsWith('http://'))
-		{
-			return null;
-		}
-		if (!storagePath.startsWith('/uploads/avatars/'))
-		{
-			throw new BadRequestException('Invalid avatar path');
-		}
-			const filename = basename(storagePath);
 
-			return join(process.cwd(), 'uploads', 'public','avatars', filename);
-
-		}
 	private async validateFileSignature(file  : Express.Multer.File)
 		{
 			const extension = extname(file.originalname).toLowerCase();
@@ -208,7 +182,7 @@ export class ProfileService {
 		}
 		catch(error)
 		{
-			await this.removeFile(file.path);
+			await this.storageService.removeUploadedFile(file.path);
 			throw error;
 		}
 
@@ -229,12 +203,12 @@ export class ProfileService {
 			});
 		if (!user)
 		{
-			await this.removeFile(file.path);
+			await this.storageService.removeUploadedFile(file.path);
 			throw new NotFoundException('user Not Found');
 		}
 		if (!user.profile)
 		{
-			await this.removeFile(file.path);
+			await this.storageService.removeUploadedFile(file.path);
 			throw new NotFoundException('profile Not Found');
 		}
 
@@ -256,18 +230,14 @@ export class ProfileService {
 		}
 		catch(error)
 		{
-			await this.removeFile(file.path);
+			await this.storageService.removeUploadedFile(file.path);
 			throw error;
 		}
 
 
 		if (old_avatar?.startsWith('/uploads/avatars/')) {
 			try {
-				const avatarPath = this.getFullPath(old_avatar);
-				if (avatarPath)
-				{
-					await this.removeFile(avatarPath);
-				}
+					await this.storageService.removeByStoragePath(old_avatar);
 			} catch (error) {
 				console.error('Could not delete previous avatar', error);
 			}
@@ -309,12 +279,7 @@ export class ProfileService {
 			throw new BadRequestException('This user has no avatar');
 		}
 
-		const avatarPath = this.getFullPath(user.profile.avatarUrl);
-
-		if (user.id !== requesterId)
-		{
-			throw new ForbiddenException('You cannot remove this user avatar');
-		}
+		const avatarPath = user.profile.avatarUrl;
 
 		const updated = await this.prisma.profile.update(
 			{
@@ -327,10 +292,8 @@ export class ProfileService {
 		);
 
 		try{
-			if (avatarPath)
-			{
-				await this.removeFile(avatarPath);
-			}
+		
+			await this.storageService.removeByStoragePath(avatarPath);
 		}
 		catch(error)
 		{
