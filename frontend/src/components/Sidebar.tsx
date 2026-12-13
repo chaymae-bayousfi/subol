@@ -77,8 +77,7 @@ export default function Sidebar({onNavigate}: SidebarProps) {
             return false;
         const data = await res.json();
         return data.hasUnread;
-    } catch (err) {
-        console.error(err);
+    } catch {
         return false;
     }
     },[apiFetch])
