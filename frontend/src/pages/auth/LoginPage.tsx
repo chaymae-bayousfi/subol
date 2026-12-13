@@ -38,7 +38,7 @@ export default function LoginPage(){
 
     const [authError, setAuthError] = useState("");
     const [isLoading, setIsLoading] = useState(false);
-    const {login, isInitializing, apiFetch } = useAuth();
+    const {login, isInitializing} = useAuth();
 
     function updateField(field: keyof LoginForm, value: string){
         setForm((previous)=>({
@@ -83,11 +83,12 @@ export default function LoginPage(){
         setAuthError("");
         setIsLoading(true);
         try{
-            const response = await apiFetch("/auth/login", {
+            const response = await fetch("/api/auth/login", {
                 method: "POST",
                 headers: {
                     "content-type": "application/json",
                 },
+                credentials: "include",
                 body: JSON.stringify(loginData),
             });
             console.log("status: ",response.status);

@@ -7,11 +7,9 @@ import { Button } from "@/components/ui/button";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useState, type FormEvent } from "react";
 
-import { useAuth } from "@/context/useAuth";
 
 export default function ResetPasswordPage(){
 
-    const { apiFetch } = useAuth();
     
     const navigate = useNavigate();
 
@@ -60,12 +58,13 @@ export default function ResetPasswordPage(){
         setIsLoading(true);
 
         try{
-            const response = await apiFetch("/auth/reset-password",
+            const response = await fetch("/api/auth/reset-password",
                 {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
                     },
+                    credentials: "include",
                     body: JSON.stringify({
                         token,
                         newPassword: password,

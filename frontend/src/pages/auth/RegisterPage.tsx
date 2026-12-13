@@ -11,7 +11,6 @@ import { ArrowRight,UserRoundCheck,  AtSign, Mail, LockKeyhole, Info, X} from 'l
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 
-import { useAuth } from "@/context/useAuth";
 
 
 type RegisterForm = {
@@ -24,7 +23,6 @@ type RegisterForm = {
 }
 export default function RegisterPage(){
 
-   const { apiFetch } = useAuth();
    
    const navigate = useNavigate();
    const [form, setForm] = useState<RegisterForm>({
@@ -114,11 +112,12 @@ export default function RegisterPage(){
       setAuthError("");
       setIsLoading(true);
       try {
-         const response = await apiFetch("/auth/register", {
+         const response = await fetch("/api/auth/register", {
             method: "POST",
             headers: {
                "content-type": "application/json",
             },
+            credentials: "include",
             body: JSON.stringify(registerData),
          });
          console.log("status: ",response.status);

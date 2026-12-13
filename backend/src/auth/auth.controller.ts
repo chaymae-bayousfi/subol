@@ -58,7 +58,7 @@ export class AuthController {
             return;
         }
         try {
-            const { refreshToken} = await this.authservice.googleLogin(request.user);
+            const { refreshToken, role} = await this.authservice.googleLogin(request.user);
     
             response.cookie('refresh_token', refreshToken, {
                 httpOnly: true,
@@ -68,7 +68,8 @@ export class AuthController {
                 maxAge: 7 * 24 * 60 * 60 * 1000,
             });
     
-            return response.redirect(`${process.env.FRONTEND_URL}/dashboard`);
+            const dashboard = role === 'ADMIN' || role === 'MODERATOR' ? '/admin/dashboard' : '/dashboard';
+            return response.redirect(`${process.env.FRONTEND_URL}${dashboard}`);
         } catch (error) {
             return response.redirect(`${process.env.FRONTEND_URL}/login?error=google_auth_failed`);
         }
