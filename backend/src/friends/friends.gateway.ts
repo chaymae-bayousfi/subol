@@ -33,7 +33,6 @@ export class FriendsGateway {
       }
       catch(error)
       {
-        console.error('Error: sending a request',error)
         return{ok:false,error: error instanceof HttpException ? error.message : "Sending request failed"}
       }
       return{ok:true}
