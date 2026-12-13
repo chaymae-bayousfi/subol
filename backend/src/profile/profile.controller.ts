@@ -12,13 +12,9 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ProfileService } from './profile.service';
 import { createFileInterceptor } from '../files/file-upload.interceptor';
 import { UpdateProfileDto } from './dto/update-profile.dto';
-import { RbacPermissionsGuard } from '../rbac/guards/rbac-permissions.guard';
-import { RbacPermissions } from '../rbac/decorators/rbac-permissions.decorator';
-import { PERMISSIONS } from '../rbac/dto/rbac-permissions.constants';
 
-
-@Controller(['profile', 'admin/updateUser'])
-@UseGuards(JwtAuthGuard, RbacPermissionsGuard)
+@Controller('profile')
+@UseGuards(JwtAuthGuard)
 export class ProfileController {
 
 	constructor(private readonly profileService : ProfileService
@@ -70,34 +66,4 @@ export class ProfileController {
 		return this.profileService.removeAvatar(request.user!.id);
 	}
 
-
-	@Patch(':id')
-    @RbacPermissions(PERMISSIONS.USERS_EDIT_REGULAR)
-	updateUser(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateProfileDto){
-		return this.profileService.updateMe(id, dto);
-	}
-
-	@Post('avatar/:id')
-	@UseInterceptors(
-			createFileInterceptor('public/avatars',
-				['image/jpeg',
-					'image/png',
-					'image/webp',])
-	)
-    @RbacPermissions(PERMISSIONS.USERS_EDIT_REGULAR)
-	updateAvatar(@UploadedFile() file: Express.Multer.File, @Param('id', ParseUUIDPipe) id: string)
-	{
-		if (!file)
-		{
-			throw new BadRequestException('Please select a file');
-		}
-		return this.profileService.uploadAvatar(id, file);
-	}
-
-	@Delete('avatar/:id')
-    @RbacPermissions(PERMISSIONS.USERS_EDIT_REGULAR)
-	updateremoveAvatar(@Param('id', ParseUUIDPipe) id: string)
-	{
-		return this.profileService.removeAvatar(id);
-	}
 }

@@ -64,6 +64,13 @@ export class RbacPermissionsGuard implements CanActivate {
                 throw new ForbiddenException('Moderators cannot ban other moderators or admins');
             }
         }
+        if (requiredPermissions.includes(PERMISSIONS.USER_BAN) || requiredPermissions.includes(PERMISSIONS.USER_DELETE)) {
+            const targetUser = await this.prisma.user.findUnique({where: { id: targetId }, select: { role: { select: { name: true } } }});
+            const targetRole = targetUser?.role?.name.toUpperCase();
+            if ((role.toUpperCase() === 'MODERATOR' || role.toUpperCase() === 'ADMIN') && targetRole === 'ADMIN') {
+                throw new ForbiddenException('Admins cannot be banned or deleted.');
+            }
+        }
         return true;
     }
 }
