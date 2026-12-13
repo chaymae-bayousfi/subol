@@ -140,7 +140,7 @@ const API_URL = "http://localhost:3000";
 		loadTrip();
 
 		return () => controller.abort();
-	}, [id, accessToken, user?.id, isInitializing, reset]);
+	}, [id, accessToken, user?.id, isInitializing, reset, apiFetch]);
 
 	useEffect(() => {
 		return () => {

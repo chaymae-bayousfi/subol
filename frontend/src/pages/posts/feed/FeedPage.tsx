@@ -49,7 +49,7 @@ import { getAvatarUrl } from "@/utils/getAvatarUrl";
 			fetchProfile();
 
 			return ()=> controller.abort();
-		}, [accessToken]);
+		}, [accessToken, apiFetch]);
 
 
 

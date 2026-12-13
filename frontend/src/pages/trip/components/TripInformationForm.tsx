@@ -102,7 +102,7 @@ export default function TripInformationForm() {
 					isMounted = false;
 				};
 
-			}, [accessToken]);
+			}, [accessToken, apiFetch]);
 
 
 	// this in case of add to trip in destination details

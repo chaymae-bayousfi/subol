@@ -76,7 +76,7 @@ export default function AddItineraryModal({
 		}
 
 		loadDestinations();
-	}, [accessToken]);
+	}, [accessToken, apiFetch]);
 
 	function handleDestinationChange(destinationId: string) {
 		const selectedDestination = destinations.find(

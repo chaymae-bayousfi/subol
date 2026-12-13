@@ -102,7 +102,7 @@ export default function EditItineraryModal({
 		}
 
 		loadDestinations();
-	}, [accessToken]);
+	}, [accessToken, apiFetch]);
 
 
 	function handleDestinationChange(destinationId: string) 

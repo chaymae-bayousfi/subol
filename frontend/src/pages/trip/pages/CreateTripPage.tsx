@@ -211,7 +211,7 @@ function getSubmissionErrorMessage(error: unknown): string {
 		return () => {
 		isMounted = false;
 		};
-	}, [accessToken, isInitializing]);
+	}, [accessToken, isInitializing, apiFetch]);
 
 
 	useEffect(() => {

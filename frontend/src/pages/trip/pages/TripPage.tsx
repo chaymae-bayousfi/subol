@@ -136,7 +136,7 @@ function TripsPage() {
 				controller.abort();
 			};
 
-		}, [accessToken,isInitializing,currentPage,activeTab,activeScope, debouncedSearch]);
+		}, [accessToken,isInitializing,currentPage,activeTab,activeScope, debouncedSearch, apiFetch]);
 
 
 

@@ -68,7 +68,7 @@ export default function PostAttachments({
 			cancelled = true;
 			createdUrls.forEach((url) => URL.revokeObjectURL(url));
 		};
-	}, [postId, accessToken, imageFiles]);
+	}, [postId, imageFiles, apiFetch]);
 
 	//close preview with Escape and navigate with arrow keys
 	useEffect(() => {
@@ -291,7 +291,7 @@ function PostAttachmentItem({
 			URL.revokeObjectURL(objectUrl);
 		}
 	};
-	}, [postId, file.id, accessToken]);
+	}, [postId, file.id, accessToken, apiFetch]);
 
 	if (loading) {
 		return <p className="text-sm text-[#8c928c]">Loading attachment...</p>;

@@ -118,7 +118,7 @@ export default function PostComments({
 				cancelled = true;
 			};
 
-		}, [postId, accessToken, reloadTrigger]);
+		}, [postId, accessToken, reloadTrigger, apiFetch]);
 
 
 		async function handleLoadMoreComments() {

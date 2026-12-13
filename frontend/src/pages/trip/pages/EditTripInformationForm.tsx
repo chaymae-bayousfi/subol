@@ -125,7 +125,7 @@ const inputClass ="w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-
 		return () => {
 		cancelled = true;
 		};
-	}, [accessToken, isInitializing]);
+	}, [accessToken, isInitializing, apiFetch,currentDestination]);
 
 	const isLoadingDestinations = isInitializing || (!!accessToken && loadingDestinations);
 

@@ -136,7 +136,7 @@ async function getTripParticipants(
 		} finally {
 			setLoading(false);
 		}
-	}, [trip.id, accessToken, isCreator]);
+	}, [trip.id, accessToken, isCreator, apiFetch]);
 
 	useEffect(() => {
 		if (!accessToken)

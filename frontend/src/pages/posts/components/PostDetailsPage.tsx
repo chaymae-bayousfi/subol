@@ -56,7 +56,7 @@ export default function PostDetailsPage() {
 		return () => {
 			isActive = false;
 		};
-	}, [postId, accessToken, refreshTrigger]);
+	}, [postId, accessToken, refreshTrigger, apiFetch]);
 
 	if (isLoading) {
 		return (

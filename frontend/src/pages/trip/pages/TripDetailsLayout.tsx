@@ -109,7 +109,7 @@ export default function TripDetailsLayout() {
 
 		const data: TripDetails = await response.json();
 		setTrip(data);
-	}, [id, accessToken]);
+	}, [id, accessToken, apiFetch]);
 
 	useEffect(() => {
 		if (isInitializing || !accessToken || !id) return;
