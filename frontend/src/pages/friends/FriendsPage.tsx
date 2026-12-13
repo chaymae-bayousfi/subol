@@ -233,8 +233,8 @@ async function loadMoreSuggestions() {
         }
         toast.success("Friend Request sent")
         
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to send request")
+      } catch {
+        toast.error("Server not responding, try again")
       }
   }
 

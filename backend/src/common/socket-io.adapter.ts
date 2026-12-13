@@ -27,7 +27,7 @@ export class AuthIoAdapter extends IoAdapter {
       if (!token) return next(new Error('Unauthorized'))
 
       try {
-        // 7ta nswl chaymae 3la had lblan mzyan
+        
         const payload = await jwt.verifyAsync<{ sub: string }>(token)
         const user = await prisma.user.findUnique({
           where:{id:payload.sub},
