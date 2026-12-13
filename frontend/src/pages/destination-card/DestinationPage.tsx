@@ -10,8 +10,7 @@ import { toast } from "sonner";
 
 
 function Destinationpage(){
-    const { apiFetch } = useAuth();
-    const { accessToken, user }= useAuth();
+    const { accessToken, user, apiFetch }= useAuth();
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 6;
     const [totalPages, setTotalPages] = useState(1);
@@ -20,7 +19,7 @@ function Destinationpage(){
     const[region, setRegion] = useState("");
     const[season, setSeason] = useState("");
     const[sortBy, setSortBy] = useState("default");
-    const isAdmin = user?.role.name === "ADMIN";
+    const canManageDestination = user?.role.name === "ADMIN" || user?.role.name === "MODERATOR";;
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const[apiDestinations, setApiDestinations] = useState<{
         id: string;
@@ -71,7 +70,7 @@ function Destinationpage(){
             setTotalPages(data.totalPages);
         })
         .catch((error) => console.error('Error fetcheing destinations', error));
-    },[accessToken, currentPage,destination,itemsPerPage,activity, region, season,sortBy]);
+    },[accessToken, currentPage,destination,itemsPerPage,activity, region, season,sortBy, apiFetch]);
     useEffect(() => {
         if(!accessToken)
             return;
@@ -82,7 +81,7 @@ function Destinationpage(){
             setActivitiesList(data);
         })
         .catch((error) => console.error('Error fetching Activities', error));
-    },[accessToken]);
+    },[accessToken, apiFetch]);
     useEffect(() => {
         fetchDestinations();
     },[fetchDestinations]);
@@ -138,7 +137,7 @@ function Destinationpage(){
     }));
     return (
     <>
-        {isAdmin && ( 
+        {canManageDestination && ( 
             <div className="mb-6 flex justify-end">
                 <button onClick={() => setIsCreateModalOpen(true)}
                 className="rounded-2xl bg-[#b9d8b1] px-5 py-3 rounded-2xl font-semibold text-[#101311] hover:bg-[#a5c99b]"
@@ -186,7 +185,8 @@ function Destinationpage(){
         />
         <DestinationCard destinations={destinationsImages}
         onDelete={handleDeleteDestination}
-        isAdmin={isAdmin}
+        canEdit={canManageDestination}
+        canDelete={user?.role.name == "ADMIN"}
         onEdit={(destination) => {
             setSelectedDestination(destination);
             setIsCreateModalOpen(true);

@@ -2,7 +2,8 @@ import { MapPin, Pencil,Trash2 } from 'lucide-react';
 
 
 type ActivityCardProps={
-    isAdmin?:boolean;
+    canEdit?:boolean;
+    canDelete?:boolean;
     activities: {
         id:string;
         name: string;
@@ -16,7 +17,7 @@ type ActivityCardProps={
     onDelete?: (activityID: string) => void;
 };
 
-function ActivitiesCard({activities, isAdmin= false, onEdit, onDelete}:ActivityCardProps){
+function ActivitiesCard({activities, canEdit= false, canDelete= false, onEdit, onDelete}:ActivityCardProps){
     return(
         <section className="mt-6 mx-8" >
 
@@ -48,8 +49,9 @@ function ActivitiesCard({activities, isAdmin= false, onEdit, onDelete}:ActivityC
         <h2 className="min-w-0 flex-1 break-all text-xl font-semibold leading-tight text-white">
         {activity.name}
         </h2>
-        {isAdmin && (
+        {(canEdit || canDelete) && (
             <div className="flex shrink-0 items-center gap-2">
+                {canEdit && (
                 <button 
                 type="button"
                 onClick={() => onEdit?.(activity)}
@@ -58,7 +60,8 @@ function ActivitiesCard({activities, isAdmin= false, onEdit, onDelete}:ActivityC
                     <Pencil size={14} />
                     Edit
                 </button>
-
+                )}
+                {canDelete && (
                 <button type="button"
                 onClick={() => onDelete?.(activity.id)}
                 className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2 text-xs font-semibold text-red-300"
@@ -66,6 +69,7 @@ function ActivitiesCard({activities, isAdmin= false, onEdit, onDelete}:ActivityC
                     <Trash2 size={14} />
                     Delete
                 </button>
+                )}
                 </div>
         )}
                 </div>

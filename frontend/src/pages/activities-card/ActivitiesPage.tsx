@@ -10,16 +10,16 @@ import DeleteConfirm from "../usermanagementPage/components/deleteconfirm";
 
 
 function ActivitiesPage(){
-    const { apiFetch } = useAuth();
     const [search, setSearch] = useState("");
-    const {accessToken, user } = useAuth();
+    const {accessToken, user, apiFetch } = useAuth();
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 9;
     const[category, setCategory] = useState("");
     const[sortBy, setSortBy] = useState("default");
     const[difficulty, setDifficulty] = useState("");
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-    const isAdmin = user?.role.name === "ADMIN";
+    const canManageActivities = user?.role.name === "ADMIN" || user?.role.name === "MODERATOR";
+    const canDeleteActivities = user?.role.name === "ADMIN";
     const[apiActivities, setApiActivities] = useState<{
         id: string;
         name: string;
@@ -42,7 +42,7 @@ function ActivitiesPage(){
             setApiActivities(data);
         })
         .catch((error) => console.error('Error fetcheing activities', error));
-    },[accessToken]);
+    },[accessToken, apiFetch]);
     useEffect(() => {
         fetchActivities();
     },[fetchActivities]);
@@ -125,7 +125,7 @@ function ActivitiesPage(){
     
     return (
     <>
-        {isAdmin && ( 
+        {canManageActivities && ( 
             <div className="mb-6 flex justify-end">
                 <button onClick={() => setIsCreateModalOpen(true)}
                 className="rounded-2xl bg-[#b9d8b1] px-5 py-3 rounded-2xl font-semibold text-[#101311] hover:bg-[#a5c99b]"
@@ -155,7 +155,8 @@ function ActivitiesPage(){
         />
         <ActivitiesCard activities={currentActivities}
         onDelete={handleDeleteActivity} 
-        isAdmin={isAdmin}
+        canEdit={canManageActivities}
+        canDelete={canDeleteActivities}
         onEdit={(activity) => {
             setSelectedActivity({
                 ...activity, description: activity.description ?? "",});
