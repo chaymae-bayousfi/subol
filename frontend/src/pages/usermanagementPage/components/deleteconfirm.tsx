@@ -8,7 +8,7 @@ interface ConfirmProps {
   onCancel: () => void;
 }
 
-export default function ({ username, error, onCancel, onConfirm,title = "Delete Profile",}: ConfirmProps) {
+export default function DeleteConfirm({ username, error, onCancel, onConfirm,title = "Delete Profile",}: ConfirmProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const lockRef = useRef(false);
   const handleConfirm = async () => {

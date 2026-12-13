@@ -211,8 +211,8 @@ export default function UserProfileCard({ user, onProfile, onRolechange, onEdit,
             }}
           />
         )}{isEditOpen && user.profile && (<EditProfileDialog
-            path={`admin/updateUser/${user.id}`}
-            path2={`admin/updateUser/avatar/${user.id}`}
+            path={`admin/users/updateUser/${user.id}`}
+            path2={`admin/users/updateUser/avatar/${user.id}`}
             open={isEditOpen}
             onClose={()=> setIsEditOpen(false)}
             profile={user.profile}
