@@ -11,8 +11,9 @@ import { Link , useLocation} from "react-router-dom";
 import { useAuth } from "@/context/useAuth";
 import { useSocket } from "@/context/useSocket";
 import { toast } from "sonner";
+import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
-const API_URL = "http://localhost:3000";
+
 
 
 interface PostCardProps{
@@ -59,7 +60,7 @@ export default function PostCard({
 	const [isSendingRequest, setIsSendingRequest] = useState(false);
 	const [friendRequestError, setFriendRequestError] = useState<string | null>(null);
 
-	const { user } = useAuth();
+	const { user , apiFetch} = useAuth();
 
 	const isAuthor = user?.id === post.authorId;
 	const isTripCreator = tripCreatorId !== undefined && user?.id === tripCreatorId;
@@ -87,11 +88,11 @@ export default function PostCard({
 
 		try {
 				if (isLiked) {
-						await unlikePost(post.id, accessToken);
+						await unlikePost(post.id, apiFetch);
 						setIsLiked(false);
 						setLikesCount((previous) => previous - 1);
 				} else{
-						await likePost(post.id, accessToken);
+						await likePost(post.id, apiFetch);
 						setIsLiked(true);
 						setLikesCount((previous) => previous + 1);
 				}
@@ -108,7 +109,7 @@ export default function PostCard({
 		setDeleteError(null);
 
 		try {
-				await deletePost(post.id, accessToken);
+				await deletePost(post.id, apiFetch);
 
 				setShowDeleteModal(false);
 				toast.success("Post deleted successfully!");
@@ -174,7 +175,6 @@ export default function PostCard({
 				{isEditing ? (
 				<EditPostForm
 					post={post}
-					accessToken={accessToken}
 					onCancel={() => setIsEditing(false)}
 					onSuccess={async () => {
 						setIsEditing(false);
@@ -193,23 +193,11 @@ export default function PostCard({
 				{/* Left side: avatar and user information */}
 				<div className="flex items-center gap-3">
 					<div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-[#323534]">
-						{post.author.profile?.avatarUrl ? (
-							<img
-								src={post.author.profile?.avatarUrl.startsWith("http")
-									? post.author.profile?.avatarUrl
-									: `${API_URL}${post.author.profile.avatarUrl}`
-								}
-
-
-
-								alt={`${post.author.profile.userName}'s avatar`}
-								className="h-full w-full object-cover"
-							/>
-						) : (
-							<div className="flex h-full w-full items-center justify-center text-[#accfb6]">
-								{post.author.profile?.userName?.charAt(0).toUpperCase() || "U"}
-							</div>
-						)}
+						<img
+							src={getAvatarUrl(post.author.profile?.avatarUrl)}
+							alt={`${post.author.profile?.userName}'s avatar`}
+							className="h-full w-full object-cover"
+						/>
 					</div>
 
 

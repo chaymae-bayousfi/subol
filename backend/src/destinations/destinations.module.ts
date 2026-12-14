@@ -3,9 +3,10 @@ import { DestinationsService } from './destinations.service';
 import { DestinationsController } from './destinations.controller';
 import { PrismaModule } from '../prisma/prisma.module';
 import { AuthModule } from '../auth/auth.module';
+import { StorageModule } from '../storage/storage.module';
 
 @Module({
-  imports : [PrismaModule, AuthModule],
+  imports : [PrismaModule, AuthModule, StorageModule],
   providers: [DestinationsService],
   controllers: [DestinationsController]
 })

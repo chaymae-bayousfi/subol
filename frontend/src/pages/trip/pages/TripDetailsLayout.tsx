@@ -24,7 +24,6 @@ import { useAuth } from "@/context/useAuth";
 import type { TripDetails } from "../types/trip";
 import ConfirmDeleteModal from "@/components/ui/DeleteConfirm";
 
-const API_URL = "http://localhost:3000";
 
 function formatDate(date: string) {
 	return new Date(date).toLocaleDateString("en-US", {
@@ -34,17 +33,20 @@ function formatDate(date: string) {
 	});
 }
 
-function getImageUrl(path: string | null) {
-  if (!path) return null;
+function getImageUrl(path: string | null) 
+{
+	if (!path) 
+		return null;
 
-  if (path.startsWith("http")) return path;
+	if (/^https?:\/\//i.test(path)) 
+		return path;
 
-  return `${API_URL}${path}`;
+	return path.startsWith("/") ? path : `/${path}`;
 }
 
 export default function TripDetailsLayout() {
 	const { id } = useParams<{ id: string }>();
-	const { accessToken, user, isInitializing } = useAuth();
+	const { accessToken, user, isInitializing, apiFetch } = useAuth();
 
 	const [trip, setTrip] = useState<TripDetails | null>(null);
 	const [loading, setLoading] = useState(true);
@@ -72,20 +74,16 @@ export default function TripDetailsLayout() {
 			setIsLeaving(true);
 			setLeaveError(null);
 
-			const response = await fetch(
-			`${API_URL}/trips/${trip.id}/participants/${user.id}`,
+			const response = await apiFetch(`/trips/${trip.id}/participants/${user.id}`,
 			{
 				method: "DELETE",
-				headers: {
-				Authorization: `Bearer ${accessToken}`,
-				},
 			}
 			);
 
-			const data = await response.json();
+			const data = await response.json().catch(() => null);
 
 			if (!response.ok) {
-			throw new Error(data.message || "Unable to leave this trip.");
+			throw new Error(data?.message || "Unable to leave this trip.");
 			}
 
 			setShowLeaveModal(false);
@@ -103,10 +101,7 @@ export default function TripDetailsLayout() {
 		if (!id || !accessToken)
 			return;
 
-		const response = await fetch(`${API_URL}/trips/${id}`, {
-			headers: {
-			Authorization: `Bearer ${accessToken}`,
-			},
+		const response = await apiFetch(`/trips/${id}`, {
 			signal,
 		});
 
@@ -116,7 +111,7 @@ export default function TripDetailsLayout() {
 
 		const data: TripDetails = await response.json();
 		setTrip(data);
-	}, [id, accessToken]);
+	}, [id, accessToken, apiFetch]);
 
 	useEffect(() => {
 		if (isInitializing || !accessToken || !id) return;
@@ -197,7 +192,11 @@ export default function TripDetailsLayout() {
 	const isPending = currentParticipant?.status === "PENDING";
 
 
-	const isFull = acceptedParticipants.length >= trip.maxParticipants;
+	const totalParticipants = acceptedParticipants.length + 1;
+
+	const isFull = totalParticipants >= trip.maxParticipants;
+
+	const remainingSpots = Math.max(0, trip.maxParticipants - totalParticipants);
 
 	const today = new Date();
 	today.setHours(0, 0, 0, 0);
@@ -207,10 +206,15 @@ export default function TripDetailsLayout() {
 
 	const isCompleted = trip.status === "COMPLETED" || tripEndDate < today;
 
-	const canJoin = !isCreator &&
-	!isAcceptedParticipant &&
-	!isPending &&
-	!isFull;
+	const isJoinable =
+    trip.status === "PLANNED" ||
+    trip.status === "IN_PROGRESS";
+
+	const showJoinButton =
+		!isCreator &&
+		!isAcceptedParticipant &&
+		!isPending &&
+		!isFull;
 
 	const canAccessChat = isCreator || isAcceptedParticipant;
 	const coverImage = getImageUrl(trip.coverImageUrl);
@@ -232,23 +236,29 @@ export default function TripDetailsLayout() {
 
 
 	const handleJoinTrip = async () => {
-		if (isCompleted || !accessToken || !trip)
+		if (!accessToken ||
+			!trip ||
+			isJoining ||
+			isCompleted ||
+			!isJoinable ||
+			isFull ||
+			isCreator ||
+			isAcceptedParticipant ||
+			isPending) 
+		{
 			return;
-
-		if (!accessToken || !trip)
-			return;
+		}
 
 		try {
 				setIsJoining(true);
 				setJoinError(null);
 				setJoinMessage("");
 
-				const response = await fetch(`${API_URL}/trips/${trip.id}/participants`,
+				const response = await apiFetch(`/trips/${trip.id}/participants`,
 				{
 					method: "POST",
 					headers: {
-					Authorization: `Bearer ${accessToken}`,
-					"Content-Type": "application/json",
+						"Content-Type": "application/json",
 					},
 				}
 				);
@@ -304,12 +314,9 @@ export default function TripDetailsLayout() {
 				setIsDeleting(true);
 				setDeleteError(null);
 
-				const response = await fetch(`${API_URL}/trips/${trip.id}`,
+				const response = await apiFetch(`/trips/${trip.id}`,
 				{
 					method: "DELETE",
-					headers: {
-						Authorization: `Bearer ${accessToken}`,
-					},
 				});
 
 				const data = await response.json().catch(() => null);
@@ -333,9 +340,9 @@ export default function TripDetailsLayout() {
 
 	return (
 		<div className="min-h-screen bg-[#0c0f0e] text-[#e1e3e1]">
-			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+			<div className="mx-auto w-full max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
 
-				<div className="mb-5 flex items-center justify-between">
+				<div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
 					<Link
 					to="/trips"
@@ -352,12 +359,12 @@ export default function TripDetailsLayout() {
 						setDeleteError(null);
 						setShowDeleteModal(true);
 						}}
-						className="inline-flex items-center gap-2 rounded-lg
-						border border-red-500/30 bg-red-500/10
-						px-4 py-2 text-xs font-medium text-red-400
-						transition hover:border-red-500/50
-						hover:bg-red-500/20"
-					>
+						className="inline-flex w-full items-center justify-center gap-2
+							rounded-lg border border-red-500/30 bg-red-500/10
+							px-4 py-2 text-xs font-medium text-red-400
+							transition hover:border-red-500/50 hover:bg-red-500/20
+							sm:w-auto"
+						>
 						<Trash2 size={16} />
 						Delete trip
 					</button>
@@ -365,7 +372,7 @@ export default function TripDetailsLayout() {
 				</div>
 
 				{/* Hero section */}
-				<section className="relative min-h-105 md:min-h-120 rounded-3xl overflow-hidden border border-[#282b29]">
+			<section className="relative min-h-[420px] overflow-hidden rounded-2xl border border-[#282b29] sm:min-h-[480px] sm:rounded-3xl lg:min-h-[520px]">
 
 					{coverImage ? (
 					<img
@@ -379,8 +386,7 @@ export default function TripDetailsLayout() {
 
 					<div className="absolute inset-0 bg-linear-to-t from-[#0c0f0e] via-[#0c0f0e]/45 to-black/10" />
 
-					<div className="relative z-10 min-h-105 md:min-h-120 flex flex-col justify-end p-6 sm:p-10">
-
+					<div className="relative z-10 flex min-h-[420px] flex-col justify-end p-4 sm:min-h-[480px] sm:p-8 lg:min-h-[520px] lg:p-10">
 					{/* Status */}
 					<div className="mb-5">
 						<span className="inline-flex items-center gap-2 rounded-full border border-[#accfb6]/30 bg-[#111413]/70 px-3 py-1.5 text-[10px] uppercase tracking-wider text-[#accfb6] backdrop-blur-md">
@@ -390,12 +396,12 @@ export default function TripDetailsLayout() {
 					</div>
 
 					{/* Title */}
-					<h1 className="max-w-3xl text-3xl sm:text-4xl md:text-5xl font-serif leading-tight">
+					<h1 className="max-w-3xl break-words font-serif text-2xl leading-tight sm:text-4xl lg:text-5xl">
 						{trip.title}
 					</h1>
 
 					{/* Destination */}
-					<div className="flex items-center gap-2 mt-3 text-sm text-[#d0d4ce]">
+					<div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-[#d0d4ce]">
 						<MapPin size={16} className="text-[#ffb68c]" />
 						{trip.mainDestination.name}
 
@@ -407,14 +413,16 @@ export default function TripDetailsLayout() {
 					</div>
 
 					{/* Trip metadata */}
-					<div className="flex flex-wrap items-center gap-3 mt-6">
+					<div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
 
 						{/* Dates */}
-						<div className="inline-flex items-center gap-3 rounded-xl border border-white/10 bg-[#111413]/80 px-4 py-2.5 backdrop-blur-md">
+						<div className="flex min-w-0 items-center gap-3 rounded-xl
+    									border border-white/10 bg-[#111413]/80
+   										px-3 py-3 backdrop-blur-md sm:px-4">
 						<div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#accfb6]/10">
 							<CalendarDays size={18} className="text-[#accfb6]" />
 						</div>
-						<div>
+						<div className="min-w-0">
 							<p className="text-[9px] uppercase tracking-[0.18em] text-[#8c928c]">
 							Dates
 							</p>
@@ -425,11 +433,13 @@ export default function TripDetailsLayout() {
 						</div>
 
 						{/* Destination */}
-						<div className="inline-flex items-center gap-3 rounded-xl border border-white/10 bg-[#111413]/80 px-4 py-2.5 backdrop-blur-md">
+						<div className="flex min-w-0 items-center gap-3 rounded-xl
+										border border-white/10 bg-[#111413]/80
+										px-3 py-3 backdrop-blur-md sm:px-4">
 						<div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#ffb68c]/10">
 							<MapPin size={18} className="text-[#ffb68c]" />
 						</div>
-						<div>
+						<div className="min-w-0">
 							<p className="text-[9px] uppercase tracking-[0.18em] text-[#8c928c]">
 							Destination
 							</p>
@@ -440,11 +450,13 @@ export default function TripDetailsLayout() {
 						</div>
 
 						{/* Difficulty */}
-						<div className="inline-flex items-center gap-3 rounded-xl border border-white/10 bg-[#111413]/80 px-4 py-2.5 backdrop-blur-md">
+						<div className="flex min-w-0 items-center gap-3 rounded-xl
+										border border-white/10 bg-[#111413]/80
+										px-3 py-3 backdrop-blur-md sm:px-4">
 						<div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#accfb6]/10">
 							<Mountain size={18} className="text-[#accfb6]" />
 						</div>
-						<div>
+						<div className="min-w-0">
 							<p className="text-[9px] uppercase tracking-[0.18em] text-[#8c928c]">
 							Difficulty
 							</p>
@@ -455,7 +467,9 @@ export default function TripDetailsLayout() {
 						</div>
 
 						{/* Participants */}
-						<div className="inline-flex items-center gap-3 rounded-xl border border-white/10 bg-[#111413]/80 px-4 py-2.5 backdrop-blur-md">
+						<div className="flex min-w-0 items-center gap-3 rounded-xl
+										border border-white/10 bg-[#111413]/80
+										px-3 py-3 backdrop-blur-md sm:px-4">
 						<div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#ffb68c]/10">
 							<Users size={18} className="text-[#ffb68c]" />
 						</div>
@@ -464,71 +478,100 @@ export default function TripDetailsLayout() {
 							Participants
 							</p>
 							<p className="text-sm font-semibold text-[#e1e3e1]">
-							{acceptedParticipants.length} / {trip.maxParticipants} spots
+							{totalParticipants} / {trip.maxParticipants} spots
+							</p>
+							<p className="text-xs text-[#8c928c]">
+								{isFull ? "No spots available" : `${remainingSpots} spots remaining`}
 							</p>
 						</div>
 						</div>
+					</div>
 
+					<div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+   
 						<button
 						onClick={handleShare}
-						className="inline-flex items-center gap-2 rounded-xl
-									border border-[#accfb6]/30
-									bg-[#accfb6]/10
-									px-5 py-3
-									text-sm font-medium text-[#accfb6]
-									transition hover:bg-[#accfb6]/20
-									hover:border-[#accfb6]/50"
-						>
+							className="inline-flex w-full items-center justify-center gap-2 rounded-xl
+							border border-[#accfb6]/30 bg-[#accfb6]/10
+							px-5 py-3 text-sm font-medium text-[#accfb6]
+							transition hover:bg-[#accfb6]/20 hover:border-[#accfb6]/50
+							sm:w-auto"
+							>
 						<Share2 size={18} />
 						Share trip
 						</button>
-						{canJoin && (
+						{showJoinButton && (
 							<button
 								type="button"
 								onClick={handleJoinTrip}
-								disabled={isCompleted || isJoining}
-								className={`rounded-xl px-5 py-3 text-sm font-medium transition-all ${
-								isCompleted
-									? "cursor-not-allowed bg-[#323534] text-[#8c928c]"
-									: "bg-[#accfb6] text-[#111413] hover:bg-[#c0ddc8]"
-								}`}
+								disabled={isCompleted || !isJoinable || isJoining}
+								className={`inline-flex w-full items-center justify-center gap-2 rounded-xl
+									border px-5 py-3 text-sm font-medium transition sm:w-auto
+									${
+										isCompleted || !isJoinable
+											? "cursor-not-allowed border-[#323534] bg-[#323534] text-[#8c928c]"
+											: "border-[#accfb6]/30 bg-[#accfb6] text-[#111413] hover:bg-[#c0ddc8] disabled:cursor-not-allowed disabled:opacity-40"
+									}`}
 							>
-								Join Trip
+								{isJoining ? "Sending..." : "Join Trip"}
 							</button>
 						)}
 
 						{/* Pending request */}
 						{isPending && (
-						<span className="rounded-xl border border-[#D9A477]/30
-							bg-[#D9A477]/10 px-5 py-3 text-sm text-[#D9A477]">
+						<span className="w-full rounded-xl border border-[#D9A477]/30
+							bg-[#D9A477]/10 px-5 py-3 text-center text-sm text-[#D9A477]
+							sm:w-auto">
 							Request pending
 						</span>
 						)}
 
 						{/* Full trip */}
-						{!isCreator && !isAcceptedParticipant && !isPending && isFull && (
-						<span className="rounded-xl border border-red-500/30
-							bg-red-500/10 px-5 py-3 text-sm text-red-400">
-							Trip full
-						</span>
+						{!isCreator &&
+							!isAcceptedParticipant &&
+							!isPending &&
+							isFull && (
+								<button
+									type="button"
+									disabled
+									className="w-full cursor-not-allowed rounded-xl border border-red-500/30
+										bg-red-500/10 px-5 py-3 text-center text-sm font-medium
+										text-red-400 opacity-80 sm:w-auto"
+								>
+									Trip Full
+								</button>
 						)}
-
+											
 						{/* Creator actions */}
-					{trip.creator.id === user?.id && (
-					<>
-						<button
-						type="button"
-						onClick={handleEditTrip}
-						className="inline-flex items-center gap-2 rounded-xl
-							border border-[#accfb6]/30 bg-[#accfb6]/10
-							px-5 py-3 text-sm font-medium text-[#accfb6]
-							transition hover:bg-[#accfb6]/20"
-						>
-						<Pencil size={17} />
-						Edit trip
-						</button>
-					</>
-					)}
+						{isCreator && (
+						<>
+							<button
+								type="button"
+								onClick={handleEditTrip}
+							className="inline-flex w-full items-center justify-center gap-2 rounded-xl
+								border border-[#accfb6]/30 bg-[#accfb6]/10
+								px-5 py-3 text-sm font-medium text-[#accfb6]
+								transition hover:bg-[#accfb6]/20 sm:w-auto"
+							>
+							<Pencil size={17} />
+							Edit trip
+							</button>
+
+							<button
+								type="button"
+								onClick={() => {
+									setLeaveError(null);
+									setShowLeaveModal(true);
+								}}
+							className="inline-flex w-full items-center justify-center gap-2 rounded-xl
+								border border-red-500/30 bg-red-500/10
+								px-5 py-3 text-sm font-medium text-red-400
+								transition hover:bg-red-500/20 sm:w-auto"
+							>
+							Leave trip
+							</button>
+						</>
+						)}
 
 					{/* Participant action */}
 					{trip.creator.id !== user?.id &&
@@ -541,31 +584,31 @@ export default function TripDetailsLayout() {
 							setLeaveError(null);
 							setShowLeaveModal(true);
 						}}
-						className="inline-flex items-center gap-2 rounded-xl
+						className="inline-flex w-full items-center justify-center gap-2 rounded-xl
 							border border-red-500/30 bg-red-500/10
 							px-5 py-3 text-sm font-medium text-red-400
-							transition hover:bg-red-500/20"
+							transition hover:bg-red-500/20 sm:w-auto"
 						>
 						Leave trip
 						</button>
 					)}
 					</div>
-					</div>
-				</section>
+				</div>
+			</section>
 
 			{/* Navigation */}
-			<nav className="flex items-center gap-6 overflow-x-auto border-b border-[#282b29] mt-8 mb-8">
+			<nav className="mt-8 mb-8 flex gap-5 overflow-x-auto border-b border-[#282b29] px-1 sm:gap-6">
 				{tabs.map((tab) => (
 				<NavLink
 					key={tab.label}
 					to={tab.path}
 					end={tab.end}
 					className={({ isActive }) =>
-					`shrink-0 border-b-2 pb-4 text-sm transition ${
-						isActive
-						? "border-[#accfb6] font-medium text-[#accfb6]"
-						: "border-transparent text-[#8c928c] hover:text-[#e1e3e1]"
-					}`
+						`shrink-0 whitespace-nowrap border-b-2 pb-3 text-sm transition sm:pb-4 ${
+							isActive
+								? "border-[#accfb6] font-medium text-[#accfb6]"
+								: "border-transparent text-[#8c928c] hover:text-[#e1e3e1]"
+						}`
 					}
 				>
 					{tab.label}
@@ -581,12 +624,12 @@ export default function TripDetailsLayout() {
 			/>
 			{shareMessage && (
 				<div
-					className="fixed bottom-6 right-6 z-50
-							flex items-center gap-3
-							rounded-xl border border-[#accfb6]/20
-							bg-[#1d201f] px-5 py-3
-							text-sm text-[#e1e3e1]
-							shadow-xl"
+					className="fixed bottom-4 left-4 right-4 z-50
+					flex items-center justify-between gap-3
+					rounded-xl border border-[#accfb6]/20
+					bg-[#1d201f] px-4 py-3
+					text-sm text-[#e1e3e1] shadow-xl
+					sm:bottom-6 sm:left-auto sm:right-6 sm:w-auto"
 				>
 					<Share2 size={18} className="text-[#accfb6]" />
 					{shareMessage}
@@ -603,9 +646,11 @@ export default function TripDetailsLayout() {
 			<ConfirmDeleteModal
 				title="Leave this trip?"
 				message={
-					trip.creator.id === user?.id
-					? "You are the trip creator. If other members have joined, ownership will be transferred to an accepted member. If you are alone, the trip and its associated data will be deleted."
-					: "Are you sure you want to leave this trip? You will lose access to its itinerary and members-only content."
+					isCreator
+					? acceptedParticipants.length > 0
+					 ? "You are the trip creator. If you leave, ownership will be transferred to the oldest accepted participant. You will lose access to the trip and its group chat."
+						: "You are the only member of this trip. Leaving will permanently delete the trip and its associated data. This action cannot be undone."
+						: "Are you sure you want to leave this trip? You will lose access to its itinerary, group chat, and members-only content."
 				}
 				isDeleting={isLeaving}
 				error={leaveError}

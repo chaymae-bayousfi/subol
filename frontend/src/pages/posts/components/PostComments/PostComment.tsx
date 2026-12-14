@@ -11,10 +11,13 @@ import {
 		updatePostComment,
 		deletePostComment,
 } from "../../services/post.service";
+import { toast } from "sonner";
 
 import ConfirmDeleteModal from "@/components/ui/DeleteConfirm";
 import { Link } from "react-router-dom";
 import type { Post } from "../../types/post";
+import { useAuth } from "@/context/useAuth";
+import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
 interface PostCommentsProps {
 	post: Post;
@@ -25,7 +28,6 @@ interface PostCommentsProps {
 	onCommentRemoved: () => void;
 }
 
-const API_URL = "http://localhost:3000";
 const COMMENTS_LIMIT = 10;
 
 export default function PostComments({
@@ -57,6 +59,7 @@ export default function PostComments({
 		const [isLoadingMore, setIsLoadingMore] = useState(false);
 
 		const [reloadTrigger, setReloadTrigger] = useState(0);
+		const {apiFetch} = useAuth();
 
 
 		function sortComments(commentsToSort: PostComment[])
@@ -87,7 +90,7 @@ export default function PostComments({
 							setNextCursor(null);
 							setHasNextPage(false);
 
-							const result = await getPostComments(postId,accessToken,undefined,COMMENTS_LIMIT);
+							const result = await getPostComments(postId,apiFetch,undefined,COMMENTS_LIMIT);
 							if (cancelled)
 								return;
 
@@ -98,7 +101,9 @@ export default function PostComments({
 					} catch (error) {
 						if (!cancelled)
 						{
-							setError(error instanceof Error ? error.message : "Could not load comments.");
+							const message = error instanceof Error ? error.message : "Could not load comments.";
+							setError(message);
+							toast.error(message);
 						}
 					} finally {
 						if (!cancelled) {
@@ -113,7 +118,7 @@ export default function PostComments({
 				cancelled = true;
 			};
 
-		}, [postId, accessToken, reloadTrigger]);
+		}, [postId, accessToken, reloadTrigger, apiFetch]);
 
 
 		async function handleLoadMoreComments() {
@@ -126,7 +131,7 @@ export default function PostComments({
 					setIsLoadingMore(true);
 					setError(null);
 
-					const result = await getPostComments(postId,accessToken,nextCursor,COMMENTS_LIMIT);
+					const result = await getPostComments(postId,apiFetch,nextCursor,COMMENTS_LIMIT);
 
 					setComments((previousComments) => {
 						const combinedComments = [
@@ -171,7 +176,7 @@ export default function PostComments({
 					setIsSubmitting(true);
 					setError(null);
 
-					const result = await createPostComment(postId,trimmedContent,accessToken);
+					const result = await createPostComment(postId,trimmedContent,apiFetch);
 
 					setComments((previousComments) => {
 						const updatedComments = [
@@ -193,9 +198,11 @@ export default function PostComments({
 
 					setContent("");
 					onCommentAdded();
+					toast.success("Comment added successfully");
 
 			} catch (error) {
-				setError(error instanceof Error ? error.message: "Could not add comment.");
+				const message = error instanceof Error ? error.message: "Could not add comment.";
+				toast.error(message);
 			} finally {
 				setIsSubmitting(false);
 			}
@@ -226,7 +233,7 @@ export default function PostComments({
 					setIsSaving(true);
 					setError(null);
 
-					await updatePostComment(postId, commentId,trimmedContent,accessToken);
+					await updatePostComment(postId, commentId,trimmedContent,apiFetch);
 
 					setComments((previousComments) =>
 						previousComments.map((comment) =>
@@ -237,9 +244,12 @@ export default function PostComments({
 					);
 
 					cancelEditing();
+					toast.success("Comment updated successfully!");
 
 			} catch (error) {
-				setError(error instanceof Error ? error.message: "Could not update comment.");
+				const message = error instanceof Error ? error.message: "Could not update comment.";
+				setError(message);
+				toast.error(message);
 			} finally {
 				setIsSaving(false);
 			}
@@ -257,7 +267,7 @@ export default function PostComments({
 					setDeletingCommentId(commentId);
 					setError(null);
 
-					await deletePostComment(postId,commentId,accessToken);
+					await deletePostComment(postId,commentId,apiFetch);
 
 					setComments((previousComments) =>
 						previousComments.filter(
@@ -268,13 +278,16 @@ export default function PostComments({
 					onCommentRemoved();
 
 					setCommentToDelete(null);
+					toast.success("Comment deleted successfully!");
 
 					if (commentId === nextCursor) {
 						setReloadTrigger((previous) => previous + 1);
 					}
 
 			} catch (error) {
-				setError(error instanceof Error? error.message: "Could not delete comment.");
+				const message = error instanceof Error? error.message: "Could not delete comment.";
+				setError(message);
+				toast.error(message);
 			} finally {
 				setDeletingCommentId(null);
 			}
@@ -302,8 +315,12 @@ export default function PostComments({
 								const userName =
 									comment.user.profile?.userName || "Unknown user";
 
-								const isCommentAuthor =
-									comment.userId === currentUserId;
+								const isCommentAuthor = comment.userId === currentUserId;
+
+								const isTripCreator = Boolean(post.tripId) && post.trip?.creatorId === currentUserId;
+
+								const canDeleteComment = isCommentAuthor || isTripCreator;
+								const canEditComment = isCommentAuthor;
 
 								const isEditing =
 									editingCommentId === comment.id;
@@ -314,18 +331,11 @@ export default function PostComments({
 										{/* User avatar */}
 										<div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#323534] text-sm text-[#accfb6]">
 
-											{comment.user.profile?.avatarUrl ? (
-												<img
-													src={ comment.user.profile?.avatarUrl.startsWith("http")
-														? comment.user.profile?.avatarUrl
-														:	`${API_URL}${comment.user.profile.avatarUrl}`
-														}
-													alt={`${userName}'s avatar`}
-													className="h-full w-full object-cover"
-												/>
-											) : (
-												userName.charAt(0).toUpperCase()
-											)}
+											<img
+												src={ getAvatarUrl(comment.user.profile?.avatarUrl)}
+												alt={`${userName}'s avatar`}
+												className="h-full w-full object-cover"
+											/>
 
 										</div>
 
@@ -348,36 +358,43 @@ export default function PostComments({
 													{userName}
 												</Link>
 
-												{/* Edit and delete buttons */}
-												{isCommentAuthor && !isEditing && (
-													<div className="flex items-center gap-2">
+									{!isEditing && (canEditComment || canDeleteComment) && (
+										<div className="flex items-center gap-2">
+											{/* Only the comment author can edit */}
+											{canEditComment && (
+												<button
+													type="button"
+													onClick={() => startEditing(comment)}
+													className="text-[#8c928c] hover:text-[#accfb6]"
+													aria-label="Edit comment"
+													title="Edit comment"
+												>
+													<Pencil size={15} />
+												</button>
+											)}
 
-														<button
-															type="button"
-															onClick={() => startEditing(comment)}
-															className="text-[#8c928c] hover:text-[#accfb6]"
-															aria-label="Edit comment"
-															title="Edit comment"
-														>
-															<Pencil size={15} />
-														</button>
+											{/* Comment author OR trip creator can delete it */}
+											{canDeleteComment && (
+												<button
+													type="button"
+													onClick={() => {
+														setError(null);
+														setCommentToDelete(comment.id);
+													}}
+													className="text-[#8c928c] hover:text-red-400"
+													aria-label="Delete comment"
+													title={
+														isTripCreator && !isCommentAuthor
+															? "Delete participant's comment"
+															: "Delete comment"
+													}
+												>
+													<Trash2 size={15} />
+												</button>
+											)}
 
-														<button
-															type="button"
-															onClick={() => {
-																setError(null);
-																setCommentToDelete(comment.id);
-															}}
-															className="text-[#8c928c] hover:text-red-400"
-															aria-label="Delete comment"
-															title="Delete comment"
-														>
-															<Trash2 size={15} />
-														</button>
-
-													</div>
-												)}
-
+										</div>
+									)}
 											</div>
 
 											{/* Editing mode */}

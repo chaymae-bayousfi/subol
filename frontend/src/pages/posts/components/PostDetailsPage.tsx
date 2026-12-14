@@ -17,6 +17,7 @@ export default function PostDetailsPage() {
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const [refreshTrigger, setRefreshTrigger] = useState(0);
+	const {apiFetch} = useAuth();
 
 	useEffect(() => {
 		let isActive = true;
@@ -34,7 +35,7 @@ export default function PostDetailsPage() {
 				setIsLoading(true);
 				setError(null);
 
-				const result = await getPost(postId, accessToken);
+				const result = await getPost(postId, apiFetch);
 
 				if (isActive) {
 					setPost(result);
@@ -55,7 +56,7 @@ export default function PostDetailsPage() {
 		return () => {
 			isActive = false;
 		};
-	}, [postId, accessToken, refreshTrigger]);
+	}, [postId, accessToken, refreshTrigger, apiFetch]);
 
 	if (isLoading) {
 		return (

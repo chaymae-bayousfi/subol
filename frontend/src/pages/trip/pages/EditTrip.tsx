@@ -29,15 +29,14 @@ import type {
 } from "../types/trip";
 
 import EditTripInformationForm from "./EditTripInformationForm";
-import axios from "axios";
 import { toast } from "sonner";
 
 const API_URL = "http://localhost:3000";
 
-	export default function EditTripPage() {
+export default function EditTripPage() {
 	const { id } = useParams<{ id: string }>();
 
-	const { accessToken, user, isInitializing } = useAuth();
+	const { accessToken, user, isInitializing, apiFetch, apiUpload } = useAuth();
 
 	const navigate = useNavigate();
 
@@ -93,11 +92,8 @@ const API_URL = "http://localhost:3000";
 					setLoading(true);
 					setError("");
 
-					const response = await fetch(`${API_URL}/trips/${id}`,
+					const response = await apiFetch(`/trips/${id}`,
 					{
-						headers: {
-							Authorization: `Bearer ${accessToken}`,
-						},
 						signal: controller.signal,
 					});
 
@@ -143,7 +139,7 @@ const API_URL = "http://localhost:3000";
 		loadTrip();
 
 		return () => controller.abort();
-	}, [id, accessToken, user?.id, isInitializing, reset]);
+	}, [id, accessToken, user?.id, isInitializing, reset, apiFetch]);
 
 	useEffect(() => {
 		return () => {
@@ -219,11 +215,10 @@ const API_URL = "http://localhost:3000";
 				setError("");
 				setCoverUploadProgress(null);
 
-				const response = await fetch(`${API_URL}/trips/${id}`,
+				const response = await apiFetch(`/trips/${id}`,
 				{
 					method: "PATCH",
 					headers: {
-						Authorization: `Bearer ${accessToken}`,
 						"Content-Type": "application/json",
 					},
 					body: JSON.stringify({
@@ -251,24 +246,11 @@ const API_URL = "http://localhost:3000";
 						formData.append("file", coverFile);
 
 						setCoverUploadProgress(0);
-						await axios.post(`${API_URL}/trips/${id}/cover`,
+						await apiUpload(`/trips/${id}/cover`,
 							formData,
 							{
-							headers: {
-								Authorization: `Bearer ${accessToken}`,
+								onProgress : setCoverUploadProgress,
 							},
-
-							onUploadProgress: (progressEvent) => {
-									if (progressEvent.total)
-									{
-										const percentage = Math.round(
-											(progressEvent.loaded * 100) / progressEvent.total
-									);
-
-										setCoverUploadProgress(percentage);
-									}
-							},
-							}
 						);
 
 						setCoverUploadProgress(100);
@@ -279,12 +261,7 @@ const API_URL = "http://localhost:3000";
 				navigate(`/trips/${id}`);
 			} catch (err) {
 				setCoverUploadProgress(null);
-
-				const errorMessage = axios.isAxiosError(err)
-				? (err.response?.data?.message ||"Something went wrong while updating the trip.")
-				: err instanceof Error
-				? err.message
-				: "Something went wrong while updating the trip.";
+				const errorMessage = err instanceof Error ? err.message : "Something went wrong while updating the trip.";
 
 				setError(errorMessage);
 				toast.error(errorMessage);
@@ -349,16 +326,13 @@ const API_URL = "http://localhost:3000";
 		: null;
 
 	return (
-
-			<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-
-			<div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/10 bg-[#151A17] p-6 text-white shadow-2xl sm:p-8">
-
+			<div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4">
+				<div className="relative my-0 min-h-screen w-full overflow-y-auto border border-white/10 bg-[#151A17] p-4 text-white shadow-2xl sm:my-6 sm:min-h-0 sm:max-h-[90vh] sm:max-w-2xl sm:rounded-2xl sm:p-6 lg:p-8">
 				{/* Header */}
-				<div className="flex items-start justify-between gap-4">
+				<div className="flex items-start justify-between gap-3">
 					<div>
 						<div className="flex flex-wrap items-center gap-3">
-						<h1 className="text-2xl font-semibold">
+						<h1 className="text-xl font-semibold sm:text-2xl">
 							Edit Trip
 						</h1>
 
@@ -367,7 +341,7 @@ const API_URL = "http://localhost:3000";
 						</span>
 						</div>
 
-						<p className="mt-2 text-sm text-white/45">
+						<p className="mt-2 max-w-md text-xs leading-5 text-white/45 sm:text-sm">
 						Update your adventure details and trip cover.
 						</p>
 					</div>
@@ -395,7 +369,7 @@ const API_URL = "http://localhost:3000";
 								Trip Information
 							</h2>
 
-							<EditTripInformationForm />
+							<EditTripInformationForm currentDestination={trip.mainDestination} />
 						</section>
 
 						<div className="border-t border-white/10" />
@@ -417,13 +391,13 @@ const API_URL = "http://localhost:3000";
 									<img
 										src={coverPreview || existingCover || ""}
 										alt="Trip cover"
-										className="h-52 w-full object-cover"
+										className="h-40 w-full object-cover sm:h-52"
 									/>
 
-									<div className="flex items-center justify-between gap-3 p-4">
+								<div className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
 										<label
 										htmlFor="edit-trip-cover"
-										className="cursor-pointer text-sm text-[#A8CBB4] hover:underline"
+											className="w-fit cursor-pointer text-sm text-[#A8CBB4] hover:underline"
 										>
 										Change Photo
 										</label>
@@ -433,7 +407,7 @@ const API_URL = "http://localhost:3000";
 											type="button"
 											onClick={handleCancelCoverReplacement}
 											disabled={saving}
-											className="flex items-center gap-2 text-sm text-[#D9A477] hover:underline"
+											className="flex w-fit items-center gap-2 text-sm text-[#D9A477] hover:underline"
 										>
 											<Trash2 size={15} />
 											Cancel replacement
@@ -444,7 +418,7 @@ const API_URL = "http://localhost:3000";
 							) : (
 								<label
 								htmlFor="edit-trip-cover"
-								className="flex cursor-pointer flex-col items-center rounded-xl border border-dashed border-white/20 bg-[#0D1210] px-5 py-9 text-center transition hover:border-[#A8CBB4]"
+								className="flex cursor-pointer flex-col items-center rounded-xl border border-dashed border-white/20 bg-[#0D1210] px-4 py-7 text-center transition hover:border-[#A8CBB4] sm:px-5 sm:py-9"
 								>
 								<ImagePlus
 									size={30}
@@ -521,7 +495,7 @@ const API_URL = "http://localhost:3000";
 
 						<Link
 							to={`/trips/${id}`}
-							className="rounded-xl border border-white/15 px-5 py-3 text-center text-sm text-white/80 transition hover:bg-white/5"
+							className="w-full rounded-xl border border-white/15 px-5 py-3 text-center text-sm text-white/80 transition hover:bg-white/5 sm:w-auto"
 						>
 							Cancel
 						</Link>
@@ -529,7 +503,7 @@ const API_URL = "http://localhost:3000";
 						<button
 							type="submit"
 							disabled={saving}
-							className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#A8CBB4] px-5 py-3 text-sm font-semibold text-[#193526] transition hover:bg-[#bddbc6] disabled:cursor-not-allowed disabled:opacity-50"
+							className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#A8CBB4] px-5 py-3 text-sm font-semibold text-[#193526] transition hover:bg-[#bddbc6] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
 						>
 							<Check size={17} />
 							{saving ? "Saving..." : "Save Changes"}

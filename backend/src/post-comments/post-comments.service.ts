@@ -331,7 +331,7 @@ export class PostCommentsService {
 		const isCommentAuthor = existingcoment.userId === requesterId;
 		const isTripOwner = post?.trip?.creatorId === requesterId;
 
-		if (!isCommentAuthor && ! isTripOwner)
+		if (!isCommentAuthor && !isTripOwner)
 		{
 			throw new ForbiddenException('You are not allowed to delete this comment');
 		}

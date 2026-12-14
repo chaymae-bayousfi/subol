@@ -14,8 +14,10 @@ import {
 import { useAuth } from "@/context/useAuth";
 import ConfirmDeleteModal from "@/components/ui/DeleteConfirm";
 import type { TripDetails } from "../types/trip";
+import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
-const API_URL = "http://localhost:3000";
+
+
 
 interface Participant {
 	userId: string;
@@ -54,50 +56,33 @@ function getPersonName(person: Participant["user"] | TripDetails["creator"]) {
 	return fullName || profile.userName || "Unknown user";
 }
 
-function getImageUrl(path: string | null | undefined) {
-	if (!path) return null;
-	if (path.startsWith("http")) return path;
-	return `${API_URL}${path}`;
-}
-
-function getInitial(name: string) {
-	return name.charAt(0).toUpperCase();
-}
 
 async function getTripParticipants(
 	tripId: string,
-	accessToken: string,
+	apiFetch: (input: string, init?: RequestInit) => Promise<Response>,
 	isCreator: boolean
 ): Promise<{participants: Participant[];pendingRequests: Participant[];}>
 	{
-		const headers = {
-			Authorization: `Bearer ${accessToken}`,
-		};
+		const participantsResponse = await apiFetch(`/trips/${tripId}/participants`);
 
-		const participantsResponse = await fetch(`${API_URL}/trips/${tripId}/participants`,
-			{ headers }
-		);
-
-		const participantsData = await participantsResponse.json();
+		const participantsData = await participantsResponse.json().catch(()=> null);
 
 		if (!participantsResponse.ok)
 		{
-			throw new Error(participantsData.message || "Unable to load participants.");
+			throw new Error(participantsData?.message || "Unable to load participants.");
 		}
 
 		let pendingRequests: Participant[] = [];
 
 		if (isCreator)
 		{
-			const requestsResponse = await fetch(`${API_URL}/trips/${tripId}/participants/requests`,
-				{ headers }
-			);
+			const requestsResponse = await apiFetch(`/trips/${tripId}/participants/requests`);
 
-			const requestsData = await requestsResponse.json();
+			const requestsData = await requestsResponse.json().catch(()=> null);
 
 			if (!requestsResponse.ok)
 			{
-				throw new Error(requestsData.message || "Unable to load pending requests.");
+				throw new Error(requestsData?.message || "Unable to load pending requests.");
 			}
 			pendingRequests = requestsData;
 		}
@@ -110,7 +95,7 @@ async function getTripParticipants(
 
 	export default function ParticipantsTrips() {
 	const { trip, refreshTrip } = useOutletContext<TripOutletContext>();
-	const { user, accessToken } = useAuth();
+	const { user, accessToken , apiFetch} = useAuth();
 
 	const isCreator = user?.id === trip.creator.id;
 
@@ -139,7 +124,7 @@ async function getTripParticipants(
 		try {
 			const result = await getTripParticipants(
 				trip.id,
-				accessToken,
+				apiFetch,
 				isCreator
 			);
 
@@ -151,7 +136,7 @@ async function getTripParticipants(
 		} finally {
 			setLoading(false);
 		}
-	}, [trip.id, accessToken, isCreator]);
+	}, [trip.id, accessToken, isCreator, apiFetch]);
 
 	useEffect(() => {
 		if (!accessToken)
@@ -159,7 +144,7 @@ async function getTripParticipants(
 
 		let cancelled = false;
 
-		getTripParticipants(trip.id, accessToken, isCreator)
+		getTripParticipants(trip.id, apiFetch, isCreator)
 		.then((result) => {
 			if (cancelled)
 				return;
@@ -183,7 +168,7 @@ async function getTripParticipants(
 		return () => {
 			cancelled = true;
 		};
-	}, [trip.id, accessToken, isCreator]);
+	}, [trip.id, accessToken,apiFetch, isCreator]);
 
 
 	const handleRequest = async (userId: string,status: ParticipantStatus) => {
@@ -195,22 +180,20 @@ async function getTripParticipants(
 				setError(null);
 				setSuccessMessage("");
 
-				const response = await fetch(`${API_URL}/trips/${trip.id}/participants/${userId}`,
+				const response = await apiFetch(`/trips/${trip.id}/participants/${userId}`,
 					{
 					method: "PATCH",
 					headers: {
-						Authorization: `Bearer ${accessToken}`,
 						"Content-Type": "application/json",
 					},
 					body: JSON.stringify({ status }),
 					}
 				);
 
-				const data = await response.json();
-
+				const data = await response.json().catch(() => null);
 				if (!response.ok)
 				{
-					throw new Error(data.message || "Unable to update request.");
+					throw new Error(data?.message || "Unable to update request.");
 				}
 
 				await refreshParticipants();
@@ -237,21 +220,18 @@ async function getTripParticipants(
 		try {
 				setIsRemoving(true);
 				setRemoveError(null);
-
-				const response = await fetch(`${API_URL}/trips/${trip.id}/participants/${participantToRemove.userId}`,
+				setSuccessMessage("");
+				const response = await apiFetch(`/trips/${trip.id}/participants/${participantToRemove.userId}`,
 					{
 						method: "DELETE",
-						headers: {
-							Authorization: `Bearer ${accessToken}`,
-						},
 					}
 				);
 
-				const data = await response.json();
+				const data = await response.json().catch(() => null);
 
 				if (!response.ok)
 				{
-					throw new Error(data.message || "Unable to remove participant.");
+					throw new Error(data?.message || "Unable to remove participant.");
 				}
 
 				setParticipantToRemove(null);
@@ -267,7 +247,7 @@ async function getTripParticipants(
 	};
 
 	const creatorName = getPersonName(trip.creator);
-	const creatorAvatar = getImageUrl(trip.creator.profile?.avatarUrl);
+	const creatorAvatar = getAvatarUrl(trip.creator.profile?.avatarUrl);
 
 	if (!accessToken)
 	{
@@ -299,6 +279,7 @@ async function getTripParticipants(
 				<button
 				onClick={() => {
 					setLoading(true);
+					setError(null);
 					refreshParticipants();
 				}}
 				className="mt-4 inline-flex items-center gap-2 text-sm text-[#accfb6]"
@@ -314,7 +295,7 @@ async function getTripParticipants(
 			<div className="space-y-8">
 
 			{/* Page heading */}
-			<div className="flex flex-wrap items-center justify-between gap-4">
+			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 				<div>
 				<h2 className="text-2xl font-serif text-[#e1e3e1]">
 					Trip participants
@@ -325,7 +306,7 @@ async function getTripParticipants(
 				</p>
 				</div>
 
-				<div className="flex items-center gap-2 rounded-xl border border-[#accfb6]/20 bg-[#accfb6]/10 px-4 py-2">
+			<div className="flex w-fit items-center gap-2 rounded-xl border border-[#accfb6]/20 bg-[#accfb6]/10 px-4 py-2">
 				<Users size={17} className="text-[#accfb6]" />
 
 				<span className="text-sm text-[#accfb6]">
@@ -336,13 +317,13 @@ async function getTripParticipants(
 
 			{/* Error and success messages */}
 			{error && (
-				<p className="rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400">
+				<p className="break-words rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400">
 				{error}
 				</p>
 			)}
 
 			{successMessage && (
-				<p className="rounded-xl border border-[#accfb6]/20 bg-[#accfb6]/10 p-3 text-sm text-[#accfb6]">
+				<p className="break-words rounded-xl border border-[#accfb6]/20 bg-[#accfb6]/10 p-3 text-sm text-[#accfb6]">
 				{successMessage}
 				</p>
 			)}
@@ -353,25 +334,22 @@ async function getTripParticipants(
 				Trip organizer
 				</h3>
 
-				<div className="flex items-center gap-4 rounded-2xl border border-[#accfb6]/30 bg-[#191c1b] p-5">
+				<div className="flex min-w-0 flex-wrap items-center gap-3 rounded-2xl border border-[#accfb6]/30 bg-[#191c1b] p-4 sm:flex-nowrap sm:gap-4 sm:p-5">
 				<div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#accfb6]/30 bg-[#282b29]">
-					{creatorAvatar ? (
 					<img
 						src={creatorAvatar}
 						alt={creatorName}
+						onError={(event) => {
+							event.currentTarget.src = "/default-avatar.png";
+						}}
 						className="h-full w-full object-cover"
 					/>
-					) : (
-					<span className="text-lg font-semibold text-[#accfb6]">
-						{getInitial(creatorName)}
-					</span>
-					)}
 				</div>
 
 				<div className="min-w-0 flex-1">
 					<Link
 					to={`/users/${trip.creator.id}`}
-					className="font-medium text-[#e1e3e1] transition hover:text-[#accfb6]"
+					className="break-words font-medium text-[#e1e3e1] transition hover:text-[#accfb6]"
 					>
 					{creatorName}
 
@@ -387,7 +365,7 @@ async function getTripParticipants(
 					</p>
 				</div>
 
-				<span className="inline-flex items-center gap-1.5 rounded-full border border-[#ffb68c]/20 bg-[#ffb68c]/10 px-3 py-1.5 text-xs text-[#ffb68c]">
+				<span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#ffb68c]/20 bg-[#ffb68c]/10 px-3 py-1.5 text-xs text-[#ffb68c]">
 					<Crown size={13} />
 					Organizer
 				</span>
@@ -403,7 +381,7 @@ async function getTripParticipants(
 				</div>
 
 				{participants.length === 0 ? (
-				<div className="rounded-2xl border border-[#282b29] bg-[#191c1b] p-8 text-center">
+				<div className="rounded-2xl border border-[#282b29] bg-[#191c1b] p-5 text-center sm:p-8">
 					<Users size={30} className="mx-auto mb-3 text-[#8c928c]" />
 
 					<p className="text-sm text-[#e1e3e1]">
@@ -419,33 +397,28 @@ async function getTripParticipants(
 					{participants.map((participant) => {
 					const name = getPersonName(participant.user);
 
-					const avatar = getImageUrl(
-						participant.user.profile?.avatarUrl
-					);
+					const avatar = getAvatarUrl(participant.user.profile?.avatarUrl);
 
 					return (
 						<div
-						key={participant.userId}
-						className="flex items-center gap-3 rounded-2xl border border-[#282b29] bg-[#191c1b] p-4"
+							key={participant.userId}
+							className="flex min-w-0 items-center gap-3 rounded-2xl bg-[#191c1b] p-3 sm:p-4"
 						>
 						<div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#282b29]">
-							{avatar ? (
 							<img
 								src={avatar}
 								alt={name}
+								onError={(event) => {
+									event.currentTarget.src = "/default-avatar.png";
+								}}
 								className="h-full w-full object-cover"
 							/>
-							) : (
-							<span className="font-semibold text-[#accfb6]">
-								{getInitial(name)}
-							</span>
-							)}
 						</div>
 
 						<div className="min-w-0 flex-1">
 							<Link
 							to={`/users/${participant.userId}`}
-							className="truncate text-sm font-medium text-[#e1e3e1] transition hover:text-[#accfb6]"
+							className="block truncate text-sm font-medium text-[#e1e3e1] transition hover:text-[#accfb6]"
 							>
 							{name}
 							</Link>
@@ -455,7 +428,7 @@ async function getTripParticipants(
 							</p>
 						</div>
 
-						<div className="flex shrink-0 items-center gap-2">
+						<div className="flex shrink-0 items-center">
 							{isCreator &&
 							participant.userId !== trip.creator.id &&
 							participant.userId !== user?.id && (
@@ -464,7 +437,9 @@ async function getTripParticipants(
 									setRemoveError(null);
 									setParticipantToRemove(participant);
 								}}
-								className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs text-red-400 transition hover:bg-red-500/20"
+								className="rounded-lg border border-red-500/20
+											bg-red-500/10 px-3 py-2 text-xs text-red-400
+											transition hover:bg-red-500/20"
 								>
 								Remove
 								</button>
@@ -487,10 +462,10 @@ async function getTripParticipants(
 				</div>
 
 				{pendingRequests.length === 0 ? (
-					<div className="rounded-2xl border border-[#282b29] bg-[#191c1b] p-6 text-center">
-					<UserRound
-						size={28}
-						className="mx-auto mb-3 text-[#8c928c]"
+					<div className="rounded-2xl border border-[#282b29] bg-[#191c1b] p-5 text-center sm:p-6">
+						<UserRound
+							size={28}
+							className="mx-auto mb-3 text-[#8c928c]"
 					/>
 
 					<p className="text-sm text-[#e1e3e1]">
@@ -506,9 +481,7 @@ async function getTripParticipants(
 					{pendingRequests.map((request) => {
 						const name = getPersonName(request.user);
 
-						const avatar = getImageUrl(
-						request.user.profile?.avatarUrl
-						);
+						const avatar = getAvatarUrl(request.user.profile?.avatarUrl);
 
 						const isProcessing =
 						processingUserId === request.userId;
@@ -516,20 +489,16 @@ async function getTripParticipants(
 						return (
 						<div
 							key={request.userId}
-							className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#282b29] bg-[#191c1b] p-4"
+							className="flex min-w-0 flex-wrap items-center gap-3
+										rounded-2xl border border-[#282b29]
+										bg-[#191c1b] p-3 sm:p-4"
 						>
 							<div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#282b29]">
-							{avatar ? (
 								<img
-								src={avatar}
-								alt={name}
-								className="h-full w-full object-cover"
+									src={avatar}
+									alt={name}
+									className="h-full w-full object-cover"
 								/>
-							) : (
-								<span className="font-semibold text-[#accfb6]">
-								{getInitial(name)}
-								</span>
-							)}
 							</div>
 
 							<div className="min-w-0 flex-1">
@@ -542,13 +511,16 @@ async function getTripParticipants(
 							</p>
 							</div>
 
-							<div className="flex items-center gap-2">
+							<div className="flex w-full gap-2 sm:w-auto">
 							<button
 								disabled={isProcessing}
 								onClick={() =>
 								handleRequest(request.userId, "ACCEPTED")
 								}
-								className="inline-flex items-center gap-1.5 rounded-lg bg-[#accfb6] px-3 py-2 text-xs font-medium text-[#111413] transition hover:bg-[#c1dfc8] disabled:opacity-50"
+								className="inline-flex flex-1 items-center justify-center gap-1.5
+											rounded-lg bg-[#accfb6] px-3 py-2 text-xs font-medium
+											text-[#111413] transition hover:bg-[#c1dfc8]
+											disabled:opacity-50 sm:flex-none"
 							>
 								{isProcessing ? (
 								<LoaderCircle
@@ -566,8 +538,11 @@ async function getTripParticipants(
 								onClick={() =>
 								handleRequest(request.userId, "REJECTED")
 								}
-								className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs text-red-400 transition hover:bg-red-500/20 disabled:opacity-50"
-							>
+								className="inline-flex flex-1 items-center justify-center gap-1.5
+											rounded-lg border border-red-500/20 bg-red-500/10
+											px-3 py-2 text-xs text-red-400 transition
+											hover:bg-red-500/20 disabled:opacity-50 sm:flex-none"
+								>
 								<X size={14} />
 								Reject
 							</button>
