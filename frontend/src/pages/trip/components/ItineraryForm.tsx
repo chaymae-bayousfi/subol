@@ -472,15 +472,6 @@ function ItineraryDayCard({
 			],
 			});
 		};
-		console.log("All destinations:", destinations);
-
-console.log(
-    "Activities of each destination:",
-    destinations.map((destination) => ({
-        name: destination.name,
-        activities: destination.activities,
-    }))
-);
 			return (
 				<div className="space-y-6">
 				{/* Loading */}

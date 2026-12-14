@@ -14,8 +14,8 @@ import {
 } from "lucide-react";
 
 import type { TripOutletContext } from "../types/trip";
-
-const API_URL = "http://localhost:3000";
+import { getAvatarUrl } from "@/utils/getAvatarUrl";
+import { useState } from "react";
 
 function formatDate(date: string) {
 	return new Date(date).toLocaleDateString("en-US", {
@@ -35,24 +35,15 @@ function getDuration(startDate: string, endDate: string) {
 	return Math.max(1, Math.ceil(difference / (1000 * 60 * 60 * 24)) + 1);
 }
 
-function getAvatarUrl(path: string | null) {
-	if (!path)
+function getImageUrl(path: string | null) 
+{
+	if (!path) 
 		return null;
-	if (path.startsWith("http"))
-		return path;
-
-	return `${API_URL}${path}`;
-}
-
-function getImageUrl(path: string | null) {
-	if (!path)
-		return null;
-
-	if (path.startsWith("http")) {
+	if (/^https?:\/\//i.test(path)) 
+	{
 		return path;
 	}
-
-	return `${API_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+	return path.startsWith("/") ? path : `/${path}`;
 }
 
 
@@ -60,7 +51,7 @@ function getImageUrl(path: string | null) {
 
 export default function OverviewTrip() {
 	const {trip} = useOutletContext<TripOutletContext>();
-
+	const [failedDestinationImage, setFailedDestinationImage] = useState<string | null>(null);
 	const acceptedParticipants = trip.participants.filter(
 		(participant) => participant.status === "ACCEPTED"
 	);
@@ -106,21 +97,18 @@ export default function OverviewTrip() {
 				</h2>
 			</div>
 
-			{destinationImage ? (
+			{destinationImage && failedDestinationImage !== destinationImage ? (
 				<img
 					src={destinationImage}
 					alt={trip.mainDestination.name}
-					className="w-full h-48 object-cover rounded-xl mb-4"
-					onError={(event) => {
-						console.error("Destination image failed to load:", destinationImage);
-						event.currentTarget.style.display = "none";
-					}}
+					className="mb-4 h-40 w-full rounded-xl object-cover sm:h-48"
+					onError={() => setFailedDestinationImage(destinationImage)}
 				/>
-				) : (
-				<div className="w-full h-48 rounded-xl mb-4 bg-[#282b29] flex items-center justify-center">
+			) : (
+				<div className="mb-4 flex h-40 w-full items-center justify-center rounded-xl bg-[#282b29] sm:h-48">
 					<MapPin size={28} className="text-[#8c928c]" />
-					<span className="text-sm text-[#8c928c] ml-2">
-					No destination image available
+					<span className="ml-2 text-sm text-[#8c928c]">
+						No destination image available
 					</span>
 				</div>
 			)}
@@ -138,7 +126,7 @@ export default function OverviewTrip() {
 			</section>
 
 			{/* Itinerary preview */}
-			<section className="rounded-2xl border border-[#282b29] bg-[#191c1b] p-6">
+			<section className="rounded-2xl border border-[#282b29] bg-[#191c1b] p-4 sm:p-6">
 
 			<div className="flex items-center justify-between mb-5">
 
@@ -167,7 +155,7 @@ export default function OverviewTrip() {
 				{trip.itineraryItems.slice(0, 3).map((item, index) => (
 
 					<div
-					key={`${item.title}-${index}`}
+					key={item.id}
 					className="flex gap-4"
 					>
 

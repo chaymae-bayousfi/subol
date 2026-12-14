@@ -32,17 +32,21 @@ export default function PostsTrip() {
 	if (isInitializing)
 	{
 		return (
-			<p className="text-sm text-[#8c928c]">
-				Loading posts...
-			</p>
+			<div className="flex min-h-[200px] items-center justify-center px-4">
+				<p className="text-center text-sm text-[#8c928c]">
+					Loading posts...
+				</p>
+			</div>
 		);
 	}
 
 	if (!id || !accessToken || !user) {
 		return (
-			<p className="text-sm text-[#ffb68c]">
-				Unable to load posts.
-			</p>
+		<div className="flex min-h-[200px] items-center justify-center px-4">
+				<p className="text-center text-sm text-[#ffb68c]">
+					Unable to load posts.
+				</p>
+			</div>
 		);
 	}
 
@@ -71,32 +75,30 @@ export default function PostsTrip() {
 
 	if (isComposing) {
 		return (
-			<main className="min-h-screen w-full bg-[#0c0f0e] text-[#e1e3e1]">
+			<main className="min-h-screen w-full bg-[#0c0f0e] px-3 text-[#e1e3e1] sm:px-6">
 
-				<div className="px-6 py-8">
+				<div className="py-5 sm:py-8">
 					<button
 						type="button"
 						onClick={() => setIsComposing(false)}
-						className="inline-flex items-center gap-2 text-sm text-[#8c928c] transition hover:text-[#accfb6]"
+						className="inline-flex min-h-10 items-center gap-2 text-sm text-[#8c928c] transition hover:text-[#accfb6]"
 					>
 						<ArrowLeft size={17} />
 						Back to trip
 					</button>
 				</div>
 
-				<div className="mx-auto w-full max-w-6xl px-6 pb-8">
-
-					<h1 className="mb-2 text-2xl font-semibold">
+				<div className="mx-auto w-full min-w-0 max-w-6xl pb-6 sm:pb-8">
+					<h1 className="mb-2 text-xl font-semibold sm:text-2xl">
 						Create a post
 					</h1>
 
-					<p className="mb-8 text-sm text-[#8c928c]">
+					<p className="mb-6 text-sm leading-6 text-[#8c928c] sm:mb-8">
 						Share a moment from this trip.
 					</p>
 
 					<PostComposer
 						context={{ type: "trip", id }}
-						accessToken={accessToken}
 						initiallyExpanded={true}
 						onPostCreated={() => {
 							setRefreshTrigger((previous) => previous + 1);
@@ -110,17 +112,15 @@ export default function PostsTrip() {
 	}
 
 	return (
-		<div className="mx-auto w-full max-w-6xl px-6 pb-8">
-			<div className="w-full space-y-4">
+		<div className="mx-auto w-full min-w-0 max-w-6xl px-3 pb-6 sm:px-6 sm:pb-8">
+			<div className="w-full min-w-0 space-y-4 sm:space-y-6">
 
 				<PostComposer
 					context={{ type: "trip", id }}
-					accessToken={accessToken}
 					onPostCreated={() => {
 						setRefreshTrigger((previous) => previous + 1);
 					}}
 					onExpand={() => setIsComposing(true)}
-					userName={user.profile?.userName}
 					avatarUrl={user.profile?.avatarUrl}
 
 				/>

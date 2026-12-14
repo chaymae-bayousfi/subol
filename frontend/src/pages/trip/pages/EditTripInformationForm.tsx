@@ -25,20 +25,30 @@ interface Destination {
 	activities: Activity[];
 }
 
-const API_URL = "http://localhost:3000";
+interface DestinationUsed {
+	id: string;
+	name: string;
+	region: string | null;
+	mainImageUrl: string | null;
+}
+
+
+interface Props {
+	currentDestination : DestinationUsed;
+}
 
 const labelClass ="mb-3 block text-xs font-semibold uppercase tracking-[0.12em] text-[#c2c8c1]";
+const inputClass = "w-full min-w-0 rounded-xl border border-[#424843]/80 bg-[#191c1b] px-3 py-3 text-sm text-[#e1e3e1] outline-none transition-all duration-200 placeholder:text-[#737a73] hover:border-[#69766b] focus:border-[#accfb6] focus:ring-2 focus:ring-[#accfb6]/10 sm:px-4 sm:py-3.5";
 
-const inputClass ="w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-4 py-3.5 text-sm text-[#e1e3e1] outline-none transition-all duration-200 placeholder:text-[#737a73] hover:border-[#69766b] focus:border-[#accfb6] focus:ring-2 focus:ring-[#accfb6]/10";
 
-	export default function EditTripInformationForm() {
+	export default function EditTripInformationForm({currentDestination} : Props) {
 	const {
 		register,
 		watch,
 		formState: { errors },
 	} = useFormContext<CreateTripFormData>();
 
-	const { accessToken, isInitializing } = useAuth();
+	const { accessToken, isInitializing, apiFetch } = useAuth();
 
 	const [destinations, setDestinations] = useState<Destination[]>([]);
 	const [loadingDestinations, setLoadingDestinations] = useState(true);
@@ -60,12 +70,9 @@ const inputClass ="w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-
 							setLoadingDestinations(true);
 							setDestinationError("");
 
-							const response = await fetch(`${API_URL}/destinations`,
+							const response = await apiFetch(`/destinations`,
 							{
 								method: "GET",
-								headers: {
-									Authorization: `Bearer ${accessToken}`,
-								},
 							});
 
 							if (!response.ok)
@@ -86,6 +93,19 @@ const inputClass ="w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-
 							{
 								setDestinations(destinationList);
 							}
+
+							const hasCurrentDestination = destinationList.some(
+								(destination: Destination) =>
+									destination.id === currentDestination.id
+							);
+
+							const updatedDestinations = hasCurrentDestination
+								? destinationList
+								: [currentDestination, ...destinationList];
+
+							if (!cancelled) {
+								setDestinations(updatedDestinations);
+							}
 					} catch (error)
 					{
 						console.error("Failed to fetch destinations:", error);
@@ -105,7 +125,7 @@ const inputClass ="w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-
 		return () => {
 		cancelled = true;
 		};
-	}, [accessToken, isInitializing]);
+	}, [accessToken, isInitializing, apiFetch,currentDestination]);
 
 	const isLoadingDestinations = isInitializing || (!!accessToken && loadingDestinations);
 
@@ -118,7 +138,7 @@ const inputClass ="w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-
 		: undefined;
 
 	return (
-			<div className="space-y-8">
+			<div className="space-y-6 sm:space-y-8">
 
 			{/* Trip title */}
 			<div>

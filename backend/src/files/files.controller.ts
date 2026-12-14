@@ -1,6 +1,6 @@
 import type { AuthenticatedRequest } from './../auth/authenticated-request.interface';
 import {
-	Controller, Param, Post, Req, Delete, Patch,
+	Controller, Param,ParseUUIDPipe, Post, Req, Delete, Patch,
 	UseInterceptors, UploadedFile, BadRequestException, UseGuards,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -44,7 +44,7 @@ export class FilesController {
 			'application/pdf',
 			 'text/plain',])
 		)
-	upateFile(@Param('fileId') fileId : string,@UploadedFile() file : Express.Multer.File,
+	upateFile(@Param('fileId', ParseUUIDPipe) fileId : string,@UploadedFile() file : Express.Multer.File,
 		@Req() request: AuthenticatedRequest)
 	{
 			if (!file)
@@ -55,7 +55,7 @@ export class FilesController {
 	}
 
 	@Delete(':fileId')
-	removeFile(@Param('fileId') fileId : string,@Req() request: AuthenticatedRequest)
+	removeFile(@Param('fileId', ParseUUIDPipe) fileId : string,@Req() request: AuthenticatedRequest)
 	{
 		return this.filesService.removeTempFile(fileId, request.user!.id);
 	}

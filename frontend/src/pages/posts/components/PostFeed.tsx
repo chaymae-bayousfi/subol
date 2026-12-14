@@ -10,6 +10,7 @@ import {
 } from "../services/post.service";
 
 import type { Post, PostContext } from "../types/post";
+import { useAuth } from "@/context/useAuth";
 
 export interface PostFeedProps {
 	context: PostContext;
@@ -41,26 +42,27 @@ export default function PostFeed({
 
 	const contextId = context.type === "trip" || context.type === "UserInTrip"
 						? context.id : "";
+	const {apiFetch} = useAuth();
 
 	const fetchPosts = useCallback(async (cursor?: string) => {
 
 		if (context.type === "personal") {
-			return getPersonalPosts(accessToken, cursor);
+			return getPersonalPosts(apiFetch, cursor);
 		}
 		if (context.type === "trip") {
-			return getTripPosts(contextId, accessToken, cursor);
+			return getTripPosts(contextId, apiFetch, cursor);
 		}
 		if (context.type === "otherUser") {
-			return getUserPosts(userId, accessToken, cursor);
+			return getUserPosts(userId, apiFetch, cursor);
 		}
 		if (context.type === "UserInTrip")
 		{
-			return getUserPostTrip(contextId,userId,accessToken, cursor)
+			return getUserPostTrip(contextId,userId,apiFetch, cursor)
 		}
-		return getFeedPosts(accessToken, cursor);
+		return getFeedPosts(apiFetch, cursor);
 	},
 
-		[context.type, contextId, accessToken, userId],
+		[apiFetch,context.type, contextId, userId],
 	);
 
 

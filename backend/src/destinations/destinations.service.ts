@@ -1,16 +1,17 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { Injectable, NotFoundException, BadRequestException} from '@nestjs/common';
-import { unlink } from 'fs/promises';
-import { basename, extname, join } from 'path';
+import { extname } from 'path';
 import { CreateDestinationDto } from './dto/create-destination.dto';
 import { UpdateDestinationDto } from './dto/update-destination.dto';
 import { Prisma } from '../generated/prisma/client';
+import { StorageService } from '../storage/storage.service';
 import { Region, Season } from '../generated/prisma/client';
 
 @Injectable()
 export class DestinationsService {
 
-	constructor(private readonly prisma : PrismaService){}
+	constructor(private readonly prisma : PrismaService,
+				private readonly storageService : StorageService){}
 
 	async findAll(search?: string, page = 1, limit = 6, activity?:string, region?: string, season?: string, sortBy?: string,){
 
@@ -262,36 +263,7 @@ async findAllDestination()
 	);
 		}
 		///
-	private async removeFile(filePath : string)
-	{
-		try{
-			await unlink(filePath);
-		}
-		catch(error)
-		{
-			if ((error as NodeJS.ErrnoException).code !== 'ENOENT')
-			{
-				throw error;
-			}
-		}
-	}
-
-
-	private getFullPath(storagePath : string) : string | null {
-		if (storagePath.startsWith('https://') || storagePath.startsWith('http://'))
-		{
-			return null;
-		}
-		if (!storagePath.startsWith('/uploads/destinations/'))
-		{
-			throw new BadRequestException('Invalid destination path');
-		}
-		const filename = basename(storagePath);
-
-		return join(process.cwd(), 'uploads','public', 'destinations', filename);
-	}
-
-
+	
 		private async validateFileSignature(file  : Express.Multer.File)
 		{
 			const extension = extname(file.originalname).toLowerCase();
@@ -328,7 +300,7 @@ async findAllDestination()
 		}
 		catch(error)
 		{
-			await this.removeFile(file.path);
+			await this.storageService.removeUploadedFile(file.path);
 			throw error;
 		}
 
@@ -342,7 +314,7 @@ async findAllDestination()
 
 		if (!destination)
 		{
-			await this.removeFile(file.path);
+			await this.storageService.removeUploadedFile(file.path);
 			throw new NotFoundException('Destination not found');
 		}
 
@@ -366,14 +338,13 @@ async findAllDestination()
 		}
 		catch(error)
 		{
-			await this.removeFile(file.path);
+			await this.storageService.removeUploadedFile(file.path);
 			throw error;
 		}
 
 		if (oldImage)
 		{
 			try{
-					const OldImagePath = this.getFullPath(oldImage);
 					const galleryImage = await this.prisma.destinationImage.findFirst(
 						{
 							where : {
@@ -385,10 +356,7 @@ async findAllDestination()
 							},
 						});
 					if (!galleryImage){
-						if (OldImagePath)
-						{
-							await this.removeFile(OldImagePath);
-						}
+						await this.storageService.removeByStoragePath(oldImage);
 					}
 			}
 			catch(error)
@@ -410,7 +378,7 @@ async findAllDestination()
 		}
 		catch(error)
 		{
-			await this.removeFile(file.path);
+			await this.storageService.removeUploadedFile(file.path);
 			throw error;
 		}
 
@@ -425,7 +393,7 @@ async findAllDestination()
 
 		if (!destination)
 		{
-			await this.removeFile(file.path);
+			await this.storageService.removeUploadedFile(file.path);
 			throw new NotFoundException('Destination not found');
 		}
 		const galleryCount = await this.prisma.destinationImage.count({
@@ -435,7 +403,7 @@ async findAllDestination()
 		});
 
 		if (galleryCount >= 5) {
-			await this.removeFile(file.path);
+			await this.storageService.removeUploadedFile(file.path);
 			throw new BadRequestException('A destination gallery can contain a maximum of 5 images');
 		}
 		try{
@@ -472,7 +440,7 @@ async findAllDestination()
 		}
 		catch(error)
 		{
-			await this.removeFile(file.path);
+			await this.storageService.removeUploadedFile(file.path);
 			throw error;
 		}
 	}
@@ -483,7 +451,7 @@ async findAllDestination()
 		}
 		catch(error)
 		{
-			await this.removeFile(file.path);
+			await this.storageService.removeUploadedFile(file.path);
 			throw error;
 		}
 
@@ -498,7 +466,7 @@ async findAllDestination()
 
 		if (!destination)
 		{
-			await this.removeFile(file.path);
+			await this.storageService.removeUploadedFile(file.path);
 			throw new NotFoundException('Destination not found');
 		}
 
@@ -511,7 +479,7 @@ async findAllDestination()
 			});
 		if (!oldImage)
 		{
-			await this.removeFile(file.path);
+			await this.storageService.removeUploadedFile(file.path);
 			throw new BadRequestException('Image not found on the gallery of the destination');
 		}
 
@@ -541,21 +509,26 @@ async findAllDestination()
 		}
 		catch(error)
 		{
-			await this.removeFile(file.path);
+			await this.storageService.removeUploadedFile(file.path);
 			throw error;
 		}
-		try{
-			const imagePath =  this.getFullPath(oldImage.imageUrl);
-			if (imagePath)
-			{
-				await this.removeFile(imagePath);
+		const isStillMainImage = await this.prisma.destination.findFirst({
+			where: {
+				id: destinationId,
+				mainImageUrl: oldImage.imageUrl,
+			},
+			select: {
+				id: true,
+			},
+		});
+
+		if (!isStillMainImage) {
+			try {
+				await this.storageService.removeByStoragePath(oldImage.imageUrl);
+			} catch (error) {
+				console.error('Could not remove the previous gallery image:', error);
 			}
 		}
-		catch(error)
-		{
-			console.error('Could not remove the previous gallery image: ', error);
-		}
-
 		return ({
 			message : 'image updated successfully',
 			updatedImage,
@@ -567,7 +540,6 @@ async findAllDestination()
 
 	async removeImage(destinationId : string)
 	{
-
 		const destination = await this.prisma.destination.findUnique({where : {id : destinationId}});
 
 		if (!destination)
@@ -579,8 +551,6 @@ async findAllDestination()
 		{
 			throw new BadRequestException('The destination does not have a main image')
 		}
-
-		const coverPath = this.getFullPath(destination.mainImageUrl);
 
 		const oldImage = destination.mainImageUrl;
 
@@ -611,9 +581,11 @@ async findAllDestination()
 
 		if (!result.stillUsedINGallery)
 		{
-			if (coverPath)
+			try{
+				await this.storageService.removeByStoragePath(oldImage);
+			}catch(error)
 			{
-				await this.removeFile(coverPath);
+				console.error('Could not delete the destination main image:', error);
 			}
 		}
 		return ({
@@ -641,9 +613,6 @@ async findAllDestination()
 		{
 			throw new BadRequestException('Image not found on the gallery of the destination');
 		}
-
-		const imagePath = this.getFullPath(image.imageUrl);
-
 
 		const updateImageMain = await this.prisma.$transaction(async (tx) => {
 
@@ -685,10 +654,22 @@ async findAllDestination()
 
 			return newMainImageUrl;
 		});
+		const isStillMainImage = await this.prisma.destination.findFirst({
+			where: {
+				id: destinationId,
+				mainImageUrl: image.imageUrl,
+			},
+			select: {
+				id: true,
+			},
+		});
 
-		if(imagePath)
-		{
-			await this.removeFile(imagePath);
+		if (!isStillMainImage) {
+			try {
+				await this.storageService.removeByStoragePath(image.imageUrl);
+			} catch (error) {
+				console.error('Could not delete the destination gallery image:', error);
+			}
 		}
 
 		return ({

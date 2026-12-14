@@ -1,53 +1,54 @@
+import type { ApiUpload } from "@/context/AuthContextValue";
 
-import axios from "axios";
+interface UploadFileOptions {
+	url: string;
+	file: File;
+	apiUpload: ApiUpload;
+	fieldName?: string;
+	onProgress?: (progress: number) => void;
+	method?: "POST" | "PATCH" | "PUT";
+	allowedTypes: string[];
+	maxSize?: number;
+}
 
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
-
-const ALLOWED_IMAGE_TYPES = [
-	"image/jpeg",
-	"image/png",
-	"image/webp",
-];
-
-
-export const validateImageFile = (file: File): string | null => {
-
-	if (!ALLOWED_IMAGE_TYPES.includes(file.type))
-	{
-		return "Only JPG, PNG and WebP are allowed";
+export const validateFile = (
+		file: File,
+		allowedTypes: string[],
+		maxSize = 5 * 1024 * 1024,
+): string | null => {
+	if (!allowedTypes.includes(file.type)) {
+		return "This file type is not supported.";
 	}
 
-	if (file.size > MAX_IMAGE_SIZE)
-	{
-		return "Image must be smaller than 5 MB";
+	if (file.size > maxSize) {
+		return "File must be smaller than 5 MB.";
 	}
 
 	return null;
 };
 
-interface UploadFileOptions {
-	url: string;
-	file: File;
-	accessToken: string;
-	fieldName?: string;
-	onProgress?: (progress: number) => void;
-	method?: "POST" | "PATCH" | "PUT";
-}
-
+export const validateImageFile = (file: File): string | null => {
+	return validateFile(file, [
+		"image/jpeg",
+		"image/png",
+		"image/webp",
+	]);
+};
 
 export const uploadFile = async <T,>({
 	url,
 	file,
-	accessToken,
+	apiUpload,
 	fieldName = "file",
 	onProgress,
 	method = "POST",
+	allowedTypes,
+	maxSize = 5 * 1024 * 1024,
 }: UploadFileOptions): Promise<T> => {
 
+	const validationError = validateFile(file,allowedTypes,maxSize);
 
-	const validationError = validateImageFile(file);
-
-	if (validationError)
+	if (validationError) 
 	{
 		throw new Error(validationError);
 	}
@@ -55,27 +56,8 @@ export const uploadFile = async <T,>({
 	const formData = new FormData();
 	formData.append(fieldName, file);
 
-	const response = await axios.request<T>({
-		url,
+	return apiUpload<T>(url, formData, {
 		method,
-		data: formData,
-		headers: {
-		Authorization: `Bearer ${accessToken}`,
-		},
-
-		onUploadProgress: (event) => {
-			if (event.total)
-			{
-				const percentage = Math.min(
-					100,
-					Math.round((event.loaded * 100) / event.total)
-				);
-
-				onProgress?.(percentage);
-			}
-			},
+		onProgress,
 	});
-
-	return response.data;
 };
-

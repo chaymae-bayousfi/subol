@@ -4,13 +4,10 @@ import { useState, useEffect } from "react";
 import PostFeed from "../components/PostFeed";
 import PostComposer from "../components/composer/PostComposer";
 import type {ProfileData} from "../../profile/ProfilePage";
-
-
-const API_URL = "http://localhost:3000";
-
+import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
 	export default function FeedPage() {
-	const { accessToken, user, isInitializing } = useAuth();
+	const { accessToken, user, isInitializing, apiFetch } = useAuth();
 
 	const [refreshTrigger, setRefreshTrigger] = useState(0);
 	const [isComposing, setIsComposing] = useState(false);
@@ -32,12 +29,8 @@ const API_URL = "http://localhost:3000";
 
 			async function fetchProfile(){
 				try{
-					const response = await fetch(
-						"http://localhost:3000/profile/me",
+					const response = await apiFetch("/profile/me",
 						{
-							headers: {
-								Authorization: `Bearer ${accessToken}`,
-							},
 							signal: controller.signal,
 						}
 					);
@@ -56,7 +49,7 @@ const API_URL = "http://localhost:3000";
 			fetchProfile();
 
 			return ()=> controller.abort();
-		}, [accessToken]);
+		}, [accessToken, apiFetch]);
 
 
 
@@ -98,7 +91,6 @@ const API_URL = "http://localhost:3000";
 
 				<PostComposer
 						context={{ type: "feed" }}
-						accessToken={accessToken}
 						initiallyExpanded={true}
 						onPostCreated={() => {
 							setRefreshTrigger(previous => previous + 1);
@@ -119,23 +111,14 @@ const API_URL = "http://localhost:3000";
 
 				<section className="mb-6 flex w-full max-w-xl items-center gap-2">
 
-					{profile.avatarUrl ? (
 					<img
-						src={	profile.avatarUrl.startsWith("http")
-								? profile.avatarUrl
-								: `${API_URL}${profile.avatarUrl}`
-							}
+						src={getAvatarUrl(profile.avatarUrl)}
 						alt="Your avatar"
 						className="h-15 w-15 shrink-0 rounded-full border border-[#323534] object-cover"
 						onError={(event) => {
 						event.currentTarget.style.display = "none";
 						}}
 					/>
-					) : (
-					<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#282b29] text-sm font-medium text-[#accfb6]">
-						{profile.userName?.charAt(0).toUpperCase() || "U"}
-					</div>
-					)}
 
 					<button
 						onClick={() => setIsComposing(true)}

@@ -3,7 +3,7 @@ import type { AuthenticatedRequest } from './../auth/authenticated-request.inter
 import {
 	Controller, Param, Req, Get,Delete,
 	 UseGuards,
-	StreamableFile,
+	StreamableFile,ParseUUIDPipe,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { FilesService } from './files.service';
@@ -19,7 +19,7 @@ export class PostFilesController {
 	) {}
 
 	@Get(':fileId')
-	async getPostFile(@Param('postId') postId: string, @Param('fileId') fileId: string,@Req() request: AuthenticatedRequest): Promise<StreamableFile> {
+	async getPostFile(@Param('postId',ParseUUIDPipe) postId: string, @Param('fileId', ParseUUIDPipe) fileId: string,@Req() request: AuthenticatedRequest): Promise<StreamableFile> {
 		const file = await this.filesService.getPostFile(postId,fileId,request.user!.id);
 
 		return this.filesService.streamFile(
@@ -28,7 +28,7 @@ export class PostFilesController {
 		);
 	}
 	@Delete(':fileId')
-		removeFile(@Param('postId') postId: string, @Param('fileId') fileId : string,@Req() request: AuthenticatedRequest)
+		removeFile(@Param('postId', ParseUUIDPipe) postId: string, @Param('fileId') fileId : string,@Req() request: AuthenticatedRequest)
 		{
 			return this.filesService.removePostFile(postId,fileId, request.user!.id);
 		}
