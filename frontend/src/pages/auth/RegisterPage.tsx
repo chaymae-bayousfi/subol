@@ -20,6 +20,7 @@ type RegisterForm = {
    email: string;
    password: string;
    confirmPassword: string;
+   terms: boolean;
 }
 export default function RegisterPage(){
 
@@ -32,9 +33,10 @@ export default function RegisterPage(){
       email: "",
       password: "",
       confirmPassword: "",
+      terms: false,
    });
 
-   const [acceptedTerms, setAcceptedTerms] = useState(false);
+   // const [acceptedTerms, setAcceptedTerms] = useState(false);
    // Store optional error messages for each form field and the terms checkbox.
    const [errors, setErrors] = useState<
       Partial<Record<keyof RegisterForm | "terms", string>>
@@ -42,7 +44,10 @@ export default function RegisterPage(){
    const [authError, setAuthError] = useState("");
    const [isLoading, setIsLoading] = useState(false);
 
-   function updateField(field: keyof RegisterForm, value: string){
+  function updateField<K extends keyof RegisterForm>(
+      field: K,
+      value: RegisterForm[K]
+   ) {
       setForm((previous) => ({
          ...previous,
          [field]: value,
@@ -76,7 +81,7 @@ export default function RegisterPage(){
       if(form.userName.length < 3)
          newErrors.userName="Username must be at least 3 characters long";
       if(form.userName.length > 30)
-         newErrors.userName="Username must be no more than 20 characters long";
+         newErrors.userName="Username must be no more than 30 characters long";
 
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
          newErrors.email="Enter a valid email address";
@@ -89,11 +94,13 @@ export default function RegisterPage(){
          newErrors.password="Password must contain at least one special character";
       if(!form.password)
          newErrors.password="Password is required";
+      if (!/[A-Z]/.test(form.password))
+         newErrors.password = "Password must contain at least one uppercase letter";
 
       if(form.password !== form.confirmPassword)
          newErrors.confirmPassword="Passwords do not match";
       
-      if(!acceptedTerms)
+      if(!form.terms)
          newErrors.terms = "You must accept the terms";
       
       setErrors(newErrors);
@@ -107,6 +114,7 @@ export default function RegisterPage(){
          firstName: form.firstName,
          lastName: form.lastName,
          userName: form.userName,
+         acceptedTerms: form.terms,
       };
       
       setAuthError("");
@@ -279,13 +287,9 @@ export default function RegisterPage(){
                <div className="flex">
                   <Checkbox
                      id="register-terms"
-                     checked={acceptedTerms}
-                     onCheckedChange={(checked: boolean | "indeterminate") =>{
-                        setAcceptedTerms(checked===true);
-                        setErrors((previous)=>({
-                           ...previous,
-                           terms: undefined,
-                        }));
+                     checked={form.terms}
+                    onCheckedChange={(checked) => {
+                        updateField("terms", checked === true);
                      }}
                      className="mt-1 mx-1 border-[#647669] data-[state=checked]:border-[#94bfa1] data-[state=checked]:bg-[#94bfa1]"
                   />

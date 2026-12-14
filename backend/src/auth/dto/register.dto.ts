@@ -1,9 +1,18 @@
-import { IsEmail, IsString, MaxLength, MinLength } from "class-validator";
-import { Transform } from "class-transformer";
-import { Matches } from "class-validator";
+import {
+    IsEmail,
+    IsString,
+    MaxLength,
+    MinLength,
+    Matches,
+    IsBoolean,
+    Equals,
+} from "class-validator";
 
+import { Transform } from "class-transformer";
 export class RegisterDto {
-    @Transform(({ value }) => value?.trim?.() ?? value)
+    @Transform(({ value }) =>
+        typeof value === "string" ? value.trim().toLowerCase() : value
+    )
     @IsEmail()
     email: string;
 
@@ -14,6 +23,9 @@ export class RegisterDto {
     })
     @Matches(/[^A-Za-z0-9]/, {
         message: "Password must contain at least one special character",
+    })
+    @Matches(/[A-Z]/, {
+        message: "Password must contain at least one uppercase letter",
     })
     password: string;
 
@@ -32,4 +44,10 @@ export class RegisterDto {
     @MinLength(3)
     @MaxLength(30)
     userName: string;
+
+    @IsBoolean()
+    @Equals(true, {
+        message: "You must accept the terms and conditions",
+    })
+    acceptedTerms: boolean;
 }
