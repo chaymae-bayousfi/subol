@@ -1,7 +1,7 @@
 import {useState } from "react"
 import { useAuth } from "@/context/useAuth";
 
-type CreateActivityPagePr s ={
+type CreateActivityPageProps ={
     onClose: () => void;
     onCreated: () => void;
     activity?: ActivityToEdit;

@@ -41,7 +41,7 @@ interface ApiConversation {
 interface ApiGroupConversation {
   id: string;
   name: string | null;
-  iconUrl: string | null;
+  trip: { coverImageUrl: string | null } | null;
   hasUnread: boolean;
     tripId: string | null;
   messages: {
@@ -246,7 +246,7 @@ function mapConvs(tab: ChatTab, myId: string, data: ApiConversation[] | ApiGroup
     return {
       id: g.id,
       name: g.name || "Group",
-      avatar: getAvatarUrl(g.iconUrl),
+      avatar: getAvatarUrl(g.trip?.coverImageUrl),
       lastMessage: last ? `${who}: ${last.content}` : "No messages yet",
       lastMessageTime: last ? formatTime(last.sentAt) : "",
       hasUnread: g.hasUnread ?? false,

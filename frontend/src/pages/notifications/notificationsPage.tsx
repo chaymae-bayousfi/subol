@@ -123,7 +123,7 @@ export default function NotifPage() {
                 });
                 if (!res.ok) throw new Error("Failed to mark as read");
             } catch {
-                toast.error("Failed to mark as read")
+                toast.error("Failed to read notification")
                 setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: false } : n)));
             }
         }

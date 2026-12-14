@@ -8,7 +8,6 @@ export interface ApiMessage {
   content: string;
   senderId: string;
   sentAt: string;
-  readAt: string | null;
   sender?: {
     id: string;
     profile: { userName: string; avatarUrl: string | null } | null;
