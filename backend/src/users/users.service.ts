@@ -26,7 +26,8 @@ export class UsersService {
 
     async userManagementstats(){
         const sevenDaysAgo = new Date();
-        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7 + 1);
+        sevenDaysAgo.setUTCHours(0, 0, 0, 0);
+        sevenDaysAgo.setUTCDate(sevenDaysAgo.getUTCDate() - 7 + 1);
         const [users, activeusers, newusers, adminusers] = await Promise.all([
             this.prisma.user.count({
                 where:{role:{name: 'USER'}}
@@ -84,19 +85,22 @@ export class UsersService {
         const trimmedSearch = search?.trim();
         const terms = trimmedSearch ? trimmedSearch.split(/\s+/) : [];
         return await this.prisma.user.findMany({
-            where: terms.length
-            ? {
-                AND: terms.map((term) => ({
-                    profile: {
-                    OR: [
-                        { firstName: { contains: term, mode: 'insensitive' } },
-                        { lastName: { contains: term, mode: 'insensitive' } },
-                        { userName: { contains: term, mode: 'insensitive' } },
-                    ],
-                    },
-                })),
-                }
-            : undefined,
+            where: {
+                isActive: true,
+                ...(terms.length
+                    ? {
+                        AND: terms.map((term) => ({
+                            profile: {
+                                OR: [
+                                    { firstName: { contains: term, mode: 'insensitive' } },
+                                    { lastName: { contains: term, mode: 'insensitive' } },
+                                    { userName: { contains: term, mode: 'insensitive' } },
+                                ],
+                            },
+                        })),
+                    }
+                    : {}),
+            },
             select: {
             id: true,
             profile: {
@@ -112,6 +116,7 @@ export class UsersService {
             orderBy: {
                 createdAt: 'desc',
             },
+            take: 10,
         });
     }
 

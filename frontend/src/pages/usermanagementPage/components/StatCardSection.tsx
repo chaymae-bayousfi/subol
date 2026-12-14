@@ -17,7 +17,7 @@ type StatCardsProps = {
 export default function StatCards({ data }: StatCardsProps) {
     const cards = [
         {
-            title: "Total Users",
+            title: "Regular Users",
             value: data.TotalUsers,
             icon: UsersRound,
             iconColor: "text-[#19D98B]",
