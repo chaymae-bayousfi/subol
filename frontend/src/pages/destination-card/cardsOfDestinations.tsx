@@ -1,4 +1,4 @@
-//import { url } from "inspector";
+
 import { MapPin, Pencil,Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 type DestinationCardProps={
