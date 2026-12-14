@@ -1,4 +1,4 @@
-import {Body, Controller, Get, Post, Req, Res, UseGuards} from '@nestjs/common';
+import {Body, Controller, Get, HttpCode, HttpStatus, Post, Req, Res, UnauthorizedException, UseGuards} from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { AuthService } from './auth.service';
@@ -84,24 +84,40 @@ export class AuthController {
     }
 
     @Post('refresh')
+    @HttpCode(HttpStatus.OK)
     async refresh(@Req() request: Request,
             @Res({passthrough: true}) response: Response
     ) {
         const refreshToken = request.cookies?.refresh_token;
 
-        const tokens = await this.authservice.refresh(refreshToken);
+        try {
+            const tokens = await this.authservice.refresh(refreshToken);
 
-        response.cookie('refresh_token', tokens.refresh_token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
-            path: '/api/auth',
-            maxAge: 7 * 24 * 60 * 60 * 1000,
-        });
+            response.cookie('refresh_token', tokens.refresh_token, {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === 'production',
+                sameSite: 'lax',
+                path: '/api/auth',
+                maxAge: 7 * 24 * 60 * 60 * 1000,
+            });
 
-        return {
-            access_token: tokens.access_token
-        };
+            return {
+                access_token: tokens.access_token
+            };
+        } catch (error) {
+            if (!(error instanceof UnauthorizedException)) {
+                throw error;
+            }
+
+            response.clearCookie('refresh_token', {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === 'production',
+                sameSite: 'lax',
+                path: '/api/auth',
+            });
+
+            return { authenticated: false };
+        }
     }
 
     @Post('logout')

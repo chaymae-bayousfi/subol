@@ -7,14 +7,15 @@ import {
 } from "react";
 
 import { AuthContext } from "./AuthContextValue";
-import type { User } from "./AuthContextValue";
+import type { User , UploadOptions} from "./AuthContextValue";
+import { toast } from "sonner";
 
 const API_URL = "/api";
 
 // Share one refresh request between simultaneous API calls.
-let refreshPromise: Promise<string> | null = null;
+let refreshPromise: Promise<string | null> | null = null;
 
-function refreshAccessToken(): Promise<string> {
+function refreshAccessToken(): Promise<string | null> {
     if (!refreshPromise) {
         refreshPromise = (async () => {
             const response = await fetch(`${API_URL}/auth/refresh`, {
@@ -28,11 +29,15 @@ function refreshAccessToken(): Promise<string> {
 
             const data = await response.json();
 
-            if (!data.access_token) {
+            if (data.authenticated === false) {
+                return null;
+            }
+
+            if (typeof data.access_token !== "string" || !data.access_token) {
                 throw new Error("No access token returned");
             }
 
-            return data.access_token as string;
+            return data.access_token;
         })().finally(() => {
             refreshPromise = null;
         });
@@ -130,7 +135,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
             if (response.status === 401) {
                 try {
-                    let newToken: string;
+                    let newToken: string | null;
 
                     // Another request may already have refreshed the token.
                     const latestToken = tokenRef.current;
@@ -139,17 +144,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                         newToken = latestToken;
                     } else {
                         newToken = await refreshAccessToken();
-                        updateToken(newToken);
                     }
 
-                    // Retry the original request with the new token.
-                    response = await doFetch(newToken);
+                    if (!newToken) {
+                        clearSession();
+                    } else {
+                        updateToken(newToken);
 
-                    if (response.status === 401) {
+                        // Retry the original request with the new token.
+                        response = await doFetch(newToken);
+
+                        if (response.status === 401) {
+                            clearSession();
+                        }
+                    }
+                } catch (error) {
+                   if (!(error instanceof TypeError)) {
                         clearSession();
                     }
-                } catch {
-                    clearSession();
                 }
             }
 
@@ -170,14 +182,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                     return;
                 }
 
+                if (!token) {
+                    clearSession();
+                    return;
+                }
+
                 await fetchUser(token);
 
                 if (!cancelled) {
                     updateToken(token);
                 }
-            } catch (error) {
+            } catch {
                 if (!cancelled) {
                     clearSession();
+                    toast.error("Unable to verify your session. Please check your connection and try again.");
                 }
             } finally {
                 if (!cancelled) {
@@ -193,6 +211,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         };
     }, [fetchUser, updateToken, clearSession]);
 
+
     // Refresh the access token shortly before it expires.
     useEffect(() => {
         if (!accessToken) {
@@ -207,20 +226,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         const delay = Math.max(expiry - Date.now() - 30_000, 0);
 
-        const timer = setTimeout(async () => {
+        let cancelled = false;
+        let retryTimer: ReturnType<typeof setTimeout> | undefined;
+
+        const runRefresh = async () => {
             try {
                 const newToken = await refreshAccessToken();
-                updateToken(newToken);
+
+                if (!cancelled) {
+                    if (newToken) {
+                        updateToken(newToken);
+                    } else {
+                        clearSession();
+                    }
+                }
             } catch (error) {
-                console.error("Token refresh failed:", error);
+                if (cancelled) {
+                    return;
+                }
+
+                if (error instanceof TypeError) {
+                    retryTimer = setTimeout(runRefresh, 10_000);
+                    return;
+                }
+
                 clearSession();
+                toast.error("Your session could not be refreshed. Please sign in again.");
             }
-        }, delay);
+        };
+
+        const timer = setTimeout(runRefresh, delay);
 
         return () => {
+            cancelled = true;
             clearTimeout(timer);
+
+            if (retryTimer) {
+                clearTimeout(retryTimer);
+            }
         };
     }, [accessToken, updateToken, clearSession]);
+
 
     async function login(token: string): Promise<User> {
         const currentUser = await fetchUser(token);
@@ -240,12 +286,136 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (!response.ok) {
                 throw new Error("Failed to logout from server");
             }
-        } catch (error) {
-            console.error("Error during logout:", error);
+        } catch {
+            toast.error("Could not complete logout with the server. Your local session was cleared.");
         } finally {
             clearSession();
         }
     }
+
+
+    const apiUpload = useCallback(async <T,>(
+        input: string,
+        formData: FormData,
+        options: UploadOptions = {},
+	): Promise<T> => {
+		const {
+			method = "POST",
+			onProgress,
+		} = options;
+
+		const endpoint = input.startsWith("/") ? input : `/${input}`;
+		const url = `${API_URL}${endpoint}`;
+
+		const sendRequest = (token: string | null): Promise<{
+			status: number;
+			data: unknown;
+				}> => {
+					return new Promise((resolve, reject) => {
+						const xhr = new XMLHttpRequest();
+
+						xhr.open(method, url);
+						xhr.withCredentials = true;
+
+						if (token) {
+							xhr.setRequestHeader(
+								"Authorization",
+								`Bearer ${token}`,
+							);
+						}
+
+						xhr.upload.addEventListener("progress", (event) => {
+							if (event.lengthComputable) {
+								const progress = Math.min(
+									100,
+									Math.round((event.loaded / event.total) * 100),
+								);
+
+								onProgress?.(progress);
+							}
+						});
+
+						xhr.onload = () => {
+							let data: unknown = null;
+
+							try {
+								data = xhr.responseText
+									? JSON.parse(xhr.responseText)
+									: null;
+							} catch {
+								reject(new Error("Invalid server response."));
+								return;
+							}
+
+							resolve({
+								status: xhr.status,
+								data,
+							});
+						};
+
+						xhr.onerror = () => {
+							reject(new Error("Network error while uploading file."));
+						};
+
+						xhr.onabort = () => {
+							reject(new Error("Upload was cancelled."));
+						};
+
+						xhr.send(formData);
+					});
+				};
+
+		const tokenUsed = tokenRef.current;
+		let result = await sendRequest(tokenUsed);
+
+		if (result.status === 401) {
+			try {
+				const latestToken = tokenRef.current;
+
+				const newToken =
+					latestToken && latestToken !== tokenUsed
+						? latestToken
+						: await refreshAccessToken();
+
+				if (!newToken) {
+					clearSession();
+					throw new Error("Your session has expired. Please log in again.");
+				}
+
+				updateToken(newToken);
+
+				result = await sendRequest(newToken);
+
+				if (result.status === 401) {
+					clearSession();
+				}
+			} catch {
+				clearSession();
+				throw new Error("Your session has expired. Please log in again.");
+			}
+		}
+
+		if (result.status < 200 || result.status >= 300) {
+			const data = result.data as {
+				message?: string | string[];
+			} | null;
+
+			const message = data?.message;
+
+			throw new Error(
+				Array.isArray(message)
+					? message.join(", ")
+					: message || `Upload failed (${result.status}).`,
+			);
+		}
+
+		onProgress?.(100);
+
+		return result.data as T;
+	},
+    [updateToken, clearSession],
+);
+
 
     return (
         <AuthContext.Provider
@@ -257,6 +427,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 logout,
                 apiFetch,
                 updateUser,
+				apiUpload
             }}
         >
             {children}

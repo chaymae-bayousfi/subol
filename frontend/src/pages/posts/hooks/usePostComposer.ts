@@ -9,15 +9,14 @@ import type {
 
 import { createPost } from "../services/post.service";
 import { useUploadPostFiles } from "../hooks/useUploadPostFiles";
+import { useAuth } from "@/context/useAuth";
 
 interface UsePostComposerProps {
 	context: PostContext;
-	accessToken: string;
 }
 
 export function usePostComposer({
 	context,
-	accessToken,
 }: UsePostComposerProps) {
 	//post text
 	const [content, setContent] = useState("");
@@ -30,6 +29,7 @@ export function usePostComposer({
 
 	//prevent two submissions at almost the same time
 	const isSubmittingRef = useRef(false);
+	const {apiFetch} = useAuth();
 
 	//file upload props
 	const {
@@ -41,7 +41,7 @@ export function usePostComposer({
 			resetUploads,
 			isUploading,
 			hasFailedUploads,
-	} = useUploadPostFiles(accessToken);
+	} = useUploadPostFiles();
 
 	// check if the post can be submitted
 	const canSubmit = content.trim().length > 0 && !isSubmitting && !isUploading && !hasFailedUploads;
@@ -80,7 +80,7 @@ export function usePostComposer({
 				// create the post.
 				setIsSubmitting(true);
 
-				const createdPost = await createPost(postData, accessToken);
+				const createdPost = await createPost(postData, apiFetch);
 
 				// eeset after successful creation.
 				setContent("");

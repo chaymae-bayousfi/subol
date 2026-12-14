@@ -1,5 +1,5 @@
 
-export type TripStatus = "IN_PROGRESS" | "PLANNED" | "COMPLETED";
+export type TripStatus = "DRAFT" | "IN_PROGRESS" | "PLANNED" | "COMPLETED";
 
 export type TripDifficulty =  "BEGINNER" | "INTERMEDIATE" | "EXPERT";
 
@@ -123,7 +123,7 @@ export interface TripDetails {
 	endDate: string;
 	difficulty: "BEGINNER" | "INTERMEDIATE" | "EXPERT";
 	maxParticipants: number;
-	status: string;
+	status: TripStatus;
 
 	mainDestination: {
 		id: string;

@@ -47,7 +47,7 @@ export class ActivityController {
 		return this.activityService.deleteActivity(id);
 	}
 ///
-	@Post('/:activityId/image')
+	@Post(':activityId/image')
 	@RbacPermissions(PERMISSIONS.ACTIVITIES_EDIT)
 	@UseInterceptors(
 		createFileInterceptor('public/activities',

@@ -60,8 +60,7 @@ export default function ForgotPasswordPage(){
             }
 
             setIsSubmitted(true);
-        }catch(error){
-            console.error("Forgot Password Error:", error);
+        }catch{
             setAuthError("Unable to connect to the server. Please try again.")
         }finally{
             setIsLoading(false);

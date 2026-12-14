@@ -60,18 +60,20 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
     const [users, setUsers] = useState<User[]>([]);
     
   useEffect(() => {
-    if (!accessToken) return;
+    const trimmed = search.trim();
+    if (!accessToken || !trimmed) {
+      setUsers([]);
+      return;
+    }
     const timer = setTimeout(() => {
-    const query = search.trim()
-      ? `?search=${encodeURIComponent(search.trim())}`
-      : '';
+    const query = `?search=${encodeURIComponent(trimmed)}`;
   apiFetch(`/users/usersProfiles${query}`)
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => {
         if (Array.isArray(data)) setUsers(data);
       })
-      .catch(console.error);
-    }, 300);
+      .catch(() => {});
+    }, 400);
   return () => clearTimeout(timer);
   }, [accessToken, search, apiFetch]);
 

@@ -1,7 +1,7 @@
 
 import { Bell, UserPlus, UserCheck ,
     Ticket, CircleCheck, CircleX, LogOut, UserMinus,
-    Pencil, Route as RouteIcon, Image, Heart, MessageCircle,
+    Pencil, Route as RouteIcon, Image, Heart, MessageCircle,Trash2,MapPinPlus
 } from "lucide-react";
 import type { AppNotification } from "../notificationsPage";
 
@@ -43,6 +43,10 @@ export default function NotificationItem({
                 return <Heart size={20} />;
             case "POST_COMMENTED":
                 return <MessageCircle size={20} />;
+            case "TRIP_DELETED":
+                return <Trash2 size={20} />;
+            case "TRIP_PUBLISHED":
+                return <MapPinPlus size={20} />;
             default:
                 return <Bell size={20} />;
         }

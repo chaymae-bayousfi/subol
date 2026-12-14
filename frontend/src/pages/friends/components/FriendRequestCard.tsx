@@ -35,7 +35,7 @@ export default function FriendRequestCard({
             )}
 
             <div className="min-w-0 flex-1">
-                <Link to={`/users/${request.fromUserId}`} className="block truncate text-sm font-semibold text-white transition-colors duration-200 hover:text-[#accfb6]">
+                <Link to={`/users/${request.userId}`} className="block truncate text-sm font-semibold text-white transition-colors duration-200 hover:text-[#accfb6]">
                     {displayName}
                 </Link>
                 <p className="mt-1 text-xs text-white/40">

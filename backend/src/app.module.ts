@@ -34,6 +34,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { ChatModule } from './chat/chat.module';
 import { DestinationsModule } from './destinations/destinations.module';
 import { AdminModule } from './admin/admin.module';
+import { StorageModule } from './storage/storage.module';
 
 import { ScheduleModule } from '@nestjs/schedule';
 
@@ -54,7 +55,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
         serveRoot: '/uploads',
       },
     ),
-      ScheduleModule.forRoot(),
+    ScheduleModule.forRoot(),
     AuthModule,
     AdminModule,
     TripsModule,
@@ -77,6 +78,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     NotificationsModule,
     DashboardModule,
     ChecklistModule,
+    StorageModule,
   ],
   controllers: [AppController],
   providers: [AppService],

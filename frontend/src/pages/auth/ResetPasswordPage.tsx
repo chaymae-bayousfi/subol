@@ -85,8 +85,7 @@ export default function ResetPasswordPage(){
 
             setPassword("");
             setConfirmPassword("");
-        }catch (error){
-            console.error("Reset password error:", error);
+        }catch {
             setError("Unable to connect to the server. Please try again.");
         }finally{
             setIsLoading(false);

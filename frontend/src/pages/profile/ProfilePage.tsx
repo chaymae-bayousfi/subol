@@ -3,7 +3,7 @@ import ProfileHeader from "./components/ProfileHeader";
 import { useAuth } from "@/context/useAuth";
 import EditProfileDialog from "@/components/ui/editProfileDialog";
 import { Link } from "react-router-dom";
-import { Pencil, Plus, Settings, ArrowLeft } from "lucide-react";
+import { Pencil, Plus, ArrowLeft } from "lucide-react";
 import ProfilePosts from "./ProfilePosts";
 import PostComposer from "../posts/components/composer/PostComposer";
 import { toast } from "sonner";
@@ -47,6 +47,8 @@ export default function ProfilePage(){
 		myFriends: 0,
 		sharedMemories: 0,
 	});
+	const [profileLoadError, setProfileLoadError] = useState<string | null>(null);
+	const [statsLoadError, setStatsLoadError] = useState<string | null>(null);
 
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isComposing, setIsComposing] = useState(false);
@@ -58,11 +60,11 @@ export default function ProfilePage(){
 	useEffect(()=>{
 		if(!accessToken)
 		{
-			console.log('no access token');
 			return;
 		}
 		const controller = new AbortController();
 		async function fetchStats(){
+			setStatsLoadError(null);
 			try{
 				const response = await apiFetch("/dashboard/stats",
 					{
@@ -77,7 +79,7 @@ export default function ProfilePage(){
 				setStats(data);
 			}catch(error){
 				if(!controller.signal.aborted)
-					console.error(error);
+					setStatsLoadError(error instanceof Error ? error.message : "Unable to load profile statistics.");
 			}
 		}
 
@@ -93,6 +95,7 @@ export default function ProfilePage(){
 		const controller = new  AbortController();
 
 		async function fetchProfile(){
+			setProfileLoadError(null);
 			try{
 				const response = await apiFetch("/profile/me",
 					{
@@ -107,7 +110,7 @@ export default function ProfilePage(){
 				setProfile(data);
 			} catch(error){
 				if(!controller.signal.aborted)
-					console.error(error);
+					setProfileLoadError(error instanceof Error ? error.message : "Unable to load your profile.");
 			}
 		}
 
@@ -154,7 +157,6 @@ export default function ProfilePage(){
 					context={	tripId
 								? { type: "trip", id: tripId }
 								: { type: "personal" }}
-					accessToken={accessToken}
 					initiallyExpanded={true}
 					onPostCreated={() => {
 						setRefreshTrigger((previous) => previous + 1);
@@ -178,6 +180,16 @@ export default function ProfilePage(){
 						Back to Trip
 					</Link>
 				</div>
+			)}
+			{profileLoadError && (
+				<p role="alert" className="mx-4 mt-4 rounded-lg border border-red-500/30 bg-red-950/30 p-3 text-sm text-red-300 md:mx-8">
+					{profileLoadError}
+				</p>
+			)}
+			{statsLoadError && (
+				<p role="alert" className="mx-4 mt-4 rounded-lg border border-red-500/30 bg-red-950/30 p-3 text-sm text-red-300 md:mx-8">
+					{statsLoadError}
+				</p>
 			)}
 			<ProfileHeader
 				profile={profile}
@@ -203,12 +215,12 @@ export default function ProfilePage(){
 							{tripId ? "Share to Trip" : "Create Post"}
 						</button>
 
-						<Link
+						{/* <Link
 							to="/settings"
 							className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-[#202523] text-white transition hover:bg-[#2B322E]"
 						>
 							<Settings size={19} />
-						</Link>
+						</Link> */}
 
 					</div>
 				}

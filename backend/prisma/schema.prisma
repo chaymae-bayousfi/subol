@@ -97,6 +97,9 @@ enum NotificationType {
   TRIP_UPDATED //trip
   TRIP_ITINERARY_UPDATED //masar ri7la
   TRIP_POST //trip post
+
+  TRIP_DELETED // Trip Deleted  // here direct to the trip explore
+  TRIP_PUBLISHED
 }
 
 model Role {
@@ -223,7 +226,6 @@ model Conversation {
   directKey String?          @unique
   createdAt DateTime         @default(now())
   updatedAt DateTime         @updatedAt
-  iconUrl   String?
 
   tripId String? @unique @db.Uuid
   trip   Trip?   @relation(fields: [tripId], references: [id], onDelete: Cascade)
@@ -253,7 +255,6 @@ model Message {
   senderId       String    @db.Uuid
   content        String?    @db.Text
   sentAt         DateTime  @default(now())
-  readAt         DateTime?
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender       User         @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)

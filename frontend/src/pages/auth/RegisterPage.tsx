@@ -120,8 +120,6 @@ export default function RegisterPage(){
             credentials: "include",
             body: JSON.stringify(registerData),
          });
-         console.log("status: ",response.status);
-
          const data = await response.json();
          if(!response.ok){
             setAuthError(
@@ -133,8 +131,7 @@ export default function RegisterPage(){
          }
 
          navigate("/login", {replace: true});
-      } catch (error){
-         console.error("error connecting to backend: ", error);
+      } catch {
          setAuthError("Unable to connect to the server. Please try again.");
       } finally {
          setIsLoading(false);

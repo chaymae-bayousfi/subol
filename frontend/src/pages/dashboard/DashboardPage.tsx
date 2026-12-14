@@ -91,9 +91,8 @@ export default function DashboardPage(){
                 const data: DashboardStats = await response.json();
                 setStats(data);
                 setStatsStatus("success");
-            } catch(error){
+            } catch {
                 if(!controller.signal.aborted) {
-                    console.error(error);
                     setStatsStatus("error");
                 }
             }
@@ -123,9 +122,8 @@ export default function DashboardPage(){
                 const data: DestinationPreview[] = await response.json();
                 setDestinations(data);
                 setDestinationsStatus("success");
-            } catch(error){
+            } catch {
                 if(!controller.signal.aborted) {
-                    console.error(error);
                     setDestinationsStatus("error");
                 }
             }
@@ -155,9 +153,8 @@ export default function DashboardPage(){
                 const data: TripPreview[] = await response.json();
                 setTrips(data);
                 setTripsStatus("success");
-            }catch(error){
+            }catch {
                 if(!controller.signal.aborted) {
-                    console.error(error);
                     setTripsStatus("error");
                 }
             }
@@ -188,9 +185,8 @@ export default function DashboardPage(){
                 const data:FriendPreview[] = await response.json();
                 setFriends(data);
                 setFriendsStatus("success");
-            }catch(error){
+            }catch {
                 if(!controller.signal.aborted) {
-                    console.error(error);
                     setFriendsStatus("error");
                 }
             }

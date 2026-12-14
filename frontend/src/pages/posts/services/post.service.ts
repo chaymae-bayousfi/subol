@@ -1,17 +1,16 @@
 import type { Post,CreatePostData, CreatedPost, UpdatePostData, PaginatedPostsResponse, CreateCommentResponse, PaginatedCommentsResponse} from "../types/post";
 
-const API_URL = "http://localhost:3000";
 
+type ApiFetch = (input: string,init?: RequestInit,) => Promise<Response>;
 
 export async function createPost(
 		data: CreatePostData,
-		accessToken: string ): Promise<CreatedPost>
+		apiFetch : ApiFetch ): Promise<CreatedPost>
 {
-	const response = await fetch(`${API_URL}/posts`, {
+	const response = await apiFetch(`/posts`, {
 		method: "POST",
 		headers: {
 			"Content-Type": "application/json",
-			Authorization: `Bearer ${accessToken}`,
 		},
 		body: JSON.stringify({
 			content: data.content,
@@ -46,15 +45,11 @@ function buildPaginationQuery(cursor?: string, limit: number = 10)
 	return params.toString();
 }
 
-export async function getPostFile(postId: string, fileId: string, accessToken: string): Promise<Blob> {
-	const response = await fetch(`${API_URL}/posts/${postId}/files/${fileId}`,
+export async function getPostFile(postId: string, fileId: string, apiFetch : ApiFetch): Promise<Blob> {
+	const response = await apiFetch(`/posts/${postId}/files/${fileId}`,
 	{
 		method: "GET",
-		headers: {
-			Authorization: `Bearer ${accessToken}`,
-		},
-	}
-	);
+	});
 
 	if (!response.ok) {
 		throw new Error("Could not retrieve post attachment.");
@@ -65,16 +60,13 @@ export async function getPostFile(postId: string, fileId: string, accessToken: s
 
 
 
-export async function getTripPosts(tripId: string, accessToken: string, cursor? : string, limit : number= 10): Promise<PaginatedPostsResponse>
+export async function getTripPosts(tripId: string,apiFetch : ApiFetch, cursor? : string, limit : number= 10): Promise<PaginatedPostsResponse>
 {
 	const query = buildPaginationQuery(cursor, limit);
 
-	const response = await fetch(`${API_URL}/posts/trip/${tripId}?${query}`,
+	const response = await apiFetch(`/posts/trip/${tripId}?${query}`,
 		{
 			method: "GET",
-			headers: {
-				Authorization: `Bearer ${accessToken}`,
-			},
 		}
 	);
 
@@ -89,15 +81,11 @@ export async function getTripPosts(tripId: string, accessToken: string, cursor? 
 }
 
 
-export async function getPersonalPosts(accessToken: string, cursor? : string, limit : number= 10): Promise<PaginatedPostsResponse>
+export async function getPersonalPosts(apiFetch : ApiFetch, cursor? : string, limit : number= 10): Promise<PaginatedPostsResponse>
 {
 	const query = buildPaginationQuery(cursor, limit);
 
-	const response = await fetch(`${API_URL}/posts/personnal?${query}`, {
-		headers: {
-			Authorization: `Bearer ${accessToken}`,
-		},
-	});
+	const response = await apiFetch(`/posts/personnal?${query}`);
 
 	const result = await response.json();
 
@@ -112,14 +100,11 @@ export async function getPersonalPosts(accessToken: string, cursor? : string, li
 
 
 
-export async function likePost(postId: string,accessToken: string)
+export async function likePost(postId: string,apiFetch : ApiFetch)
 {
-	const response = await fetch(`${API_URL}/post-likes/${postId}/like`,
+	const response = await apiFetch(`/post-likes/${postId}/like`,
 		{
 			method: "POST",
-			headers: {
-				Authorization: `Bearer ${accessToken}`,
-			},
 		}
 	);
 
@@ -130,16 +115,12 @@ export async function likePost(postId: string,accessToken: string)
 	return response.json();
 }
 
-export async function unlikePost(postId: string, accessToken: string)
+export async function unlikePost(postId: string, apiFetch: ApiFetch)
 {
-	const response = await fetch(`${API_URL}/post-likes/${postId}/like`,
+	const response = await apiFetch(`/post-likes/${postId}/like`,
 	{
 		method: "DELETE",
-		headers: {
-			Authorization: `Bearer ${accessToken}`,
-		},
-	}
-	);
+	});
 
 	if (!response.ok)
 	{
@@ -151,17 +132,13 @@ export async function unlikePost(postId: string, accessToken: string)
 
 
 
-export async function getPostComments(postId: string,accessToken: string ,cursor? : string, limit : number= 10): Promise<PaginatedCommentsResponse>
+export async function getPostComments(postId: string,apiFetch : ApiFetch ,cursor? : string, limit : number= 10): Promise<PaginatedCommentsResponse>
 {
 	const query = buildPaginationQuery(cursor, limit);
-	const response = await fetch(`${API_URL}/posts/${postId}/comments?${query}`,
+	const response = await apiFetch(`/posts/${postId}/comments?${query}`,
 	{
 		method: "GET",
-		headers: {
-			Authorization: `Bearer ${accessToken}`,
-		},
-	}
-	);
+	});
 
 	const result = await response.json();
 
@@ -175,14 +152,13 @@ export async function getPostComments(postId: string,accessToken: string ,cursor
 export async function createPostComment(
 	postId: string,
 	content: string,
-	accessToken: string
+	apiFetch : ApiFetch
 ) : Promise<CreateCommentResponse>{
-	const response = await fetch(`${API_URL}/posts/${postId}/comments`,
+	const response = await apiFetch(`/posts/${postId}/comments`,
 		{
 			method: "POST",
 			headers: {
 				"Content-Type": "application/json",
-				Authorization: `Bearer ${accessToken}`,
 			},
 			body: JSON.stringify({content}),
 		}
@@ -203,14 +179,13 @@ export async function updatePostComment(
 	postId: string,
 	commentId: string,
 	content: string,
-	accessToken: string,
+	apiFetch : ApiFetch
 ) {
-	const response = await fetch(`${API_URL}/posts/${postId}/comments/${commentId}`,
+	const response = await apiFetch(`/posts/${postId}/comments/${commentId}`,
 	{
 		method: "PATCH",
 		headers: {
 			"Content-Type": "application/json",
-			Authorization: `Bearer ${accessToken}`,
 		},
 		body: JSON.stringify({ content }),
 	},
@@ -231,14 +206,11 @@ export async function updatePostComment(
 export async function deletePostComment(
 	postId: string,
 	commentId: string,
-	accessToken: string,
+	apiFetch : ApiFetch
 ) {
-	const response = await fetch(`${API_URL}/posts/${postId}/comments/${commentId}`,
+	const response = await apiFetch(`/posts/${postId}/comments/${commentId}`,
 		{
 			method: "DELETE",
-			headers: {
-				Authorization: `Bearer ${accessToken}`,
-			},
 		},
 	);
 
@@ -253,17 +225,14 @@ export async function deletePostComment(
 
 
 
-export async  function updatePost(postId : string,
-	data : UpdatePostData,
-	accessToken: string,)
+export async  function updatePost(postId : string,data : UpdatePostData,apiFetch : ApiFetch)
 {
 
-	const response = await fetch(`${API_URL}/posts/${postId}`,
+	const response = await apiFetch(`/posts/${postId}`,
 		{
 			method : "PATCH",
 			headers : {
 				"Content-Type" : "application/json",
-				Authorization : `Bearer ${accessToken}`,
 			},
 			body: JSON.stringify({
 			content: data.content,
@@ -284,14 +253,11 @@ export async  function updatePost(postId : string,
 }
 
 
-export async function deletePost(postId : string, accessToken: string,)
+export async function deletePost(postId : string,apiFetch : ApiFetch)
 {
-	const response = await fetch(`${API_URL}/posts/${postId}`,
+	const response = await apiFetch(`/posts/${postId}`,
 		{
 			method : "DELETE",
-			headers : {
-				Authorization : `Bearer ${accessToken}`,
-			},
 		});
 
 		const result = await response.json();
@@ -303,17 +269,13 @@ export async function deletePost(postId : string, accessToken: string,)
 }
 
 
-export async function getFeedPosts(accessToken: string, cursor? : string, limit : number= 10): Promise<PaginatedPostsResponse> {
+export async function getFeedPosts(apiFetch : ApiFetch, cursor? : string, limit : number= 10): Promise<PaginatedPostsResponse> {
 
 	const query = buildPaginationQuery(cursor, limit);
-	const response = await fetch(`${API_URL}/posts?${query}`,
+	const response = await apiFetch(`/posts?${query}`,
 		{
 			method: "GET",
-			headers: {
-				Authorization: `Bearer ${accessToken}`,
-			},
-		}
-	);
+		});
 
 	const result = await response.json();
 
@@ -327,17 +289,13 @@ export async function getFeedPosts(accessToken: string, cursor? : string, limit 
 }
 
 
-export async function getUserPosts(userId: string, accessToken: string, cursor? : string, limit : number= 10): Promise<PaginatedPostsResponse>
+export async function getUserPosts(userId: string, apiFetch : ApiFetch, cursor? : string, limit : number= 10): Promise<PaginatedPostsResponse>
 {
 	const query = buildPaginationQuery(cursor, limit);
-	const response = await fetch(`${API_URL}/posts/user/${userId}?${query}`,
+	const response = await apiFetch(`/posts/user/${userId}?${query}`,
 		{
 			method: "GET",
-			headers: {
-			Authorization: `Bearer ${accessToken}`,
-			},
-		}
-	);
+		});
 
 	const result = await response.json();
 
@@ -349,15 +307,12 @@ export async function getUserPosts(userId: string, accessToken: string, cursor? 
 }
 
 
-export async function getUserPostTrip(tripId : string, userId: string, accessToken: string, cursor? : string, limit : number= 10): Promise<PaginatedPostsResponse>
+export async function getUserPostTrip(tripId : string, userId: string, apiFetch : ApiFetch, cursor? : string, limit : number= 10): Promise<PaginatedPostsResponse>
 {
 	const query = buildPaginationQuery(cursor, limit);
-	const response = await fetch(`${API_URL}/posts/trip/${tripId}/${userId}?${query}`,
+	const response = await apiFetch(`/posts/trip/${tripId}/${userId}?${query}`,
 		{
 			method: "GET",
-			headers: {
-			Authorization: `Bearer ${accessToken}`,
-			},
 		}
 	);
 
@@ -371,16 +326,12 @@ export async function getUserPostTrip(tripId : string, userId: string, accessTok
 }
 
 
-export async function getPost(postId : string, accessToken : string) : Promise<Post>
+export async function getPost(postId : string, apiFetch : ApiFetch) : Promise<Post>
 {
-	const response = await fetch(`${API_URL}/posts/${postId}`,
+	const response = await apiFetch(`/posts/${postId}`,
 		{
 			method: "GET",
-			headers: {
-			Authorization: `Bearer ${accessToken}`,
-			},
-		}
-	);
+		});
 
 	const result = await response.json();
 

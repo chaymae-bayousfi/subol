@@ -12,8 +12,8 @@ import type {
 	DestinationOption,
 	UpdateItineraryItemDto,
 } from "../../types/trip";
+import { useAuth } from "@/context/useAuth";
 
-const API_URL = "http://localhost:3000";
 
 type EditItineraryModalProps = {
 	item: ItineraryItemDetails;
@@ -62,6 +62,7 @@ export default function EditItineraryModal({
 	const [loadingDestinations, setLoadingDestinations] = useState(true);
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState("");
+	const {apiFetch} = useAuth();
 
 	const [form, setForm] = useState<EditForm>(() => {
 	const start = new Date(item.startAt);
@@ -84,11 +85,7 @@ export default function EditItineraryModal({
 					setLoadingDestinations(true);
 					setError("");
 
-					const response = await fetch(`${API_URL}/destinations/for-trip`, {
-						headers: {
-							Authorization: `Bearer ${accessToken}`,
-						},
-					});
+					const response = await apiFetch(`/destinations/for-trip`);
 
 					if (!response.ok)
 					{
@@ -105,17 +102,19 @@ export default function EditItineraryModal({
 		}
 
 		loadDestinations();
-	}, [accessToken]);
+	}, [accessToken, apiFetch]);
 
 
-	function handleDestinationChange(destinationId: string) {
-		const selectedDestination : DestinationOption | undefined = destinations.find(
-		(destination) => destination.id === destinationId);
+	function handleDestinationChange(destinationId: string) 
+	{
+		const selectedDestination = destinations.find(
+			(destination) => destination.id === destinationId
+			);
 
 		setForm((previous) => ({
-		...previous,
-		destinationId,
-		activityId: selectedDestination?.activities[0]?.id ?? "",
+			...previous,
+			destinationId,
+			activityId: selectedDestination?.activities[0]?.id ?? "",
 		}));
 	}
 
@@ -150,12 +149,11 @@ export default function EditItineraryModal({
 		try {
 			setSaving(true);
 
-			const response = await fetch(`${API_URL}/trips/${trip.id}/itinerary/${item.id}`,
+			const response = await apiFetch(`/trips/${trip.id}/itinerary/${item.id}`,
 				{
 					method: "PATCH",
 					headers: {
 						"Content-Type": "application/json",
-						Authorization: `Bearer ${accessToken}`,
 					},
 					body: JSON.stringify(updateData),
 				},
@@ -184,6 +182,13 @@ export default function EditItineraryModal({
 
 	const selectedDestination = destinations.find(
 		(destination) => destination.id === form.destinationId);
+
+
+	const isOriginalDestination = form.destinationId === item.destinationId;
+
+	const hasAvailableActivities = (selectedDestination?.activities.length ?? 0) > 0;
+
+	const canKeepOriginalActivity = isOriginalDestination && !!form.activityId;
 
 	return (
 			<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
@@ -294,44 +299,56 @@ export default function EditItineraryModal({
 					</select>
 					</div>
 
-					{/* Activity */}
-
 					<div>
-						<label className="mb-2 block text-sm text-[#a5aaa4]">
-							Activity *
-						</label>
+				<label className="mb-2 block text-sm text-[#a5aaa4]">
+					Activity *
+				</label>
 
-						<select
-							value={form.activityId}
-							onChange={(e) =>
-							setForm((previous) => ({
-								...previous,
-								activityId: e.target.value,
-							}))
-							}
-							disabled={!form.destinationId}
-							className="w-full rounded-xl border border-[#323534] bg-[#111413] px-4 py-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6] disabled:cursor-not-allowed disabled:opacity-50"
-						>
-							<option value="">Select an activity</option>
+				<select
+					value={form.activityId}
+					onChange={(e) =>
+					setForm((previous) => ({
+						...previous,
+						activityId: e.target.value,
+					}))
+					}
+					disabled={!form.destinationId || !hasAvailableActivities}
+					className="w-full rounded-xl border border-[#323534] bg-[#111413] px-4 py-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6] disabled:cursor-not-allowed disabled:opacity-50"
+				>
+					<option value="">
+					{!form.destinationId
+						? "Select a destination first"
+						: !hasAvailableActivities
+						? "No activities available for this destination"
+						: "Select an activity"}
+					</option>
 
-							{/* Preserve the existing activity if it's missing from the fetched list. */}
-							{!selectedDestination?.activities.some(
-							(activity) => activity.id === form.activityId
-							) && form.activityId && (
-							<option value={form.activityId}>
-								{item.activity.name}
-							</option>
-							)}
+					{/* Preserve the existing activity only for the original destination. */}
+					{canKeepOriginalActivity &&
+					!selectedDestination?.activities.some(
+						(activity) => activity.id === form.activityId
+					) && (
+						<option value={form.activityId}>
+						{item.activity.name} (current activity)
+						</option>
+					)}
 
-							{selectedDestination?.activities.map((activity) => (
-							<option key={activity.id} value={activity.id}>
-								{activity.name}
-							</option>
-							))}
-						</select>
-					</div>
+					{selectedDestination?.activities.map((activity) => (
+					<option key={activity.id} value={activity.id}>
+						{activity.name}
+					</option>
+					))}
+				</select>
 
-					{/* Date */}
+				{!hasAvailableActivities && form.destinationId && (
+					<p className="mt-2 text-xs text-[#D9A477]">
+					This destination has no activities assigned. You can keep the
+					current activity only if you haven't changed the destination.
+					</p>
+				)}
+				</div>
+
+				{/* Date */}
 					<div>
 					<label className="mb-2 block text-sm text-[#a5aaa4]">
 						Date *

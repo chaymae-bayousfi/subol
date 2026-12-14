@@ -6,37 +6,11 @@ import { useAuth } from "@/context/useAuth";
 import { useEffect, useState } from "react"
 import { useSocket } from "@/context/useSocket";
 import { toast } from "sonner";
+import type { Friend, FriendRequest, Suggestion } from "./types/friends_type";
 
 
 
 
-export interface Friend {
-  friendshipId: string;
-  userId: string;
-  userName: string;
-  firstName: string | null;
-  lastName: string | null;
-  avatarUrl: string | null;
-  isOnline: boolean;
-}
-
-export interface FriendRequest {
-  friendshipId: string;
-  fromUserId: string;
-  userName: string;
-  firstName: string | null;
-  lastName: string | null;
-  avatarUrl: string | null;
-  createdAt: string;
-}
-
-export interface Suggestion {
-  userId: string;
-  userName: string;
-  firstName: string | null;
-  lastName: string | null;
-  avatarUrl: string | null;
-}
 
 export default function FriendsPage(){
 
@@ -130,9 +104,12 @@ export default function FriendsPage(){
         setSuggestions((prev) => prev.filter((s) => s.userId !== receiverId));
       }
 
-       const handleRequestReceived = (newRequest: FriendRequest) =>{
+      const handleRequestReceived = (newRequest: FriendRequest) =>{
          setRequests((prev) => [newRequest, ...prev]);
-         setSuggestions((prev) => prev.filter((s) => s.userId !== newRequest.fromUserId));
+         setSuggestions((prev) => prev.filter((s) => s.userId !== newRequest.userId));
+       }
+      const handleRequestCancelled = ({ friendshipId }: { friendshipId: string }) => {
+        setRequests((prev) => prev.filter((r) => r.friendshipId !== friendshipId));
        }
 
 
@@ -140,6 +117,7 @@ export default function FriendsPage(){
       socket.on("friend:online", handleFriendOnline);
       socket.on("request_sent",handleRequestSent);
       socket.on("request_received", handleRequestReceived);
+      socket.on("request_cancelled", handleRequestCancelled);
       socket.on("friend:offline", handleFriendOffline);
 
 
@@ -147,6 +125,7 @@ export default function FriendsPage(){
         socket.off("friend:online", handleFriendOnline);
         socket.off("friend:offline", handleFriendOffline);
         socket.off("request_sent", handleRequestSent);
+        socket.off("request_cancelled", handleRequestCancelled);
         socket.off("request_received", handleRequestReceived);
       }
   }, [socket]);

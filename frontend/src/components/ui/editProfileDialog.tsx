@@ -5,7 +5,7 @@ import type { ProfileData } from "../../pages/profile/ProfilePage";
 import { Camera, Check, X } from "lucide-react";
 import { useAuth } from "@/context/useAuth";
 import UploadProgress from "@/components/fileUpload/fileUpload";
-import {uploadFile, validateImageFile} from "@/components/fileUpload/fileUploadTools";
+import {validateImageFile} from "@/components/fileUpload/fileUploadTools";
 type EditProfileDialogProps = {
     path: string;
     path2: string;
@@ -17,7 +17,7 @@ type EditProfileDialogProps = {
 
 export default function EditProfileDialog({path, path2, open, onClose, profile, onProfileUpdated}: EditProfileDialogProps){
 
-    const {accessToken, apiFetch} = useAuth();
+    const {accessToken, apiFetch, apiUpload} = useAuth();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [form, setForm] = useState({
         firstName: profile.firstName,
@@ -107,25 +107,24 @@ export default function EditProfileDialog({path, path2, open, onClose, profile, 
 
             if (avatarFile)
             {
-                const avatarResult = await uploadFile<{updateAvatar: {avatarUrl: string;};}>(
-                {
-                    url: `/api/${path2}`,
-                    file: avatarFile,
-                    accessToken,
-                    fieldName: "file",
-                    onProgress: (progress) => {
-                    setUploadProgress(progress);
-                    },
-            });
-            const avatarUrl = avatarResult?.updateAvatar?.avatarUrl;
+                const formData = new FormData();
+                formData.append("file", avatarFile);
 
-            if (!avatarUrl) {
-                throw new Error("Avatar upload failed: invalid server response.");
-            }
-            updatedProfile = {
-                ...updatedProfile,
-                avatarUrl,
-            };
+                const avatarResult = await apiUpload<{
+                    updateAvatar: {
+                        avatarUrl: string;
+                    };
+                }>(
+                    `/${path2}`,
+                    formData,
+                    {
+                        onProgress: setUploadProgress,
+                    },
+                );
+                updatedProfile = {
+                    ...updatedProfile,
+                    avatarUrl: avatarResult.updateAvatar.avatarUrl,
+                };
             }
 
             else if (removeAvatar && profile.avatarUrl)

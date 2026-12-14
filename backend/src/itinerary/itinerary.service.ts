@@ -25,23 +25,28 @@ export class ItineraryService {
 
 
 	// Validate Dates
-	private validateDates(tripsStart : Date, tripEnd : Date,
-		itineraryStart : Date, itineraryEnd : Date )
+
+	private validateDates(tripStart: Date,tripEnd: Date,itineraryStart: Date,itineraryEnd: Date)
 	{
-
-		if (itineraryEnd <= itineraryStart)
+		if (Number.isNaN(itineraryStart.getTime()) || Number.isNaN(itineraryEnd.getTime())) 
 		{
-			throw new BadRequestException('End time should be after start time',);
+			throw new BadRequestException('Please provide valid itinerary dates.');
 		}
-		// Allow activities until the end of the trip's final day
-		const tripEndOfDay = new Date(tripEnd);
-		tripEndOfDay.setHours(23, 59, 59, 999);
 
-		if (itineraryStart < tripsStart || itineraryEnd > tripEndOfDay)
+		if (itineraryEnd <= itineraryStart) 
 		{
-			throw new BadRequestException('itinerary dates must be within the trip dates',);
+			throw new BadRequestException('End time should be after start time.');
+		}
+
+		const tripEndOfDay = new Date(tripEnd);
+		tripEndOfDay.setUTCHours(23, 59, 59, 999);
+
+		if (itineraryStart < tripStart || itineraryEnd > tripEndOfDay) 
+		{
+			throw new BadRequestException('Itinerary dates must be within the trip dates.');
 		}
 	}
+
 
 	async create(tripid : string, createItineraryItemDto : CreateItineraryItemDto, requesterId	:string) {
 
@@ -193,27 +198,32 @@ export class ItineraryService {
 			}
 		}
 
+		
 		const destinationId = updateaData.destinationId ? updateaData.destinationId : item.destinationId;
 		const activityId = updateaData.activityId ? updateaData.activityId : item.activityId;
+		
+		const relationshipChanged = destinationId !== item.destinationId || activityId !== item.activityId;
 
-
-		const destinationActivity = await this.prisma.destinationActivity.findUnique(
-			{
-				where : {
-					destinationId_activityId : {
-						destinationId : destinationId,
-						activityId : activityId,
+		if (relationshipChanged)
+		{
+			const destinationActivity = await this.prisma.destinationActivity.findUnique(
+				{
+					where : {
+						destinationId_activityId : {
+							destinationId : destinationId,
+							activityId : activityId,
+						},
 					},
-				},
-			});
-
+				});
+	
 			if (!destinationActivity)
 			{
 				throw new BadRequestException('This activity is not available at this destination');
 			}
-			const title = updateaData.title !== undefined ? updateaData.title : item.title;
-			const description = updateaData.description  !== undefined ? updateaData.description : item.description;
-			const order = updateaData.order  !== undefined ? updateaData.order : item.order;
+		}
+		const title = updateaData.title !== undefined ? updateaData.title : item.title;
+		const description = updateaData.description  !== undefined ? updateaData.description : item.description;
+		const order = updateaData.order  !== undefined ? updateaData.order : item.order;
 
 		const updatedItem =  await this.prisma.itineraryItem.update({
 			where : {id: item.id},
@@ -234,7 +244,7 @@ export class ItineraryService {
 
 		const participants = await this.prisma.tripParticipant.findMany({
 			where: {
-				tripId: id,
+				tripId: tripId,
 				status: 'ACCEPTED',
 				userId: {
 					not: trip.creatorId,
@@ -254,7 +264,7 @@ export class ItineraryService {
 			title: 'Trip Itinerary updated',
 			message: `The itinerary of trip "${trip.title}" has been updated by its creator.`,
 			entityType: 'TRIP',
-			entityId: id,
+			entityId: tripId,
 			}),
 		),
 		);
@@ -284,6 +294,35 @@ export class ItineraryService {
 		}
 
 		await  this.prisma.itineraryItem.delete({where : {id : item.id}});
+		
+
+		const participants = await this.prisma.tripParticipant.findMany({
+			where: {
+				tripId: tripId,
+				status: 'ACCEPTED',
+				userId: {
+					not: trip.creatorId,
+				},
+			},
+			select: {
+				userId: true,
+			},
+		});
+
+		await Promise.all(
+		participants.map((participant) =>
+			this.notificationsService.createNotif({
+			userId: participant.userId,
+			actorId: requesterId,
+			type: NotificationType.TRIP_ITINERARY_UPDATED,
+			title: 'Trip Itinerary updated',
+			message: `The itinerary of trip "${trip.title}" has been updated by its creator.`,
+			entityType: 'TRIP',
+			entityId: tripId,
+			}),
+		),
+		);
+
 
 		return ({
 			message : "Itinerary Item removed successfully"
