@@ -70,7 +70,7 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
       .then((data) => {
         if (Array.isArray(data)) setUsers(data);
       })
-      .catch(console.error);
+      .catch(() => {});
     }, 300);
   return () => clearTimeout(timer);
   }, [accessToken, search, apiFetch]);

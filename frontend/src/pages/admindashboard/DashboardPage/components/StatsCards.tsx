@@ -36,7 +36,6 @@ export default function StatsCards() {
             setData(result);
         })
         .catch(err => {
-            console.error(err);
             setError(err instanceof Error ? err.message : "Failed to fetch stats");
         });
         }, [accessToken, isInitializing, apiFetch]);
