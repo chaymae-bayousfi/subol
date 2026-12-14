@@ -119,40 +119,54 @@ async function handleSubmit(){
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Descripe this activity ..."
-                className="w-full rounded-lg border border-gray-700 g=[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
+                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
                 />
                 </div>
             <div>
                 <label className="mb-2 block text-sm text-gray-300">
                     Difficulty
                 </label>
-                <select
-                value={difficulty}
-                onChange={(e) => setDifficulty(e.target.value)}
-                className="w-full rounded-lg border border-gray-700 g=[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
-                >
-                <option value=""> Select </option>
-                <option value="BEGINNER">Beginner</option>
-                <option value="INTERMEDIATE">Intermediate</option>
-                <option value="EXPERT">Expert</option>
-            </select>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {[
+                ["BEGINNER","Beginner"],
+                ["INTERMEDIATE","Intermediate"],
+                ["EXPERT","Expert"],
+            ].map(([value, label]) => (
+                        <button key={value}
+                        type="button"
+                        onClick={() => setDifficulty(value)}
+                        className={`rounded-lg border p-3 text-sm text-left ${difficulty === value 
+                            ? "border-[#b9d8b1] bg-[#29352b] text-[#b9d8b1]"
+                            :"border-gray-700 bg-[#101311] text-white"
+                        }`} >
+                            {label}
+                        </button>
+                    ))}
+            </div>
             </div>
             <div>
                 <label className="mb-2 block text-sm text-gray-300">
                     Category
                 </label>
-                <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full rounded-lg border border-gray-700 g=[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
-                >
-                    <option value="">Select</option>
-                    <option value="WINTER_SPORTS">Winter Sports</option>
-                    <option value="WATER_SPORTS">Water Sports</option>
-                    <option value="RELAXATION">Relaxation</option>
-                    <option value="DESERT_SPORTS">Desert Sports</option>
-                    <option value="MOUNTAIN_SPORTS">Mountain Sports</option>
-                </select>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {[
+                    ["WINTER_SPORTS", "Winter Sports"],
+                    ["WATER_SPORTS", "Water Sports"],
+                    ["RELAXATION", "Relaxation"],
+                    ["DESERT_SPORTS", "Desert Sports"],
+                    ["MOUNTAIN_SPORTS", "Mountain Sports"],
+                ].map(([value, label]) => (
+                    <button key={value}
+                    type="button"
+                    onClick={() => setCategory(value)}
+                    className={`rounded-lg border p-3 text-sm text-left ${category === value 
+                        ? "border-[#b9d8b1] bg-[#29352b] text-[#b9d8b1]"
+                        :"border-gray-700 bg-[#101311] text-white"
+                    }`} >
+                        {label}
+                    </button>
+                ))}
+            </div>
             </div>
             <div>
                 <label className="mb-2 block text-sm text-gray-300">
@@ -162,7 +176,7 @@ async function handleSubmit(){
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="possible location for this activity ex: coastal_escape ..."
-                className="w-full rounded-lg border border-gray-700 g=[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
+                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
                 />
             </div>
             <div>

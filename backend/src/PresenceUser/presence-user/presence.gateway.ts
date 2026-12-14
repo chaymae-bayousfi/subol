@@ -18,7 +18,6 @@ export class PresenceGateway implements OnGatewayConnection,OnGatewayDisconnect 
   
       try
       {
-          console.log(`connected ${client.id}`)
           await client.join(`user:${userId}`)
           
 
@@ -34,9 +33,8 @@ export class PresenceGateway implements OnGatewayConnection,OnGatewayDisconnect 
           }
 
       }
-      catch(error)
+      catch
       {
-        console.error('Error: handling connection', error)
         client.disconnect()
       }
     }
@@ -50,7 +48,6 @@ export class PresenceGateway implements OnGatewayConnection,OnGatewayDisconnect 
         if (!userId)
           return;
 
-        console.log(`disconnected ${client.id}`)
         const becameOffline = this.presenceService.removeSocket(userId, client.id);
 
         if (becameOffline) {
@@ -61,9 +58,8 @@ export class PresenceGateway implements OnGatewayConnection,OnGatewayDisconnect 
             }
         }
       }
-      catch(error)
+      catch
       {
-        console.error('Error: handling connection', error)
         client.disconnect()
       }
     }

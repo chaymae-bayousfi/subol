@@ -235,7 +235,7 @@ export class ActivityService {
 					}
 			}
 
-			catch(error)
+			catch
 			{
 				console.error("Could not delete the previous activity image");
 			}
