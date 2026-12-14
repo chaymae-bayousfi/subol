@@ -68,21 +68,29 @@ export default function UserProfilePage(){
 		try{
 			setActionLoading(true);
 
-			if(action === "add"){
+			if(action === "add" || action === "cancel"){
 				if(!socket || !socket.connected){
 					throw new Error("Socket connection unavailable.");
 				}
+				if(action === "add")
+				{
+					const response = await socket.timeout(5000).emitWithAck("request_friendship", userId);
 
-				const response = await socket.timeout(5000).emitWithAck("request_friendship", userId);
+					if(!response.ok)
+						throw new Error(response.error || "Friend request failed.");
+				}
+				else
+				{
+					const response = await socket.timeout(5000).emitWithAck("cancel_friendship", friendshipId);
 
-				if(!response.ok)
-					throw new Error(response.error || "Friend request failed.");
+					if(!response.ok)
+						throw new Error(response.error || "Canceling friend request failed.");
+				}
 			} else {
 				const endpoints = {
 					accept: `/friends/${friendshipId}/accept`,
 					decline: `/friends/${friendshipId}/decline`,
 					remove: `/friends/${friendshipId}/remove`,
-					cancel: `/friends/${friendshipId}/cancel`,
 				};
 
 				const response = await apiFetch(endpoints[action], {
