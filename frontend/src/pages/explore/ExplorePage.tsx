@@ -7,8 +7,7 @@ import { useAuth } from "@/context/useAuth";
 
 
 function ExplorePage(){
-    const { apiFetch } = useAuth();
-    const {accessToken } = useAuth();
+    const { apiFetch, accessToken } = useAuth();
     const[destination, setDestination] = useState("");
     const[activity, setActivity] = useState("");
     const[region, setRegion] = useState("");
@@ -45,7 +44,7 @@ function ExplorePage(){
             setApiDestinations(data.data);
         })
         .catch((error) => console.error('Error fetcheing destinations', error));
-    },[accessToken]);
+    },[accessToken, apiFetch]);
     useEffect(() => {
         if(!accessToken)
             return;
@@ -57,7 +56,7 @@ function ExplorePage(){
             setApiActivities(data);
         })
         .catch((error) => console.error('Error fetcheing activities', error));
-    },[accessToken]);
+    },[accessToken, apiFetch]);
       const activitiesImages = apiActivities.map((item) => ({
         ...item,
         image: item.imageUrl

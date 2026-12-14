@@ -34,8 +34,7 @@ type Activity={
 function DestinationDetailsPage(){
 
     const { id } = useParams();
-    const { apiFetch } = useAuth();
-    const {accessToken } = useAuth();
+    const {accessToken, apiFetch } = useAuth();
     const [destination, setDestination] = useState<Destination | null>(null);
     const[loadingDestinationId, setLoadingDestinationId]= useState<string | null >(null);
     const loading = loadingDestinationId != id;
@@ -61,7 +60,7 @@ function DestinationDetailsPage(){
         .catch((error) => {
             console.error("Error fetching activities:", error);
         });
-    }, [accessToken]);
+    }, [accessToken, apiFetch]);
     const destinationActivities = allActivities.filter((activity) =>
         destination?.activities?.some(
             (name) => name.toLocaleLowerCase() === activity.name.toLowerCase()
@@ -96,7 +95,7 @@ function DestinationDetailsPage(){
         .finally(() => {
             setLoadingDestinationId(id ?? null);
         });
-    },[id, accessToken]);
+    },[id, accessToken, apiFetch]);
     return(
         <div className="min-h-screen bg-[#101311] px-6 py-8">
             <div className="flex items-center gap-3">

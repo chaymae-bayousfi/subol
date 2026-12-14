@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 
 
 type ActivityCardProps={
-    isAdmin?: boolean;
+    canEdit?: boolean;
+    canDelete?: boolean;
     activities: {
         id: string;
         name: string;
@@ -14,9 +15,10 @@ type ActivityCardProps={
         location: string;
     }[];
     onEdit?:(activity:ActivityCardProps["activities"][number]) => void;
+    onDelete?: (activityID: string) => void;
 };
 
-function ActivitiesCard({activities, isAdmin=false, onEdit}:ActivityCardProps){
+function ActivitiesCard({activities, canEdit=false,canDelete = false, onEdit, onDelete}:ActivityCardProps){
     return(
         <section className="mt-6 mx-8" >
             <div className="flex items-center justify-between mx-3 mb-4">
@@ -51,13 +53,21 @@ function ActivitiesCard({activities, isAdmin=false, onEdit}:ActivityCardProps){
         <h2 className="mx-4 mt-1 text-xl font-semibold leading-tight text-white">
         {activity.name}
         </h2>
-        {isAdmin && (
+        {(canEdit || canDelete) && (
             <div className="mx-4 mt-3">
+                {canEdit && (
                 <button onClick={() => onEdit?.(activity)}
-                className="rounded-lg bg-[#b9d8b1] px-4 py2 text-sm font-semibold text-[#101311] hover:bg-[#a5c99b]">
+                className="rounded-lg bg-[#b9d8b1] px-4 py-2 text-sm font-semibold text-[#101311] hover:bg-[#a5c99b]">
                     Edit
                 </button>
-                </div>
+                )}
+                {canDelete && (
+                    <button onClick={() => onDelete?.(activity.id)}
+                    className="rounded-lg bg-red-500/20 px-4 py-2 text-sm font-semibold text-red-300 hover:bg-red-500/30">
+                        Delete
+                    </button> 
+                )}   
+                    </div>
         )}
         <p className="mx-4 mt-2 mb-4 text-sm leading-6 text-white/90">
         {activity.description}
