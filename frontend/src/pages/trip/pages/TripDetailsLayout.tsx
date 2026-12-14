@@ -338,9 +338,9 @@ export default function TripDetailsLayout() {
 
 	return (
 		<div className="min-h-screen bg-[#0c0f0e] text-[#e1e3e1]">
-			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+			<div className="mx-auto w-full max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
 
-				<div className="mb-5 flex items-center justify-between">
+				<div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
 					<Link
 					to="/trips"
@@ -357,12 +357,12 @@ export default function TripDetailsLayout() {
 						setDeleteError(null);
 						setShowDeleteModal(true);
 						}}
-						className="inline-flex items-center gap-2 rounded-lg
-						border border-red-500/30 bg-red-500/10
-						px-4 py-2 text-xs font-medium text-red-400
-						transition hover:border-red-500/50
-						hover:bg-red-500/20"
-					>
+						className="inline-flex w-full items-center justify-center gap-2
+							rounded-lg border border-red-500/30 bg-red-500/10
+							px-4 py-2 text-xs font-medium text-red-400
+							transition hover:border-red-500/50 hover:bg-red-500/20
+							sm:w-auto"
+						>
 						<Trash2 size={16} />
 						Delete trip
 					</button>
@@ -370,7 +370,7 @@ export default function TripDetailsLayout() {
 				</div>
 
 				{/* Hero section */}
-				<section className="relative min-h-105 md:min-h-120 rounded-3xl overflow-hidden border border-[#282b29]">
+			<section className="relative min-h-[420px] overflow-hidden rounded-2xl border border-[#282b29] sm:min-h-[480px] sm:rounded-3xl lg:min-h-[520px]">
 
 					{coverImage ? (
 					<img
@@ -384,8 +384,7 @@ export default function TripDetailsLayout() {
 
 					<div className="absolute inset-0 bg-linear-to-t from-[#0c0f0e] via-[#0c0f0e]/45 to-black/10" />
 
-					<div className="relative z-10 min-h-105 md:min-h-120 flex flex-col justify-end p-6 sm:p-10">
-
+					<div className="relative z-10 flex min-h-[420px] flex-col justify-end p-4 sm:min-h-[480px] sm:p-8 lg:min-h-[520px] lg:p-10">
 					{/* Status */}
 					<div className="mb-5">
 						<span className="inline-flex items-center gap-2 rounded-full border border-[#accfb6]/30 bg-[#111413]/70 px-3 py-1.5 text-[10px] uppercase tracking-wider text-[#accfb6] backdrop-blur-md">
@@ -395,12 +394,12 @@ export default function TripDetailsLayout() {
 					</div>
 
 					{/* Title */}
-					<h1 className="max-w-3xl text-3xl sm:text-4xl md:text-5xl font-serif leading-tight">
+					<h1 className="max-w-3xl break-words font-serif text-2xl leading-tight sm:text-4xl lg:text-5xl">
 						{trip.title}
 					</h1>
 
 					{/* Destination */}
-					<div className="flex items-center gap-2 mt-3 text-sm text-[#d0d4ce]">
+					<div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-[#d0d4ce]">
 						<MapPin size={16} className="text-[#ffb68c]" />
 						{trip.mainDestination.name}
 
@@ -412,7 +411,7 @@ export default function TripDetailsLayout() {
 					</div>
 
 					{/* Trip metadata */}
-					<div className="flex flex-wrap items-center gap-3 mt-6">
+					<div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
 
 						{/* Dates */}
 						<div className="inline-flex items-center gap-3 rounded-xl border border-white/10 bg-[#111413]/80 px-4 py-2.5 backdrop-blur-md">
@@ -476,17 +475,18 @@ export default function TripDetailsLayout() {
 							</p>
 						</div>
 						</div>
+					</div>
 
+					<div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+   
 						<button
 						onClick={handleShare}
-						className="inline-flex items-center gap-2 rounded-xl
-									border border-[#accfb6]/30
-									bg-[#accfb6]/10
-									px-5 py-3
-									text-sm font-medium text-[#accfb6]
-									transition hover:bg-[#accfb6]/20
-									hover:border-[#accfb6]/50"
-						>
+							className="inline-flex w-full items-center justify-center gap-2 rounded-xl
+							border border-[#accfb6]/30 bg-[#accfb6]/10
+							px-5 py-3 text-sm font-medium text-[#accfb6]
+							transition hover:bg-[#accfb6]/20 hover:border-[#accfb6]/50
+							sm:w-auto"
+							>
 						<Share2 size={18} />
 						Share trip
 						</button>
@@ -495,11 +495,13 @@ export default function TripDetailsLayout() {
 								type="button"
 								onClick={handleJoinTrip}
 								disabled={isCompleted || !isJoinable || isJoining}
-								className={`rounded-xl px-5 py-3 text-sm font-medium transition-all ${
-								isCompleted || !isJoinable
-									? "cursor-not-allowed bg-[#323534] text-[#8c928c]"
-									: "bg-[#accfb6] text-[#111413] hover:bg-[#c0ddc8] disabled:cursor-not-allowed disabled:opacity-40"
-								}`}
+								className={`inline-flex w-full items-center justify-center gap-2 rounded-xl
+									border px-5 py-3 text-sm font-medium transition sm:w-auto
+									${
+										isCompleted || !isJoinable
+											? "cursor-not-allowed border-[#323534] bg-[#323534] text-[#8c928c]"
+											: "border-[#accfb6]/30 bg-[#accfb6] text-[#111413] hover:bg-[#c0ddc8] disabled:cursor-not-allowed disabled:opacity-40"
+									}`}
 							>
 								{isJoining ? "Sending..." : "Join Trip"}
 							</button>
@@ -507,8 +509,9 @@ export default function TripDetailsLayout() {
 
 						{/* Pending request */}
 						{isPending && (
-						<span className="rounded-xl border border-[#D9A477]/30
-							bg-[#D9A477]/10 px-5 py-3 text-sm text-[#D9A477]">
+						<span className="w-full rounded-xl border border-[#D9A477]/30
+							bg-[#D9A477]/10 px-5 py-3 text-center text-sm text-[#D9A477]
+							sm:w-auto">
 							Request pending
 						</span>
 						)}
@@ -521,9 +524,9 @@ export default function TripDetailsLayout() {
 								<button
 									type="button"
 									disabled
-									className="cursor-not-allowed rounded-xl border border-red-500/30
-										bg-red-500/10 px-5 py-3 text-sm font-medium text-red-400
-										opacity-80"
+									className="w-full cursor-not-allowed rounded-xl border border-red-500/30
+										bg-red-500/10 px-5 py-3 text-center text-sm font-medium
+										text-red-400 opacity-80 sm:w-auto"
 								>
 									Trip Full
 								</button>
@@ -535,10 +538,10 @@ export default function TripDetailsLayout() {
 							<button
 								type="button"
 								onClick={handleEditTrip}
-								className="inline-flex items-center gap-2 rounded-xl
-									border border-[#accfb6]/30 bg-[#accfb6]/10
-									px-5 py-3 text-sm font-medium text-[#accfb6]
-									transition hover:bg-[#accfb6]/20"
+							className="inline-flex w-full items-center justify-center gap-2 rounded-xl
+								border border-[#accfb6]/30 bg-[#accfb6]/10
+								px-5 py-3 text-sm font-medium text-[#accfb6]
+								transition hover:bg-[#accfb6]/20 sm:w-auto"
 							>
 							<Pencil size={17} />
 							Edit trip
@@ -550,10 +553,10 @@ export default function TripDetailsLayout() {
 									setLeaveError(null);
 									setShowLeaveModal(true);
 								}}
-								className="inline-flex items-center gap-2 rounded-xl
-									border border-red-500/30 bg-red-500/10
-									px-5 py-3 text-sm font-medium text-red-400
-									transition hover:bg-red-500/20"
+							className="inline-flex w-full items-center justify-center gap-2 rounded-xl
+								border border-red-500/30 bg-red-500/10
+								px-5 py-3 text-sm font-medium text-red-400
+								transition hover:bg-red-500/20 sm:w-auto"
 							>
 							Leave trip
 							</button>
@@ -571,31 +574,32 @@ export default function TripDetailsLayout() {
 							setLeaveError(null);
 							setShowLeaveModal(true);
 						}}
-						className="inline-flex items-center gap-2 rounded-xl
+						className="inline-flex w-full items-center justify-center gap-2 rounded-xl
 							border border-red-500/30 bg-red-500/10
 							px-5 py-3 text-sm font-medium text-red-400
-							transition hover:bg-red-500/20"
+							transition hover:bg-red-500/20 sm:w-auto"
 						>
 						Leave trip
 						</button>
 					)}
 					</div>
 					</div>
+				</div>
 				</section>
 
 			{/* Navigation */}
-			<nav className="flex items-center gap-6 overflow-x-auto border-b border-[#282b29] mt-8 mb-8">
+			<nav className="mt-8 mb-8 flex gap-5 overflow-x-auto border-b border-[#282b29] px-1 sm:gap-6">
 				{tabs.map((tab) => (
 				<NavLink
 					key={tab.label}
 					to={tab.path}
 					end={tab.end}
 					className={({ isActive }) =>
-					`shrink-0 border-b-2 pb-4 text-sm transition ${
-						isActive
-						? "border-[#accfb6] font-medium text-[#accfb6]"
-						: "border-transparent text-[#8c928c] hover:text-[#e1e3e1]"
-					}`
+						`shrink-0 whitespace-nowrap border-b-2 pb-3 text-sm transition sm:pb-4 ${
+							isActive
+								? "border-[#accfb6] font-medium text-[#accfb6]"
+								: "border-transparent text-[#8c928c] hover:text-[#e1e3e1]"
+						}`
 					}
 				>
 					{tab.label}
