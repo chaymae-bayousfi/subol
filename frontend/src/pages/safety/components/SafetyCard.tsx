@@ -6,7 +6,7 @@ interface GuideCardProps {
 }
 export default function GuideCard({ guide, onClick }: GuideCardProps) {
     return (
-        <div className=" overflow-hidden rounded-lg p-5 border border-white/15 bg-[#141817] px-6 py-4 
+        <div className=" overflow-auto rounded-lg p-5 border border-white/15 bg-[#141817] px-6 py-4 
              backdrop-blur-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#50775A]">
             <div className="flex items-start justify-between gap-3">
                 <div className=" mt-3 flex flex-center font-medium uppercase 

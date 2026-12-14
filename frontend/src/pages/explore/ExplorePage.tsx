@@ -7,11 +7,10 @@ import { useAuth } from "@/context/useAuth";
 
 
 function ExplorePage(){
-    
-    const {accessToken } = useAuth();
+    const { apiFetch, accessToken } = useAuth();
     const[destination, setDestination] = useState("");
     const[activity, setActivity] = useState("");
-    const[direction, setDirection] = useState("");
+    const[region, setRegion] = useState("");
     const[season, setSeason] = useState("");
     const[apiDestinations, setApiDestinations] = useState<{
         id: string;
@@ -37,9 +36,7 @@ function ExplorePage(){
     useEffect(() => {
         if(!accessToken)
             return;
-        fetch('http://localhost:3000/destinations?page=1&limit=3',{
-            headers:{authorization:`Bearer ${accessToken}`,},
-        })
+        apiFetch('/destinations?page=1&limit=3',)
         .then((response) => response.json())
         .then((data) =>{
             console.log("Destinationd from API:", data); 
@@ -47,13 +44,11 @@ function ExplorePage(){
             setApiDestinations(data.data);
         })
         .catch((error) => console.error('Error fetcheing destinations', error));
-    },[]);
+    },[accessToken, apiFetch]);
     useEffect(() => {
         if(!accessToken)
             return;
-        fetch('http://localhost:3000/activities',{
-            headers:{authorization:`Bearer ${accessToken}`,},
-        })
+        apiFetch('/activities',)
         .then((response) => response.json())
         .then((data) =>{
             console.log("Activities from API:", data); 
@@ -61,7 +56,7 @@ function ExplorePage(){
             setApiActivities(data);
         })
         .catch((error) => console.error('Error fetcheing activities', error));
-    },[]);
+    },[accessToken, apiFetch]);
       const activitiesImages = apiActivities.map((item) => ({
         ...item,
         image: item.imageUrl
@@ -103,8 +98,8 @@ function ExplorePage(){
             )
             &&
             (
-                direction === "" ||
-                (item.region ??"").toLowerCase() === direction.toLowerCase()
+                region === "" ||
+                (item.region ??"").toLowerCase() === region.toLowerCase()
                 
             )
             &&
@@ -124,8 +119,8 @@ function ExplorePage(){
             setDestination={setDestination}
             activity={activity}
             setActivity={setActivity}
-            direction={direction}
-            setDirection={setDirection}
+            region={region}
+            setRegion={setRegion}
             season={season}
             setSeason={setSeason}
             activities={apiActivities}

@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 
 
-const API_URL = 'http://localhost:3000';
 
 
 export type NotificationType =
@@ -39,11 +38,12 @@ export type NotificationType =
 export default function NotifPage() {
 
     const [notifications, setNotifications] = useState<AppNotification[]>([]);
-    const { accessToken } = useAuth();
+    const { accessToken,apiFetch } = useAuth();
     const [hasMore, setHasMore] = useState(false);
     const [loadingMore, setLoadingMore] = useState(false);
     const socket = useSocket();
     const navigate = useNavigate();
+    const [error, setError] = useState(""); 
 
     function getNotifLink(n:AppNotification):string | null{
         switch(n.type)
@@ -86,14 +86,10 @@ export default function NotifPage() {
 
     useEffect(() => {
         async function fetchNotifications() {
+            setError("");
             try {
-                const response = await fetch(
-                    `${API_URL}/notifications`,
-                    {
-                        headers: {
-                            Authorization: `Bearer ${accessToken}`
-                        }
-                    }
+                const response = await apiFetch(
+                    "/notifications",
                 );
 
                 if (!response.ok) {
@@ -103,8 +99,8 @@ export default function NotifPage() {
                 const data = await response.json();
                 setNotifications(data.notifications);
                 setHasMore(data.notifications.length === 20);
-            } catch (error) {
-                console.error(error);
+            } catch {
+                setError("Couldn't load notifications. Try again later.");
             }
         }
 
@@ -122,9 +118,8 @@ export default function NotifPage() {
         {
             setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)));
             try {
-                const res = await fetch(`${API_URL}/notifications/${id}/read`, {
+                const res = await apiFetch(`/notifications/${id}/read`, {
                     method: "PATCH",
-                    headers: { Authorization: `Bearer ${accessToken}` },
                 });
                 if (!res.ok) throw new Error("Failed to mark as read");
             } catch {
@@ -142,8 +137,7 @@ export default function NotifPage() {
             return;
         setLoadingMore(true);
         try {
-            const res = await fetch(`${API_URL}/notifications?skip=${notifications.length}`, {
-                headers: { Authorization: `Bearer ${accessToken}` },
+            const res = await apiFetch(`/notifications?skip=${notifications.length}`, {
             });
             if (!res.ok) throw new Error();
             const data = await res.json();
@@ -163,9 +157,8 @@ export default function NotifPage() {
         const before = notifications;
         setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
         try {
-            const res = await fetch(`${API_URL}/notifications/read-all`, {
+            const res = await apiFetch(`/notifications/read-all`, {
                 method: "PATCH",
-                headers: { Authorization: `Bearer ${accessToken}` },
             });
             if (!res.ok) throw new Error();
         } catch {
@@ -195,6 +188,7 @@ export default function NotifPage() {
             </div>
 
              <div className="flex flex-col gap-3 mt-7">
+                {error && <p className="text-sm text-red-400">{error}</p>}
                 {notifications.map(notification => (
                     <NotificationItem
                         key={notification.id}

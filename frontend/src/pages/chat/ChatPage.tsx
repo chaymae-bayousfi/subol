@@ -12,9 +12,8 @@ import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import type { Socket } from "socket.io-client";
 import { getAvatarUrl } from "@/utils/getAvatarUrl";
+import { ArrowLeft } from "lucide-react";
 
-
-const API_URL = "http://localhost:3000";
 
 
 interface ApiConversation {
@@ -74,6 +73,8 @@ interface RightSideProps {
   hasOlder: boolean;
   loadingOlder: boolean;
   onLoadOlder: () => void;
+  isOpen: boolean;
+  onBack: () => void;
 }
 
 function Left_side({
@@ -88,7 +89,7 @@ function Left_side({
   onTabChange,
 }: LeftSideProps) {
   return (
-    <aside className="flex h-full w-[340px] shrink-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#171C1A]">
+    <aside className={`${selectedId ? "hidden md:flex" : "flex"} h-full w-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#171C1A] md:w-[300px] md:shrink-0 lg:w-[340px]`}>
       <div className="shrink-0 space-y-3 border-b border-white/10 p-4">
         <ButtonsD active={tab} onChange={onTabChange}/>
       </div>
@@ -126,6 +127,8 @@ function Right_side({
   hasOlder,
   loadingOlder,
   onLoadOlder,
+  isOpen,
+  onBack,
 }: RightSideProps) {
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -137,23 +140,36 @@ function Right_side({
     el.scrollTop = el.scrollHeight;
   }, [lastMessageId, isLoading, conversation?.id]);
 
+  const visibility = isOpen ? "flex" : "hidden md:flex";
+
   if (!conversation)
     return (
-      <main className="flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-2 rounded-2xl border border-white/10 bg-[#171C1A]">
+      <main className={`${visibility} h-full min-w-0 flex-1 flex-col items-center justify-center gap-3 rounded-2xl border border-white/10 bg-[#171C1A]`}>
+        {isOpen && (
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm text-gray-300 hover:bg-white/10 md:hidden"
+          >
+            <ArrowLeft size={18} />
+            Back to conversations
+          </button>
+        )}
         <p className="text-muted-foreground">Select a conversation</p>
       </main>
     );
 
   return (
-    <main className="flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#171C1A]">
+    <main className={`${visibility} h-full min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#171C1A]`}>
       <ChatHeader
         name={conversation.name}
         avatar={conversation.avatar}
         userId={conversation.userId}
         tripId={conversation.tripId}
+        onBack={onBack}
       />
 
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto p-4"
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto p-2 sm:p-4"
       onScroll={(e) => {
           if (e.currentTarget.scrollTop <= 50 && hasOlder && !loadingOlder) onLoadOlder();
         }}
@@ -181,7 +197,7 @@ function Right_side({
         )}
       </div>
 
-      <div className="border-t border-white/10 bg-white/5 p-4">
+      <div className="border-t border-white/10 bg-white/5 p-3 sm:p-4">
         <InputBasic onSend={onSend}/>
       </div>
     </main>
@@ -192,17 +208,16 @@ function Right_side({
 async function markAsRead(socket: Socket, conversationId: string) {
   if (!socket.connected) return;
   try {
-    const response = await socket.timeout(5000).emitWithAck("conversation:mark-read", conversationId);
-    if (!response.ok)
-      console.error("Failed to mark conversation as read:", response.error);
-  } catch (error) {
-    console.error("Mark as read failed:", error);
+      await socket.timeout(5000).emitWithAck("conversation:mark-read", conversationId);
+
+  } catch {
+    return;
   }
 }
 
 function convsUrl(tab: ChatTab, skip: number) {
   const path = tab === "GROUP" ? "/conversations/groups" : "/conversations";
-  return `${API_URL}${path}?skip=${skip}`;
+  return `${path}?skip=${skip}`;
 }
 
 function toConversation(conversation: ApiConversation): Conversation {
@@ -244,7 +259,7 @@ function mapConvs(tab: ChatTab, myId: string, data: ApiConversation[] | ApiGroup
 export default function ChatPage() {
   
 
-  const { accessToken, user } = useAuth();
+  const { accessToken, user ,apiFetch} = useAuth();
   const MY_ID = user?.id ?? "";
   const [conversations, setConversations] = useState<Conversation[]>([]);
 
@@ -271,9 +286,13 @@ export default function ChatPage() {
   const [hasOlder, setHasOlder] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
 
-
   function setSelectedId(id: string) {
-    setSearchParams({ c: id }, { replace: true });
+    setSearchParams({ c: id,tab }, { replace: true });
+  }
+
+
+  function handleBack() {
+    setSearchParams({tab}, { replace: true });
   }
   
 
@@ -290,7 +309,7 @@ export default function ChatPage() {
     setTab(next);
     setConversations([]);
     setHasMoreConvs(true);
-    setSearchParams({}, { replace: true });
+    setSearchParams({tab:next}, { replace: true });
   }
 
   useEffect(() => {
@@ -299,7 +318,7 @@ export default function ChatPage() {
 
   async function refreshFirstPage() {
     try {
-      const res = await fetch(convsUrl(tab,0), {
+      const res = await apiFetch(convsUrl(tab,0), {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       if (!res.ok) return;
@@ -308,8 +327,8 @@ export default function ChatPage() {
         const ids = new Set(fresh.map((c) => c.id));
         return [...fresh, ...prev.filter((c) => !ids.has(c.id))];
       });
-    } catch (err) {
-      console.error("Cannot refresh conversations:", err);
+    } catch  {
+      toast.error("Cannot refresh conversations",{ id: "refresh-convs" });
     }
   }
 
@@ -319,11 +338,10 @@ useEffect(() => {
 
   async function openDirect() {
     try {
-      const res = await fetch(`${API_URL}/conversations`, {
+      const res = await apiFetch("/conversations", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${accessToken}`,
         },
         body: JSON.stringify({ userId: targetUserId }),
       });
@@ -359,7 +377,7 @@ useEffect(() => {
       );
       setSearchParams({ userId: targetUserId!, c: data.id }, { replace: true });
 
-    } catch (err) {
+    } catch(err) {
       toast.error(err instanceof Error ? err.message : "Cannot open conversation")
     }
   }
@@ -372,9 +390,8 @@ useEffect(() => {
     if (!selectedId || loadingOlder || !hasOlder) return;
     setLoadingOlder(true);
     try {
-      const res = await fetch(
-        `${API_URL}/conversations/${selectedId}/messages?skip=${messages.length}`,
-        { headers: { Authorization: `Bearer ${accessToken}` } },
+      const res = await apiFetch(
+        `/conversations/${selectedId}/messages?skip=${messages.length}`,
       );
       if (!res.ok) throw new Error("Failed to load messages");
       const data = await res.json();
@@ -399,13 +416,17 @@ useEffect(() => {
   {
     throw new Error("Not connected to chat server")
   }
-
-  const response = await socket.timeout(5000).emitWithAck("message:send",{conversationId:selectedId,content:content})
-
-  if (!response.ok) {
-    throw new Error(response.error || "Failed to send message");
+  let response
+  try
+  {
+    response = await socket.timeout(5000).emitWithAck("message:send",{conversationId:selectedId,content:content});
   }
-
+  catch
+  {
+    throw new Error("Server not responding, try again");
+  }
+  if (!response.ok)
+      throw new Error(response.error || "Failed to send message");
 }
 
 
@@ -502,10 +523,7 @@ function handleNewMessages(data:{conversationId:string,type:ChatTab,message:ApiM
       setError("");
 
       try {
-        const response = await fetch(convsUrl(tab,0), {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
+        const response = await apiFetch(convsUrl(tab,0), {
           signal: controller.signal,
         });
         const data = await response.json();
@@ -555,12 +573,9 @@ function handleNewMessages(data:{conversationId:string,type:ChatTab,message:ApiM
       setMessages([]);
       setHasOlder(false);
       try {
-        const response = await fetch(
-          `${API_URL}/conversations/${selectedId}/messages?skip=0`,
+        const response = await apiFetch(
+          `/conversations/${selectedId}/messages?skip=0`,
           {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-            },
             signal: controller.signal,
           },
         );
@@ -569,6 +584,11 @@ function handleNewMessages(data:{conversationId:string,type:ChatTab,message:ApiM
        
 
         if (!response.ok) {
+          if ([400, 403, 404].includes(response.status)) {
+            toast.error("Conversation not found");
+            handleBack();
+            return;
+          }
           throw new Error(data.message || "Cannot load messages");
         }
 
@@ -627,9 +647,8 @@ function handleNewMessages(data:{conversationId:string,type:ChatTab,message:ApiM
   if (loadingMoreConvs || !hasMoreConvs) return;
   setLoadingMoreConvs(true);
   try {
-    const res = await fetch(
+    const res = await apiFetch(
       convsUrl(tab,conversations.length),
-      { headers: { Authorization: `Bearer ${accessToken}` } },
     );
     if (!res.ok) throw new Error("Failed to load conversations");
     const data: ApiConversation[] = await res.json();
@@ -651,7 +670,7 @@ function handleNewMessages(data:{conversationId:string,type:ChatTab,message:ApiM
 
   return (
 
-      <div className="flex h-[calc(100dvh-9rem)] min-h-0 gap-5 overflow-hidden">
+      <div className="flex h-[calc(100dvh-9rem)] min-h-0 gap-0 overflow-hidden md:gap-5">
         <Left_side
           conversations={conversations}
           selectedId={selectedId}
@@ -675,6 +694,8 @@ function handleNewMessages(data:{conversationId:string,type:ChatTab,message:ApiM
           hasOlder={hasOlder}
           loadingOlder={loadingOlder}
           onLoadOlder={loadOlderMessages}
+          isOpen={!!selectedId}
+          onBack={handleBack}
         />
       </div>
   );

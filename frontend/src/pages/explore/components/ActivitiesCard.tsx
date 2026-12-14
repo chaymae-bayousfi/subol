@@ -3,20 +3,22 @@ import { Link } from "react-router-dom";
 
 
 type ActivityCardProps={
-    isAdmin?: boolean;
+    canEdit?: boolean;
+    canDelete?: boolean;
     activities: {
         id: string;
         name: string;
         description: string;
-        imageUrl: string | null;
+        image: string | null;
         category: string;
         difficulty: string;
         location: string;
     }[];
     onEdit?:(activity:ActivityCardProps["activities"][number]) => void;
+    onDelete?: (activityID: string) => void;
 };
 
-function ActivitiesCard({activities, isAdmin=false, onEdit}:ActivityCardProps){
+function ActivitiesCard({activities, canEdit=false,canDelete = false, onEdit, onDelete}:ActivityCardProps){
     return(
         <section className="mt-6 mx-8" >
             <div className="flex items-center justify-between mx-3 mb-4">
@@ -31,7 +33,7 @@ function ActivitiesCard({activities, isAdmin=false, onEdit}:ActivityCardProps){
                 {activities.map((activity) => (
                 <div key={activity.name} className="w-full min-w-0 overflow-hidden rounded-3xl bg-[#181c1a] border border-white/5 pb-5">
                 <div className="relative h-[240px] w-full bg-cover bg-center flex flex-col justify-between p-4"
-            style={{backgroundImage:`url(${activity.imageUrl})`}}>
+            style={{backgroundImage:`url(${activity.image})`}}>
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
         <div className="relative z-10 flex flex-wrap items-center gap-1">
         <span className="rounded-md bg-[#202322]/95 px-3 py-1 text-[11px] font-medium tracking-wider text-white uppercase">
@@ -51,13 +53,21 @@ function ActivitiesCard({activities, isAdmin=false, onEdit}:ActivityCardProps){
         <h2 className="mx-4 mt-1 text-xl font-semibold leading-tight text-white">
         {activity.name}
         </h2>
-        {isAdmin && (
+        {(canEdit || canDelete) && (
             <div className="mx-4 mt-3">
+                {canEdit && (
                 <button onClick={() => onEdit?.(activity)}
-                className="rounded-lg bg-[#b9d8b1] px-4 py2 text-sm font-semibold text-[#101311] hover:bg-[#a5c99b]">
+                className="rounded-lg bg-[#b9d8b1] px-4 py-2 text-sm font-semibold text-[#101311] hover:bg-[#a5c99b]">
                     Edit
                 </button>
-                </div>
+                )}
+                {canDelete && (
+                    <button onClick={() => onDelete?.(activity.id)}
+                    className="rounded-lg bg-red-500/20 px-4 py-2 text-sm font-semibold text-red-300 hover:bg-red-500/30">
+                        Delete
+                    </button> 
+                )}   
+                    </div>
         )}
         <p className="mx-4 mt-2 mb-4 text-sm leading-6 text-white/90">
         {activity.description}

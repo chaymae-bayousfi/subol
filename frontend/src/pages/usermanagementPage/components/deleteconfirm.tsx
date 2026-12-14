@@ -3,11 +3,12 @@ import { useState, useRef } from "react";
 interface ConfirmProps {
   username: string;
   error: string;
+  title?:string;
   onConfirm: () => void | Promise<void>;
   onCancel: () => void;
 }
 
-export default function DeleteConfirm({ username, error, onCancel, onConfirm,}: ConfirmProps) {
+export default function DeleteConfirm({ username, error, onCancel, onConfirm,title = "Delete Profile",}: ConfirmProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const lockRef = useRef(false);
   const handleConfirm = async () => {
@@ -24,10 +25,10 @@ export default function DeleteConfirm({ username, error, onCancel, onConfirm,}: 
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
       <div className="bg-gradient-to-br from-[#06130F] to-[#040F07] border border-white/10 p-6 rounded-2xl max-w-xl w-full shadow-2xl">
         <h2 className="text-white text-lg font-semibold">
-          Delete Profile
+          {title}
         </h2>
         <p className="text-gray-400 mt-2">
-          Are you sure you want to delete {username}'s profile?
+          Are you sure you want to delete {username}?
         </p>
         {error && (
           <div className="mt-3 text-sm text-red-400">

@@ -4,7 +4,7 @@ import { GiHiking } from "react-icons/gi";
 import { NavLink ,useNavigate,useLocation} from "react-router-dom";
 
 import { useAuth } from "@/context/useAuth";
-import { useState,useEffect } from "react";
+import { useState,useEffect, useCallback } from "react";
 import { useSocket } from "@/context/useSocket";
 
 import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
@@ -43,24 +43,11 @@ type SidebarProps = {
     onNavigate?: () => void;
 };
 
-async function fetchHasUnread(accessToken: string) {
-    try {
-        const res = await fetch("http://localhost:3000/conversations/unread", {
-            headers: { Authorization: `Bearer ${accessToken}` },
-        });
-        if (!res.ok)
-            return false;
-        const data = await res.json();
-        return data.hasUnread;
-    } catch (err) {
-        console.error(err);
-        return false;
-    }
-}
+
 
 export default function Sidebar({onNavigate}: SidebarProps) {
 
-    const {logout,accessToken,user}= useAuth();
+    const {logout,accessToken,user,apiFetch}= useAuth();
     const navigate = useNavigate();
     const socket = useSocket();
 
@@ -83,11 +70,23 @@ export default function Sidebar({onNavigate}: SidebarProps) {
     };
 
 
+    const fetchHasUnread = useCallback(async () =>{
+        try {
+        const res = await apiFetch("/conversations/unread");
+        if (!res.ok)
+            return false;
+        const data = await res.json();
+        return data.hasUnread;
+    } catch {
+        return false;
+    }
+    },[apiFetch])
+
     useEffect(()=>{
         if(!accessToken)
             return;
-        fetchHasUnread(accessToken!).then(setChatDot);
-    },[accessToken]);
+        fetchHasUnread().then(setChatDot);
+    },[accessToken,fetchHasUnread]);
 
     useEffect(()=>{
         if(!socket || !accessToken)
@@ -100,7 +99,7 @@ export default function Sidebar({onNavigate}: SidebarProps) {
 
         function onRead()
         {
-            fetchHasUnread(accessToken!).then(setChatDot);
+            fetchHasUnread().then(setChatDot);
         }
 
         socket.on("message:new",onNewMsg);
@@ -109,7 +108,7 @@ export default function Sidebar({onNavigate}: SidebarProps) {
             socket.off("message:new",onNewMsg);
             socket.off("conversation:read",onRead);
         };
-    },[socket,user?.id,accessToken]);
+    },[socket,user?.id,accessToken,fetchHasUnread]);
 
     useEffect(() => {
         if (!socket)
@@ -127,9 +126,7 @@ export default function Sidebar({onNavigate}: SidebarProps) {
 
         if (!accessToken)
             return;
-        fetch("http://localhost:3000/notifications/unread-count", {
-            headers: { Authorization: `Bearer ${accessToken}` },
-        })
+        apiFetch("/notifications/unread-count")
             .then((res) => res.json())
             .then((data) => setNotifDot(data.count > 0))
             .catch(()=>setNotifDot(false));

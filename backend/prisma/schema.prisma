@@ -18,12 +18,35 @@ enum TripDifficulty {
   EXPERT
 }
 
-enum ActivityCategory{
+enum ActivityCategory {
     WINTER_SPORTS
     WATER_SPORTS
     RELAXATION
     DESERT_SPORTS
     MOUNTAIN_SPORTS
+}
+
+enum Season {
+  SPRING
+  SUMMER
+  AUTUMN
+  WINTER
+}
+
+
+enum Region {
+  TANGER_TETOUAN_ALHOCEIMA
+  ORIENTAL
+  FES_MEKNES
+  RABAT_SALE_KENITRA
+  BENI_MELLAAL_KHENIFRA
+  CASABLANCA_SETTAT
+  MARRAKECH_SAFI
+  DRAA_TAFILALET
+  SOUS_MASSA
+  GUELMIM_OUED_NOUN
+  LAAYOUNE_SAKIA_ELHAMRA
+  DAKHLA_OUED_ED_DHAB
 }
 
 enum TripStatus {
@@ -321,11 +344,11 @@ model Destination {
   mainImageUrl String?
   images       DestinationImage[]
 
-  region    String
+  region    Region
   latitude  Float?
   longitude Float?
   location  String?
-  season    String?
+  season    Season?
   category  String?
   duration  String?
   difficulty TripDifficulty?

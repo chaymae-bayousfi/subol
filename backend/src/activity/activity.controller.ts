@@ -1,7 +1,7 @@
 import { ActivityService } from './activity.service';
 
 import {
-	Controller, Get, Patch, Query, Body, Post, Req,Param,Delete,
+	Controller, Get, Patch, Query, Body, Post,Param,Delete,
 	UseInterceptors, UploadedFile, BadRequestException, UseGuards
 } from '@nestjs/common';
  import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -47,9 +47,8 @@ export class ActivityController {
 		return this.activityService.deleteActivity(id);
 	}
 ///
-
 	@Post(':activityId/image')
-
+	@RbacPermissions(PERMISSIONS.ACTIVITIES_EDIT)
 	@UseInterceptors(
 		createFileInterceptor('public/activities',
 			['image/jpeg',
@@ -65,6 +64,8 @@ export class ActivityController {
 		return this.activityService.uploadimage(activityId, file);
 	}
 	@Delete(':activityId/icon')
+	@RbacPermissions(PERMISSIONS.ACTIVITIES_EDIT)
+
 		removeCover(@Param('activityId') activityId : string)
 			{
 				return this.activityService.removeImage(activityId);

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { getAvatarUrl } from "@/utils/getAvatarUrl";
-
+import { toast } from "sonner";
 import type { ProfileData } from "../../pages/profile/ProfilePage";
 import { Camera, Check, X } from "lucide-react";
 import { useAuth } from "@/context/useAuth";
@@ -29,7 +29,6 @@ export default function EditProfileDialog({path, path2, open, onClose, profile, 
     const [avatarFile, setAvatarFile]= useState<File | null>(null);
     const [removeAvatar, setRemoveAvatar] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
-    const [saveError, setSaveError] = useState("");
     const [uploadProgress, setUploadProgress] = useState(0);
     const [localPreview, setLocalPreview] = useState<string | null>(null);
 
@@ -56,14 +55,12 @@ export default function EditProfileDialog({path, path2, open, onClose, profile, 
         const validationError = validateImageFile(file);
 
         if (validationError) {
-            setSaveError(validationError);
             setAvatarFile(null);
             setLocalPreview(null);
             event.target.value = "";
             return;
         }
 
-        setSaveError("");
         setAvatarFile(file);
         setLocalPreview(URL.createObjectURL(file));
         setRemoveAvatar(false);
@@ -75,7 +72,6 @@ export default function EditProfileDialog({path, path2, open, onClose, profile, 
             return;
 
         setIsSaving(true);
-        setSaveError("");
         setUploadProgress(0);
 
         try {
@@ -98,7 +94,12 @@ export default function EditProfileDialog({path, path2, open, onClose, profile, 
             });
 
             if (!response.ok) {
-            throw new Error("Failed to update profile.");
+                const errData = await response.json().catch(() => null);
+                  const msg = Array.isArray(errData?.message)
+                    ? errData.message.join(", ")
+                    : errData?.message;
+                  throw new Error(msg || `Request failed (${response.status})`);
+            // throw new Error("Failed to update profile.");
             }
 
             let updatedProfile: ProfileData = await response.json();
@@ -148,11 +149,10 @@ export default function EditProfileDialog({path, path2, open, onClose, profile, 
             onClose();
 
         } catch (error) {
-            setSaveError(
-            error instanceof Error
+            const errorMessage = error instanceof Error
                 ? error.message
-                : "Something went wrong"
-            );
+                : "Something went wrong";
+            toast.error(errorMessage);
         } finally {
             setIsSaving(false);
         }
@@ -163,7 +163,6 @@ export default function EditProfileDialog({path, path2, open, onClose, profile, 
         setLocalPreview(null);
         setRemoveAvatar(true);
         setUploadProgress(0);
-        setSaveError("");
 
         if (fileInputRef.current)
         {
@@ -342,11 +341,6 @@ export default function EditProfileDialog({path, path2, open, onClose, profile, 
                         Cancel
                     </button>
 
-                    {saveError && (
-                        <p className="text-sm text-red-400">
-                            {saveError}
-                        </p>
-                    )}
                     <button
                         type="button"
                         onClick={handelSaveChanges}

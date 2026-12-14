@@ -30,11 +30,11 @@ export class AuthController {
         const {message, access_token, refreshToken} = await this.authservice.login(data);
 
         response.cookie('refresh_token', refreshToken, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
-            path: '/api/auth',
-            maxAge: 7 * 24 * 60 * 60 * 1000,
+            httpOnly: true, // Prevent JavaScript from reading the cookie
+            secure: process.env.NODE_ENV === 'production', // Use HTTPS only in production
+            sameSite: 'lax', // Help protect against CSRF attacks
+            path: '/api/auth',  // Send the cookie only to auth routes
+            maxAge: 7 * 24 * 60 * 60 * 1000, // Cookie expires after 7 days
         });
 
         return {

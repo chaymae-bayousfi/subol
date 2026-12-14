@@ -65,7 +65,7 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
     const query = search.trim()
       ? `?search=${encodeURIComponent(search.trim())}`
       : '';
-  apiFetch(`/admin/users/usersProfiles${query}`)
+  apiFetch(`/users/usersProfiles${query}`)
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => {
         if (Array.isArray(data)) setUsers(data);
@@ -120,10 +120,9 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
 
     useEffect(() => {
 
-        if (!accessToken) return;
-        fetch("http://localhost:3000/notifications/unread-count", {
-            headers: { Authorization: `Bearer ${accessToken}` },
-        })
+        if (!accessToken) 
+            return;
+        apiFetch("/notifications/unread-count")
             .then((res) => res.json())
             .then((data) => setHasUnread(data.count > 0))
             .catch(()=>setHasUnread(false));

@@ -160,6 +160,7 @@ export default function UserProfileCard({ user, onProfile, onRolechange, onEdit,
                 }
                 onDelete?.(selectedUserDelete.id);
                 setSelectedUserDelete(null);
+                toast.success("User deleted successfully!");
               } catch (error) {
                 setSaveError(
                   error instanceof Error
@@ -168,7 +169,6 @@ export default function UserProfileCard({ user, onProfile, onRolechange, onEdit,
                 );
                 toast.error(saveError);
               }
-              toast.success("User deleted successfully!");
             }}
           />
         )}
@@ -211,8 +211,8 @@ export default function UserProfileCard({ user, onProfile, onRolechange, onEdit,
             }}
           />
         )}{isEditOpen && user.profile && (<EditProfileDialog
-            path={`admin/updateUser/${user.id}`}
-            path2={`admin/updateUser/avatar/${user.id}`}
+            path={`admin/users/updateUser/${user.id}`}
+            path2={`admin/users/updateUser/avatar/${user.id}`}
             open={isEditOpen}
             onClose={()=> setIsEditOpen(false)}
             profile={user.profile}

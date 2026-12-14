@@ -5,6 +5,7 @@ import { CreateDestinationDto } from './dto/create-destination.dto';
 import { UpdateDestinationDto } from './dto/update-destination.dto';
 import { Prisma } from '../generated/prisma/client';
 import { StorageService } from '../storage/storage.service';
+import { Region, Season } from '../generated/prisma/client';
 
 @Injectable()
 export class DestinationsService {
@@ -12,7 +13,7 @@ export class DestinationsService {
 	constructor(private readonly prisma : PrismaService,
 				private readonly storageService : StorageService){}
 
-	async findAll(search?: string, page = 1, limit = 6, activity?:string, direction?: string, season?: string, sortBy?: string,){
+	async findAll(search?: string, page = 1, limit = 6, activity?:string, region?: string, season?: string, sortBy?: string,){
 
 		const where: Prisma.DestinationWhereInput = {
 			AND:[
@@ -21,7 +22,6 @@ export class DestinationsService {
 				OR :[
 					{name : {contains : search, mode : 'insensitive' as const}},
 					{location : {contains : search, mode : 'insensitive' as const}},
-					{region : {contains : search, mode : 'insensitive' as const}},
 					{category : {contains : search, mode : 'insensitive' as const}},
 					{
 						activities :{
@@ -46,28 +46,25 @@ export class DestinationsService {
 				},
 			}]
 			:[]),
-			...(direction
-			?[{
-				region:{equals:direction, mode:'insensitive' as const},
-			}]
-			:[]),
-			...(season
-			?[{
-				season:{equals:season, mode:'insensitive' as const},
-			}]
-			:[]),
+			...(region ?[{region: region as Region}] : []),
+			...(season ?[{season: season as Season}] : []),
 		],
 	};
+	const safePage = Math.max(1, page);
+	const safeLimit = Math.min(50, Math.max(1, limit));
 			const destinations = await this.prisma.destination.findMany({
-				skip:(page-1)*limit, 
-				take:limit,
+				skip:(safePage-1)*safeLimit, 
+				take:safeLimit,
 				where,
 				orderBy:
 				sortBy === "name-asc"
 				?{ name: "asc" }
 				:sortBy === "name-desc"
 				?{ name: "desc"}
-				: undefined,
+				: [
+					{createdAt: "desc"},
+					{id: "asc"},
+				],
 			include:{
 				activities:{
 					include:{
@@ -86,8 +83,8 @@ export class DestinationsService {
 			),
 	})),
 	totalItems,
-	currentPage: page,
-	totalPages: Math.ceil(totalItems / limit),
+	currentPage: safePage,
+	totalPages: Math.ceil(totalItems / safeLimit),
 };
 	}
 
@@ -138,6 +135,9 @@ async findAllDestination()
 		};
 	}
 	async createDestination(dto: CreateDestinationDto){
+		if(!dto.activities || dto.activities.length === 0){
+			throw new BadRequestException('A destination must have at least one activity');
+		}
 		const activities = await this.prisma.activity.findMany({
 			where:{
 				name:{
@@ -148,6 +148,9 @@ async findAllDestination()
 				id: true,
 			},
 		});
+		if((dto.activities ?? []).length !== activities.length){
+			throw new BadRequestException('one or more activities do not exist');
+		}
 		return this.prisma.destination.create({
 			data: {
 				name: dto.name,
@@ -181,6 +184,9 @@ async findAllDestination()
 			}
 			const { activities, ...destinationData } = dto;
 			if(activities !== undefined){
+				if(activities.length === 0){
+					throw new BadRequestException('A destination must have at least one activity');
+				}
 			const newActivities = await tx.activity.findMany({
 				where:{
 					name: {
@@ -228,6 +234,19 @@ async findAllDestination()
 		});
 			if(!destination){
 				throw new NotFoundException('Destination Not Found');
+			}
+			const tripCount = await tx.trip.count({
+				where: {
+					mainDestinationId: destinationid,
+				},
+			});
+			const itineraryCount = await tx.itineraryItem.count({
+				where: {
+					destinationId: destinationid,
+				},
+			});
+			if(tripCount > 0 || itineraryCount > 0){
+				throw new BadRequestException(`this destination is used by ${tripCount} trips and ${itineraryCount} intinerary items`);
 			}
 			await tx.destinationActivity.deleteMany({
 				where: {

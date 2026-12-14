@@ -1,4 +1,4 @@
-import {useState, useEffect } from "react"
+import {useState } from "react"
 import { useAuth } from "@/context/useAuth";
 
 type CreateActivityPageProps ={
@@ -18,23 +18,15 @@ type ActivityToEdit={
 }
 
 function CreateActivityPage({onClose, onCreated, activity}: CreateActivityPageProps){
-    const[name, setName]=useState("");
-    const[description, setDescription] = useState("");
-    const[difficulty, setDifficulty] = useState("");
-    const[category, setCategory] = useState("");
-    const[location, setLocation] = useState("");
+    const { apiFetch } = useAuth();
+    const[name, setName]=useState(activity?.name ?? "");
+    const[description, setDescription] = useState(activity?.description ?? "");
+    const[difficulty, setDifficulty] = useState(activity?.difficulty ?? "");
+    const[category, setCategory] = useState(activity?.category ?? "");
+    const[location, setLocation] = useState(activity?.location ??"");
     const[error, setError] = useState("");
     const [image, setImage] = useState<File | null>(null);
     const { accessToken } = useAuth();
-    useEffect(() => {
-        if(activity){
-            setName(activity.name);
-            setDescription(activity.description ?? "");
-            setDifficulty(activity.difficulty ?? "");
-            setCategory(activity.category ?? "");
-            setLocation(activity.location ?? "");
-        }
-    },[activity]);
 async function handleSubmit(){
     console.log("Access token:", accessToken);
     if(!accessToken){
@@ -53,20 +45,19 @@ async function handleSubmit(){
     const playload={
         name: name.trim(),
         description: description.trim(),
-        ...(difficulty.trim() && {difficulty: difficulty.trim().toUpperCase() }),
-        ...(category.trim() && {category: category.trim().toUpperCase()}),
+        ...(difficulty.trim() && {difficulty: difficulty.trim() }),
+        ...(category.trim() && {category: category.trim()}),
         ...(location.trim() && {location: location.trim()}),
     };
     try{
         const isEditting = Boolean(activity);
-        const response = await fetch(isEditting?
-            `http://localhost:3000/activities/${activity!.id}`
-            : "http://localhost:3000/activities",
+        const response = await apiFetch(isEditting?
+            `/activities/${activity!.id}`
+            : "/activities",
             {
                 method: isEditting ? "PATCH" : "POST",
                 headers:{
                 "content-type": "application/json",
-                Authorization:`Bearer ${accessToken}`,
             },
             body:JSON.stringify(playload),
         }
@@ -80,13 +71,10 @@ async function handleSubmit(){
     if(image){
         const formData = new FormData();
         formData.append("file", image);
-        const imageResponse = await fetch(
-            `http://localhost:3000/activities/${activityId}/image`,
+        const imageResponse = await apiFetch(
+            `/activities/${activityId}/image`,
             {
                 method: "POST",
-                headers:{
-                    Authorization:`Bearer ${accessToken}`,
-                },
                 body:formData,
             }
         );
@@ -131,30 +119,54 @@ async function handleSubmit(){
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Descripe this activity ..."
-                className="w-full rounded-lg border border-gray-700 g=[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
+                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
                 />
                 </div>
             <div>
                 <label className="mb-2 block text-sm text-gray-300">
                     Difficulty
                 </label>
-                <input type="text"
-                value={difficulty}
-                onChange={(e) => setDifficulty(e.target.value)}
-                placeholder="Exemple: Begginner, Intermediate, Expert"
-                className="w-full rounded-lg border border-gray-700 g=[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
-                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {[
+                ["BEGINNER","Beginner"],
+                ["INTERMEDIATE","Intermediate"],
+                ["EXPERT","Expert"],
+            ].map(([value, label]) => (
+                        <button key={value}
+                        type="button"
+                        onClick={() => setDifficulty(value)}
+                        className={`rounded-lg border p-3 text-sm text-left ${difficulty === value 
+                            ? "border-[#b9d8b1] bg-[#29352b] text-[#b9d8b1]"
+                            :"border-gray-700 bg-[#101311] text-white"
+                        }`} >
+                            {label}
+                        </button>
+                    ))}
+            </div>
             </div>
             <div>
                 <label className="mb-2 block text-sm text-gray-300">
                     Category
                 </label>
-                <input type="text"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                placeholder="Exemple: winter_sport, desert-sport, mountain_sport"
-                className="w-full rounded-lg border border-gray-700 g=[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
-                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {[
+                    ["WINTER_SPORTS", "Winter Sports"],
+                    ["WATER_SPORTS", "Water Sports"],
+                    ["RELAXATION", "Relaxation"],
+                    ["DESERT_SPORTS", "Desert Sports"],
+                    ["MOUNTAIN_SPORTS", "Mountain Sports"],
+                ].map(([value, label]) => (
+                    <button key={value}
+                    type="button"
+                    onClick={() => setCategory(value)}
+                    className={`rounded-lg border p-3 text-sm text-left ${category === value 
+                        ? "border-[#b9d8b1] bg-[#29352b] text-[#b9d8b1]"
+                        :"border-gray-700 bg-[#101311] text-white"
+                    }`} >
+                        {label}
+                    </button>
+                ))}
+            </div>
             </div>
             <div>
                 <label className="mb-2 block text-sm text-gray-300">
@@ -164,7 +176,7 @@ async function handleSubmit(){
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="possible location for this activity ex: coastal_escape ..."
-                className="w-full rounded-lg border border-gray-700 g=[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
+                className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white outline-none focus:border-[#b9d8b1]"
                 />
             </div>
             <div>

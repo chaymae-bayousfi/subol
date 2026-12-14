@@ -1,5 +1,5 @@
 import {
-	Controller,Get, Query,Body, Post,Param,Delete,Patch, DefaultValuePipe, ParseIntPipe,
+	Controller,Get, Query,Body, Post,Param,Delete,Patch,
 	UseInterceptors, UploadedFile, BadRequestException, UseGuards
 } from '@nestjs/common';
  import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -10,26 +10,27 @@ import { RbacPermissions } from '../rbac/decorators/rbac-permissions.decorator';
 import { PERMISSIONS } from '../rbac/dto/rbac-permissions.constants';
 import { CreateDestinationDto } from './dto/create-destination.dto';
 import { UpdateDestinationDto } from './dto/update-destination.dto';
+import { paginationQueryDto } from './dto/pagination_destination.dto';
 
 
 @Controller('destinations')
- @UseGuards(JwtAuthGuard, RbacPermissionsGuard) // here we need to use the admin guard so that only admin can access this function
+ @UseGuards(JwtAuthGuard, RbacPermissionsGuard) 
 export class DestinationsController {
 
 	constructor (private readonly destinationService : DestinationsService) {}
 
 	@Get()
-     findAll(
-		@Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
-		@Query('limit', new DefaultValuePipe(6), ParseIntPipe) limit:number,
-		@Query('search') search?: string,
-		@Query('activity') activity?: string,
-		@Query('direction') direction?: string,
-		@Query('season') season?: string,
-		@Query('sortBy') sortBy?: string,
-	){
-         return this.destinationService.findAll(search, page, limit, activity, direction, season, sortBy);
-    }
+     findAll(@Query() query: paginationQueryDto){
+		 return this.destinationService.findAll(
+			query.search,
+			query.page,
+			query.limit,
+			query.activity,
+			query.region,
+			query.season,
+			query.sortBy);
+
+	 }
 
 	@Get('for-trip')
 	findAllDestinations(){
@@ -59,8 +60,10 @@ export class DestinationsController {
 	}
 
 	 ///
-@Post('/:destinationId/main-image')
-@UseInterceptors(
+	@Post('/:destinationId/main-image')
+	@RbacPermissions(PERMISSIONS.DESTINATIONS_EDIT)
+
+	@UseInterceptors(
 		createFileInterceptor('public/destinations',
 			['image/jpeg',
 			'image/png',
@@ -75,6 +78,7 @@ export class DestinationsController {
 		return this.destinationService.uploadimage(destinationId, file);
 	}
 	@Post('/:destinationId/images')
+	@RbacPermissions(PERMISSIONS.DESTINATIONS_EDIT)
 	@UseInterceptors(
 		createFileInterceptor('public/destinations',
 			['image/jpeg',
@@ -91,12 +95,16 @@ export class DestinationsController {
 	}
 
 	@Delete(':destinationId/main-image')
+	@RbacPermissions(PERMISSIONS.DESTINATIONS_EDIT)
+
+
 			removeImage(@Param('destinationId') destinationId : string)
 				{
 					return this.destinationService.removeImage(destinationId);
 				}
 
 	@Patch(':destinationId/images/:imageId')
+	@RbacPermissions(PERMISSIONS.DESTINATIONS_EDIT)
 	@UseInterceptors(
 		createFileInterceptor('public/destinations',
 			['image/jpeg',
@@ -108,6 +116,9 @@ export class DestinationsController {
 		}
 
 	@Delete(':destinationId/images/:imageId')
+	@RbacPermissions(PERMISSIONS.DESTINATIONS_EDIT)
+
+
 	removeImageFromGallery(@Param('destinationId') destinationId : string, @Param('imageId') imageId : string)
 	{
 		return this.destinationService.removeImageFromGallery(destinationId, imageId);

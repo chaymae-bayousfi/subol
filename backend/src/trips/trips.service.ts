@@ -8,6 +8,8 @@ import {Cron, CronExpression} from "@nestjs/schedule";
 import { NotificationsService } from './../notifications/notifications.service';
 import { Prisma } from '../generated/prisma/client';
 import { StorageService } from '../storage/storage.service';
+import {Region} from '../generated/prisma/client';
+
 
 @Injectable()
 export class TripsService {
@@ -312,31 +314,28 @@ export class TripsService {
 			conditions.push({
 				OR: [
 					{
-						title: {
-							contains: searchTerm,
-							mode: 'insensitive',
+							title: {
+								contains: searchTerm,
+								mode: 'insensitive',
+							},
 						},
-					},
-					{
-						mainDestination: {
-							is: {
-								name: {
-									contains: searchTerm,
-									mode: 'insensitive',
+						{
+							mainDestination: {
+								is: {
+									name: {
+										contains: searchTerm,
+										mode: 'insensitive',
+									},
 								},
 							},
 						},
-					},
-					{
-						mainDestination: {
-							is: {
-								region: {
-									contains: searchTerm,
-									mode: 'insensitive',
+							{
+								mainDestination: {
+									is: {
+										region: {equals: searchTerm as Region},
+									},
 								},
-							},
 						},
-					},
 				],
 			});
 		}

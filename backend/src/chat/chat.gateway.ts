@@ -60,7 +60,6 @@ export class ChatGateway{
     }
     catch(error)
     {
-      console.error('Error: sending a msg',error)
       return{ok:false,error: error instanceof HttpException ? error.message : "Sending msg failed"}
     }
   }
@@ -85,7 +84,6 @@ export class ChatGateway{
     }
     catch (error)
     {
-      console.error('Error: marking conversation as read',error)
       return{ok:false,error: error instanceof HttpException ? error.message : "Failed to mark conversation as read"}
     }
 
