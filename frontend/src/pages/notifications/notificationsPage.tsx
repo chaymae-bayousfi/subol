@@ -13,7 +13,7 @@ export type NotificationType =
     | "TRIP_JOIN_REQUEST" | "TRIP_JOIN_REQUEST_APPROVED" | "TRIP_JOIN_REQUEST_REJECTED"
     | "POST_LIKED" | "POST_COMMENTED"
     | "TRIP_PARTICIPANT_LEFT" | "TRIP_PARTICIPANT_REMOVED"
-    | "TRIP_UPDATED" | "TRIP_ITINERARY_UPDATED" | "TRIP_POST";
+    | "TRIP_UPDATED" | "TRIP_ITINERARY_UPDATED" | "TRIP_POST" | "TRIP_DELETED" | "TRIP_PUBLISHED";
 
  export interface AppNotification {
     id: string;
@@ -65,6 +65,10 @@ export default function NotifPage() {
                 return `/users/${n.actorId}`;
             case "FRIEND_ACCEPTED":
                 return `/users/${n.actorId}`;
+            case "TRIP_PUBLISHED":
+                return n.entityId ? `/trips/${n.entityId}` : null;
+            case "TRIP_DELETED":
+                return "/trips";
             default:
                 return null;
         }
