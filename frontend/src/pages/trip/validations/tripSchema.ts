@@ -27,6 +27,15 @@ const isValidDate = (value: string): boolean => {
 	);
 };
 
+const getTodayDateString = (): string => {
+	const today = new Date();
+
+	return [
+		today.getFullYear(),
+		String(today.getMonth() + 1).padStart(2, "0"),
+		String(today.getDate()).padStart(2, "0"),
+	].join("-");
+};
 
 //Activity
 
@@ -131,11 +140,19 @@ export const tripSchema: yup.ObjectSchema<CreateTripFormData> = yup.object({
 	startDate: yup
 	.string()
 	.required("Start date is required.")
-	.test(
-		"valid-start-date",
+	.test("valid-start-date",
 		"Please enter a valid start date.",
-		(value) =>
-		!value || isValidDate(value)
+		(value) => !value || isValidDate(value)
+	)
+	.test("start-date-not-past",
+		"Trip start date cannot be in the past.",
+		(value) => {
+			if (!value || !isValidDate(value)) {
+				return true;
+			}
+
+			return value >= getTodayDateString();
+		}
 	),
 
 	endDate: yup
@@ -148,14 +165,14 @@ export const tripSchema: yup.ObjectSchema<CreateTripFormData> = yup.object({
 	)
 	.test(
 		"end-date",
-		"End date must be after or equal to the start date.",
+		"End date must be after  the start date.",
 	function (value) {
 		const { startDate } = this.parent;
 
 		if (!startDate || !value)
 			return true;
 
-		return value >= startDate;
+		return value > startDate;
 	}
 	),
 

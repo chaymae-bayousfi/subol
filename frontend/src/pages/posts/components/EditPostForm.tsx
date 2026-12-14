@@ -7,17 +7,16 @@ import type { Post } from "../types/post";
 import { updatePost } from "../services/post.service";
 import { useUploadPostFiles } from "../hooks/useUploadPostFiles";
 import { toast } from "sonner";
+import { useAuth } from "@/context/useAuth";
 
 interface EditPostFormProps {
 	post: Post;
-	accessToken: string;
 	onCancel: () => void;
 	onSuccess: () => void | Promise<void>;
 }
 
 function EditPostForm({
 	post,
-	accessToken,
 	onCancel,
 	onSuccess,
 }: EditPostFormProps) {
@@ -25,7 +24,7 @@ function EditPostForm({
 	const [removedFileIds, setRemovedFileIds] = useState<string[]>([]);
 	const [isSaving, setIsSaving] = useState(false);
 	const [error, setError] = useState<string | null>(null);
-
+	const {apiFetch} = useAuth();
 
 	const {
 		uploads,
@@ -35,7 +34,7 @@ function EditPostForm({
 		removeFile,
 		resetUploads,
 		isUploading,
-	} = useUploadPostFiles(accessToken);
+	} = useUploadPostFiles();
 
 
 	const remainingFiles = post.files.filter(
@@ -122,7 +121,7 @@ function EditPostForm({
 				fileIds: newFileIds,
 				removeFileIds: removedFileIds,
 			},
-			accessToken
+			apiFetch
 		);
 
 		resetUploads();

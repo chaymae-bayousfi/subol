@@ -1,18 +1,13 @@
 
 import { useEffect, useState, useRef } from "react";
-
 import CreateTripForm from "../components/CreateTripForm";
 import type { CreateTripFormData, Destination } from "../types/trip";
-
 import { useForm, FormProvider, useWatch } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { tripSchema } from "../validations/tripSchema";
-
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/useAuth";
-
 import { DestinationContext } from "../context/DestinationContext";
-import axios from "axios";
 import { toast } from "sonner";
 
 
@@ -63,32 +58,13 @@ async function getErrorMessage(response: Response): Promise<string> {
 	}
 }
 
-function getSubmissionErrorMessage(error: unknown): string {
-	if (axios.isAxiosError(error))
-	{
-		const responseData = error.response?.data as | { message?: string | string[]; error?: string } | undefined;
-
-		const message = responseData?.message || responseData?.error;
-
-		if (Array.isArray(message))
-		{
-			return message.join(", ");
-		}
-
-		if (typeof message === "string")
-		{
-			return message;
-		}
-
-		return error.message || "Something went wrong. Please try again.";
-	}
-
+function getSubmissionErrorMessage(error: unknown): string {	
 	return error instanceof Error ? error.message : "Unable to create trip.";
 }
 
 	export default function CreateTripPage() {
 
-	const { accessToken, user, isInitializing } = useAuth();
+	const { accessToken, user, isInitializing, apiFetch, apiUpload } = useAuth();
 
 
 	const TRIP_DRAFT_KEY = user?.id ? `trip-creation-draft-${user.id}` : null;
@@ -170,12 +146,9 @@ function getSubmissionErrorMessage(error: unknown): string {
 					setLoadingDestinations(true);
 					setDestinationError(null);
 
-					const response = await fetch("http://localhost:3000/destinations/for-trip",
+					const response = await apiFetch("/destinations/for-trip",
 					{
 						method: "GET",
-						headers: {
-							Authorization: `Bearer ${accessToken}`,
-						},
 					});
 
 					if (!response.ok)
@@ -214,7 +187,7 @@ function getSubmissionErrorMessage(error: unknown): string {
 		return () => {
 		isMounted = false;
 		};
-	}, [accessToken, isInitializing]);
+	}, [accessToken, isInitializing, apiFetch]);
 
 
 	useEffect(() => {
@@ -262,12 +235,11 @@ function getSubmissionErrorMessage(error: unknown): string {
 					difficulty: formData.difficulty,
 				};
 
-				const tripResponse = await fetch("http://localhost:3000/trips",
+				const tripResponse = await apiFetch("/trips",
 					{
 						method: "POST",
 						headers: {
 						"Content-Type": "application/json",
-						Authorization: `Bearer ${accessToken}`,
 						},
 						body: JSON.stringify(tripData),
 				});
@@ -309,12 +281,11 @@ function getSubmissionErrorMessage(error: unknown): string {
 							order,
 						};
 
-						const itineraryResponse = await fetch(`http://localhost:3000/trips/${activeTripId}/itinerary`,
+						const itineraryResponse = await apiFetch(`/trips/${activeTripId}/itinerary`,
 						{
 							method: "POST",
 							headers: {
 								"Content-Type": "application/json",
-								Authorization: `Bearer ${accessToken}`,
 							},
 							body: JSON.stringify(itineraryItem),
 						}
@@ -337,31 +308,16 @@ function getSubmissionErrorMessage(error: unknown): string {
 
 					setCoverUploadProgress(0);
 
-					await axios.post(`http://localhost:3000/trips/${activeTripId}/cover`,
-					coverData,
-					{
-						headers: {
-						Authorization: `Bearer ${accessToken}`,
-						},
-						onUploadProgress: (progressEvent) =>
+					await apiUpload(`/trips/${activeTripId}/cover`,
+						coverData,
 						{
-						if (progressEvent.total) {
-							const percentage = Math.round(
-							(progressEvent.loaded * 100) / progressEvent.total);
-							setCoverUploadProgress(percentage);
-							}
-						},
-					}
-					);
-					setCoverUploadProgress(100);
+							onProgress: setCoverUploadProgress,
+						});
 				}
 
-				const publishResponse = await fetch(`http://localhost:3000/trips/${activeTripId}/publish`,
+				const publishResponse = await apiFetch(`/trips/${activeTripId}/publish`,
 					{
 						method: "PATCH",
-						headers: {
-							Authorization: `Bearer ${accessToken}`,
-						},
 					}
 				);
 
@@ -385,12 +341,9 @@ function getSubmissionErrorMessage(error: unknown): string {
 
 				if (activeTripId) {
 					try {
-							const deleteResponse = await fetch(`http://localhost:3000/trips/${activeTripId}`,
+							const deleteResponse = await apiFetch(`/trips/${activeTripId}`,
 								{
-								method: "DELETE",
-								headers: {
-									Authorization: `Bearer ${accessToken}`,
-								},
+									method: "DELETE",
 								}
 							);
 
@@ -425,7 +378,7 @@ function getSubmissionErrorMessage(error: unknown): string {
 		}
 
 		methods.reset(initialFormData);
-		navigate("/trips");
+		navigate(-1);
 	};
 
 	return (
