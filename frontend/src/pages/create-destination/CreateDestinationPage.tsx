@@ -1,5 +1,7 @@
 import {useState, useEffect } from "react"
 import { useAuth } from "@/context/useAuth";
+import { uploadFile } from "@/components/fileUpload/fileUploadTools";
+import UploadProgress from "@/components/fileUpload/fileUpload";
 
 type CreateDestinationPageProps ={
     onClose: () => void;
@@ -40,7 +42,8 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
     const [longitude, setLongitude]= useState(destination?.longitude?.toString() ??"");
     const [mainImage, setMainImage] = useState<File | null>(null);
     const[galleryImages, setGalleryImages] = useState<File[]>([]);
-    const { accessToken, apiFetch} = useAuth();
+    const[uploadProgress, setUploadProgress] = useState(0);
+    const { accessToken, apiFetch, apiUpload} = useAuth();
     const [availableActivities, setAvailableActivities]= useState<ActivityOption[]>([]);
     const [selectedActivities, setSelectActivities] = useState<string[]>(destination?.activities ??[]);
 
@@ -97,10 +100,10 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 const lgtd= Number(longitude);
                 if(!Number.isFinite(ltd) ||
                 !Number.isFinite(lgtd) || 
-                ltd < -90 || ltd > 90 || 
-                lgtd < -180 || lgtd > 180) 
+                ltd < 20 || ltd > 36.2 || 
+                lgtd < -17.2 || lgtd > -1) 
             {
-            setError("Please enter valid latitude and longitude values !");
+            setError("Please enter valid latitude and longitude values cordinates within morocco!");
             return;
             }
         }
@@ -136,36 +139,25 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                     setError(data.message || "failed to create destination.");
                     return;
                 }
+
                 const destinationId = isEditting ? destination!.id : data.id;
                 if(mainImage){
-                    const formData = new FormData();
-                    formData.append("file", mainImage);
-                    const imageResponse = await apiFetch(
-                        `/destinations/${destinationId}/main-image`,
-                        {
-                            method: "POST",
-                            body:formData,
-                        }
-                    );
-                    if(!imageResponse.ok){
-                        setError("Destination saved, but image upload failed!");
-                        return;
-                    }
+                    await uploadFile({
+                        url:`/destinations/${destinationId}/main-image`,
+                        file: mainImage,
+                        apiUpload,
+                        allowedTypes:["image/jpeg", "image/png", "image/webp"],
+                        onProgress: setUploadProgress,
+                    });
                 }
                 for(const image of galleryImages){
-                    const formData = new FormData();
-                    formData.append("file", image);
-                    const imageResponse = await apiFetch(
-                        `/destinations/${destinationId}/images`,
-                        {
-                            method: "POST",
-                            body: formData,
-                        }
-                    );
-                    if(!imageResponse.ok){
-                        setError(`Destination Created, but uploading ${image.name} failed!`);
-                        return;
-                    }
+                    await uploadFile({
+                        url:`/destinations/${destinationId}/images`,
+                        file: image,
+                        apiUpload,
+                        allowedTypes:["image/jpeg", "image/png", "image/webp"],
+                        onProgress: setUploadProgress,
+                    });
                 }
                 await onCreated();
                 onClose();
@@ -346,9 +338,9 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                     Latitude
                 </label>
                 <input type="number"
-                step="0.000001"
-                min="-90"
-                max="90"
+                step="any"
+                min="20"
+                max="36.2"
                 value={latitude}
                 onChange={(e) => setLatitude(e.target.value)}
                 placeholder="The north-south position of the destination. Example: 35.23429"
@@ -359,9 +351,9 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                     longitude
                 </label>
                 <input type="number"
-                step="0.00001"
-                min="-180"
-                max="180"
+                step="any"
+                min="-17.2"
+                max="-1"
                 value={longitude}
                 onChange={(e) => setLongitude(e.target.value)}
                 placeholder="The east-west position of the destination. Example: -3.99099"
@@ -403,6 +395,9 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 onChange={(e) => setGalleryImages(Array.from(e.target.files ?? []))}
                 className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white"
                 />
+                {uploadProgress > 0 && (
+                <UploadProgress progress={uploadProgress} />
+                )}
             </div>
             <button type="button"
             onClick={handleSubmit}

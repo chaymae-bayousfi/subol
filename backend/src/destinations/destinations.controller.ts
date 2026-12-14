@@ -11,6 +11,7 @@ import { PERMISSIONS } from '../rbac/dto/rbac-permissions.constants';
 import { CreateDestinationDto } from './dto/create-destination.dto';
 import { UpdateDestinationDto } from './dto/update-destination.dto';
 import { paginationQueryDto } from './dto/pagination_destination.dto';
+import { ParseUUIDPipe } from '@nestjs/common';
 
 
 @Controller('destinations')
@@ -37,7 +38,7 @@ export class DestinationsController {
 		return this.destinationService.findAllDestination();
 	}
 	@Get(':id')
-	findOne(@Param('id') id: string){
+	findOne(@Param('id', ParseUUIDPipe) id: string){
 		return this.destinationService.findOne(id);
 	}
 
@@ -49,13 +50,13 @@ export class DestinationsController {
 
 	@Patch(':id')
 	@RbacPermissions(PERMISSIONS.DESTINATIONS_EDIT)
-	UpdateDestination(@Param('id') id:string , @Body() dto: UpdateDestinationDto){
+	UpdateDestination(@Param('id', ParseUUIDPipe) id:string , @Body() dto: UpdateDestinationDto){
 		return this.destinationService.updateDestination(id, dto);
 	}
 
 	@Delete(':id')
 	@RbacPermissions(PERMISSIONS.DESTINATIONS_DELETE)
-	DeleteDestination(@Param('id') id: string){
+	DeleteDestination(@Param('id', ParseUUIDPipe) id: string){
 		return this.destinationService.deleteDestination(id);
 	}
 

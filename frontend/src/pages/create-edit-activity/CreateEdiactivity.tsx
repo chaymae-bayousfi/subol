@@ -1,5 +1,7 @@
 import {useState } from "react"
 import { useAuth } from "@/context/useAuth";
+import { uploadFile } from "@/components/fileUpload/fileUploadTools";
+import UploadProgress from "@/components/fileUpload/fileUpload";
 
 type CreateActivityPageProps ={
     onClose: () => void;
@@ -18,12 +20,13 @@ type ActivityToEdit={
 }
 
 function CreateActivityPage({onClose, onCreated, activity}: CreateActivityPageProps){
-    const { apiFetch } = useAuth();
+    const { apiFetch, apiUpload } = useAuth();
     const[name, setName]=useState(activity?.name ?? "");
     const[description, setDescription] = useState(activity?.description ?? "");
     const[difficulty, setDifficulty] = useState(activity?.difficulty ?? "");
     const[category, setCategory] = useState(activity?.category ?? "");
     const[location, setLocation] = useState(activity?.location ??"");
+    const[uploadProgress, setUploadProgress] = useState(0);
     const[error, setError] = useState("");
     const [image, setImage] = useState<File | null>(null);
     const { accessToken } = useAuth();
@@ -69,23 +72,17 @@ async function handleSubmit(){
     }
     const activityId = isEditting ? activity!.id : data.id;
     if(image){
-        const formData = new FormData();
-        formData.append("file", image);
-        const imageResponse = await apiFetch(
-            `/activities/${activityId}/image`,
-            {
-                method: "POST",
-                body:formData,
-            }
-        );
-        if(!imageResponse.ok){
-            setError("activity saved, but image upload failed!");
-            return;
-        }
+        await uploadFile({
+        url:`/activities/${activityId}/image`,
+        file: image,
+        apiUpload,
+        allowedTypes:["image/jpeg", "image/png", "image/webp"],
+        onProgress: setUploadProgress,
+        });
     }
     await onCreated();
                 onClose();
-        }catch(error){ console.error("Create activity error:", error); }
+        }catch(error){ setError(error instanceof Error ? error.message : "something went wrong");}
     }
     return(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4  overflow-hidden">
@@ -189,6 +186,9 @@ async function handleSubmit(){
                 className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white"
                 />
             </div>
+            {uploadProgress > 0 && (
+            <UploadProgress progress={uploadProgress} />
+            )}
             {error && (
                 <p className="text-red-500 text-sm">
                     {error}
