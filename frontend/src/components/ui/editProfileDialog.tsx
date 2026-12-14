@@ -109,7 +109,7 @@ export default function EditProfileDialog({path, path2, open, onClose, profile, 
             {
                 const avatarResult = await uploadFile<{updateAvatar: {avatarUrl: string;};}>(
                 {
-                    url: `/${path2}`,
+                    url: `/api/${path2}`,
                     file: avatarFile,
                     accessToken,
                     fieldName: "file",
@@ -117,10 +117,14 @@ export default function EditProfileDialog({path, path2, open, onClose, profile, 
                     setUploadProgress(progress);
                     },
             });
-            console.log("Avatar upload response:", avatarResult);
+            const avatarUrl = avatarResult?.updateAvatar?.avatarUrl;
+
+            if (!avatarUrl) {
+                throw new Error("Avatar upload failed: invalid server response.");
+            }
             updatedProfile = {
                 ...updatedProfile,
-                avatarUrl: avatarResult.updateAvatar.avatarUrl,
+                avatarUrl,
             };
             }
 

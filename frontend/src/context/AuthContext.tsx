@@ -176,8 +176,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                     updateToken(token);
                 }
             } catch (error) {
-                console.error("Session restoration failed:", error);
-
                 if (!cancelled) {
                     clearSession();
                 }
