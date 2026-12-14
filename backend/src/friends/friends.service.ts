@@ -174,7 +174,7 @@ export class FriendsService {
 
         return {
             friendshipId: fs.id,
-            fromUserId: fs.senderId,
+            userId: fs.senderId,
             userName: fs.sender.profile?.userName,
             firstName: fs.sender.profile?.firstName,
             lastName: fs.sender.profile?.lastName,
