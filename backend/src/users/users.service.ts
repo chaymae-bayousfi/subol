@@ -158,65 +158,32 @@ export class UsersService {
         );
         }
     }
-    async isActive(id: string, currentUserId: string) {
-        try {
+    async isActive(id: string, currentUserId: string, isActive: boolean) {
         if (id === currentUserId) {
             throw new ForbiddenException('You cannot change your own status');
         }
-        const user = await this.prisma.user.findUnique({
-            where: { id },
-            select: {
-                id: true,
-                isActive: true,
-                role: {
-                    select: {
-                        name: true,
-                    },
-                },
-            },
+        const { count } = await this.prisma.user.updateMany({
+            where: { id, role: { name: { not: 'ADMIN' } } },
+            data: { isActive },
         });
-        if (!user) {
-            throw new NotFoundException('User not found');
-        }
-        if (user.role.name === 'ADMIN') {
+        if (count === 0) {
+            const exists = await this.prisma.user.findUnique({ where: { id }, select: { id: true } });
+            if (!exists) throw new NotFoundException('User not found');
             throw new ForbiddenException('Admin users cannot be deactivated');
         }
-        const updatedUser = await this.prisma.user.update({
-            where: { id },
-            data: {
-                isActive: !user.isActive,
-            },
-            select: {
-                id: true,
-                email: true,
-                isActive: true,
-                role: {
-                    select: {
-                        name: true,
-                    },
-                },
-            },
-        });
-        if (!updatedUser.isActive) {
-            await this.prisma.session.deleteMany({
-                where: { userId: id },
-            });
+        if (!isActive) {
+            await this.prisma.session.deleteMany({ where: { userId: id } });
             this.pres.disconnectUser(id);
         }
+        const user = await this.prisma.user.findUniqueOrThrow({
+            where: { id },
+            select: { id: true, email: true, isActive: true, role: { select: { name: true } } },
+        });
         return {
-            message: updatedUser.isActive
-                ? 'User activated successfully'
-                : 'User deactivated successfully',
-            user: updatedUser,
+            message: user.isActive ? 'User activated successfully' : 'User deactivated successfully',
+            user,
         };
-        } catch (error) {
-            if (error instanceof NotFoundException || error instanceof ForbiddenException) {
-                throw error;
-            }
-            throw error;
-        }
     }
-
 
     async updateUser(userId: string, dto: UpdateProfileDto){
         const profile = await this.prisma.profile.findUnique({

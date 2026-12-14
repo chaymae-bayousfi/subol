@@ -7,7 +7,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from '../auth/authenticated-request.interface';
 import { createFileInterceptor } from '../files/file-upload.interceptor';
 import { UpdateProfileDto } from '../profile/dto/update-profile.dto';
-
+import {SetActiveDto} from './dto/set-active.dto'
 @UseGuards(JwtAuthGuard, RbacPermissionsGuard)
 @Controller(['admin/users', 'users'])
 export class UsersController {
@@ -44,8 +44,8 @@ export class UsersController {
 
     @Patch(':id') 
     @RbacPermissions(PERMISSIONS.USER_BAN)
-    isActive(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
-        return this.usersService.isActive(id, req.user.id);
+    isActive(@Param('id', ParseUUIDPipe) id: string, @Body() dto: SetActiveDto, @Req() req: AuthenticatedRequest) {
+        return this.usersService.isActive(id, req.user.id, dto.isActive);
     }
 
     @Patch('updateUser/:id')
