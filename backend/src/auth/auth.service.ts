@@ -59,7 +59,11 @@ export class AuthService {
                 },
             },
             include: {
-                user: true,
+                user: {
+                    include: {
+                        role: true,
+                    },
+                },
             },
         });
 
@@ -67,12 +71,18 @@ export class AuthService {
             if(!oauthAccount.user.isActive)
                 throw new UnauthorizedException('Account is inactive');
 
-            return this.createSessionTokens(oauthAccount.user.id);
+            return {
+                ...(await this.createSessionTokens(oauthAccount.user.id)),
+                role: oauthAccount.user.role.name,
+            };
         }
 
         const existingUser = await this.prisma.user.findUnique({
             where: {
                 email: profile.email,
+            },
+            include:{
+                role: true,
             },
         });
 
@@ -88,7 +98,10 @@ export class AuthService {
                 },
             });
 
-            return this.createSessionTokens(existingUser.id);
+            return {
+                ...(await this.createSessionTokens(existingUser.id)),
+                role:existingUser.role.name,
+            };
         }
 
         const userRole = await this.prisma.role.findUnique({
@@ -132,7 +145,10 @@ export class AuthService {
             },
         });
 
-        return this.createSessionTokens(newUser.id);
+        return {
+            ...(await this.createSessionTokens(newUser.id)),
+            role: userRole.name,
+        };
     }
 
     async register(data: RegisterDto){

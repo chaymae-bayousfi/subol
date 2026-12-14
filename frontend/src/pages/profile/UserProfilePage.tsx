@@ -11,7 +11,6 @@ import {
 	Clock3,
 	Check,
 	X,
-	Flag,
 	ArrowLeft
 } from "lucide-react";
 import ProfilePosts from "./ProfilePosts";
@@ -126,6 +125,12 @@ export default function UserProfilePage(){
 
 			if (!userId) {
 				setError("User ID is missing.");
+				setLoading(false);
+				return;
+			}
+
+			if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(userId)) {
+				setError("The user ID is invalid.");
 				setLoading(false);
 				return;
 			}
@@ -306,7 +311,7 @@ export default function UserProfilePage(){
 									Message
 								</button>
 							)}
-						{profile.friendship.status !== "SELF" && (
+						{/* {profile.friendship.status !== "SELF" && (
 							<button type="button"
 									disabled
 									title="Report this user"
@@ -315,7 +320,7 @@ export default function UserProfilePage(){
 								<Flag size={18} />
 								Report
 							</button>
-						)}
+						)} */}
 					</div>
 				}
 			/>
