@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 
 import loginImage from "@/images/loginImage.png"
 import AuthLayout from "./components/AuthLayout";
@@ -38,7 +38,15 @@ export default function LoginPage(){
 
     const [authError, setAuthError] = useState("");
     const [isLoading, setIsLoading] = useState(false);
-    const {login, isInitializing, apiFetch } = useAuth();
+    const { login, accessToken, user, isInitializing } = useAuth();
+
+    if (!isInitializing && accessToken && user) {
+        const home = user.role.name === "USER"
+            ? "/dashboard"
+            : "/admin/dashboard";
+
+        return <Navigate to={home} replace />;
+    }
 
     function updateField(field: keyof LoginForm, value: string){
         setForm((previous)=>({
@@ -83,15 +91,14 @@ export default function LoginPage(){
         setAuthError("");
         setIsLoading(true);
         try{
-            const response = await apiFetch("/auth/login", {
+            const response = await fetch("/api/auth/login", {
                 method: "POST",
                 headers: {
                     "content-type": "application/json",
                 },
+                credentials: "include",
                 body: JSON.stringify(loginData),
             });
-            console.log("status: ",response.status);
-
             const data = await response.json();
             if(!response.ok){
                 setAuthError(
@@ -118,11 +125,7 @@ export default function LoginPage(){
                 setAuthError("Unknown user role. Please contact support.");
             }
             
-            ///handel
-            // console.log(rememberMe);
-
-        } catch (error){
-            console.error("error connecting to backend: ", error);
+        } catch {
             setAuthError("Unable to connect to the server. Please try again.");
         } finally {
             setIsLoading(false);

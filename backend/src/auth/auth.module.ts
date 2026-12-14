@@ -16,7 +16,7 @@ import { EmailModule } from "../email/email.module";
     imports: [PrismaModule,
         EmailModule,
         ConfigModule.forRoot(),
-        PassportModule.register({session: false}),
+        PassportModule.register({session: false}),// Disable Passport sessions (we use JWT authentication instead)
 
         JwtModule.registerAsync({
             imports: [ConfigModule],
