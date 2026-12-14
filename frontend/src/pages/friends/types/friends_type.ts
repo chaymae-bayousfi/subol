@@ -11,12 +11,11 @@ export interface Friend {
 
 export interface FriendRequest {
     friendshipId: string;
-    fromUserId: string;
+    userId: string;
     userName: string;
     firstName: string | null;
     lastName: string | null;
     avatarUrl: string | null;
-    createdAt: string;
 }
 
 export interface Suggestion {
