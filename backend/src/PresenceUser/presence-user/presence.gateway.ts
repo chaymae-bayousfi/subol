@@ -21,12 +21,13 @@ export class PresenceGateway implements OnGatewayConnection,OnGatewayDisconnect 
           await client.join(`user:${userId}`)
           
 
+          const friendIds = await this.friendsService.getAcceptedFriendIds(userId);
 
+          if (!client.connected) 
+            return;
           const becameOnline = this.presenceService.addSocket(userId, client.id);
 
           if (becameOnline) {
-              const friendIds = await this.friendsService.getAcceptedFriendIds(userId);
-
               for (const friendId of friendIds) {
                   this.server.to(`user:${friendId}`).emit("friend:online", {userId:userId});
               }
@@ -47,12 +48,12 @@ export class PresenceGateway implements OnGatewayConnection,OnGatewayDisconnect 
 
         if (!userId)
           return;
+        const friendIds = await this.friendsService.getAcceptedFriendIds(userId);
+
 
         const becameOffline = this.presenceService.removeSocket(userId, client.id);
 
         if (becameOffline) {
-            const friendIds = await this.friendsService.getAcceptedFriendIds(userId);
-
             for (const friendId of friendIds) {
                 this.server.to(`user:${friendId}`).emit("friend:offline", {userId});
             }
@@ -60,7 +61,10 @@ export class PresenceGateway implements OnGatewayConnection,OnGatewayDisconnect 
       }
       catch
       {
-        client.disconnect()
+        const userId = client.data.userId;
+        if (userId)
+          this.presenceService.removeSocket(userId, client.id);
+        return;
       }
     }
 
