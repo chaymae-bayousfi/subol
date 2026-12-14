@@ -329,6 +329,7 @@ export class ChatService{
                 members: {some: {userId: me}},
             },
             include:{
+                trip: { select: { coverImageUrl: true } },
                 messages:{
                     take: 1,
                     orderBy:{sentAt: 'desc'},

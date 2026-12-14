@@ -6,37 +6,11 @@ import { useAuth } from "@/context/useAuth";
 import { useEffect, useState } from "react"
 import { useSocket } from "@/context/useSocket";
 import { toast } from "sonner";
+import type { Friend, FriendRequest, Suggestion } from "./types/friends_type";
 
 
 
 
-export interface Friend {
-  friendshipId: string;
-  userId: string;
-  userName: string;
-  firstName: string | null;
-  lastName: string | null;
-  avatarUrl: string | null;
-  isOnline: boolean;
-}
-
-export interface FriendRequest {
-  friendshipId: string;
-  fromUserId: string;
-  userName: string;
-  firstName: string | null;
-  lastName: string | null;
-  avatarUrl: string | null;
-  createdAt: string;
-}
-
-export interface Suggestion {
-  userId: string;
-  userName: string;
-  firstName: string | null;
-  lastName: string | null;
-  avatarUrl: string | null;
-}
 
 export default function FriendsPage(){
 
@@ -132,7 +106,7 @@ export default function FriendsPage(){
 
        const handleRequestReceived = (newRequest: FriendRequest) =>{
          setRequests((prev) => [newRequest, ...prev]);
-         setSuggestions((prev) => prev.filter((s) => s.userId !== newRequest.fromUserId));
+         setSuggestions((prev) => prev.filter((s) => s.userId !== newRequest.userId));
        }
 
 
