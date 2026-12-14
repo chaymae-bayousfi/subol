@@ -21,14 +21,17 @@ import { useAuth } from "@/context/useAuth";
 import EditItineraryModal from "./Itinerary/EditItinerary";
 import AddItineraryModal from "./Itinerary/AddItineraty";
 import ConfirmDeleteModal from "@/components/ui/DeleteConfirm";
+import { toast } from "sonner";
 
-
-const API_URL = "http://localhost:3000";
-
-function getImageUrl(path: string | null) {
-	if (!path) return null;
-	if (path.startsWith("http")) return path;
-	return `${API_URL}${path}`;
+function getImageUrl(path: string | null) 
+{
+	if (!path) 
+		return null;
+	if (/^https?:\/\//i.test(path)) 
+	{
+		return path;
+	}
+	return path.startsWith("/") ? path : `/${path}`;
 }
 
 function formatDay(date: string) {
@@ -56,8 +59,6 @@ export default function ItineraryTrip() {
 	const [editingItem, setEditingItem] = useState<ItineraryItemDetails | null>(null);
 
 	const [showAddModal, setShowAddModal] = useState(false);
-	const [successMessage, setSuccessMessage] = useState("");
-	const [errorMessage, setErrorMessage] = useState("");
 	const [deletingItem, setDeletingItem] =useState<ItineraryItemDetails | null>(null);
 	const [isDeleting, setIsDeleting] = useState(false);
 	const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -85,12 +86,7 @@ export default function ItineraryTrip() {
 	}, [trip.itineraryItems]);
 
 	function showSuccess(message: string) {
-		setSuccessMessage(message);
-		setErrorMessage("");
-
-		window.setTimeout(() => {
-			setSuccessMessage("");
-		}, 3000);
+		toast.success(message);
 	}
 
 	function handleUpdated() {
@@ -134,7 +130,7 @@ export default function ItineraryTrip() {
 	};
 
 	return (
-			<div className="space-y-8">
+			<div className="min-w-0 space-y-6 sm:space-y-8">
 			{/* Page heading */}
 			<div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
 				<div>
@@ -152,7 +148,7 @@ export default function ItineraryTrip() {
 					</p>
 				</div>
 
-				<div className="flex flex-wrap items-center gap-3">
+				<div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
 					<div className="inline-flex items-center gap-2 text-sm text-[#8c928c]">
 						<CalendarDays size={16} className="text-[#accfb6]" />
 						{trip.itineraryItems?.length ?? 0} activities planned
@@ -162,7 +158,10 @@ export default function ItineraryTrip() {
 						<button
 						type="button"
 						onClick={() => setShowAddModal(true)}
-						className="inline-flex items-center gap-2 rounded-xl bg-[#accfb6] px-4 py-2.5 text-sm font-semibold text-[#111413] transition hover:bg-[#c0ddc8]"
+						className="inline-flex w-full items-center justify-center gap-2
+									rounded-xl bg-[#accfb6] px-4 py-2.5 text-sm font-semibold
+									text-[#111413] transition hover:bg-[#c0ddc8]
+									sm:w-auto"
 						>
 						<Plus size={16} />
 						Add activity
@@ -170,13 +169,6 @@ export default function ItineraryTrip() {
 					)}
 				</div>
 			</div>
-
-			{/* Error message */}
-			{errorMessage && (
-				<div className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
-				{errorMessage}
-				</div>
-			)}
 
 			{groupedItems.length === 0 ? (
 				<div className="rounded-2xl border border-[#282b29] bg-[#191c1b] px-6 py-14 text-center">
@@ -198,7 +190,10 @@ export default function ItineraryTrip() {
 						<button
 						type="button"
 						onClick={() => setShowAddModal(true)}
-						className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#accfb6] px-5 py-2.5 text-sm font-semibold text-[#111413] transition hover:bg-[#c0ddc8]"
+						className="mt-5 inline-flex w-full items-center justify-center gap-2
+									rounded-xl bg-[#accfb6] px-5 py-2.5 text-sm font-semibold
+									text-[#111413] transition hover:bg-[#c0ddc8]
+									sm:w-auto"
 						>
 						<Plus size={16} />
 						Add your first activity
@@ -210,10 +205,10 @@ export default function ItineraryTrip() {
 				{groupedItems.map(([day, items], dayIndex) => (
 					<section
 					key={day}
-					className="rounded-2xl border border-[#282b29] bg-[#191c1b] p-5 sm:p-7"
+					className="rounded-2xl border border-[#282b29] bg-[#191c1b] p-4 sm:p-7"
 					>
 					{/* Day heading */}
-					<div className="mb-7 flex items-center gap-4">
+					<div className="mb-5 flex items-center gap-3 sm:mb-7 sm:gap-4">
 						<div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-[#accfb6]/10">
 						<span className="text-[10px] uppercase text-[#8c928c]">
 							Day
@@ -224,8 +219,8 @@ export default function ItineraryTrip() {
 						</span>
 						</div>
 
-						<div>
-						<h3 className="font-semibold text-[#e1e3e1]">
+						<div className="min-w-0">
+    					<h3 className="break-words font-semibold text-[#e1e3e1]">
 							{formatDay(items[0].startAt)}
 						</h3>
 
@@ -241,7 +236,7 @@ export default function ItineraryTrip() {
 						{items.map((item, index) => (
 						<div
 							key={item.id}
-							className="relative flex gap-4"
+							className="relative flex min-w-0 gap-3 sm:gap-4"
 						>
 							{/* Timeline icon */}
 							<div className="flex flex-col items-center">
@@ -268,16 +263,16 @@ export default function ItineraryTrip() {
 								{formatTime(item.endAt)}
 							</div>
 
-							<div className="mt-3 flex flex-wrap items-start justify-between gap-3">
-								<div className="flex min-w-0 items-center gap-3">
+							<div className="mt-3 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+								<div className="flex min-w-0 items-start gap-3">
 								{item.activity.imageUrl ? (
 									<img
 									src={getImageUrl(item.activity.imageUrl) ?? ""}
 									alt={item.activity.name}
-									className="h-14 w-14 shrink-0 rounded-xl object-cover"
+									className="h-12 w-12 shrink-0 rounded-xl object-cover sm:h-14 sm:w-14"
 									/>
 								) : (
-									<div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#accfb6]/10">
+									<div className="h-12 w-12 shrink-0 rounded-xl object-cover sm:h-14 sm:w-14">
 									<Mountain
 										size={22}
 										className="text-[#accfb6]"
@@ -285,16 +280,16 @@ export default function ItineraryTrip() {
 									</div>
 								)}
 
-								<div className="min-w-0">
-									<h4 className="font-semibold text-[#e1e3e1]">
+								<div className="min-w-0 flex-1">
+									<h4 className="break-words font-semibold text-[#e1e3e1]">
 									{item.title}
 									</h4>
 
-									<p className="mt-1 text-xs text-[#8c928c]">
+									<p className="mt-1 break-words text-xs text-[#8c928c]">
 									{item.activity.name}
 									</p>
 
-									<p className="mt-1 text-xs text-[#8c928c]">
+									<p className="mt-1 break-words text-xs text-[#8c928c]">
 									{item.destination.name}
 									</p>
 								</div>
@@ -302,13 +297,16 @@ export default function ItineraryTrip() {
 
 								{/* Creator actions */}
 								{isCreator && accessToken && (
-								<div className="flex shrink-0 items-center gap-2">
+								<div className="flex w-full flex-wrap gap-2 sm:w-auto sm:shrink-0">
 									<button
 									type="button"
 									onClick={() => setEditingItem(item)}
 									disabled={isDeleting}
 									aria-label={`Edit ${item.title}`}
-									className="inline-flex items-center gap-2 rounded-lg border border-[#accfb6]/20 px-3 py-2 text-xs text-[#accfb6] transition hover:bg-[#accfb6]/10 disabled:opacity-50"
+									className="inline-flex flex-1 items-center justify-center gap-2
+												rounded-lg border border-[#accfb6]/20 px-3 py-2
+												text-xs text-[#accfb6] transition hover:bg-[#accfb6]/10
+												disabled:opacity-50 sm:flex-none"
 									>
 									<Pencil size={14} />
 									Edit
@@ -321,9 +319,10 @@ export default function ItineraryTrip() {
 											setDeletingItem(item);
 										}}
 										disabled={isDeleting}
-										className="flex items-center gap-2 rounded-lg px-3 py-2
-												text-sm text-red-400 transition hover:bg-red-500/10
-												disabled:opacity-50"
+										className="inline-flex flex-1 items-center justify-center gap-2
+													rounded-lg px-3 py-2 text-sm text-red-400
+													transition hover:bg-red-500/10 disabled:opacity-50
+													sm:flex-none"
 									>
 									<Trash2 size={14} />
 									Remove
@@ -381,13 +380,6 @@ export default function ItineraryTrip() {
 						}
 					}}
 				/>
-			)}
-
-			{/* Success message */}
-			{successMessage && (
-				<div className="fixed bottom-6 right-6 z-60 rounded-xl border border-[#accfb6]/20 bg-[#1d201f] px-5 py-3 text-sm text-[#accfb6] shadow-xl">
-				{successMessage}
-				</div>
 			)}
 			</div>
 		);

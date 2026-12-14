@@ -24,7 +24,6 @@ import { useAuth } from "@/context/useAuth";
 import type { TripDetails } from "../types/trip";
 import ConfirmDeleteModal from "@/components/ui/DeleteConfirm";
 
-const API_URL = "http://localhost:3000";
 
 function formatDate(date: string) {
 	return new Date(date).toLocaleDateString("en-US", {
@@ -34,12 +33,15 @@ function formatDate(date: string) {
 	});
 }
 
-function getImageUrl(path: string | null) {
-  if (!path) return null;
+function getImageUrl(path: string | null) 
+{
+	if (!path) 
+		return null;
 
-  if (path.startsWith("http")) return path;
+	if (/^https?:\/\//i.test(path)) 
+		return path;
 
-  return `${API_URL}${path}`;
+	return path.startsWith("/") ? path : `/${path}`;
 }
 
 export default function TripDetailsLayout() {
@@ -78,10 +80,10 @@ export default function TripDetailsLayout() {
 			}
 			);
 
-			const data = await response.json();
+			const data = await response.json().catch(() => null);
 
 			if (!response.ok) {
-			throw new Error(data.message || "Unable to leave this trip.");
+			throw new Error(data?.message || "Unable to leave this trip.");
 			}
 
 			setShowLeaveModal(false);
@@ -414,11 +416,13 @@ export default function TripDetailsLayout() {
 					<div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
 
 						{/* Dates */}
-						<div className="inline-flex items-center gap-3 rounded-xl border border-white/10 bg-[#111413]/80 px-4 py-2.5 backdrop-blur-md">
+						<div className="flex min-w-0 items-center gap-3 rounded-xl
+    									border border-white/10 bg-[#111413]/80
+   										px-3 py-3 backdrop-blur-md sm:px-4">
 						<div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#accfb6]/10">
 							<CalendarDays size={18} className="text-[#accfb6]" />
 						</div>
-						<div>
+						<div className="min-w-0">
 							<p className="text-[9px] uppercase tracking-[0.18em] text-[#8c928c]">
 							Dates
 							</p>
@@ -429,11 +433,13 @@ export default function TripDetailsLayout() {
 						</div>
 
 						{/* Destination */}
-						<div className="inline-flex items-center gap-3 rounded-xl border border-white/10 bg-[#111413]/80 px-4 py-2.5 backdrop-blur-md">
+						<div className="flex min-w-0 items-center gap-3 rounded-xl
+										border border-white/10 bg-[#111413]/80
+										px-3 py-3 backdrop-blur-md sm:px-4">
 						<div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#ffb68c]/10">
 							<MapPin size={18} className="text-[#ffb68c]" />
 						</div>
-						<div>
+						<div className="min-w-0">
 							<p className="text-[9px] uppercase tracking-[0.18em] text-[#8c928c]">
 							Destination
 							</p>
@@ -444,11 +450,13 @@ export default function TripDetailsLayout() {
 						</div>
 
 						{/* Difficulty */}
-						<div className="inline-flex items-center gap-3 rounded-xl border border-white/10 bg-[#111413]/80 px-4 py-2.5 backdrop-blur-md">
+						<div className="flex min-w-0 items-center gap-3 rounded-xl
+										border border-white/10 bg-[#111413]/80
+										px-3 py-3 backdrop-blur-md sm:px-4">
 						<div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#accfb6]/10">
 							<Mountain size={18} className="text-[#accfb6]" />
 						</div>
-						<div>
+						<div className="min-w-0">
 							<p className="text-[9px] uppercase tracking-[0.18em] text-[#8c928c]">
 							Difficulty
 							</p>
@@ -459,7 +467,9 @@ export default function TripDetailsLayout() {
 						</div>
 
 						{/* Participants */}
-						<div className="inline-flex items-center gap-3 rounded-xl border border-white/10 bg-[#111413]/80 px-4 py-2.5 backdrop-blur-md">
+						<div className="flex min-w-0 items-center gap-3 rounded-xl
+										border border-white/10 bg-[#111413]/80
+										px-3 py-3 backdrop-blur-md sm:px-4">
 						<div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#ffb68c]/10">
 							<Users size={18} className="text-[#ffb68c]" />
 						</div>
@@ -583,9 +593,8 @@ export default function TripDetailsLayout() {
 						</button>
 					)}
 					</div>
-					</div>
 				</div>
-				</section>
+			</section>
 
 			{/* Navigation */}
 			<nav className="mt-8 mb-8 flex gap-5 overflow-x-auto border-b border-[#282b29] px-1 sm:gap-6">
@@ -615,12 +624,12 @@ export default function TripDetailsLayout() {
 			/>
 			{shareMessage && (
 				<div
-					className="fixed bottom-6 right-6 z-50
-							flex items-center gap-3
-							rounded-xl border border-[#accfb6]/20
-							bg-[#1d201f] px-5 py-3
-							text-sm text-[#e1e3e1]
-							shadow-xl"
+					className="fixed bottom-4 left-4 right-4 z-50
+					flex items-center justify-between gap-3
+					rounded-xl border border-[#accfb6]/20
+					bg-[#1d201f] px-4 py-3
+					text-sm text-[#e1e3e1] shadow-xl
+					sm:bottom-6 sm:left-auto sm:right-6 sm:w-auto"
 				>
 					<Share2 size={18} className="text-[#accfb6]" />
 					{shareMessage}

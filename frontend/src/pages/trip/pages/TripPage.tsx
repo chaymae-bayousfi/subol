@@ -115,11 +115,11 @@ function TripsPage() {
 						setTotalTrips(result.pagination.total);
 
 				} catch (err) {
-					if (err instanceof Error && err.name !== "AbortError") {
-						setError(err.message);
-					} else if (!(err instanceof Error)) {
-						setError("An unexpected error occurred.");
+					if (controller.signal.aborted) 
+					{
+						return;
 					}
+					setError(err instanceof Error ? err.message : "An unexpected error occurred.");
 					setTrips([]);
 					setTotalPages(1);
 					setTotalTrips(0);
@@ -195,12 +195,10 @@ function TripsPage() {
 
 
 		return (
-				<main className="min-h-screen bg-[#111413] px-6 py-10">
-
+				<main className="min-h-screen bg-[#111413] px-3 py-6 sm:px-6 sm:py-10">
 					<section className="mx-auto max-w-7xl">
 
-				<div className="group relative isolate mb-12 min-h-105 overflow-hidden rounded-4xl border border-white/10">
-
+				<div className="group relative isolate mb-8 min-h-[480px] overflow-hidden rounded-3xl border border-white/10 sm:mb-12 sm:min-h-[420px] sm:rounded-4xl">
 					{/* Background image */}
 					<img
 						src={loginimage}
@@ -214,11 +212,11 @@ function TripsPage() {
 
 					<div className="absolute inset-0 -z-10 bg-linear-to-t from-[#111413]/75 via-transparent to-[#111413]/10" />
 
-					<div className="relative flex min-h-105 flex-col justify-between p-7 sm:p-10 lg:p-14">
+					<div className="relative flex min-h-[480px] flex-col justify-between gap-10 p-5 sm:min-h-[420px] sm:p-10 lg:p-14">
 
 						<div className="flex items-center justify-between">
 
-							<div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/20 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#e1e3e1] backdrop-blur-md">
+							<div className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/20 bg-black/20 px-3 py-2 text-[9px] font-semibold uppercase tracking-[0.15em] text-[#e1e3e1] backdrop-blur-md sm:px-4 sm:text-[10px] sm:tracking-[0.25em]">
 								<span className="h-1.5 w-1.5 rounded-full bg-[#D9A477]" />
 								Explore beyond the ordinary
 							</div>
@@ -232,8 +230,7 @@ function TripsPage() {
 						</div>
 
 						{/* Main content */}
-						<div className="flex flex-col gap-7 sm:flex-row sm:items-end sm:justify-between">
-
+						<div className="flex min-w-0 flex-col gap-6 sm:flex-row sm:items-end sm:justify-between sm:gap-7">
 							<div className="max-w-2xl">
 
 								<SectionBadge
@@ -241,14 +238,14 @@ function TripsPage() {
 									icon={Tent}
 								/>
 
-								<h1 className="text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
+								<h1 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
 									Find your next
 									<span className="block text-[#D9A477]">
 										great escape.
 									</span>
 								</h1>
 
-								<p className="mt-5 max-w-lg text-sm leading-7 text-white/75 sm:text-base">
+								<p className="mt-4 max-w-lg text-sm leading-6 text-white/75 sm:mt-5 sm:text-base sm:leading-7">								
 									Discover breathtaking destinations, experience
 									unforgettable adventures, and connect with people
 									who share your passion for exploring.
@@ -256,7 +253,7 @@ function TripsPage() {
 
 							</div>
 
-							<div className="shrink-0 pb-1">
+							<div className="w-full pb-1 sm:w-auto sm:shrink-0">
 								<CreateButton
 									to="/trips/create"
 									label="Create a Trip"
@@ -275,15 +272,14 @@ function TripsPage() {
 					<div className="mb-8 flex flex-col gap-5">
 
 						{/* Tabs */}
-						<div className="flex flex-wrap items-center gap-3">
-
+						<div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
 							<button
 								onClick={() => {
 									setActiveTab("all");
 									setActiveScope("all");
 									setCurrentPage(1);
 								}}
-								className={`rounded-full px-6 py-2.5 text-sm font-medium transition-all ${
+								className={`w-full rounded-full px-3 py-2.5 text-xs font-medium transition-all sm:w-auto sm:px-6 sm:text-sm ${
 												activeTab === "all"  && activeScope === "all"
 										? "bg-[#accfb6] text-[#111413]"
 										: "border border-white/10 bg-[#191c1b] text-[#a5aaa5] hover:bg-[#282b29]"
@@ -298,7 +294,7 @@ function TripsPage() {
 									setActiveScope("all");
 									setCurrentPage(1);
 								}}
-								className={`rounded-full px-6 py-2.5 text-sm font-medium transition-all ${
+								className={`w-full rounded-full px-3 py-2.5 text-xs font-medium transition-all sm:w-auto sm:px-6 sm:text-sm ${
 									activeTab === "upcoming"  && activeScope === "all"
 									? "bg-[#accfb6] text-[#111413]"
 									: "border border-white/10 bg-[#191c1b] text-[#a5aaa5] hover:bg-[#282b29]"
@@ -313,7 +309,7 @@ function TripsPage() {
 									setActiveScope("all");
 									setCurrentPage(1);
 								}}
-								className={`rounded-full px-6 py-2.5 text-sm font-medium transition-all ${
+								className={`w-full rounded-full px-3 py-2.5 text-xs font-medium transition-all sm:w-auto sm:px-6 sm:text-sm ${
 											activeTab === "completed"  && activeScope === "all"
 										? "bg-[#accfb6] text-[#111413]"
 										: "border border-white/10 bg-[#191c1b] text-[#a5aaa5] hover:bg-[#282b29]"
@@ -328,7 +324,7 @@ function TripsPage() {
 								setActiveScope("mine");
 								setCurrentPage(1);
 								}}
-								className={`rounded-full px-6 py-2.5 text-sm font-medium transition-all ${
+								className={`w-full rounded-full px-3 py-2.5 text-xs font-medium transition-all sm:w-auto sm:px-6 sm:text-sm ${
 								activeScope === "mine"
 									? "bg-[#accfb6] text-[#111413]"
 									: "border border-white/10 bg-[#191c1b] text-[#a5aaa5] hover:bg-[#282b29]"
@@ -352,7 +348,7 @@ function TripsPage() {
 							/>
 						</div>
 
-							<p className="text-sm text-[#e1e3e1]">
+							<p className="shrink-0 text-sm text-[#e1e3e1]">
 								{totalTrips} {totalTrips === 1 ? "trip" : "trips"} found
 							</p>
 
@@ -392,7 +388,7 @@ function TripsPage() {
 					{/* Search and tabs */}
 					{!loading && !error && trips.length > 0 && (
 							<>
-								<div className="mb-6 flex items-center justify-between">
+								<div className="mb-6 flex flex-wrap items-center justify-between gap-2">
 									<h2 className="text-lg font-semibold text-[#e1e3e1]">
 										Available Adventures
 									</h2>
@@ -439,25 +435,25 @@ function TripsPage() {
 								</div>
 
 								{totalPages > 1 && (
-									<div className="flex justify-center items-center gap-3 mt-12 mb-8">
+									<div className="mt-10 mb-8 flex flex-col items-center justify-center gap-3 sm:mt-12 sm:flex-row sm:gap-3">
 
 										<button
 											onClick={() => setCurrentPage((previous) => previous - 1)}
 											disabled={currentPage === 1}
-											className="flex items-center gap-2 px-5 py-3 rounded-xl border border-[#344b3a] text-[#b9d8b1] hover:bg-[#1c3024] transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed"
+											className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#344b3a] px-5 py-3 text-sm text-[#b9d8b1] transition-all duration-200 hover:bg-[#1c3024] disabled:cursor-not-allowed disabled:opacity-30 sm:w-auto"
 										>
 										<ChevronLeft size={18} />
 											Previous
 										</button>
 
-										<div className="px-5 py-3 rounded-xl bg-[#b9d8b1] text-[#101311] font-bold min-w-27.5 text-center">
+										<div className="min-w-27.5 rounded-xl bg-[#b9d8b1] px-5 py-3 text-center font-bold text-[#101311]">
 											{currentPage} / {totalPages}
 										</div>
 
 										<button
 											onClick={() => setCurrentPage((previous) => previous + 1)}
 											disabled={currentPage === totalPages}
-											className="flex items-center gap-2 px-5 py-3 rounded-xl border border-[#344b3a] text-[#b9d8b1] hover:bg-[#1c3024] transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed"
+											className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#344b3a] px-5 py-3 text-sm text-[#b9d8b1] transition-all duration-200 hover:bg-[#1c3024] disabled:cursor-not-allowed disabled:opacity-30 sm:w-auto"
 										>
 										Next
 										<ChevronRight size={18} />
