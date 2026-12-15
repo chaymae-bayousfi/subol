@@ -151,11 +151,6 @@ export default function SearchUser({ setStats }: SearchUserProps) {
                             key={user.id}
                             user={user}
                             onRolechange={handleRoleChange}
-                            onEdit={(updatedUser) => {
-                                setUsers((prevUsers) =>
-                                    prevUsers.map((u) => (u.id === updatedUser.id ? updatedUser : u))
-                                );
-                            }}
                             onBan={handleBan}
                             onDelete={handleDelete}/>
                     ))
