@@ -145,7 +145,6 @@ async findAllDestination()
 			if(existingDestination){
 				throw new ConflictException('a destination with this name already exists');
 			}
-			console.log("Activities received:", dto.activities);
 
 		if(!dto.activities || dto.activities.length === 0){
 			throw new BadRequestException('A destination must have at least one activity');
@@ -211,7 +210,6 @@ async findAllDestination()
 				if(activities.length === 0){
 					throw new BadRequestException('A destination must have at least one activity');
 				}
-			console.log("Activities received by backend:", dto.activities);
 			const newActivities = await tx.activity.findMany({
 				where:{
 					id: {

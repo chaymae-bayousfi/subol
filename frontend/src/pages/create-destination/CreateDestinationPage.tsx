@@ -94,8 +94,6 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
         selectedActivities.includes(activity.id) ||
         selectedActivities.includes(activity.name)
     ).map((activity) => activity.id);
-    console.log("Selected activities:", selectedActivities);
-console.log("Activity IDs sent:", activityIds);
     if(activityIds.length === 0){
             setError("please select at least one a valid activity");
             return;
@@ -134,8 +132,6 @@ console.log("Activity IDs sent:", activityIds);
                 setError("Gallery images must be JPEG, PNG, or WEBP files.");
                 return;
             }
-             console.log("Selected activities:", selectedActivities);
-            console.log("Activity IDs sent:", activityIds);
         const playload={
            
             name: name.trim(),

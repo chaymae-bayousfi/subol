@@ -61,16 +61,10 @@ function Destinationpage(){
         apiFetch(`/destinations?${params.toString()}`)
         .then((response) => response.json())
         .then((data) =>{
-            console.log("Destinations from API:", data.data);
-            console.log("First destination:", data.data[0]);
-            console.log("Main image URL:", data.data[0]?.mainImageUrl);
-            console.log("Description:", data.data[0]?.description);
-            console.log("First destination activities:", data.data[0]?.activities);
-            console.log("First activity:", data.data[0]?.activities?.[0]);
             setApiDestinations(data.data);
             setTotalPages(data.totalPages);
         })
-        .catch((error) => console.error('Error fetcheing destinations', error));
+        .catch(() => toast.error("Error fetcheing destinations"));
     },[accessToken, currentPage,destination,itemsPerPage,activity, region, season,sortBy, apiFetch]);
     useEffect(() => {
         if(!accessToken)
@@ -78,10 +72,9 @@ function Destinationpage(){
         apiFetch('/activities',)
         .then((response) => response.json())
         .then((data) => {
-            console.log("Activities from API: ", data);
             setActivitiesList(data);
         })
-        .catch((error) => console.error('Error fetching Activities', error));
+        .catch(() => toast.error("Error fetching Activities"));
     },[accessToken, apiFetch]);
     useEffect(() => {
         fetchDestinations();
@@ -120,8 +113,7 @@ function Destinationpage(){
             toast.success("Destination deleted successfully");
             setDestinationToDelete(null);
             await fetchDestinations();
-        }catch(error){
-            console.error("Delete destination error:", error);
+        }catch{
             toast.error("something went wrong while deleting the destination.");
         }
     };  

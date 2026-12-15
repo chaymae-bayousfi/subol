@@ -5,6 +5,8 @@ import ActivitiesCard from "./components/ActivitiesCard";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/context/useAuth";
 import { getImageUrl } from "@/utils/getAvatarUrl";
+import { toast } from "sonner"; 
+
 
 
 function ExplorePage(){
@@ -40,11 +42,9 @@ function ExplorePage(){
         apiFetch('/destinations?page=1&limit=3',)
         .then((response) => response.json())
         .then((data) =>{
-            console.log("Destinationd from API:", data); 
-            console.log("First destination activities:", data.data[0]?.activities);
             setApiDestinations(data.data);
         })
-        .catch((error) => console.error('Error fetcheing destinations', error));
+        .catch(() => toast.error('Failed to fetch destinations.'));
     },[accessToken, apiFetch]);
     useEffect(() => {
         if(!accessToken)
@@ -52,11 +52,9 @@ function ExplorePage(){
         apiFetch('/activities',)
         .then((response) => response.json())
         .then((data) =>{
-            console.log("Activities from API:", data); 
-            console.log("Is array?", Array.isArray(data)); 
             setApiActivities(data);
         })
-        .catch((error) => console.error('Error fetcheing activities', error));
+        .catch(() => toast.error('Failed to fetcheing activities'));
     },[accessToken, apiFetch]);
       const activitiesImages = apiActivities.map((item) => ({
         ...item,

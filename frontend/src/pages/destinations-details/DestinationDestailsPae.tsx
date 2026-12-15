@@ -1,10 +1,11 @@
-import { useParams, useNavigate, useLocation } from "react-router-dom";
+import { useParams, useNavigate} from "react-router-dom";
 import { useState, useEffect} from "react"
 import { MapPin } from 'lucide-react';
 import ActivitiesCard from "../activities-card/CardsOfActivities";
 import DestinationMap from "./Map/DestinationMap";
 import { useAuth } from "@/context/useAuth";
 import { getImageUrl } from "@/utils/getAvatarUrl";
+import { toast } from "sonner"; 
 
 
 type Destination={
@@ -41,9 +42,6 @@ function DestinationDetailsPage(){
     const loading = loadingDestinationId != id;
     const[error, setError] = useState("");
     const navigate = useNavigate();
-    const location = useLocation();
-    console.log("Current URL:", window.location.pathname);
-    console.log("Navigation state:", location.state);
     const[allActivities, setAllActivities] = useState<Activity[]>([]);
     useEffect(()=>{
         if(!accessToken)
@@ -55,17 +53,16 @@ function DestinationDetailsPage(){
                 setAllActivities(data);
             }
             else{
-                console.error("Activities API did not return an array:", data);
+                toast.error("Failed to load activities.");
             }
         })
-        .catch((error) => {
-            console.error("Error fetching activities:", error);
+        .catch(() => {
+            toast.error("Error fetching activities:");
         });
     }, [accessToken, apiFetch]);
     const destinationActivities = allActivities.filter((activity) =>
         destination?.activities?.includes(activity.id)
     );
-    console.log(id);
     useEffect(() => {
         if(!accessToken)
             return;
