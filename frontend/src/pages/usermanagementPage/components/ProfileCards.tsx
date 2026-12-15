@@ -1,11 +1,9 @@
 import { Crown, Eye, Mail, CalendarDays, UserRound, Trash2 , Ban, CheckCircle} from "lucide-react";
-import { LiaUserEditSolid } from "react-icons/lia";
 import { useState } from "react";
 import DeleteConfirm from "./deleteconfirm";
 import BanConfirm from "./banUser";
 import { MdOutlineManageAccounts } from "react-icons/md";
 import { useAuth } from "@/context/useAuth";
-import EditProfileDialog from "@/components/ui/editProfileDialog";
 import { Link } from "react-router-dom";
 import type { ProfileData } from "../../profile/ProfilePage";
 import { toast } from "sonner";
@@ -27,16 +25,14 @@ interface Props {
   user: User;
   onProfile?: (user: User) => void;
   onRolechange?: (id: string, newRole: string) => void;
-  onEdit?: (user: User) => void;
   onBan?: (id: string, isActive: boolean) => void;
   onDelete?: (id: string) => void;
 }
-export default function UserProfileCard({ user, onProfile, onRolechange, onEdit, onBan, onDelete }: Props) {
+export default function UserProfileCard({ user, onProfile, onRolechange, onBan, onDelete }: Props) {
   const { accessToken, user: currentUser, apiFetch } = useAuth();
   const [saveError, setSaveError] = useState("");
   const [banError, setBanError] = useState("");
 
-  const [isEditOpen, setIsEditOpen] = useState(false);
   const [selectedUserDelete, setSelectedUserDelete] = useState<User | null>(null);
   const [selectedUserBan, setSelectedUserBan] = useState<User | null>(null);
   const isCurrentAdmin = currentUser?.role?.name === "ADMIN";
@@ -107,12 +103,6 @@ export default function UserProfileCard({ user, onProfile, onRolechange, onEdit,
           <Eye size={15} />
           Profile
         </Link>
-        <button disabled={!user.profile || (admin && !isSelf)}
-          onClick={() => setIsEditOpen(true)}
-          className={`${buttonStyle} disabled:cursor-not-allowed disabled:opacity-30`}>
-          <LiaUserEditSolid size={17} />
-          Edit
-        </button>
         <button disabled={admin || moderator || isSelf}
           onClick={() => {
             setBanError("");
@@ -201,20 +191,6 @@ export default function UserProfileCard({ user, onProfile, onRolechange, onEdit,
                 setBanError(msg);
                 toast.error(msg);
               }
-            }}
-          />
-        )}{isEditOpen && user.profile && (<EditProfileDialog
-            path={`admin/users/updateUser/${user.id}`}
-            path2={`admin/users/updateUser/avatar/${user.id}`}
-            open={isEditOpen}
-            onClose={()=> setIsEditOpen(false)}
-            profile={user.profile}
-            onProfileUpdated={(updatedProfile) => {
-              const next = { ...user.profile!, ...updatedProfile };
-              onEdit?.({ ...user, profile: next });
-              setIsEditOpen(false);
-              setSaveError("");
-              toast.success("Profile updated successfully!");
             }}
           />
         )}

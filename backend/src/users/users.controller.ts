@@ -48,33 +48,4 @@ export class UsersController {
         return this.usersService.isActive(id, req.user.id, dto.isActive);
     }
 
-    @Patch('updateUser/:id')
-    @RbacPermissions(PERMISSIONS.USERS_EDIT_REGULAR)
-    updateUser(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateProfileDto){
-        return this.usersService.updateUser(id, dto);
-    }
-
-    @Post('updateUser/avatar/:id')
-    @UseInterceptors(
-            createFileInterceptor('public/avatars',
-                ['image/jpeg',
-                    'image/png',
-                    'image/webp',])
-    )
-    @RbacPermissions(PERMISSIONS.USERS_EDIT_REGULAR)
-    updateAvatar(@UploadedFile() file: Express.Multer.File, @Param('id', ParseUUIDPipe) id: string)
-    {
-        if (!file)
-        {
-            throw new BadRequestException('Please select a file');
-        }
-        return this.usersService.uploadAvatar(id, file);
-    }
-
-    @Delete('updateUser/avatar/:id')
-    @RbacPermissions(PERMISSIONS.USERS_EDIT_REGULAR)
-    updateremoveAvatar(@Param('id', ParseUUIDPipe) id: string)
-    {
-        return this.usersService.removeAvatar(id);
-    }
 }
