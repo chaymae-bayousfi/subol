@@ -3,7 +3,7 @@ import { FriendsService } from './friends.service';
 import { SendRequestDto } from '../chat/dto/send-request.dto';
 import type { AuthenticatedRequest } from '../auth/authenticated-request.interface';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-
+import { SkipQueryDto } from '../common/dto/skip-query.dto';
 
 
 @Controller('friends')
@@ -12,18 +12,18 @@ export class FriendsController {
     constructor(private readonly friends:FriendsService){}
 
     @Get()
-    list_friends(@Req() request: AuthenticatedRequest,@Query('skip') skip = '0'){
-        return this.friends.list_friends_acc(request.user.id,Math.max(0, Number(skip) || 0))
+    list_friends(@Req() request: AuthenticatedRequest,@Query() query: SkipQueryDto){
+        return this.friends.list_friends_acc(request.user.id,query.skip)
     }
     @Get('requests')
-    list_requests(@Req() request: AuthenticatedRequest,@Query('skip') skip = '0')
+    list_requests(@Req() request: AuthenticatedRequest,@Query() query: SkipQueryDto)
     {
-        return this.friends.listPendingRequests(request.user.id,Math.max(0, Number(skip) || 0))
+        return this.friends.listPendingRequests(request.user.id,query.skip)
     }
     @Get('suggestions')
-    suggestions(@Req() request: AuthenticatedRequest,@Query('skip') skip = '0') 
+    suggestions(@Req() request: AuthenticatedRequest,@Query() query: SkipQueryDto) 
     {
-        return this.friends.listSuggestions(request.user.id,Math.max(0, Number(skip) || 0));
+        return this.friends.listSuggestions(request.user.id,query.skip);
     }
     @Post('request')
     request(@Req() request: AuthenticatedRequest,@Body() dto: SendRequestDto)
