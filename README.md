@@ -37,7 +37,7 @@ The platform also provides an Explore section for discovering destinations and a
 | Docker Engine | 29.9.3 |
 | Docker Compose plugin (`docker compose`) | v5.7.1 |
 | GNU Make | 4.3 |
-| Browser | Google Chrome, Mozilla Firefox, or Microsoft Edge |
+| Browser | Google Chrome, Brave and Safari |
  
 You also need:
  
@@ -350,11 +350,20 @@ Major modules are worth 2 points and Minor modules 1 point.
 - Upload progress tracking.
 - File retrieval, deletion and cleanup.
  
-**11. Additional browser support (Minor).** The application should behave consistently in modern browsers.
- 
-- Google Chrome as the main browser.
-- Mozilla Firefox and Microsoft Edge as additional browsers.
-- Test results and limitations are recorded in [Browser Compatibility](#browser-compatibility).
+### 11. Additional browser support (Minor)
+
+The application supports modern browsers:
+
+- **Google Chrome:** Main browser.
+- **Brave and Safari:** Additional supported browsers.
+- **Firefox:** Tested for compatibility.
+
+**Browser Compatibility Notes:**
+- Safari: Slightly greyish-green appearance, dark grey native select, light grey hover, and grey date picker.
+- Chrome: Dark grey appearance, blue and black native select, and white date picker.
+- Firefox: Different self-signed certificate warning, black date picker with red text, and blue native select hover.
+
+Test results and known limitations are recorded in [Browser Compatibility](#browser-compatibility).
  
 **12. Remote authentication with OAuth 2.0 (Minor).** Users can sign in through an external identity provider.
  
@@ -440,29 +449,12 @@ Users who forget their password can regain access to their existing account.
 - **Notifications:** Notifications for creation, update and deletion actions.
 - **Challenges & solutions:** Handling multiple simultaneous Socket.IO connections per user, graceful disconnects, and WebSocket authentication behind the Nginx reverse proxy required a custom Socket.IO adapter (`AuthIoAdapter`) and careful room/presence state management.
  
-## Browser Compatibility
- 
-| **Browser** | **Purpose** | **Status** |
-| ----------- | ----------- | ---------- |
-| Google Chrome | Main development and testing browser | Tested & Supported |
-| Mozilla Firefox | Additional browser | Tested & Supported |
-| Microsoft Edge | Additional browser | Tested & Supported |
- 
-The compatibility checks cover:
- 
-- Registration, login, OAuth and password recovery.
-- Navigation and protected pages.
-- Trip management and trip members.
-- Explore, search and pagination.
-- Posts, likes, comments and file uploads.
-- Chat and notifications.
-- Admin dashboard and user management.
- 
 ## Known Limitations
- 
+
 - Real-time features (chat, notifications, online presence) depend on an active WebSocket connection.
 - OAuth 2.0 and password recovery depend on valid Google OAuth and SMTP email credentials in `.env`.
-- Local deployment uses a self-signed TLS certificate for HTTPS on `https://localhost:8443`, which requires accepting the browser security prompt on first visit.
+- Local deployment uses a self-signed TLS certificate for HTTPS on which requires accepting the browser security prompt on first visit.
+- The application does not currently provide dedicated settings or a reporting/feedback system for reporting inappropriate behavior or user issues. Users must contact an administrator directly through direct messages (DMs), which is less convenient and limits the ability to report issues through the application.
  
 ## Resources
  
@@ -476,15 +468,13 @@ The compatibility checks cover:
 - Docker Compose: https://docs.docker.com/compose/
 - Nginx: https://nginx.org/en/docs/
 - Socket.IO: https://socket.io/docs/v4/
-- Recharts: https://recharts.org/en-US/
 - OAuth 2.0: https://oauth.net/2/
-- OWASP Web Security Testing Guide: https://owasp.org/www-project-web-security-testing-guide/
  
 ### AI usage
  
 AI tools were used as assistants during development and learning. Suggestions were reviewed and tested by the team before being integrated into the project.
  
-- **Learning:** Understanding NestJS, Prisma, React, JWT, Docker, Nginx and WebSockets.
+- **Learning:** Understanding the technologies used in the project by studying their official documentation and learning how to apply them, including NestJS, Prisma, React, JWT, Docker, Nginx, and WebSockets.
 - **Development:** Help with debugging, understanding errors and exploring implementation approaches.
 - **Testing and QA:** Generating test scenarios and reviewing application behavior, API endpoints and access permissions.
 - **Documentation:** Helping structure and write this README.
