@@ -38,10 +38,9 @@ function ActivitiesPage(){
         apiFetch('/activities')
         .then((response) => response.json())
         .then((data) =>{
-            console.log("Activities from API:", data); 
             setApiActivities(data);
         })
-        .catch((error) => console.error('Error fetcheing activities', error));
+        .catch((error) => toast.error('Error fetcheing activities', error));
     },[accessToken, apiFetch]);
     useEffect(() => {
         fetchActivities();
@@ -78,15 +77,11 @@ function ActivitiesPage(){
             setActivityToDelete(null);
             await fetchActivities();
         }catch(error){
-            console.error("Delete activity error:", error);
             toast.error("something went wrong while deleting this activity.");
         }
     };
       const activitiesImages = apiActivities.map((item) => ({
         ...item,
-        image: item.imageUrl
-        ? `http://localhost:3000${item.imageUrl}`
-        : "",
         difficulty: item.difficulty ?? "",
         location: item.location ?? "",
         category: item.category ?? "",

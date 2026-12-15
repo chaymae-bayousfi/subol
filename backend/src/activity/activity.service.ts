@@ -1,5 +1,5 @@
 import { PrismaService } from '../prisma/prisma.service';
-import { Injectable, NotFoundException, BadRequestException} from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, BadRequestException} from '@nestjs/common';
 import {extname} from 'path';
 import { CreateActivityDto } from './dto/create-activity.dto';
 import {ActivityCategory} from '../generated/prisma/client';
@@ -45,9 +45,18 @@ export class ActivityService {
 	}
 
 	async createActivity(dto: CreateActivityDto){
+		const name = dto.name.trim();
+		const existingActivity = await this.prisma.activity.findFirst({
+				where:{
+					name:{equals: name,mode: 'insensitive'},
+					},
+			})
+			if(existingActivity){
+				throw new ConflictException('an activity with this name already exists');
+			}
 		return this.prisma.activity.create({
 			data: {
-				name: dto.name,
+				name,
 				description: dto.description,
 				difficulty: dto.difficulty,
 				category: dto.category,
@@ -64,11 +73,23 @@ export class ActivityService {
 		if(!activity){
 			throw new NotFoundException('Activity Not Found');
 		}
+		const name = dto.name?.trim();
+		if(name){
+			const existingActivity = await tx.activity.findFirst({
+				where:{
+					name:{equals: name, mode: 'insensitive'},
+					id:{not: activityid},
+				},
+			});
+			if(existingActivity){
+				throw new ConflictException('an activity with this name already exists');
+			}
+		}
 		return await tx.activity.update({
 			where: {id: activityid},
 			data:{
 
-				name: dto.name,
+				name,
 				description: dto.description,
 				category: dto.category,
 				difficulty: dto.difficulty,

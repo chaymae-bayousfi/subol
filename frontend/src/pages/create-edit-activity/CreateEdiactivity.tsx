@@ -1,5 +1,8 @@
-import {useState } from "react"
+import {useState, useRef } from "react"
 import { useAuth } from "@/context/useAuth";
+import { uploadFile } from "@/components/fileUpload/fileUploadTools";
+import UploadProgress from "@/components/fileUpload/fileUpload";
+import { toast } from "sonner";
 
 type CreateActivityPageProps ={
     onClose: () => void;
@@ -18,18 +21,21 @@ type ActivityToEdit={
 }
 
 function CreateActivityPage({onClose, onCreated, activity}: CreateActivityPageProps){
-    const { apiFetch } = useAuth();
+    const { apiFetch, apiUpload } = useAuth();
     const[name, setName]=useState(activity?.name ?? "");
     const[description, setDescription] = useState(activity?.description ?? "");
     const[difficulty, setDifficulty] = useState(activity?.difficulty ?? "");
     const[category, setCategory] = useState(activity?.category ?? "");
     const[location, setLocation] = useState(activity?.location ??"");
+    const[uploadProgress, setUploadProgress] = useState(0);
     const[error, setError] = useState("");
     const [image, setImage] = useState<File | null>(null);
     const { accessToken } = useAuth();
-async function handleSubmit(){
-    console.log("Access token:", accessToken);
-    if(!accessToken){
+    const savingRef = useRef(false);
+    const[isSaving, setIsSaving] = useState(false);
+    async function handleSubmit(){
+        setError("");
+        if(!accessToken){
             setError("you must logged in.");
         return;
         }
@@ -42,13 +48,18 @@ async function handleSubmit(){
             setError("please select a image!");
             return;
         }
-    const playload={
-        name: name.trim(),
-        description: description.trim(),
-        ...(difficulty.trim() && {difficulty: difficulty.trim() }),
-        ...(category.trim() && {category: category.trim()}),
-        ...(location.trim() && {location: location.trim()}),
-    };
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+        if(image && !allowedTypes.includes(image.type)){
+            setError("Image must be a JPEG, PNG, or WEBP file.");
+            return;
+        }
+        const playload={
+            name: name.trim(),
+            description: description.trim(),
+            ...(difficulty.trim() && {difficulty: difficulty.trim() }),
+            ...(category.trim() && {category: category.trim()}),
+            ...(location.trim() && {location: location.trim()}),
+        };
     try{
         const isEditting = Boolean(activity);
         const response = await apiFetch(isEditting?
@@ -68,24 +79,38 @@ async function handleSubmit(){
         return;
     }
     const activityId = isEditting ? activity!.id : data.id;
+    try{
     if(image){
-        const formData = new FormData();
-        formData.append("file", image);
-        const imageResponse = await apiFetch(
-            `/activities/${activityId}/image`,
-            {
-                method: "POST",
-                body:formData,
-            }
-        );
-        if(!imageResponse.ok){
-            setError("activity saved, but image upload failed!");
-            return;
-        }
+        await uploadFile({
+        url:`/activities/${activityId}/image`,
+        file: image,
+        apiUpload,
+        allowedTypes:["image/jpeg", "image/png", "image/webp"],
+        onProgress: setUploadProgress,
+        });
+    }
+    }catch(error){
+        const message = error instanceof Error ? error.message : "something went wrong";
+        toast.error(`${activity ? "activity updated" : "activity created"}, but image upload failed: ${message}`);
     }
     await onCreated();
-                onClose();
-        }catch(error){ console.error("Create activity error:", error); }
+    onClose();
+        }catch(error){ 
+            const message = error instanceof Error ? error.message : "something went wrong";
+                setError(message);
+        }
+}
+    async function handleSave(){
+        if(savingRef.current)
+            return;
+        savingRef.current = true;
+        setIsSaving(true);
+        try{
+            await handleSubmit();
+        }finally{
+            savingRef.current = false;
+            setIsSaving(false);
+        }
     }
     return(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4  overflow-hidden">
@@ -189,13 +214,17 @@ async function handleSubmit(){
                 className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white"
                 />
             </div>
+            {uploadProgress > 0 && (
+            <UploadProgress progress={uploadProgress} />
+            )}
             {error && (
                 <p className="text-red-500 text-sm">
                     {error}
                 </p>
             )}
             <button type="button"
-            onClick={handleSubmit}
+            onClick={handleSave}
+            disabled={isSaving }
             className="rounded-lg bg-[#b9d8b1] px-6 py-3 font-semibold text-black">
                 {activity ? "Save Changes" : "Create activity"}
             </button>

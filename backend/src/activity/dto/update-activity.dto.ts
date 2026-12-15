@@ -1,11 +1,13 @@
-import {  IsString,IsOptional,IsEnum } from "class-validator";
+import {  IsString,IsOptional,IsEnum, Matches, IsNotEmpty } from "class-validator";
 import {TripDifficulty} from '../../generated/prisma/client';
 import {ActivityCategory} from '../../generated/prisma/client';
 
 export class UpdateActivityDto {
     @IsString()
+    @IsNotEmpty()
+    @Matches(/\S/, {message: 'Name cannot only spaces'})
     @IsOptional()
-    name: string;
+    name?: string;
     @IsOptional()
     @IsString()
     description?: string;

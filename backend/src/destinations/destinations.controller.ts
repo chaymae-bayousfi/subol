@@ -11,6 +11,7 @@ import { PERMISSIONS } from '../rbac/dto/rbac-permissions.constants';
 import { CreateDestinationDto } from './dto/create-destination.dto';
 import { UpdateDestinationDto } from './dto/update-destination.dto';
 import { paginationQueryDto } from './dto/pagination_destination.dto';
+import { ParseUUIDPipe } from '@nestjs/common';
 
 
 @Controller('destinations')
@@ -37,7 +38,7 @@ export class DestinationsController {
 		return this.destinationService.findAllDestination();
 	}
 	@Get(':id')
-	findOne(@Param('id') id: string){
+	findOne(@Param('id', ParseUUIDPipe) id: string){
 		return this.destinationService.findOne(id);
 	}
 
@@ -49,17 +50,16 @@ export class DestinationsController {
 
 	@Patch(':id')
 	@RbacPermissions(PERMISSIONS.DESTINATIONS_EDIT)
-	UpdateDestination(@Param('id') id:string , @Body() dto: UpdateDestinationDto){
+	UpdateDestination(@Param('id', ParseUUIDPipe) id:string , @Body() dto: UpdateDestinationDto){
 		return this.destinationService.updateDestination(id, dto);
 	}
 
 	@Delete(':id')
 	@RbacPermissions(PERMISSIONS.DESTINATIONS_DELETE)
-	DeleteDestination(@Param('id') id: string){
+	DeleteDestination(@Param('id', ParseUUIDPipe) id: string){
 		return this.destinationService.deleteDestination(id);
 	}
 
-	 ///
 	@Post('/:destinationId/main-image')
 	@RbacPermissions(PERMISSIONS.DESTINATIONS_EDIT)
 
@@ -69,7 +69,7 @@ export class DestinationsController {
 			'image/png',
 			'image/webp',])
 		)
-	uploadimage(@Param('destinationId') destinationId : string,@UploadedFile() file: Express.Multer.File)
+	uploadimage(@Param('destinationId', ParseUUIDPipe) destinationId : string,@UploadedFile() file: Express.Multer.File)
 	{
 		if (!file)
 		{
@@ -85,7 +85,7 @@ export class DestinationsController {
 			'image/png',
 			'image/webp',])
 		)
-	addGalleryImage(@Param('destinationId') destinationId : string,@UploadedFile() file: Express.Multer.File)
+	addGalleryImage(@Param('destinationId', ParseUUIDPipe) destinationId : string,@UploadedFile() file: Express.Multer.File)
 	{
 		if (!file)
 		{
@@ -98,7 +98,7 @@ export class DestinationsController {
 	@RbacPermissions(PERMISSIONS.DESTINATIONS_EDIT)
 
 
-			removeImage(@Param('destinationId') destinationId : string)
+			removeImage(@Param('destinationId', ParseUUIDPipe) destinationId : string)
 				{
 					return this.destinationService.removeImage(destinationId);
 				}
@@ -110,7 +110,7 @@ export class DestinationsController {
 			['image/jpeg',
 			'image/png',
 			'image/webp',]))
-	updateImageFromGallery(@Param('destinationId') destinationId : string, @Param('imageId') imageId : string,@UploadedFile() file: Express.Multer.File)
+	updateImageFromGallery(@Param('destinationId', ParseUUIDPipe) destinationId : string, @Param('imageId', ParseUUIDPipe) imageId : string,@UploadedFile() file: Express.Multer.File)
 	{
 		return this.destinationService.updateImageFromGallery(destinationId, imageId,file);
 		}
@@ -119,7 +119,7 @@ export class DestinationsController {
 	@RbacPermissions(PERMISSIONS.DESTINATIONS_EDIT)
 
 
-	removeImageFromGallery(@Param('destinationId') destinationId : string, @Param('imageId') imageId : string)
+	removeImageFromGallery(@Param('destinationId', ParseUUIDPipe) destinationId : string, @Param('imageId', ParseUUIDPipe) imageId : string)
 	{
 		return this.destinationService.removeImageFromGallery(destinationId, imageId);
 		}
