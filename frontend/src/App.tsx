@@ -37,6 +37,8 @@ import  ChecklistPage from "./pages/checklist/checklistPage";
 import { Toaster } from "sonner";
 import PostDetailsPage from "./pages/posts/components/PostDetailsPage";
 
+import NotFoundPage from "./pages/not-found/NotFoundPage";
+
 function App() {
   return (
     <BrowserRouter>
@@ -52,7 +54,8 @@ function App() {
         <Route path="/privacy" element={<PrivacyPolicyPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="reset-password" element={<ResetPasswordPage />} />
-
+        <Route path="*" element={<NotFoundPage />} />
+        
         <Route element={<ProtectedRoute allowedRoles={["USER"]} />}>
           <Route element={<RoleBasedLayout />} >
             <Route path="/dashboard" element={<DashboardPage />} />
