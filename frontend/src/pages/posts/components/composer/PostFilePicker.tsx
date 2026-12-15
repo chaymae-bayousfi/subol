@@ -76,7 +76,7 @@ export default function PostFilePicker({
 	}
 
 	return (
-		<div>
+		<div className="w-full min-w-0">
 			<input
 				ref={inputRef}
 				type="file"
@@ -91,8 +91,8 @@ export default function PostFilePicker({
 				type="button"
 				onClick={() => inputRef.current?.click()}
 				disabled={disabled || remainingSlots <= 0}
-				className="inline-flex items-center gap-2 rounded-lg border border-[#323534] bg-[#1d201f] px-3 py-2 text-sm text-[#e1e3e1] transition hover:bg-[#282b29] disabled:cursor-not-allowed disabled:opacity-50"
-			>
+				className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-lg border border-[#323534] bg-[#1d201f] px-3 py-2 text-sm text-[#e1e3e1] transition hover:bg-[#282b29] disabled:cursor-not-allowed disabled:opacity-50"
+				>
 				<span aria-hidden="true">＋</span>
 				Add files
 				<span className="text-[#accfb6]">
@@ -113,7 +113,7 @@ export default function PostFilePicker({
 						{errors.map((error, index) => (
 							<li
 								key={index}
-								className="text-sm text-red-400"
+								className="break-words text-sm text-red-400"
 							>
 								{error}
 							</li>

@@ -13,7 +13,7 @@ export function getAvatarUrl(avatarUrl: string | null | undefined): string {
 }
 
 export function getImageUrl(imageUrl: string | null | undefined): string | undefined {
-    if (!imageUrl) return undefined;
+    if (!imageUrl) return "destinatio-placeholder.png";
 
     if (imageUrl.startsWith("http")) {
         return imageUrl;

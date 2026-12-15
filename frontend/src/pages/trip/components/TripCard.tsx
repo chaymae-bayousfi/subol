@@ -1,12 +1,10 @@
 
-import {
-	MapPin,
-	Mountain,
-} from "lucide-react";
+import {MapPin} from "lucide-react";
 
 import TripCardActions from "@/components/ui/TripCardActions";
 
 import type {trip} from "../pages/TripPage";
+import { getImageUrl } from "@/utils/getAvatarUrl";
 
 interface TripCardProps {
 	trip: trip;
@@ -39,39 +37,19 @@ function TripCard({ userId, trip, onJoin, membershipStatus, isJoining, isComplet
 	const isFull = totalParticipantCount >= trip.maxParticipants;
 
 
-	return (
-		<article className="group overflow-hidden rounded-2xl border border-[#323534] bg-[#1d201f] transition duration-300 hover:-translate-y-1 hover:border-[#accfb6]/50">
-
+	return (	
+		<article className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#323534] bg-[#1d201f] transition duration-300 hover:border-[#accfb6]/50 sm:hover:-translate-y-1">
 		{/* Cover image */}
-		<div className="relative h-52 overflow-hidden bg-[#191c1b]">
-			{trip.coverImageUrl ? (
-
+		<div className="relative h-44 w-full overflow-hidden bg-[#191c1b] sm:h-52">
 			<img
-				src={
-					trip.coverImageUrl.startsWith("http://") ||
-					trip.coverImageUrl.startsWith("https://")
-						? trip.coverImageUrl
-						: `http://localhost:3000${
-							trip.coverImageUrl.startsWith("/")
-								? ""
-								: "/"
-						}${trip.coverImageUrl}`
-				}
-				alt={trip.title}
+				src={getImageUrl(trip.coverImageUrl)}
+				alt={`${trip.title} cover`}
 				className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
 				onError={(event) => {
-					console.error(
-						"Failed to load trip cover:",
-						event.currentTarget.src
-					);
+					event.currentTarget.onerror = null;
+					event.currentTarget.src = "/destination-placeholder.png";
 				}}
 			/>
-				
-		) : (
-			<div className="flex h-full items-center justify-center">
-			  <Mountain size={42} className="text-[#8c928c]" />
-			</div>
-		)}
 
 		  {/* Difficulty badge */}
 		<span className="absolute left-4 top-4 rounded-full border border-[#accfb6]/30 bg-[#111413]/85 px-3 py-1 text-xs font-semibold text-[#D9A477] backdrop-blur-sm">
@@ -80,26 +58,29 @@ function TripCard({ userId, trip, onJoin, membershipStatus, isJoining, isComplet
 		</div>
 
 		{/* Trip information */}
-		<div className="space-y-4 p-5">
+		<div className="min-w-0 flex-1 space-y-4 p-4 sm:p-5">
 
 		  {/* Title and destination */}
 		  <div>
-			<h2 className="text-xl font-semibold text-[#e1e3e1]">
+			<h2 className="break-words text-lg font-semibold text-[#e1e3e1] sm:text-xl">
 			  {trip.title}
 			</h2>
 
-			<div className="mt-2 flex items-center gap-2 text-sm text-[#8c928c]">
-			<MapPin size={15} className="shrink-0 text-[#D9A477]" />
-			<span>
-				{trip.mainDestination?.name}
-				{trip.mainDestination?.region &&
-				`, ${trip.mainDestination.region}`}
-			</span>
+			<div className="mt-2 flex min-w-0 items-start gap-2 text-sm text-[#8c928c]">
+				<MapPin
+					size={15}
+					className="mt-0.5 shrink-0 text-[#D9A477]"
+				/>
+				<span className="min-w-0 break-words">
+					{trip.mainDestination?.name}
+					{trip.mainDestination?.region &&
+						`, ${trip.mainDestination.region}`}
+				</span>
 			</div>
 		</div>
 
 		{/* Description */}
-		<p className="line-clamp-2 min-h-10 text-sm leading-relaxed text-[#c2c8c1]">
+		<p className="line-clamp-2 min-h-10 break-words text-sm leading-relaxed text-[#c2c8c1]">
 			{trip.description || "No description provided."}
 		</p>
 

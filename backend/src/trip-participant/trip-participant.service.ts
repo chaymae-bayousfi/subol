@@ -26,6 +26,18 @@ export class TripParticipantService {
 		return trip;
 	}
 
+	private async findTripForViewer(tripId: string, requesterId: string) 
+	{
+		const trip = await this.findTrip(tripId);
+
+		if (trip.status === TripStatus.DRAFT && trip.creatorId !== requesterId) 
+		{
+			throw new NotFoundException('Trip not found');
+		}
+
+		return trip;
+	}
+
 	private async checkTripCapacity(tx: Prisma.TransactionClient,tripId: string,creatorId: string,maxParticipants: number)
 	{
 		const acceptedParticipants = await tx.tripParticipant.count({
@@ -170,9 +182,9 @@ export class TripParticipantService {
 	}
 
 	// list all the accepted requests
-	async listParticipants(tripId : string) {
+	async listParticipants(tripId : string, requesterId : string) {
 
-		const trip = await this.findTrip(tripId);
+		const trip = await this.findTripForViewer(tripId,requesterId);
 
 		const participants = await this.prisma.tripParticipant.findMany({
 			where : {

@@ -140,10 +140,10 @@ function EditPostForm({
 	return (
 		<form
 			onSubmit={handleSubmit}
-			className="rounded-xl border border-[#323534] bg-[#1d201f] p-4 space-y-4"
+			className="w-full min-w-0 space-y-4 rounded-xl border border-[#323534] bg-[#1d201f] p-3 sm:p-4"
 		>
-			<div className="flex items-center justify-between">
-				<h3 className="text-lg font-semibold text-[#e1e3e1]">
+			<div className="flex items-center justify-between gap-3">
+			<h3 className="min-w-0 text-base font-semibold text-[#e1e3e1] sm:text-lg">
 					Edit post
 				</h3>
 
@@ -164,7 +164,7 @@ function EditPostForm({
 				onChange={(event) => setContent(event.target.value)}
 				placeholder="What's on your mind?"
 				rows={4}
-				className="w-full resize-y rounded-lg border border-[#323534] bg-[#111413] p-3 text-[#e1e3e1] outline-none focus:border-[#accfb6]"
+				className="block w-full min-w-0 max-w-full resize-y rounded-lg border border-[#323534] bg-[#111413] p-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6] sm:text-base"
 			/>
 
 			{/* Existing attachments */}
@@ -180,16 +180,16 @@ function EditPostForm({
 						return (
 									<div
 										key={file.id}
-										className={`flex items-center justify-between rounded-lg bg-[#282b29] p-3 ${
-											isRemoved ? "opacity-40" : ""
-										}`}
+										className={`flex min-w-0 items-center justify-between gap-2 rounded-lg bg-[#282b29] p-3 ${
+													isRemoved ? "opacity-40" : ""
+												}`}
 									>
-										<span className="truncate text-sm text-[#e1e3e1]">
+										<span className="min-w-0 flex-1 truncate text-sm text-[#e1e3e1]">
 											{file.originalName}
 										</span>
 
 										{isRemoved ? (
-											<span className="text-xs text-[#ffb68c]">
+											<span className="shrink-0 text-xs text-[#ffb68c]">
 												Will be removed
 											</span>
 										) : (
@@ -231,12 +231,11 @@ function EditPostForm({
 						key={upload.localId}
 						className="rounded-lg bg-[#282b29] p-3"
 					>
-						<div className="flex items-center justify-between gap-3">
-							<span className="truncate text-sm text-[#e1e3e1]">
+						<div className="flex min-w-0 items-center justify-between gap-2">
+						<span className="min-w-0 flex-1 truncate text-sm text-[#e1e3e1]">
 								{upload.file.name}
 							</span>
-
-							<div className="flex items-center gap-2">
+							<div className="flex shrink-0 items-center gap-2">
 								{upload.status === "failed" && (
 									<button
 										type="button"
@@ -307,12 +306,12 @@ function EditPostForm({
 			)}
 
 			{/* Actions */}
-			<div className="flex justify-end gap-3">
+			<div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
 				<button
 					type="button"
 					onClick={handleCancel}
 					disabled={isSaving || isUploading}
-					className="rounded-lg px-4 py-2 text-sm text-[#e1e3e1] hover:bg-[#323534] disabled:opacity-50"
+					className="w-full rounded-lg px-4 py-2.5 text-sm text-[#e1e3e1] hover:bg-[#323534] disabled:opacity-50 sm:w-auto"
 				>
 					Cancel
 				</button>
@@ -320,7 +319,7 @@ function EditPostForm({
 				<button
 					type="submit"
 					disabled={isSaving || isUploading}
-					className="rounded-lg bg-[#accfb6] px-5 py-2 text-sm font-semibold text-[#111413] hover:bg-[#c3dfca] disabled:cursor-not-allowed disabled:opacity-50"
+					className="w-full rounded-lg bg-[#accfb6] px-5 py-2.5 text-sm font-semibold text-[#111413] hover:bg-[#c3dfca] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
 				>
 					{isSaving ? "Saving..." : "Save changes"}
 				</button>

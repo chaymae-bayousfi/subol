@@ -33,12 +33,12 @@ export default function PostComposerActions({
 	}
 
 	return (
-		<div className="flex items-center justify-end border-t border-[#323534] pt-4">
+		<div className="flex w-full items-center justify-end border-t border-[#323534] pt-4">
 			<button
 				type="button"
 				onClick={onSubmit}
 				disabled={isDisabled}
-				className="rounded-lg bg-[#accfb6] px-5 py-2.5 text-sm font-semibold text-[#111413] transition hover:bg-[#bddbc5] disabled:cursor-not-allowed disabled:opacity-40"
+				className="w-full rounded-lg bg-[#accfb6] px-5 py-2.5 text-sm font-semibold text-[#111413] transition hover:bg-[#bddbc5] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
 			>
 			{buttonText}
 			</button>
