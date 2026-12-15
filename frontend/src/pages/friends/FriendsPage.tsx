@@ -3,7 +3,7 @@ import FriendsList from "./components/FriendsList"
 import SuggestedFriends from "./components/FriendSuggestions"
 import FriendRequests from "./components/FriendRequests"
 import { useAuth } from "@/context/useAuth";
-import { useEffect, useState } from "react"
+import { useEffect,useRef, useState } from "react"
 import { useSocket } from "@/context/useSocket";
 import { toast } from "sonner";
 import type { Friend, FriendRequest, Suggestion } from "./types/friends_type";
@@ -31,6 +31,12 @@ export default function FriendsPage(){
     const [hasMoreSuggestions, setHasMoreSuggestions] = useState(true)
     const [loadingSuggestions, setLoadingSuggestions] = useState(false)
 
+    const [presence, setPresence] = useState<Record<string, boolean>>({});  
+ 
+    const friendsWithPresence = friends.map((f) =>                            
+        f.userId in presence ? { ...f, isOnline: presence[f.userId] } : f     
+    );
+    const cancelledIds = useRef(new Set<string>());
 
     useEffect(()=>{
         if(!accessToken)
@@ -58,7 +64,11 @@ export default function FriendsPage(){
                 ]);
                 setFriends(friendsData)
                 setHasMore(friendsData.length === 20)
-                setRequests(requestsData)
+                setRequests((prev) => {
+                    const fetched = (requestsData as FriendRequest[]).filter((r) => !cancelledIds.current.has(r.friendshipId));
+                    const ids = new Set(fetched.map((r) => r.friendshipId));
+                    return [...prev.filter((r) => !ids.has(r.friendshipId)), ...fetched];
+                })
                 setSuggestions(suggestionsData)
                 setHasMoreRequests(requestsData.length === 20)
                 setHasMoreSuggestions(suggestionsData.length === 20)
@@ -81,23 +91,11 @@ export default function FriendsPage(){
       if (!socket) return;
 
       const handleFriendOnline = ({ userId }: { userId: string }) => {
-        setFriends(prev =>
-          prev.map(friend =>
-            friend.userId === userId
-              ? { ...friend, isOnline: true }
-              : friend
-          )
-        );
+        setPresence((prev) => ({ ...prev, [userId]: true }));
       };
 
       const handleFriendOffline = ({ userId }: { userId: string }) => {
-        setFriends(prev =>
-          prev.map(friend =>
-            friend.userId === userId
-              ? { ...friend, isOnline: false }
-              : friend
-          )
-        );
+        setPresence((prev) => ({ ...prev, [userId]: false }));
       };
 
       const handleRequestSent = ({receiverId} : {receiverId:string}) =>{
@@ -105,10 +103,11 @@ export default function FriendsPage(){
       }
 
       const handleRequestReceived = (newRequest: FriendRequest) =>{
-         setRequests((prev) => [newRequest, ...prev]);
+         setRequests((prev) => prev.some((r) => r.friendshipId === newRequest.friendshipId) ? prev : [newRequest, ...prev]);
          setSuggestions((prev) => prev.filter((s) => s.userId !== newRequest.userId));
        }
       const handleRequestCancelled = ({ friendshipId }: { friendshipId: string }) => {
+        cancelledIds.current.add(friendshipId);
         setRequests((prev) => prev.filter((r) => r.friendshipId !== friendshipId));
        }
 
@@ -218,7 +217,7 @@ async function loadMoreSuggestions() {
   }
 
   async function handleAccept(friendshipId: string) {
-    const previous = requests;
+    const item = requests.find((r) => r.friendshipId === friendshipId);
     setRequests((prev) => prev.filter((r) => r.friendshipId !== friendshipId));
 
     try {
@@ -238,13 +237,14 @@ async function loadMoreSuggestions() {
       toast.success("Request accepted")
 
     } catch (err) {
-      setRequests(previous);
+      if (item)
+        setRequests((prev) => prev.some((r) => r.friendshipId === friendshipId) ? prev : [item, ...prev]);
       toast.error(err instanceof Error ? err.message : "Failed to accept request")
     }
   }
 
   async function handleDecline(friendshipId: string) {
-    const previous = requests;
+    const item = requests.find((r) => r.friendshipId === friendshipId);
     setRequests((prev) => prev.filter((r) => r.friendshipId !== friendshipId));
 
     try {
@@ -262,14 +262,15 @@ async function loadMoreSuggestions() {
       toast.success("Request Declined")
 
     } catch (err) {
-      setRequests(previous);
+      if (item)
+        setRequests((prev) => prev.some((r) => r.friendshipId === friendshipId) ? prev : [item, ...prev]);
       toast.error(err instanceof Error ? err.message : "Failed to decline request")
     }
   }
     
 
   async function handleRemove(friendshipId: string) {
-    const previous = friends;
+    const item = friends.find((f) => f.friendshipId === friendshipId);
     setFriends((prev) => prev.filter((f) => f.friendshipId !== friendshipId));
 
     try {
@@ -287,7 +288,8 @@ async function loadMoreSuggestions() {
       toast.success("Friend Removed")
 
     } catch (err) {
-      setFriends(previous);
+        if (item)
+          setFriends((prev) => prev.some((f) => f.friendshipId === friendshipId) ? prev : [item, ...prev]);
       toast.error(err instanceof Error ? err.message : "Failed to remove friend")
     }
   }
@@ -325,7 +327,7 @@ async function loadMoreSuggestions() {
 
             {/* Left column */}
             <div className="flex flex-col gap-7">
-                <FriendsList friends={friends} onRemove={handleRemove} onLoadMore={loadMoreFriends} isLoadingMore={isLoadingMore}/>
+                <FriendsList friends={friendsWithPresence} onRemove={handleRemove} onLoadMore={loadMoreFriends} isLoadingMore={isLoadingMore}/>
                 <SuggestedFriends suggestions={suggestions} onAdd={handleAdd} onLoadMore={loadMoreSuggestions} isLoadingMore={loadingSuggestions}/>
             </div>
 

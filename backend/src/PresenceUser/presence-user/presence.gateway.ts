@@ -2,11 +2,11 @@ import { WebSocketGateway, WebSocketServer,OnGatewayConnection,OnGatewayDisconne
 import { Server,Socket} from 'socket.io';
 import { PresenceUserService } from './presence-user.service';
 import { FriendsService } from '../../friends/friends.service';
-
+import { PrismaService } from '../../prisma/prisma.service';
 
 @WebSocketGateway()
 export class PresenceGateway implements OnGatewayConnection,OnGatewayDisconnect {
-  constructor(private readonly presenceService: PresenceUserService,private readonly friendsService: FriendsService){}
+  constructor(private readonly presenceService: PresenceUserService,private readonly friendsService: FriendsService,private readonly prisma: PrismaService){}
     
   @WebSocketServer()
   server:Server
@@ -21,10 +21,22 @@ export class PresenceGateway implements OnGatewayConnection,OnGatewayDisconnect 
           await client.join(`user:${userId}`)
           
 
-          const friendIds = await this.friendsService.getAcceptedFriendIds(userId);
-
-          if (!client.connected) 
+          const [user, friendIds] = await Promise.all([
+            this.prisma.user.findUnique({ where: { id: userId }, select: { isActive: true } }),
+            this.friendsService.getAcceptedFriendIds(userId),
+            ]);
+        
+          if (!client.connected)
+          {
             return;
+          }
+
+           if (!user?.isActive)
+          {
+            client.disconnect();
+            return;
+          }
+            
           const becameOnline = this.presenceService.addSocket(userId, client.id);
 
           if (becameOnline) {
