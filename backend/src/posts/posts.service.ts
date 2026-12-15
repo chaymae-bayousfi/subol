@@ -890,6 +890,34 @@ export class PostsService {
 
 		const result = await this.prisma.$transaction(async (tx) => {
 
+		//lock the post row so that two action delete and update can't be at the same time 
+		const lockedPost = await tx.$queryRaw<{ id: string }[]>`
+			SELECT "id"
+			FROM "Post"
+			WHERE "id" = ${postId}
+			FOR UPDATE
+		`;
+
+		if (lockedPost.length === 0) 
+		{
+			throw new NotFoundException('Post not found');
+		}
+		const currentPost = await tx.post.findUnique({
+			where: { id: postId },
+			select: {
+					id: true,
+					authorId: true,
+				},
+			});
+
+		if (!currentPost) 
+		{
+			throw new NotFoundException('Post not found');
+		}
+		if (currentPost.authorId !== requesterId) {
+			throw new ForbiddenException('You cannot update this post');
+		}
+
 
 		const existingFiles = await tx.file.findMany({
 			where: {
@@ -1015,50 +1043,66 @@ export class PostsService {
 
 	async removePost(postId : string, requesterId : string)
 	{
-		const post = await this.prisma.post.findUnique(
-			{
-				where : {
-					id : postId,
-			},
+		const result = await this.prisma.$transaction(async (tx) => {
 
-			select : {
-				id : true,
-				authorId : true,
-				trip : {
-					select : { creatorId : true},
+			const lockedPost = await tx.$queryRaw<{ id: string }[]>`
+				SELECT "id"
+				FROM "Post"
+				WHERE "id" = ${postId}
+				FOR UPDATE
+			`;
+
+			if (lockedPost.length === 0) 
+			{
+				throw new NotFoundException('Post not found');
+			}
+
+			const post = await tx.post.findUnique(
+				{
+					where : {
+						id : postId,
 				},
-				files : {
-					select : {
-						storagePath : true,
+
+				select : {
+					id : true,
+					authorId : true,
+					trip : {
+						select : { creatorId : true},
+					},
+					files : {
+						select : {
+							storagePath : true,
+						},
 					},
 				},
-			},
-		});
+			});
 
-		if (!post)
-		{
-			throw new NotFoundException('Post not found');
-		}
+			if (!post)
+			{
+				throw new NotFoundException('Post not found');
+			}
 
-		const isAuthor =  post.authorId === requesterId;
+			const isAuthor =  post.authorId === requesterId;
 
-		const isTripCreator = post.trip?.creatorId === requesterId;
-
-
-		if (!isAuthor && !isTripCreator)
-		{
-			throw new ForbiddenException('You cannot remove this post');
-		}
-
-		const filePaths = post.files.map((file) => file.storagePath);
+			const isTripCreator = post.trip?.creatorId === requesterId;
 
 
-		await this.prisma.post.delete({
-			where : {id : postId},
+			if (!isAuthor && !isTripCreator)
+			{
+				throw new ForbiddenException('You cannot remove this post');
+			}
+
+			const filePaths = post.files.map((file) => file.storagePath);
+
+
+			await tx.post.delete({
+				where : {id : postId},
+			});
+			return filePaths;
 		});
 
 		await Promise.allSettled(
-			filePaths.map(async (filePath) => {
+			result.map(async (filePath) => {
 				try {
 					await this.storageService.removeByStoragePath(filePath);
 				} catch (error) {

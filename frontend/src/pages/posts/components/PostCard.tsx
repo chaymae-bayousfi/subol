@@ -168,7 +168,7 @@ export default function PostCard({
 	return (
 		<article
 			className={`min-w-0 w-full rounded-2xl border border-[#323534] bg-[#1d201f] shadow-lg
-				${detailPage ? "p-6 sm:p-8" : "p-4"}
+				${detailPage ?  "p-3 sm:p-5 lg:p-8" : "p-4"}
 			`}
 		>
 
@@ -189,9 +189,9 @@ export default function PostCard({
 
 			{/* info of the creator of the post */}
 			{/* the avatar of the creator and its name */}
-			<div className="flex items-center justify-between">
+			<div className="flex min-w-0 items-start justify-between gap-2">
 				{/* Left side: avatar and user information */}
-				<div className="flex items-center gap-3">
+				<div className="flex min-w-0 flex-1 items-start gap-3">
 					<div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-[#323534]">
 						<img
 							src={getAvatarUrl(post.author.profile?.avatarUrl)}
@@ -201,7 +201,7 @@ export default function PostCard({
 					</div>
 
 
-					<div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+					<div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
 					{/* Username link */}
 					<Link
 						 to={

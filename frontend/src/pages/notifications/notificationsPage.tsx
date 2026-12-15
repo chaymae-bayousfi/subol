@@ -55,6 +55,7 @@ export default function NotifPage() {
             case "TRIP_JOIN_REQUEST_APPROVED":
             case "TRIP_JOIN_REQUEST_REJECTED":
             case "TRIP_PARTICIPANT_REMOVED":
+            case "TRIP_PUBLISHED":  
             case "TRIP_UPDATED":
                 return n.entityId ? `/trips/${n.entityId}` : null;
             case "TRIP_POST":
@@ -65,10 +66,8 @@ export default function NotifPage() {
                 return `/users/${n.actorId}`;
             case "FRIEND_ACCEPTED":
                 return `/users/${n.actorId}`;
-            case "TRIP_PUBLISHED":
-                return n.entityId ? `/trips/${n.entityId}` : null;
             case "TRIP_DELETED":
-                return "/trips";
+                return `/trips/`;
             default:
                 return null;
         }

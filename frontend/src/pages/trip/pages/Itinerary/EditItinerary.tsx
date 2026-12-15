@@ -13,6 +13,7 @@ import type {
 	UpdateItineraryItemDto,
 } from "../../types/trip";
 import { useAuth } from "@/context/useAuth";
+import CustomDropdown from "@/components/ui/CustomDropDown";
 
 
 type EditItineraryModalProps = {
@@ -105,17 +106,32 @@ export default function EditItineraryModal({
 	}, [accessToken, apiFetch]);
 
 
-	function handleDestinationChange(destinationId: string) 
-	{
-		const selectedDestination = destinations.find(
-			(destination) => destination.id === destinationId
-			);
+	function handleDestinationChange(destinationId: string) {
 
-		setForm((previous) => ({
-			...previous,
-			destinationId,
-			activityId: selectedDestination?.activities[0]?.id ?? "",
-		}));
+		const selectedDestination = destinations.find(
+			(destination) => destination.id === destinationId);
+
+		setForm((previous) => {
+			const canKeepCurrentActivity =
+				destinationId === previous.destinationId &&
+				(
+					selectedDestination?.activities.some(
+						(activity) => activity.id === previous.activityId,
+					) ||
+					(
+						destinationId === item.destinationId &&
+						previous.activityId === item.activityId
+					)
+				);
+
+			return {
+				...previous,
+				destinationId,
+				activityId: canKeepCurrentActivity
+					? previous.activityId
+					: selectedDestination?.activities[0]?.id ?? "",
+			};
+		});
 	}
 
 	async function handleSave() {
@@ -130,6 +146,11 @@ export default function EditItineraryModal({
 
 		const startAt = new Date(`${form.date}T${form.startTime}`);
 		const endAt = new Date(`${form.date}T${form.endTime}`);
+		if (Number.isNaN(startAt.getTime()) || Number.isNaN(endAt.getTime())) 
+		{
+			setError("Please enter a valid date and time.");
+			return;
+		}
 
 		if (endAt <= startAt)
 		{
@@ -191,17 +212,31 @@ export default function EditItineraryModal({
 	const canKeepOriginalActivity = isOriginalDestination && !!form.activityId;
 
 	return (
-			<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-			<div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#323534] bg-[#191c1b] p-6 shadow-2xl">
-
+			<div className="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-sm">
+				<div className="flex min-h-dvh items-start justify-center sm:items-center sm:p-4">
+					<div
+						role="dialog"
+						aria-modal="true"
+						aria-labelledby="edit-itinerary-title"
+						className="
+							my-0 min-h-dvh w-full min-w-0
+							border border-[#323534] bg-[#191c1b]
+							p-4 text-[#e1e3e1] shadow-2xl
+							sm:my-4 sm:min-h-0 sm:max-h-[90dvh]
+							sm:max-w-xl sm:overflow-y-auto
+							sm:rounded-2xl sm:p-6
+						"
+					>
 				{/* Modal heading */}
-				<div className="mb-6 flex items-center justify-between">
+				<div className="mb-6 flex items-center justify-between gap-3">
 				<div>
 					<p className="text-xs uppercase tracking-[0.2em] text-[#accfb6]">
 					Trip planner
 					</p>
 
-					<h3 className="mt-1 text-xl font-serif text-[#e1e3e1]">
+					<h3 
+						id="edit-itinerary-title"
+    					className="mt-1 text-xl font-serif text-[#e1e3e1] sm:text-2xl">
 					Edit activity
 					</h3>
 				</div>
@@ -225,7 +260,7 @@ export default function EditItineraryModal({
 					Loading destinations...
 				</div>
 				) : (
-				<div className="space-y-5">
+				<div className="min-w-0 space-y-5">
 
 					{/* Title */}
 					<div>
@@ -270,75 +305,73 @@ export default function EditItineraryModal({
 
 					{/* Destination */}
 
-					<div>
+					<div className="relative z-20 min-w-0">
 					<label className="mb-2 block text-sm text-[#a5aaa4]">
 						Destination *
 					</label>
 
-					<select
+					<CustomDropdown
+						id="edit-itinerary-destination"
+						ariaLabel="Destination"
+						placeholder="Select a destination"
 						value={form.destinationId}
-						onChange={(e) => handleDestinationChange(e.target.value)}
-						className="w-full rounded-xl border border-[#323534] bg-[#111413] px-4 py-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6]"
-					>
-						<option value="">Select a destination</option>
-
-						{/* Keep the current destination available even if the API list doesn't contain it. */}
-						{!destinations.some(
-						(destination) => destination.id === form.destinationId
-						) && form.destinationId && (
-						<option value={form.destinationId}>
-							{item.destination.name}
-						</option>
-						)}
-
-						{destinations.map((destination) => (
-						<option key={destination.id} value={destination.id}>
-							{destination.name}
-						</option>
-						))}
-					</select>
+						onChange={handleDestinationChange}
+						options={[
+							...(!destinations.some(
+								(destination) => destination.id === form.destinationId,
+							) && form.destinationId
+								? [{
+									value: form.destinationId,
+									label: item.destination.name,
+								}]
+								: []),
+							...destinations.map((destination) => ({
+								value: destination.id,
+								label: destination.name,
+							})),
+						]}
+					/>
 					</div>
 
-					<div>
-				<label className="mb-2 block text-sm text-[#a5aaa4]">
-					Activity *
-				</label>
+				<div className="relative z-10 min-w-0">
+					<label className="mb-2 block text-sm text-[#a5aaa4]">
+						Activity *
+					</label>
 
-				<select
+				<CustomDropdown
+					id="edit-itinerary-activity"
+					ariaLabel="Activity"
+					placeholder={
+						!form.destinationId
+							? "Select a destination first"
+							: !hasAvailableActivities
+								? "No activities available"
+								: "Select an activity"
+					}
 					value={form.activityId}
-					onChange={(e) =>
-					setForm((previous) => ({
-						...previous,
-						activityId: e.target.value,
-					}))
+					onChange={(value) =>
+						setForm((previous) => ({
+							...previous,
+							activityId: value,
+						}))
 					}
 					disabled={!form.destinationId || !hasAvailableActivities}
-					className="w-full rounded-xl border border-[#323534] bg-[#111413] px-4 py-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6] disabled:cursor-not-allowed disabled:opacity-50"
-				>
-					<option value="">
-					{!form.destinationId
-						? "Select a destination first"
-						: !hasAvailableActivities
-						? "No activities available for this destination"
-						: "Select an activity"}
-					</option>
-
-					{/* Preserve the existing activity only for the original destination. */}
-					{canKeepOriginalActivity &&
-					!selectedDestination?.activities.some(
-						(activity) => activity.id === form.activityId
-					) && (
-						<option value={form.activityId}>
-						{item.activity.name} (current activity)
-						</option>
-					)}
-
-					{selectedDestination?.activities.map((activity) => (
-					<option key={activity.id} value={activity.id}>
-						{activity.name}
-					</option>
-					))}
-				</select>
+					options={[
+						...(canKeepOriginalActivity &&
+						!selectedDestination?.activities.some(
+							(activity) => activity.id === form.activityId,
+						)
+							? [{
+								value: form.activityId,
+								label: `${item.activity.name} (current activity)`,
+							}]
+							: []),
+						...(selectedDestination?.activities ?? []).map((activity) => ({
+							value: activity.id,
+							label: activity.name,
+						})),
+					]}
+				/>
 
 				{!hasAvailableActivities && form.destinationId && (
 					<p className="mt-2 text-xs text-[#D9A477]">
@@ -370,8 +403,8 @@ export default function EditItineraryModal({
 					</div>
 
 					{/* Times */}
-					<div className="grid grid-cols-2 gap-4">
-					<div>
+					<div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+					<div className="min-w-0">
 						<label className="mb-2 block text-sm text-[#a5aaa4]">
 						Start time *
 						</label>
@@ -385,11 +418,11 @@ export default function EditItineraryModal({
 							startTime: e.target.value,
 							}))
 						}
-						className="w-full rounded-xl border border-[#323534] bg-[#111413] px-3 py-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6]"
+						className="w-full min-w-0 rounded-xl border border-[#323534] bg-[#111413] px-3 py-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6]"
 						/>
 					</div>
 
-					<div>
+					<div className="min-w-0">
 						<label className="mb-2 block text-sm text-[#a5aaa4]">
 						End time *
 						</label>
@@ -403,25 +436,28 @@ export default function EditItineraryModal({
 							endTime: e.target.value,
 							}))
 						}
-						className="w-full rounded-xl border border-[#323534] bg-[#111413] px-3 py-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6]"
+						className="w-full min-w-0 rounded-xl border border-[#323534] bg-[#111413] px-3 py-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6]"
 						/>
 					</div>
 					</div>
 
 					{/* Error */}
 					{error && (
-					<p className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+					<p
+						role="alert"
+							className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-300"
+						>
 						{error}
 					</p>
 					)}
 
 					{/* Actions */}
-					<div className="flex justify-end gap-3 border-t border-[#323534] pt-5">
+					<div className="flex flex-col-reverse gap-3 border-t border-[#323534] pt-5 sm:flex-row sm:justify-end">
 					<button
 						type="button"
 						onClick={onClose}
 						disabled={saving}
-						className="rounded-xl border border-[#323534] px-4 py-2.5 text-sm text-[#a5aaa4] transition hover:bg-[#282b29] disabled:opacity-50"
+						className="w-full rounded-xl border border-[#323534] px-4 py-2.5 text-sm text-[#a5aaa4] transition hover:bg-[#282b29] disabled:opacity-50 sm:w-auto"
 					>
 						Cancel
 					</button>
@@ -430,7 +466,7 @@ export default function EditItineraryModal({
 						type="button"
 						onClick={handleSave}
 						disabled={saving || loadingDestinations}
-						className="inline-flex items-center gap-2 rounded-xl bg-[#accfb6] px-5 py-2.5 text-sm font-semibold text-[#111413] transition hover:bg-[#c0ddc8] disabled:cursor-not-allowed disabled:opacity-50"
+						className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#accfb6] px-5 py-2.5 text-sm font-semibold text-[#111413] transition hover:bg-[#c0ddc8] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
 					>
 						{saving ? (
 						<>
@@ -449,5 +485,6 @@ export default function EditItineraryModal({
 				)}
 			</div>
 			</div>
+		</div>
 	);
 }

@@ -32,14 +32,13 @@ export default function PostAttachmentPreview({
 	}, [previewUrl]);
 
 	return (
-		<div className="flex items-center gap-3 rounded-xl border border-[#323534] bg-[#191c1b] p-3">
-
+		<div className="flex min-w-0 items-start gap-2 rounded-xl border border-[#323534] bg-[#191c1b] p-2 sm:items-center sm:gap-3 sm:p-3">
 			{/* File preview */}
 			{isImage && previewUrl ? (
 				<img
 					src={previewUrl}
 					alt={upload.file.name}
-					className="h-16 w-16 rounded-lg object-cover"
+					className="h-12 w-12 shrink-0 rounded-lg object-cover sm:h-16 sm:w-16"
 				/>
 			) : (
 				<div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-[#282b29] text-sm font-semibold text-[#accfb6]">
@@ -49,7 +48,7 @@ export default function PostAttachmentPreview({
 
 			{/* File information */}
 			<div className="min-w-0 flex-1">
-				<p className="truncate text-sm font-medium text-[#e1e3e1]">
+				<p className="break-all text-xs font-medium text-[#e1e3e1] sm:break-normal sm:text-sm sm:truncate">
 					{upload.file.name}
 				</p>
 

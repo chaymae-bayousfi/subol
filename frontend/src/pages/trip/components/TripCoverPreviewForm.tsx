@@ -1,6 +1,6 @@
 
-import { useEffect, useRef, type ChangeEvent } from "react";
-import { useFormContext } from "react-hook-form";
+import { useEffect, useRef,type ChangeEvent } from "react";
+import { useFormContext, useWatch } from "react-hook-form";
 
 import {
 	ImagePlus,
@@ -31,14 +31,22 @@ const formatDate = (date: string) => {
 
 	export default function TripCoverPreviewForm() {
 	const {
-		watch,
+		control,
 		setValue,
+		clearErrors,
 		formState: { errors },
 	} = useFormContext<CreateTripFormData>();
 
 
-	const coverImage = watch("coverImage");
-	const itineraryDays = watch("itineraryDays") ?? [];
+	const coverImage = useWatch({
+		control,
+		name: "coverImage",
+	});
+
+	const itineraryDays = useWatch({
+		control,
+		name: "itineraryDays",
+	}) ?? [];
 
 
 	const {
@@ -81,9 +89,11 @@ const formatDate = (date: string) => {
 
 	const removeImage = () => {
 		setValue("coverImage", null, {
-		shouldDirty: true,
-		shouldValidate: true,
+			shouldDirty: true,
+			shouldValidate: true,
 		});
+
+		clearErrors("coverImage")
 	};
 
 
@@ -97,7 +107,7 @@ const formatDate = (date: string) => {
 		(total, day) => total + (day.activities?.length ?? 0),0);
 
 		return (
-			<div className="space-y-10">
+			<div className="w-full min-w-0 space-y-7 sm:space-y-10">
 			{/* INTRODUCTION */}
 			<div className="space-y-2">
 				<div className="flex items-center gap-2 text-[#D9A477]">
@@ -139,7 +149,7 @@ const formatDate = (date: string) => {
 				{!coverImage ? (
 				<label
 					htmlFor="trip-cover"
-					className="group flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-[#8c928c]/50 bg-[#191c1b] px-5 py-9 text-center transition hover:border-[#D9A477] hover:bg-[#D9A477]/5"
+					className="group flex w-full min-w-0 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-[#8c928c]/50 bg-[#191c1b] px-3 py-8 text-center transition hover:border-[#D9A477] hover:bg-[#D9A477]/5 sm:px-5 sm:py-10"
 				>
 					<div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#D9A477]/10 text-[#D9A477] transition group-hover:scale-105">
 					<ImagePlus size={25} />
@@ -171,7 +181,7 @@ const formatDate = (date: string) => {
 					<img
 						ref={previewRef}
 						alt="Selected trip cover"
-						className="h-56 w-full object-cover sm:h-72"
+						className="h-44 w-full object-cover sm:h-56 md:h-72"
 					/>
 
 					<div className="absolute inset-0 bg-linear-to-t from-[#0c0f0e]/80 via-transparent to-transparent" />
@@ -187,7 +197,7 @@ const formatDate = (date: string) => {
 					</div>
 					</div>
 
-					<div className="flex items-center justify-between gap-3 p-4">
+					<div className="flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4">
 					<label
 						htmlFor="trip-cover"
 						className="cursor-pointer text-sm font-medium text-[#accfb6] transition hover:text-[#e1e3e1]"
@@ -245,7 +255,7 @@ const formatDate = (date: string) => {
 				</div>
 
 				{/* Statistics */}
-				<div className="grid grid-cols-2 gap-3">
+				<div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:gap-4">
 				<div className="rounded-2xl border border-[#424843] bg-[#191c1b] p-4">
 					<div className="flex items-center gap-2 text-[#8c928c]">
 					<CalendarDays size={16} />
@@ -309,8 +319,8 @@ const formatDate = (date: string) => {
 						className="overflow-hidden rounded-2xl border border-[#424843] bg-[#191c1b]"
 						>
 						{/* DAY HEADER */}
-						<div className="border-b border-[#424843]/70 bg-[#1d201f] p-5">
-							<div className="flex flex-wrap items-center justify-between gap-3">
+						<div className="min-w-0 border-b border-[#424843]/70 bg-[#1d201f] p-3 sm:p-5">
+							<div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 							<div className="flex items-center gap-3">
 								<div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#D9A477]/10 font-serif text-lg text-[#D9A477]">
 								{String(dayIndex + 1).padStart(2, "0")}
@@ -327,10 +337,10 @@ const formatDate = (date: string) => {
 								</div>
 							</div>
 
-							<div className="flex items-center gap-2 rounded-full border border-[#424843] bg-[#111413] px-3 py-2 text-xs text-[#c2c8c1]">
+							<div className="flex w-fit max-w-full min-w-0 items-start gap-2 rounded-xl border border-[#424843] bg-[#111413] px-3 py-2 text-xs text-[#c2c8c1]">
 								<MapPin
 								size={14}
-								className="text-[#D9A477]"
+								className="mt-0.5 shrink-0 text-[#D9A477]"
 								/>
 
 								{destination
@@ -343,7 +353,7 @@ const formatDate = (date: string) => {
 						</div>
 
 						{/* ACTIVITIES */}
-						<div className="p-5">
+						<div className="min-w-0 p-3 sm:p-5">
 							{day.activities?.length ? (
 							<div className="relative space-y-4">
 								{day.activities.map((activity, activityIndex) => {
@@ -354,7 +364,7 @@ const formatDate = (date: string) => {
 								return (
 									<div
 									key={activityIndex}
-									className="relative flex gap-4"
+									className="relative flex min-w-0 gap-3 sm:gap-4"
 									>
 									{/* Timeline */}
 									<div className="flex flex-col items-center">
@@ -369,23 +379,22 @@ const formatDate = (date: string) => {
 									</div>
 
 									{/* Activity details */}
-									<div className="min-w-0 flex-1 rounded-xl border border-[#424843]/70 bg-[#111413] p-4">
+									<div className="min-w-0 flex-1 overflow-hidden rounded-xl border border-[#424843]/70 bg-[#111413] p-3 sm:p-4">
 										<div className="flex flex-wrap items-start justify-between gap-3">
-										<div>
+										<div className="min-w-0 flex-1">
 											<p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#D9A477]">
 											{activityType?.name ??
 												(loadingDestinations
 												? "Loading activity..."
 												: "Activity type not found")}
 											</p>
-
-											<h5 className="mt-1 font-medium text-[#e1e3e1]">
-											{activity.title ||
+											<h5 className="mt-1 break-words font-medium text-[#e1e3e1]">
+												{activity.title ||
 												`Activity ${activityIndex + 1}`}
 											</h5>
 										</div>
 
-										<div className="flex shrink-0 items-center gap-1.5 rounded-lg bg-[#282b29] px-2.5 py-1.5 text-xs text-[#c2c8c1]">
+										<div className="flex max-w-full shrink-0 items-center gap-1 rounded-lg bg-[#282b29] px-2 py-1.5 text-[11px] text-[#c2c8c1] sm:gap-1.5 sm:px-2.5 sm:text-xs">
 											<Clock
 											size={13}
 											className="text-[#D9A477]"
