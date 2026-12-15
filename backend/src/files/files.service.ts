@@ -1,5 +1,5 @@
 import { PrismaService } from '../prisma/prisma.service';
-import { Injectable, NotFoundException, BadRequestException, StreamableFile} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, StreamableFile, ConflictException} from '@nestjs/common';
 import { unlink } from 'fs/promises';
 import {readFile } from 'fs/promises';
 import {basename, extname, join } from 'path';
@@ -276,7 +276,7 @@ export class FilesService {
 
 			if (count !== 1) 
 			{
-				throw new NotFoundException('File not Found');
+				throw new ConflictException('This file was changed or attached at the same time, please try again');
 			}
 		} catch (error) {
 			await this.removeFile(file.path);

@@ -72,12 +72,11 @@ export default function PostComposer({
 	return (
 		<>
 			{!isExpanded ? (
-				<section className="mb-6 flex w-full items-center gap-2">
-
+				<section className="mb-4 flex w-full min-w-0 items-center gap-2 sm:mb-6 sm:gap-3">
 						<img
 							src={getAvatarUrl(avatarUrl)}
 							alt="Your avatar"
-							className="h-15 w-15 shrink-0 rounded-full border border-[#323534] object-cover"
+							className="h-10 w-10 shrink-0 rounded-full border border-[#323534] object-cover sm:h-12 sm:w-12"
 							onError={(event) => {
 								event.currentTarget.style.display = "none";
 							}}
@@ -98,7 +97,7 @@ export default function PostComposer({
 
 				</section>
 			) : (
-				<section className="rounded-xl border border-[#323534] bg-[#1d201f] p-5">
+				<section className="w-full min-w-0 rounded-xl border border-[#323534] bg-[#1d201f] p-3 sm:p-5">
 					<div className="mb-4 flex items-center justify-between">
 						<h2 className="text-lg font-serif text-[#e1e3e1]">
 							Create a post

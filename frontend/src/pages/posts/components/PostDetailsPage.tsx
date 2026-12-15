@@ -81,8 +81,8 @@ export default function PostDetailsPage() {
 					<button
 						type="button"
 						onClick={() => navigate(-1)}
-						className="mb-8 inline-flex items-center gap-2 text-sm
-						text-[#accfb6] transition-colors hover:text-[#D9A477]"
+						className="mt-6 inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm
+    					text-[#accfb6] transition-colors hover:text-[#D9A477]"
 					>
 					← go Back
 				</button>
@@ -92,17 +92,17 @@ export default function PostDetailsPage() {
 	}
 
 	return (
-		<main className="min-h-screen w-full bg-[#111413] px-4 py-6 sm:px-8">
+		<main className="min-h-screen w-full min-w-0 bg-[#111413] px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
 			<button
 				type="button"
 				onClick={() => navigate(-1)}
-				className="mb-8 inline-flex items-center gap-2 text-sm
-				text-[#accfb6] transition-colors hover:text-[#D9A477]"
+				className="mb-5 inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm
+				text-[#accfb6] transition-colors hover:text-[#D9A477] sm:mb-8"
 			>
 				← go Back
 			</button>
 
-			<div className="mx-auto w-full max-w-6xl">
+			<div className="mx-auto w-full min-w-0 max-w-3xl">
 				<PostCard
 					key={post.id}
 					post={post}

@@ -165,11 +165,15 @@ export default function PostFeed({
 	}
 
 	if (posts.length === 0) {
-		return <p>No posts yet...</p>;
+		return (
+		<p className="py-10 text-center text-sm text-[#8c928c]">
+			No posts yet...
+		</p>
+    );
 	}
 
 	return (
-			<div className="flex flex-col gap-4">
+			<div className="flex w-full min-w-0 flex-col gap-4">
 			{posts.map((post) => (
 				<PostCard
 					key={post.id}
@@ -191,7 +195,7 @@ export default function PostFeed({
 			<div ref={observerTarget} className="h-4" />
 
 			{loadingMore && (
-				<p className="py-3 text-center text-sm text-[#c2c8c1]">
+				<p className="break-words px-3 py-3 text-center text-sm text-[#c2c8c1]">
 				Loading more posts...
 				</p>
 			)}
@@ -203,7 +207,7 @@ export default function PostFeed({
 			)}
 
 			{!hasNextPage && (
-				<p className="py-3 text-center text-sm text-[#8c928c]">
+				<p className="px-3 py-3 text-center text-sm text-[#8c928c]">
 				You've reached the end.
 				</p>
 			)}

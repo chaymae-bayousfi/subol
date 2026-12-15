@@ -115,9 +115,9 @@ export default function PostAttachments({
 			{/* Image gallery */}
 			{imageFiles.length > 0 && (
 				<div
-					className={`grid gap-2 ${
+					className={`grid w-full min-w-0 gap-2 ${
 						imageFiles.length === 1 ? "grid-cols-1" : "grid-cols-2"
-				}`}
+					}`}
 				>
 				{visibleImages.map((file, index) => {
 					const url = imageUrls[file.id];
@@ -129,10 +129,10 @@ export default function PostAttachments({
 							type="button"
 							disabled={!url || !!imageErrors[file.id]}
 							onClick={() => setSelectedIndex(index)}
-							className={`relative overflow-hidden rounded-xl bg-[#0c0f0e] ${
-							imageFiles.length === 1
-								? "aspect-video"
-								: "aspect-square"
+							className={`relative min-w-0 overflow-hidden rounded-xl bg-[#0c0f0e] ${
+								imageFiles.length === 1
+									? "aspect-video"
+									: "aspect-square"
 							}`}
 						>
 							{url ? (
@@ -162,7 +162,7 @@ export default function PostAttachments({
 
 			{/* Documents */}
 			{documentFiles.length > 0 && (
-				<div className="flex flex-col gap-2">
+				<div className="flex min-w-0 flex-col gap-2">
 					{documentFiles.map((file) => (
 						<PostAttachmentItem
 							key={`${postId}-${file.id}`}
@@ -177,15 +177,14 @@ export default function PostAttachments({
 		{/* Image preview */}
 		{selectedIndex !== null && imageUrls[imageFiles[selectedIndex]?.id] && (
 			<div
-				className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
+				className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-2 sm:p-4"
 				onClick={() => setSelectedIndex(null)}
 			>
 			{/* Close button */}
 					<button
 						type="button"
 						onClick={() => setSelectedIndex(null)}
-						className="absolute right-5 top-5 z-10 text-3xl text-white hover:text-[#ffb68c]"
-						aria-label="Close image preview"
+						className="absolute right-3 top-3 z-10 rounded-full bg-black/50 p-2 text-2xl text-white hover:text-[#ffb68c] sm:right-5 sm:top-5 sm:text-3xl"
 					>
 					&times;
 				</button>
@@ -201,7 +200,7 @@ export default function PostAttachments({
 							imageFiles.length
 						);
 					}}
-					className="absolute left-4 z-10 rounded-full bg-[#323534] px-4 py-2 text-2xl text-white hover:bg-[#454a47]"
+					className="absolute left-2 z-10 rounded-full bg-[#323534]/90 px-3 py-2 text-xl text-white hover:bg-[#454a47] sm:left-4 sm:px-4 sm:text-2xl"
 					aria-label="Previous image"
 					>
 					&#8249;
@@ -213,7 +212,7 @@ export default function PostAttachments({
 					src={imageUrls[imageFiles[selectedIndex].id]}
 					alt={imageFiles[selectedIndex].originalName}
 					onClick={(event) => event.stopPropagation()}
-					className="max-h-[85vh] max-w-[85vw] rounded-lg object-contain"
+					className="max-h-[80vh] max-w-[90vw] rounded-lg object-contain sm:max-h-[85vh] sm:max-w-[85vw]"
 				/>
 
 			{/* Next arrow button */}
@@ -226,7 +225,7 @@ export default function PostAttachments({
 						(selectedIndex + 1) % imageFiles.length
 						);
 					}}
-					className="absolute right-4 z-10 rounded-full bg-[#323534] px-4 py-2 text-2xl text-white hover:bg-[#454a47]"
+					className="absolute right-2 z-10 rounded-full bg-[#323534]/90 px-3 py-2 text-xl text-white hover:bg-[#454a47] sm:right-4 sm:px-4 sm:text-2xl"
 					aria-label="Next image"
 				>
 				&#8250;
@@ -315,11 +314,13 @@ function PostAttachmentItem({
 					? undefined
 					: file.originalName
 			}
-			className="flex items-center gap-3 rounded-xl border border-[#323534] bg-[#191c1b] p-3 text-[#e1e3e1] hover:bg-[#282b29]"
+			className="flex min-w-0 items-center gap-3 rounded-xl border border-[#323534] bg-[#191c1b] p-3 text-[#e1e3e1] hover:bg-[#282b29]"
 		>
-			<span className="text-sm font-medium">{file.originalName}</span>
+			<span className="min-w-0 flex-1 break-words text-sm font-medium">
+				{file.originalName}
+			</span>
 
-			<span className="ml-auto text-xs text-[#accfb6]">
+			<span className="shrink-0 text-xs text-[#accfb6]">
 				Open file
 			</span>
 		</a>
