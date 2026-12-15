@@ -35,22 +35,17 @@ export class RbacService {
         if (!newRole) {
             throw new NotFoundException('Role not found');
         }
-        return this.prisma.user.update({
+        const adminRole = await this.prisma.role.findUnique({ where: { name: 'ADMIN' }, select: { id: true } });
+        const { count } = await this.prisma.user.updateMany({
+            where: { id: userId, isActive: true, ...(adminRole ? { roleId: { not: adminRole.id } } : {}) },
+            data: { roleId: newRole.id },
+        });
+        if (count === 0) {
+            throw new ForbiddenException("Can't change the role of a banned user or an admin");
+        }
+        return this.prisma.user.findUniqueOrThrow({
             where: { id: userId },
-            data: {
-                role: {
-                    connect: { id: newRole.id },
-                },
-            },
-            select: {
-                id: true,
-                email: true,
-                role: {
-                    select: {
-                        name: true,
-                    },
-                },
-            },
+            select: { id: true, email: true, role: { select: { name: true } } },
         });
     }
 }

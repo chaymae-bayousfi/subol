@@ -1,4 +1,4 @@
-import {Body, Controller, Get, Post, Req, Res, UseGuards} from '@nestjs/common';
+import {Body, Controller, Get, HttpCode, HttpStatus, Post, Req, Res, UnauthorizedException, UseGuards} from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { AuthService } from './auth.service';
@@ -58,7 +58,7 @@ export class AuthController {
             return;
         }
         try {
-            const { refreshToken} = await this.authservice.googleLogin(request.user);
+            const { refreshToken, role} = await this.authservice.googleLogin(request.user);
     
             response.cookie('refresh_token', refreshToken, {
                 httpOnly: true,
@@ -68,7 +68,8 @@ export class AuthController {
                 maxAge: 7 * 24 * 60 * 60 * 1000,
             });
     
-            return response.redirect(`${process.env.FRONTEND_URL}/dashboard`);
+            const dashboard = role === 'ADMIN' || role === 'MODERATOR' ? '/admin/dashboard' : '/dashboard';
+            return response.redirect(`${process.env.FRONTEND_URL}${dashboard}`);
         } catch (error) {
             return response.redirect(`${process.env.FRONTEND_URL}/login?error=google_auth_failed`);
         }
@@ -83,24 +84,40 @@ export class AuthController {
     }
 
     @Post('refresh')
+    @HttpCode(HttpStatus.OK)
     async refresh(@Req() request: Request,
             @Res({passthrough: true}) response: Response
     ) {
         const refreshToken = request.cookies?.refresh_token;
 
-        const tokens = await this.authservice.refresh(refreshToken);
+        try {
+            const tokens = await this.authservice.refresh(refreshToken);
 
-        response.cookie('refresh_token', tokens.refresh_token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
-            path: '/api/auth',
-            maxAge: 7 * 24 * 60 * 60 * 1000,
-        });
+            response.cookie('refresh_token', tokens.refresh_token, {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === 'production',
+                sameSite: 'lax',
+                path: '/api/auth',
+                maxAge: 7 * 24 * 60 * 60 * 1000,
+            });
 
-        return {
-            access_token: tokens.access_token
-        };
+            return {
+                access_token: tokens.access_token
+            };
+        } catch (error) {
+            if (!(error instanceof UnauthorizedException)) {
+                throw error;
+            }
+
+            response.clearCookie('refresh_token', {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === 'production',
+                sameSite: 'lax',
+                path: '/api/auth',
+            });
+
+            return { authenticated: false };
+        }
     }
 
     @Post('logout')

@@ -21,7 +21,6 @@ import EditTripPage from "./pages/trip/pages/EditTrip";
 
 import ProfilePage from "./pages/profile/ProfilePage";
 import UserProfilePage from "./pages/profile/UserProfilePage";
-import SettingsPage from "./pages/settings/SettingsPage";
 import Destinationpage from "./pages/destination-card/DestinationPage";
 import ActivitiesPage from "./pages/activities-card/ActivitiesPage";
 import DestinationDetailsPage from "./pages/destinations-details/DestinationDestailsPae";
@@ -82,7 +81,6 @@ function App() {
             <Route path="/destinations" element={<Destinationpage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/chat" element={<ChatPage />} />
-            <Route path="/settings" element={<SettingsPage />} />
             <Route path="/users/:userId" element={<UserProfilePage />} />
             <Route path="/feed" element={<FeedPage />} />
             <Route path="/friends" element={<FriendsPage />} />

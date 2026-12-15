@@ -33,7 +33,6 @@ export default function SearchUser({ setStats }: SearchUserProps) {
                 setUsers(data);
             })
             .catch(err => {
-                console.error(err);
                 setFetchError(err instanceof Error ? err.message : "Failed to fetch users");
             });
     }, [accessToken, isInitializing, apiFetch]);
@@ -151,13 +150,7 @@ export default function SearchUser({ setStats }: SearchUserProps) {
                         <UserProfileCard
                             key={user.id}
                             user={user}
-                            onProfile={user => console.log("View", user)}
                             onRolechange={handleRoleChange}
-                            onEdit={(updatedUser) => {
-                                setUsers((prevUsers) =>
-                                    prevUsers.map((u) => (u.id === updatedUser.id ? updatedUser : u))
-                                );
-                            }}
                             onBan={handleBan}
                             onDelete={handleDelete}/>
                     ))
