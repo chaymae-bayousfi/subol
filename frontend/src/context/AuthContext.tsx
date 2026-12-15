@@ -17,28 +17,31 @@ let refreshPromise: Promise<string | null> | null = null;
 
 function refreshAccessToken(): Promise<string | null> {
     if (!refreshPromise) {
-        refreshPromise = (async () => {
-            const response = await fetch(`${API_URL}/auth/refresh`, {
-                method: "POST",
-                credentials: "include",
-            });
+        refreshPromise = navigator.locks.request(
+            "auth-refresh", 
+            async () => {
+                const response = await fetch(`${API_URL}/auth/refresh`, {
+                    method: "POST",
+                    credentials: "include",
+                });
 
-            if (!response.ok) {
-                throw new Error("Session refresh failed");
+                if (!response.ok) {
+                    throw new Error("Session refresh failed");
+                }
+
+                const data = await response.json();
+
+                if (data.authenticated === false) {
+                    return null;
+                }
+
+                if (typeof data.access_token !== "string" || !data.access_token) {
+                    throw new Error("No access token returned");
+                }
+
+                return data.access_token;
             }
-
-            const data = await response.json();
-
-            if (data.authenticated === false) {
-                return null;
-            }
-
-            if (typeof data.access_token !== "string" || !data.access_token) {
-                throw new Error("No access token returned");
-            }
-
-            return data.access_token;
-        })().finally(() => {
+        ).finally(() => {
             refreshPromise = null;
         });
     }
@@ -278,14 +281,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     async function logout(): Promise<void> {
         try {
-            const response = await fetch(`${API_URL}/auth/logout`, {
-                method: "POST",
-                credentials: "include",
-            });
+            await navigator.locks.request("auth-refresh", async () => {
+                const response = await fetch(`${API_URL}/auth/logout`, {
+                    method: "POST",
+                    credentials: "include",
+                });
 
-            if (!response.ok) {
-                throw new Error("Failed to logout from server");
-            }
+                if (!response.ok) {
+                    throw new Error("Failed to logout from server");
+                }
+            });
         } catch {
             toast.error("Could not complete logout with the server. Your local session was cleared.");
         } finally {
