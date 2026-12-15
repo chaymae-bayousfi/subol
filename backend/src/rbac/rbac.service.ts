@@ -35,8 +35,9 @@ export class RbacService {
         if (!newRole) {
             throw new NotFoundException('Role not found');
         }
+        const adminRole = await this.prisma.role.findUnique({ where: { name: 'ADMIN' }, select: { id: true } });
         const { count } = await this.prisma.user.updateMany({
-            where: { id: userId, isActive: true, role: { name: { not: 'ADMIN' } } },
+            where: { id: userId, isActive: true, ...(adminRole ? { roleId: { not: adminRole.id } } : {}) },
             data: { roleId: newRole.id },
         });
         if (count === 0) {

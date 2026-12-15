@@ -162,8 +162,9 @@ export class UsersService {
         if (id === currentUserId) {
             throw new ForbiddenException('You cannot change your own status');
         }
+        const adminRole = await this.prisma.role.findUnique({ where: { name: 'ADMIN' }, select: { id: true } });
         const { count } = await this.prisma.user.updateMany({
-            where: { id, role: { name: { not: 'ADMIN' } } },
+            where: { id, ...(adminRole ? { roleId: { not: adminRole.id } } : {}) },
             data: { isActive },
         });
         if (count === 0) {
