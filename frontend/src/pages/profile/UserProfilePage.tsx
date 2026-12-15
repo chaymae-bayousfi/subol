@@ -46,6 +46,22 @@ export default function UserProfilePage(){
 	const [searchParams] = useSearchParams();
 	const tripId = searchParams.get("tripId");
 
+	const [liveStatus, setLiveStatus] = useState<{ userId: string; online: boolean } | null>(null);
+
+	useEffect(() => {
+		if (!socket) return;
+		const onOnline = ({ userId: id }: { userId: string }) => setLiveStatus({ userId: id, online: true });
+		const onOffline = ({ userId: id }: { userId: string }) => setLiveStatus({ userId: id, online: false });
+		socket.on("friend:online", onOnline);
+		socket.on("friend:offline", onOffline);
+		return () => {
+			socket.off("friend:online", onOnline);
+			socket.off("friend:offline", onOffline);
+		};
+	}, [socket]);
+
+	const isOnline = liveStatus && liveStatus.userId === userId ? liveStatus.online : profile?.isOnline ?? false;
+
 	async function handleFriendAction(action: "add" | "accept" | "decline" | "remove" | "cancel"){
 		if(!userId || !accessToken || actionLoading) return;
 
@@ -236,7 +252,7 @@ export default function UserProfilePage(){
 			<ProfileHeader
 				profile={profile}
 				stats={stats}
-				isOnline={profile.isOnline}
+				isOnline={profile.friendship.status === "ACCEPTED" ? isOnline : null}
 				actions={
 					<div className="flex flex-wrap items-center gap-3">
 						{profile.friendship.status === "NONE" && (
