@@ -9,7 +9,7 @@ import {
 
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getAvatarUrl } from "@/utils/getAvatarUrl";
 import Linkify from "linkify-react"
 
 interface ChatMessage {
@@ -37,12 +37,11 @@ export function ChatMessageGroup({
         <Message key={message.id} align={isMine ? "end" : "start"}>
           <MessageAvatar>
             {index === 0 ? (
-              <Avatar className="h-8 w-8">
-                <AvatarImage src={avatar} alt={senderName} />
-                <AvatarFallback>
-                  {senderName.charAt(0).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
+              <img
+                src={getAvatarUrl(avatar)}
+                alt={senderName}
+                className="h-8 w-8 rounded-full object-cover"
+              />
             ) : null}
           </MessageAvatar>
 

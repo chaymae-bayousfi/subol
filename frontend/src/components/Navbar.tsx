@@ -181,7 +181,7 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
                 >
                     <Bell size={21} />
                     {hasUnread && (
-                        <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-[#80b98b]" />
+                        <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-[#D9A477]" />
                     )}
                 </Link>
 
