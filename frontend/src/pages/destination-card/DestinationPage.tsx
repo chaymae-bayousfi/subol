@@ -6,6 +6,7 @@ import CreateDestinationPage from "../create-destination/CreateDestinationPage";
 import { useAuth } from "@/context/useAuth";
 import DeleteConfirm from "../usermanagementPage/components/deleteconfirm";
 import { toast } from "sonner";
+import { getImageUrl } from "@/utils/getAvatarUrl";
 
 
 
@@ -126,9 +127,7 @@ function Destinationpage(){
     };  
     const destinationsImages = apiDestinations.map((item) => ({
         ...item,
-        image: item.mainImageUrl
-        ? `http://localhost:3000${item.mainImageUrl}`
-        : "",
+        image: getImageUrl(item.mainImageUrl) ?? "",
         region: item.region ?? "",
         location: item.location ?? "",
         category: item.category ?? "",

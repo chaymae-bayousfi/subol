@@ -2,6 +2,7 @@ import {useState, useEffect } from "react"
 import { useAuth } from "@/context/useAuth";
 import { uploadFile } from "@/components/fileUpload/fileUploadTools";
 import UploadProgress from "@/components/fileUpload/fileUpload";
+import { toast } from "sonner";
 
 type CreateDestinationPageProps ={
     onClose: () => void;
@@ -45,11 +46,14 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
     const[uploadProgress, setUploadProgress] = useState(0);
     const { accessToken, apiFetch, apiUpload} = useAuth();
     const [availableActivities, setAvailableActivities]= useState<ActivityOption[]>([]);
-    const [selectedActivities, setSelectActivities] = useState<string[]>(destination?.activities ??[]);
+    const [selectedActivities, setSelectedActivities] = useState<string[]>(
+        destination?.activities ?? []);
+
 
     useEffect(() => {
         if(!accessToken)
             return;
+        
         apiFetch("/activities")
         .then((response) =>{
             if(!response.ok){
@@ -60,16 +64,22 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
         .then((data) => {
             if(Array.isArray(data)){
                 setAvailableActivities(data);
-                console.log("available activities:", data);
+                const destinationActivities = destination?.activities ?? [];
+                const activityIds = data
+                .filter((activity: ActivityOption) =>
+                destinationActivities.includes(activity.id) || 
+            destinationActivities.includes(activity.name))
+            .map((activity: ActivityOption) => activity.id);
+            setSelectedActivities(activityIds);
             }
         })
-        .catch((error) => {
-            console.error("Error fetching activivties:", error);
+        .catch(() => {
             setError("could not load activities please try again");
         });
-    },[accessToken, apiFetch]);
+    },[accessToken, apiFetch, destination?.id]);
+    
     async function handleSubmit(){
-        console.log("Access token:", accessToken);
+        setError("");
         if(!accessToken){
                 setError("you must logged in.");
             return;
@@ -78,10 +88,18 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
             setError("please add activities first before creating a destination");
             return;
         }
-        if(selectedActivities.length === 0){
-            setError("please select at least one activity");
+        const activityIds = availableActivities
+        
+        .filter((activity) =>
+        selectedActivities.includes(activity.id) ||
+        selectedActivities.includes(activity.name)
+    ).map((activity) => activity.id);
+    console.log("Selected activities:", selectedActivities);
+console.log("Activity IDs sent:", activityIds);
+    if(activityIds.length === 0){
+            setError("please select at least one a valid activity");
             return;
-        }
+    }
             
             if(!name.trim() || !description.trim() || !region.trim()){
                 setError("Name, description and region are required !");
@@ -107,11 +125,23 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
             return;
             }
         }
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+            if(mainImage && !allowedTypes.includes(mainImage.type)){
+                setError("Main image must be a JPEG, PNG, or WEBP file.");
+                return;
+            }
+            if(galleryImages.some((image) => !allowedTypes.includes(image.type))){
+                setError("Gallery images must be JPEG, PNG, or WEBP files.");
+                return;
+            }
+             console.log("Selected activities:", selectedActivities);
+            console.log("Activity IDs sent:", activityIds);
         const playload={
+           
             name: name.trim(),
             description: description.trim(),
             region: region.trim(),
-            activities: selectedActivities,
+            activities: activityIds,
             ...(season.trim() && {season: season.trim() }),
             ...(latitude.trim() !== "" && {latitude: Number(latitude) }),
             ...(longitude.trim()!== "" && {longitude: Number(longitude) }),
@@ -136,11 +166,12 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
 
                 const data = await response.json();
                 if(!response.ok){
-                    setError(data.message || "failed to create destination.");
+                    setError(data.message || "failed to save destination.");
                     return;
                 }
 
                 const destinationId = isEditting ? destination!.id : data.id;
+                try{
                 if(mainImage){
                     await uploadFile({
                         url:`/destinations/${destinationId}/main-image`,
@@ -159,10 +190,17 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                         onProgress: setUploadProgress,
                     });
                 }
-                await onCreated();
+            }catch(error){
+                const message = error instanceof Error ? error.message : "something went wrong";
+               toast.error(
+                    `${destination ? "Destination updated" : "Destination created"}, but image upload failed: ${message}`);
+               }
+                    await onCreated();
                 onClose();
-        }catch(error){ console.error("Create destination error:", error); }
-    }
+                }catch(error){const message = error instanceof Error ? error.message : "something went wrong";
+                setError(message);
+            }
+        }
     return(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4  overflow-hidden">
             <div className="relative w-full max-w-3xl max-h-[85vh] overflow-y-auto overscroll-contain rounded-2xl bg-[#181c1a] p-4 sm:p-8 text-white">
@@ -308,18 +346,17 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                         <label key={activity.id}
                         className="flex min-w-0 items-center gap-2 text-white">
                             <input type="checkbox"
-                            checked={selectedActivities.includes(activity.name)}
+                            checked={selectedActivities.includes(activity.id)}
                             onChange={(e) => {
                                 if(e.target.checked) {
-                                    setSelectActivities((previous) => [
-                                        ...previous,
-                                        activity.name
-                                    ]);
-                            }else{
-                                setSelectActivities((previous) => 
-                                    previous.filter((name) => name !== activity.name)
-                            );
-                        }
+                                    setSelectedActivities((previous) => 
+                                        previous.includes(activity.id) ? previous: [...previous, activity.id]
+                                    );
+                                }else{
+                                    setSelectedActivities((previous) =>
+                                       previous.filter((id) => id !== activity.id) 
+                                    );
+                                }
                     }}
                     className="accent-[#b9d8b1]"
                     />

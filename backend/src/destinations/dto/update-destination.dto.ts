@@ -4,12 +4,16 @@ import { IsString,
    IsNumber,
    IsArray,
    ArrayNotEmpty,
+   IsNotEmpty,
+   Matches,
   } from "class-validator";
 import {TripDifficulty} from '../../generated/prisma/client';
 import {Season} from '../../generated/prisma/client';
 import {Region} from '../../generated/prisma/client';
 export class UpdateDestinationDto {
   @IsString()
+  @IsNotEmpty()
+    @Matches(/\S/, {message: 'Name cannot only spaces'})
   @IsOptional()
   name?: string;
 

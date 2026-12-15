@@ -4,6 +4,7 @@ import DestinationCard from "./components/DestinationCard";
 import ActivitiesCard from "./components/ActivitiesCard";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/context/useAuth";
+import { getImageUrl } from "@/utils/getAvatarUrl";
 
 
 function ExplorePage(){
@@ -59,9 +60,7 @@ function ExplorePage(){
     },[accessToken, apiFetch]);
       const activitiesImages = apiActivities.map((item) => ({
         ...item,
-        image: item.imageUrl
-        ? `http://localhost:3000${item.imageUrl}`
-        : "",
+        image: getImageUrl(item.imageUrl) ?? null,
         difficulty: item.difficulty ?? "",
         location: item.location ?? "",
         category: item.category ?? "",
@@ -69,9 +68,7 @@ function ExplorePage(){
     }));
     const destinationsImages = apiDestinations.map((item) => ({
         ...item,
-        image: item.mainImageUrl
-        ? `http://localhost:3000${item.mainImageUrl}`
-        : "",
+        image: getImageUrl(item.mainImageUrl) ?? "",
         region: item.region ?? "",
         location: item.location ?? "",
         category: item.category ?? "",

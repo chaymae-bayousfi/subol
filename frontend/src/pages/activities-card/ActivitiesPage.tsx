@@ -84,9 +84,6 @@ function ActivitiesPage(){
     };
       const activitiesImages = apiActivities.map((item) => ({
         ...item,
-        image: item.imageUrl
-        ? `http://localhost:3000${item.imageUrl}`
-        : "",
         difficulty: item.difficulty ?? "",
         location: item.location ?? "",
         category: item.category ?? "",

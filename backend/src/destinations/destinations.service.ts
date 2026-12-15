@@ -1,5 +1,5 @@
 import { PrismaService } from '../prisma/prisma.service';
-import { Injectable, NotFoundException, BadRequestException} from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, BadRequestException} from '@nestjs/common';
 import { extname } from 'path';
 import { CreateDestinationDto } from './dto/create-destination.dto';
 import { UpdateDestinationDto } from './dto/update-destination.dto';
@@ -91,6 +91,7 @@ export class DestinationsService {
 //change 
 async findAllDestination()
 	{
+		
 		const destinations = await this.prisma.destination.findMany(
 			{
 				include : {
@@ -130,17 +131,28 @@ async findAllDestination()
 		return {
 			...destination,
 			activities: destination.activities.map(
-				(item) => item.activity.name
+				(item) => item.activity.id
 			),
 		};
 	}
 	async createDestination(dto: CreateDestinationDto){
+		const name = dto.name.trim();
+		const existingDestination = await this.prisma.destination.findFirst({
+			where:{
+					name:{equals: name,mode: 'insensitive'},
+					},
+			})
+			if(existingDestination){
+				throw new ConflictException('a destination with this name already exists');
+			}
+			console.log("Activities received:", dto.activities);
+
 		if(!dto.activities || dto.activities.length === 0){
 			throw new BadRequestException('A destination must have at least one activity');
 		}
 		const activities = await this.prisma.activity.findMany({
 			where:{
-				name:{
+				id:{
 					in:dto.activities ?? [],
 				},
 			},
@@ -148,12 +160,12 @@ async findAllDestination()
 				id: true,
 			},
 		});
-		if((dto.activities ?? []).length !== activities.length){
+		if(dto.activities.length !== activities.length){
 			throw new BadRequestException('one or more activities do not exist');
 		}
 		return this.prisma.destination.create({
 			data: {
-				name: dto.name,
+				name,
 				description: dto.description,
 				region: dto.region,
 				location: dto.location,
@@ -182,14 +194,27 @@ async findAllDestination()
 			if(!destination){
 				throw new NotFoundException('Destination Not Found');
 			}
+			const name = dto.name?.trim();
+		if(name){
+			const existingDestination = await tx.destination.findFirst({
+				where:{
+					name:{equals: name, mode: 'insensitive'},
+					id:{not: destinationid},
+				},
+			});
+			if(existingDestination){
+				throw new ConflictException('a destination with this name already exists');
+			}
+		}
 			const { activities, ...destinationData } = dto;
 			if(activities !== undefined){
 				if(activities.length === 0){
 					throw new BadRequestException('A destination must have at least one activity');
 				}
+			console.log("Activities received by backend:", dto.activities);
 			const newActivities = await tx.activity.findMany({
 				where:{
-					name: {
+					id: {
 						in: activities,
 					},
 				},
@@ -218,7 +243,8 @@ async findAllDestination()
 			return await tx.destination.update({
 			where:{id:destinationid},
 			data:{
-				...destinationData
+				...destinationData,
+				name,
 			}
 		});
 	},

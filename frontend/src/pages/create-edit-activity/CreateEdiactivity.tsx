@@ -2,6 +2,7 @@ import {useState } from "react"
 import { useAuth } from "@/context/useAuth";
 import { uploadFile } from "@/components/fileUpload/fileUploadTools";
 import UploadProgress from "@/components/fileUpload/fileUpload";
+import { toast } from "sonner";
 
 type CreateActivityPageProps ={
     onClose: () => void;
@@ -31,7 +32,7 @@ function CreateActivityPage({onClose, onCreated, activity}: CreateActivityPagePr
     const [image, setImage] = useState<File | null>(null);
     const { accessToken } = useAuth();
 async function handleSubmit(){
-    console.log("Access token:", accessToken);
+    setError("");
     if(!accessToken){
             setError("you must logged in.");
         return;
@@ -43,6 +44,11 @@ async function handleSubmit(){
         }
         if(!activity && !image){
             setError("please select a image!");
+            return;
+        }
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+        if(image && !allowedTypes.includes(image.type)){
+            setError("Image must be a JPEG, PNG, or WEBP file.");
             return;
         }
     const playload={
@@ -71,6 +77,7 @@ async function handleSubmit(){
         return;
     }
     const activityId = isEditting ? activity!.id : data.id;
+    try{
     if(image){
         await uploadFile({
         url:`/activities/${activityId}/image`,
@@ -80,10 +87,17 @@ async function handleSubmit(){
         onProgress: setUploadProgress,
         });
     }
-    await onCreated();
-                onClose();
-        }catch(error){ setError(error instanceof Error ? error.message : "something went wrong");}
+    }catch(error){
+        const message = error instanceof Error ? error.message : "something went wrong";
+        toast.error(`${activity ? "activity updated" : "activity created"}, but image upload failed: ${message}`);
     }
+    await onCreated();
+    onClose();
+        }catch(error){ 
+            const message = error instanceof Error ? error.message : "something went wrong";
+                setError(message);
+        }
+}
     return(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4  overflow-hidden">
             <div className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl bg-[#181c1a] p-8 text-white">

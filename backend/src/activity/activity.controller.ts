@@ -54,7 +54,7 @@ export class ActivityController {
 			'image/png',
 			'image/webp',])
 		)
-	uploadimage(@Param('activityId') activityId : string,@UploadedFile() file: Express.Multer.File)
+	uploadimage(@Param('activityId', ParseUUIDPipe) activityId : string,@UploadedFile() file: Express.Multer.File)
 	{
 		if (!file)
 		{
@@ -65,7 +65,7 @@ export class ActivityController {
 	@Delete(':activityId/icon')
 	@RbacPermissions(PERMISSIONS.ACTIVITIES_EDIT)
 
-		removeCover(@Param('activityId') activityId : string)
+		removeCover(@Param('activityId', ParseUUIDPipe) activityId : string)
 			{
 				return this.activityService.removeImage(activityId);
 			}

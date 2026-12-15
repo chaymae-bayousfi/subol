@@ -4,6 +4,7 @@ import { MapPin } from 'lucide-react';
 import ActivitiesCard from "../activities-card/CardsOfActivities";
 import DestinationMap from "./Map/DestinationMap";
 import { useAuth } from "@/context/useAuth";
+import { getImageUrl } from "@/utils/getAvatarUrl";
 
 
 type Destination={
@@ -62,9 +63,7 @@ function DestinationDetailsPage(){
         });
     }, [accessToken, apiFetch]);
     const destinationActivities = allActivities.filter((activity) =>
-        destination?.activities?.some(
-            (name) => name.toLocaleLowerCase() === activity.name.toLowerCase()
-        )
+        destination?.activities?.includes(activity.id)
     );
     console.log(id);
     useEffect(() => {
@@ -123,7 +122,7 @@ function DestinationDetailsPage(){
                 <div className="grid grid-cols-[1.1fr_1fr] gap-4 h-[500px] min-h-0 w-full">
                 {destination.mainImageUrl ? (
                 <img
-                src={`http://localhost:3000${destination.mainImageUrl}`}
+                src={getImageUrl(destination.mainImageUrl)}
                 alt={destination.name}
                 className="block w-full h-full min-h-0 object-cover rounded-3xl"
                 />
@@ -137,7 +136,7 @@ function DestinationDetailsPage(){
                     destination.images.map((image) => (
                 <img
                 key={image.id}
-                src={`http://localhost:3000${image.imageUrl}`}
+                src={getImageUrl(image.imageUrl)}
                 alt={destination.name}
                 className="block w-full h-full min-h-0 object-cover rounded-2xl"
                 />
