@@ -1,5 +1,5 @@
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getAvatarUrl } from "@/utils/getAvatarUrl";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
@@ -33,10 +33,11 @@ export default function ChatWindowHeader({
       )}
       {/* User info */}
       <div className="flex min-w-0 items-center gap-3">
-        <Avatar className="size-9 shrink-0 sm:size-11 ">
-          <AvatarImage src={avatar} alt={name} />
-          <AvatarFallback>{name.charAt(0).toUpperCase()}</AvatarFallback>
-        </Avatar>
+        <img
+          src={getAvatarUrl(avatar)}
+          alt={name}
+          className="size-9 shrink-0 rounded-full object-cover sm:size-11"
+        />
 
         <div className="min-w-0">
           <Link to={to} className="block truncate font-serif text-lg font-semibold tracking-wide hover:text-[#accfb6] sm:text-xl">

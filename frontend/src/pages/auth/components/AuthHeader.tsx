@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import Logo from "@/components/logo";
-// import Dark_white from "@/components/Dark_white";
+
 
 export default function AuthHeader() {
   return (
@@ -14,7 +14,6 @@ export default function AuthHeader() {
         >
           ← Back to platform
         </Link>
-        {/* <Dark_white /> */}
       </div>
     </header>
   );

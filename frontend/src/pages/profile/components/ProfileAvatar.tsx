@@ -3,7 +3,7 @@
 type ProfileAvatarProps = {
     avatarUrl: string;
     fullName: string;
-    isOnline: boolean;
+    isOnline: boolean | null;
 };
 
 export default function ProfileAvatar({
@@ -25,13 +25,14 @@ export default function ProfileAvatar({
                         />
                     </div>
                 </div>
-
+                {isOnline !== null && (
                 <span
                     title={isOnline ? "Online" : "Offline"}
                     className={`absolute bottom-[14.64%] right-[14.64%] z-20 h-10 w-10 translate-x-1/2 translate-y-1/2 rounded-full border-[4px] border-[#151A17] ${
                         isOnline ? "bg-green-500" : "bg-gray-500"
                     }`}
                 />
+                )}
             </div>
         </div>
     );

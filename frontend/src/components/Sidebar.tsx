@@ -7,7 +7,6 @@ import { useAuth } from "@/context/useAuth";
 import { useState,useEffect, useCallback } from "react";
 import { useSocket } from "@/context/useSocket";
 
-import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
 import { getAvatarUrl } from "@/utils/getAvatarUrl";
 import { MdLocationPin } from "react-icons/md";
 import { FaUsersCog } from "react-icons/fa";
@@ -22,7 +21,6 @@ const navigationItems = [
     { label: "Notifications", path: "/notifications", icon: Bell },
     { label: "Safety", path: "/safety", icon: ShieldCheck },
     { label: "Profile", path: "/profile", icon: CircleUserRound },
-    // { label: "Settings", path: "/settings", icon: Settings },
 
 ];
 const navigationItemsadmin = [
@@ -59,7 +57,6 @@ export default function Sidebar({onNavigate}: SidebarProps) {
     const lastName = user?.profile?.lastName || "";
     const role = user?.role?.name;
     const avatarUrl = getAvatarUrl(user?.profile?.avatarUrl);
-    const initials = `${firstName[0] ?? ""}${lastName[0] ?? ""}`.toUpperCase();
 
     const items =role === "ADMIN" || role === "MODERATOR"
             ? navigationItemsadmin
@@ -166,13 +163,9 @@ export default function Sidebar({onNavigate}: SidebarProps) {
             <div className="mt-auto shrink-0 border-t border-white/10 pt-5">
                 <div className="flex items-center gap-2">
                     <div className="flex min-w-0 flex-1 items-center gap-3 px-2">
-                        <Avatar className="h-9 w-9 shrink-0">
-                            <AvatarImage src={avatarUrl} alt={firstName} />
-                            <AvatarFallback className="bg-[#294633] text-xs text-green-200">
-                                {initials || "U"}
-                            </AvatarFallback>
-                        </Avatar>
-
+                        <img src={avatarUrl}
+                            alt={firstName}
+                            className="h-9 w-9 shrink-0 rounded-full object-cover"/>
                         <div className="min-w-0">
                             <p className="truncate text-sm font-medium text-white">
                                 {firstName} {lastName}

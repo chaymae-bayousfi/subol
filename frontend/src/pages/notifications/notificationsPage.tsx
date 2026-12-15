@@ -66,7 +66,6 @@ export default function NotifPage() {
                 return `/users/${n.actorId}`;
             case "FRIEND_ACCEPTED":
                 return `/users/${n.actorId}`;
-
             case "TRIP_DELETED":
                 return `/trips/`;
             default:
@@ -101,7 +100,10 @@ export default function NotifPage() {
                 }
 
                 const data = await response.json();
-                setNotifications(data.notifications);
+                setNotifications((prev) => {
+                const ids = new Set(data.notifications.map((n: AppNotification) => n.id));
+                    return [...prev.filter((n) => !ids.has(n.id)), ...data.notifications];
+                });
                 setHasMore(data.notifications.length === 20);
             } catch {
                 setError("Couldn't load notifications. Try again later.");
@@ -158,7 +160,7 @@ export default function NotifPage() {
     }
 
     async function markAllAsRead() {
-        const before = notifications;
+        const unreadIds = new Set(notifications.filter((n) => !n.isRead).map((n) => n.id));
         setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
         try {
             const res = await apiFetch(`/notifications/read-all`, {
@@ -167,7 +169,7 @@ export default function NotifPage() {
             if (!res.ok) throw new Error();
         } catch {
             toast.error("Failed to mark all as read");
-            setNotifications(before);
+            setNotifications((prev) => prev.map((n) => (unreadIds.has(n.id) ? { ...n, isRead: false } : n)));
         }
     }
 

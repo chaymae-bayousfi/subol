@@ -1,5 +1,5 @@
 import { MapPin, Pencil,Trash2 } from 'lucide-react';
-
+import {getImageUrl} from "@/utils/getAvatarUrl";
 
 type ActivityCardProps={
     canEdit?:boolean;
@@ -28,7 +28,7 @@ function ActivitiesCard({activities, canEdit= false, canDelete= false, onEdit, o
                 {activities.map((activity) => (
                 <div key={activity.id} className="w-full min-w-0 overflow-hidden rounded-3xl bg-[#181c1a] border border-white/5 pb-5">
                 <div className="relative h-[240px] w-full bg-cover bg-center flex flex-col justify-between p-4"
-            style={{backgroundImage:`url(http://localhost:3000${activity.imageUrl})`}}>
+            style={{backgroundImage:getImageUrl(activity.imageUrl) ? `url(${getImageUrl(activity.imageUrl)})` : undefined}}>
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
         <div className="relative z-10 flex flex-wrap items-center gap-1">
         <span className="rounded-md bg-[#202322]/95 px-3 py-1 text-[11px] font-medium tracking-wider text-white uppercase">

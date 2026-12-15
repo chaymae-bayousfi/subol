@@ -297,6 +297,8 @@ export class FriendsService {
 
     async cancelRequest(me:string,friendshipId:string)
     {
+      if (typeof friendshipId !== "string" || !isUUID(friendshipId))
+        throw new BadRequestException("Invalid request id");
       const friendship = await this.prisma.friendship.findUnique({
         where:{id:friendshipId,
               status:"PENDING",
@@ -311,7 +313,7 @@ export class FriendsService {
       await this.prisma.notification.deleteMany({
         where:{userId:friendship.receiverId, actorId:me, type:NotificationType.FRIEND_REQUEST}
       })
-      return{ok:true}
+      return{ok:true,friendshipId, receiverId: friendship.receiverId}
 
     }
 }

@@ -12,7 +12,6 @@ import { useAuth } from "@/context/useAuth";
 import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
 import { Button } from "./ui/button";
-import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
 
 import {
   DropdownMenu,
@@ -49,29 +48,27 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
     const onNotifPage = location.pathname === "/notifications";
     const { user, logout, accessToken, apiFetch } = useAuth();
     const firstName = user?.profile?.firstName || "User";
-    const lastName = user?.profile?.lastName || "";
     const avatarUrl = getAvatarUrl(user?.profile?.avatarUrl);
-
-    const initials = `${firstName[0] ?? ""}${lastName[0] ?? ""}`.toUpperCase();
-    
     const [hasUnread, setHasUnread] = useState(false);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
     const [search, setSearch] = useState("");
     const [users, setUsers] = useState<User[]>([]);
     
   useEffect(() => {
-    if (!accessToken) return;
+    const trimmed = search.trim();
+    if (!accessToken || !trimmed) {
+      setUsers([]);
+      return;
+    }
     const timer = setTimeout(() => {
-    const query = search.trim()
-      ? `?search=${encodeURIComponent(search.trim())}`
-      : '';
+    const query = `?search=${encodeURIComponent(trimmed)}`;
   apiFetch(`/users/usersProfiles${query}`)
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => {
         if (Array.isArray(data)) setUsers(data);
       })
-      .catch(console.error);
-    }, 300);
+      .catch(() => {});
+    }, 400);
   return () => clearTimeout(timer);
   }, [accessToken, search, apiFetch]);
 
@@ -160,13 +157,9 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
                 ) : (
                 filteredUsers.map((u) => (
                     <Link key={u.id} to={`/users/${u.id}`} onClick={() => setSearch("")} className="flex items-center gap-3 px-3 py-2.5 text-gray-200 transition-colors hover:bg-white/10">
-                    <Avatar className="h-8 w-8">
-                        <AvatarImage src={getAvatarUrl(u.profile?.avatarUrl)}
-                        alt={u.profile?.userName}/>
-                        <AvatarFallback className="bg-[#294633] text-xs text-green-200">
-                        {u.profile?.firstName?.[0]?.toUpperCase() || "U"}
-                        </AvatarFallback>
-                    </Avatar>
+                    <img src={getAvatarUrl(u.profile?.avatarUrl)}
+                        alt={u.profile?.userName}
+                        className="h-8 w-8 rounded-full object-cover"/>
                     <div>
                         <p className="text-sm font-medium">@{u.profile?.userName}</p>
                         <p className="text-xs text-gray-400">
@@ -188,7 +181,7 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
                 >
                     <Bell size={21} />
                     {hasUnread && (
-                        <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-[#80b98b]" />
+                        <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-[#D9A477]" />
                     )}
                 </Link>
 
@@ -201,12 +194,9 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
                             />
                         }
                     >
-                        <Avatar className="h-8 w-8">
-                            <AvatarImage src={avatarUrl} alt={firstName} />
-                            <AvatarFallback className="bg-[#294633] text-xs text-green-200">
-                                {initials || "U"}
-                            </AvatarFallback>
-                        </Avatar>
+                        <img src={avatarUrl}
+                            alt={firstName}
+                            className="h-8 w-8 rounded-full object-cover"/>
 
                         <span className="hidden text-sm font-medium sm:block">
                             {firstName}
@@ -227,13 +217,7 @@ export default function Navebar({onMenuClick, isSidebarOpen = false}: NavbarProp
                             My Profile
                         </DropdownMenuItem>
 
-                        {/* <DropdownMenuItem
-                           onClick={() => navigate("/settings")}
-                           className="cursor-pointer"
-                        >
-                            <Settings size={17} />
-                            Settings
-                        </DropdownMenuItem> */}
+                        
 
                         <DropdownMenuSeparator />
 

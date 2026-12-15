@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
 export interface Conversation {
   id: string;
@@ -40,14 +40,11 @@ export function ConversationItem({
       >
         {/* Avatar and online status */}
         <div className="relative shrink-0">
-          <Avatar className="h-12 w-12">
-            <AvatarImage src={conversation.avatar} alt={conversation.name} />
-            <AvatarFallback
-              className="bg-[#315C45]/40 font-semibold text-[#A8B89A]"
-            >
-              {conversation.name.charAt(0).toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
+            <img
+            src={getAvatarUrl(conversation.avatar)}
+            alt={conversation.name}
+            className="h-12 w-12 rounded-full object-cover"
+          />
         </div>
 
         {/* Conversation details */}

@@ -21,6 +21,7 @@ type VerifyCallback = (
 ) => void;
 
 export class CookieStateStore {
+    // Generate a random state value and store it in a cookie when OAuth starts.
     store(                                                                                                                                                                                                              
         req: Request,
         meta: unknown,
@@ -45,14 +46,14 @@ export class CookieStateStore {
         }
     }
 
+    // Retrieve and validate the state returned by Google when OAuth completes.
     verify(
         req: Request,
-        providedState: string,
+        providedState: string,// State value returned by Google in the OAuth callback.
         meta: unknown,
         callback: VerifyCallback,
     ): void {
-        const cookieState: string | undefined =
-            req.cookies?.[OAUTH_STATE_COOKIE];
+        const cookieState: string | undefined = req.cookies?.[OAUTH_STATE_COOKIE];
 
         if (req.res) {
             req.res.clearCookie(OAUTH_STATE_COOKIE, {

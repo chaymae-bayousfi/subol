@@ -38,5 +38,23 @@ export class FriendsGateway {
       return{ok:true}
     }
 
+    @SubscribeMessage("cancel_friendship")
+    async handleCancel(@ConnectedSocket() client:Socket,@MessageBody() friendshipId:string)
+    {
+      try
+      {
+        const senderId = client.data.userId
+        if(!senderId)
+          return{ok:false, error:'Unauthorized'}
+        const result = await this.friendservice.cancelRequest(senderId,friendshipId)
+        this.server.to(`user:${result.receiverId}`).emit('request_cancelled',{friendshipId})
+      }
+      catch(error)
+      {
+        return{ok:false,error: error instanceof HttpException ? error.message : "Cancelling request failed"}
+      }
+      return{ok:true}
+    }
+
 }
 

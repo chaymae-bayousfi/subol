@@ -1,5 +1,8 @@
-import {useState, useEffect } from "react"
+import {useState, useEffect, useRef } from "react"
 import { useAuth } from "@/context/useAuth";
+import { uploadFile } from "@/components/fileUpload/fileUploadTools";
+import UploadProgress from "@/components/fileUpload/fileUpload";
+import { toast } from "sonner";
 
 type CreateDestinationPageProps ={
     onClose: () => void;
@@ -28,6 +31,7 @@ type ActivityOption={
 
 function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinationPageProps){
     const[name, setName]=useState(destination?.name ?? "");
+    
     const[description, setDescription] = useState(destination?.description ??"");
     const[season, setSeason] = useState(destination?.season ?? "");
     const[location, setLocation] = useState(destination?.location ??"");
@@ -40,13 +44,18 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
     const [longitude, setLongitude]= useState(destination?.longitude?.toString() ??"");
     const [mainImage, setMainImage] = useState<File | null>(null);
     const[galleryImages, setGalleryImages] = useState<File[]>([]);
-    const { accessToken, apiFetch} = useAuth();
+    const[uploadProgress, setUploadProgress] = useState(0);
+    const { accessToken, apiFetch, apiUpload} = useAuth();
     const [availableActivities, setAvailableActivities]= useState<ActivityOption[]>([]);
-    const [selectedActivities, setSelectActivities] = useState<string[]>(destination?.activities ??[]);
+    const [selectedActivities, setSelectedActivities] = useState<string[]>(
+        destination?.activities ?? []);
+    const savingRef = useRef(false);
+    const[isSaving, setIsSaving] = useState(false);
 
     useEffect(() => {
         if(!accessToken)
             return;
+        
         apiFetch("/activities")
         .then((response) =>{
             if(!response.ok){
@@ -57,16 +66,22 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
         .then((data) => {
             if(Array.isArray(data)){
                 setAvailableActivities(data);
-                console.log("available activities:", data);
+                const destinationActivities = destination?.activities ?? [];
+                const activityIds = data
+                .filter((activity: ActivityOption) =>
+                destinationActivities.includes(activity.id) || 
+            destinationActivities.includes(activity.name))
+            .map((activity: ActivityOption) => activity.id);
+            setSelectedActivities(activityIds);
             }
         })
-        .catch((error) => {
-            console.error("Error fetching activivties:", error);
+        .catch(() => {
             setError("could not load activities please try again");
         });
-    },[accessToken, apiFetch]);
+    },[accessToken, apiFetch, destination?.id]);
+    
     async function handleSubmit(){
-        console.log("Access token:", accessToken);
+        setError("");
         if(!accessToken){
                 setError("you must logged in.");
             return;
@@ -75,9 +90,15 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
             setError("please add activities first before creating a destination");
             return;
         }
-        if(selectedActivities.length === 0){
-            setError("please select at least one activity");
-            return;
+        const activityIds = availableActivities
+        
+        .filter((activity) =>
+        selectedActivities.includes(activity.id) ||
+        selectedActivities.includes(activity.name)
+        ).map((activity) => activity.id);
+        if(activityIds.length === 0){
+                setError("please select at least one a valid activity");
+                return;
         }
             
             if(!name.trim() || !description.trim() || !region.trim()){
@@ -97,18 +118,28 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 const lgtd= Number(longitude);
                 if(!Number.isFinite(ltd) ||
                 !Number.isFinite(lgtd) || 
-                ltd < -90 || ltd > 90 || 
-                lgtd < -180 || lgtd > 180) 
+                ltd < 20 || ltd > 36.2 || 
+                lgtd < -17.2 || lgtd > -1) 
             {
-            setError("Please enter valid latitude and longitude values !");
+            setError("Please enter valid latitude and longitude values cordinates within morocco!");
             return;
             }
         }
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+            if(mainImage && !allowedTypes.includes(mainImage.type)){
+                setError("Main image must be a JPEG, PNG, or WEBP file.");
+                return;
+            }
+            if(galleryImages.some((image) => !allowedTypes.includes(image.type))){
+                setError("Gallery images must be JPEG, PNG, or WEBP files.");
+                return;
+            }
         const playload={
+           
             name: name.trim(),
             description: description.trim(),
             region: region.trim(),
-            activities: selectedActivities,
+            activities: activityIds,
             ...(season.trim() && {season: season.trim() }),
             ...(latitude.trim() !== "" && {latitude: Number(latitude) }),
             ...(longitude.trim()!== "" && {longitude: Number(longitude) }),
@@ -133,44 +164,53 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
 
                 const data = await response.json();
                 if(!response.ok){
-                    setError(data.message || "failed to create destination.");
+                    setError(data.message || "failed to save destination.");
                     return;
                 }
+
                 const destinationId = isEditting ? destination!.id : data.id;
+                try{
                 if(mainImage){
-                    const formData = new FormData();
-                    formData.append("file", mainImage);
-                    const imageResponse = await apiFetch(
-                        `/destinations/${destinationId}/main-image`,
-                        {
-                            method: "POST",
-                            body:formData,
-                        }
-                    );
-                    if(!imageResponse.ok){
-                        setError("Destination saved, but image upload failed!");
-                        return;
-                    }
+                    await uploadFile({
+                        url:`/destinations/${destinationId}/main-image`,
+                        file: mainImage,
+                        apiUpload,
+                        allowedTypes:["image/jpeg", "image/png", "image/webp"],
+                        onProgress: setUploadProgress,
+                    });
                 }
                 for(const image of galleryImages){
-                    const formData = new FormData();
-                    formData.append("file", image);
-                    const imageResponse = await apiFetch(
-                        `/destinations/${destinationId}/images`,
-                        {
-                            method: "POST",
-                            body: formData,
-                        }
-                    );
-                    if(!imageResponse.ok){
-                        setError(`Destination Created, but uploading ${image.name} failed!`);
-                        return;
-                    }
+                    await uploadFile({
+                        url:`/destinations/${destinationId}/images`,
+                        file: image,
+                        apiUpload,
+                        allowedTypes:["image/jpeg", "image/png", "image/webp"],
+                        onProgress: setUploadProgress,
+                    });
                 }
-                await onCreated();
+            }catch(error){
+                const message = error instanceof Error ? error.message : "something went wrong";
+               toast.error(
+                    `${destination ? "Destination updated" : "Destination created"}, but image upload failed: ${message}`);
+               }
+                    await onCreated();
                 onClose();
-        }catch(error){ console.error("Create destination error:", error); }
-    }
+                }catch(error){const message = error instanceof Error ? error.message : "something went wrong";
+                setError(message);
+            }
+        }
+        async function handleSave(){
+            if(savingRef.current)
+                return;
+            savingRef.current = true;
+            setIsSaving(true);
+            try{
+                await handleSubmit();
+            }finally{
+                savingRef.current = false;
+                setIsSaving(false);
+            }
+        }
     return(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4  overflow-hidden">
             <div className="relative w-full max-w-3xl max-h-[85vh] overflow-y-auto overscroll-contain rounded-2xl bg-[#181c1a] p-4 sm:p-8 text-white">
@@ -316,18 +356,17 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                         <label key={activity.id}
                         className="flex min-w-0 items-center gap-2 text-white">
                             <input type="checkbox"
-                            checked={selectedActivities.includes(activity.name)}
+                            checked={selectedActivities.includes(activity.id)}
                             onChange={(e) => {
                                 if(e.target.checked) {
-                                    setSelectActivities((previous) => [
-                                        ...previous,
-                                        activity.name
-                                    ]);
-                            }else{
-                                setSelectActivities((previous) => 
-                                    previous.filter((name) => name !== activity.name)
-                            );
-                        }
+                                    setSelectedActivities((previous) => 
+                                        previous.includes(activity.id) ? previous: [...previous, activity.id]
+                                    );
+                                }else{
+                                    setSelectedActivities((previous) =>
+                                       previous.filter((id) => id !== activity.id) 
+                                    );
+                                }
                     }}
                     className="accent-[#b9d8b1]"
                     />
@@ -346,9 +385,9 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                     Latitude
                 </label>
                 <input type="number"
-                step="0.000001"
-                min="-90"
-                max="90"
+                step="any"
+                min="20"
+                max="36.2"
                 value={latitude}
                 onChange={(e) => setLatitude(e.target.value)}
                 placeholder="The north-south position of the destination. Example: 35.23429"
@@ -359,9 +398,9 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                     longitude
                 </label>
                 <input type="number"
-                step="0.00001"
-                min="-180"
-                max="180"
+                step="any"
+                min="-17.2"
+                max="-1"
                 value={longitude}
                 onChange={(e) => setLongitude(e.target.value)}
                 placeholder="The east-west position of the destination. Example: -3.99099"
@@ -403,10 +442,13 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 onChange={(e) => setGalleryImages(Array.from(e.target.files ?? []))}
                 className="w-full rounded-lg border border-gray-700 bg-[#101311] p-3 text-white"
                 />
+                {uploadProgress > 0 && (
+                <UploadProgress progress={uploadProgress} />
+                )}
             </div>
             <button type="button"
-            onClick={handleSubmit}
-            disabled={availableActivities.length === 0}
+            onClick={handleSave}
+            disabled={isSaving || availableActivities.length === 0}
             className="w-full sm:w-auto rounded-lg bg-[#b9d8b1] px-6 py-3 font-semibold text-black">
                 {destination ? "Save Changes" : "Create Destination"}
             </button>

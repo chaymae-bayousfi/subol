@@ -206,48 +206,32 @@ export class ChatService{
 
 
     async sendMsg(me: string,conversationId: string,msg:string){
-        const conversation = await this.prisma.conversation.findUnique({
-            where: { id: conversationId },
-            select: {
-                id: true,
-                type: true,
-            },
-        });
-
-        if (!conversation) {
-            throw new NotFoundException('Conversation not found');
-        }
-
-        const membership = await this.prisma.conversationMember.findUnique({
-            where: {
-            conversationId_userId: {
-                conversationId,
-                userId: me,
-            },
-            },
-        });
-
-        if (!membership) {
-            throw new ForbiddenException(
-            'You are not a member of this conversation',
-            );
-        }
-        if (conversation.type === 'DIRECT') {
-            const other = await this.prisma.conversationMember.findFirst({
-                where: { conversationId, userId: { not: me } },
-                select: { user: { select: { isActive: true } } },
-            });
-            if (!other || !other.user.isActive) {
-                throw new ForbiddenException('This user is not available');
-            }
-        }
+        
         return this.prisma.$transaction(async (tx) => {
+            const { count } = await tx.conversationMember.updateMany({
+                where: { conversationId, userId: me },
+                data: { lastReadAt: new Date() },
+            });
+            if (count === 0)
+                throw new ForbiddenException('You are not a member of this conversation');
+
+            const conversation = await tx.conversation.update({
+                where: { id: conversationId },
+                data: { updatedAt: new Date() },
+                select: { type: true },
+            });
+
+            if (conversation.type === 'DIRECT') {
+                const other = await tx.conversationMember.findFirst({
+                    where: { conversationId, userId: { not: me } },
+                    select: { user: { select: { isActive: true } } },
+                });
+                if (!other || !other.user.isActive)
+                    throw new ForbiddenException('This user is not available');
+            }
+
             const message = await tx.message.create({
-                data: {
-                    conversationId,
-                    senderId: me,
-                    content: msg,
-                },
+                data: { conversationId, senderId: me, content: msg },
                 include: {
                     sender: {
                         select: {
@@ -257,13 +241,6 @@ export class ChatService{
                     },
                 },
             });
-
-            await tx.conversation.update({
-                where: { id: conversationId },
-                data: {
-                    updatedAt: new Date(),
-                },
-                });
 
             return {message, type:conversation.type};
         });
@@ -293,32 +270,17 @@ export class ChatService{
             throw new NotFoundException('Conversation not found');
         }
 
-        const membership = await this.prisma.conversationMember.findUnique({
-            where: {
-            conversationId_userId: {
-                conversationId: conversationid,
-                userId: me,
-            },
-            },
+        const { count } = await this.prisma.conversationMember.updateMany({
+            where: { conversationId: conversationid, userId: me },
+            data: { lastReadAt: new Date() },
         });
 
-        if (!membership) {
-            throw new ForbiddenException(
-            'You are not a member of this conversation',
-            );
+        if (count === 0) {
+            throw new ForbiddenException('You are not a member of this conversation');
         }
 
-        return this.prisma.conversationMember.update({
-            where: {
-            conversationId_userId: {
-                conversationId: conversationid,
-                userId: me,
-            },
-            },
-            data:{
-                lastReadAt : new Date()
-            }
-        })
+        return { ok: true };
+        
     }
 
     async get_group_convs(me :string,skip=0)

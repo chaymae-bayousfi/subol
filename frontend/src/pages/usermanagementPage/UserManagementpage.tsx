@@ -22,8 +22,8 @@ export default function UsermanagentPage() {
                 if (!response.ok) return;
                 const result: DashboardStats = await response.json();
                 setStats(result);
-            } catch (error) {
-                console.error("Stats fetching error:", error);
+            } catch {
+                // Ignore stats fetch errors
             }
         }
         void fetchStats();

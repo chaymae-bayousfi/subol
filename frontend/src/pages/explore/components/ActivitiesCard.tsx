@@ -31,7 +31,7 @@ function ActivitiesCard({activities, canEdit=false,canDelete = false, onEdit, on
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-3 gap-6">
                 {activities.map((activity) => (
-                <div key={activity.name} className="w-full min-w-0 overflow-hidden rounded-3xl bg-[#181c1a] border border-white/5 pb-5">
+                <div key={activity.id} className="w-full min-w-0 overflow-hidden rounded-3xl bg-[#181c1a] border border-white/5 pb-5">
                 <div className="relative h-[240px] w-full bg-cover bg-center flex flex-col justify-between p-4"
             style={{backgroundImage:`url(${activity.image})`}}>
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
