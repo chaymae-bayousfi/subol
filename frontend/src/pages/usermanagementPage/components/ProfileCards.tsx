@@ -183,31 +183,24 @@ export default function UserProfileCard({ user, onProfile, onRolechange, onEdit,
             onConfirm={async () => {
               try {
                 setBanError("");
-                if (!accessToken) throw new Error("No access token available");
-                const response = await apiFetch(
-                  `/admin/users/${selectedUserBan.id}`,
-                  {
-                    method: "PATCH",
-                  }
-                );
+                const response = await apiFetch(`/admin/users/${selectedUserBan.id}`, {
+                  method: "PATCH",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ isActive: !selectedUserBan.isActive }),
+                });
+                const data = await response.json().catch(() => null);
                 if (!response.ok) {
-                  const errData = await response.json().catch(() => null);
-                  const msg = Array.isArray(errData?.message)
-                      ? errData.message.join(", ")
-                      : errData?.message;
+                  const msg = Array.isArray(data?.message) ? data.message.join(", ") : data?.message;
                   throw new Error(msg || `Error ${response.status}: Failed to update status.`);
                 }
-                onBan?.(selectedUserBan.id, !selectedUserBan.isActive);
+                onBan?.(selectedUserBan.id, data.user.isActive);
                 setSelectedUserBan(null);
+                toast.success("updated user status successfully!");
               } catch (error) {
-                setBanError(
-                  error instanceof Error
-                    ? error.message
-                    : "Something went wrong while updating user status."
-                );
-                toast.error(banError);
+                const msg = error instanceof Error ? error.message : "Something went wrong while updating user status.";
+                setBanError(msg);
+                toast.error(msg);
               }
-              toast.success("updated user status successfully!");
             }}
           />
         )}{isEditOpen && user.profile && (<EditProfileDialog

@@ -302,6 +302,11 @@ export default function ChatPage() {
 
   const knownIdsRef = useRef<Set<string>>(new Set());
 
+  const selectedIdRef = useRef(selectedId);
+  useEffect(() => {
+    selectedIdRef.current = selectedId;
+  }, [selectedId]);
+
 
 
   function handleTabChange(next: ChatTab) {
@@ -388,6 +393,7 @@ useEffect(() => {
 
   async function loadOlderMessages() {
     if (!selectedId || loadingOlder || !hasOlder) return;
+    const convId = selectedId;
     setLoadingOlder(true);
     try {
       const res = await apiFetch(
@@ -395,6 +401,8 @@ useEffect(() => {
       );
       if (!res.ok) throw new Error("Failed to load messages");
       const data = await res.json();
+
+      if (selectedIdRef.current !== convId) return;
 
       setMessages((prev) => {
         const ids = new Set(prev.map((m) => m.id));
@@ -442,7 +450,14 @@ function handleNewMessages(data:{conversationId:string,type:ChatTab,message:ApiM
     const isFromMe = data.message.senderId === MY_ID;
 
     if (isSelected) {
-      setMessages((prevMessages) => [...prevMessages, data.message]);
+        setMessages((prev) => {
+        if (prev.some((m) => m.id === data.message.id)) return prev;
+        const next = [...prev, data.message];
+        const last = prev[prev.length - 1];
+        if (last && new Date(last.sentAt) > new Date(data.message.sentAt))
+          next.sort((a, b) => new Date(a.sentAt).getTime() - new Date(b.sentAt).getTime());
+        return next;
+      });
       if (!isFromMe && socket) 
         markAsRead(socket,data.conversationId);
     }
@@ -592,7 +607,10 @@ function handleNewMessages(data:{conversationId:string,type:ChatTab,message:ApiM
           throw new Error(data.message || "Cannot load messages");
         }
 
-        setMessages(data.messages as ApiMessage[]);
+        setMessages((prev) => {
+          const ids = new Set((data.messages as ApiMessage[]).map((m) => m.id));
+          return [...(data.messages as ApiMessage[]), ...prev.filter((m) => !ids.has(m.id))];
+        });
         setHasOlder(data.messages.length === 20);
       } catch (err) {
         if(controller.signal.aborted)

@@ -25,18 +25,11 @@ export default function FriendCard({ friend ,onRemove}: FriendCardProps) {
 
             {/* Avatar */}
             <div className="relative shrink-0">
-                {friend.avatarUrl ? (
                     <img
                         src={getAvatarUrl(friend.avatarUrl)}
                         alt={displayName}
                         className="h-11 w-11 rounded-full object-cover"
                     />
-                ) : (
-                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#354439] text-sm font-semibold text-white">
-                        {displayName.charAt(0).toUpperCase()}
-                    </div>
-                )}
-
                 <span className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-[#1B201E] ${
                     friend.isOnline ? "bg-[#A5CFB2]" : "bg-gray-500"
                     

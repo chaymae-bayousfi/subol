@@ -9,7 +9,7 @@ import { useAuth } from "@/context/useAuth";
 import { useSearchParams } from "react-router-dom";
 import { ArrowRight, Mail, LockKeyhole, Info, X} from 'lucide-react';
 
-// import { Checkbox } from "@/components/ui/checkbox";
+
 import { Button } from "@/components/ui/button";
 
 type LoginForm = {

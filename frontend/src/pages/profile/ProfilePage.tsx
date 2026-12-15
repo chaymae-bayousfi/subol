@@ -215,12 +215,7 @@ export default function ProfilePage(){
 							{tripId ? "Share to Trip" : "Create Post"}
 						</button>
 
-						{/* <Link
-							to="/settings"
-							className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-[#202523] text-white transition hover:bg-[#2B322E]"
-						>
-							<Settings size={19} />
-						</Link> */}
+						
 
 					</div>
 				}
