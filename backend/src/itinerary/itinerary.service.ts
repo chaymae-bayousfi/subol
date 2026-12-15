@@ -23,6 +23,17 @@ export class ItineraryService {
 		return trip;
 	}
 
+	private async findTripForViewer(tripId: string, requesterId: string) 
+	{
+		const trip = await this.findTrip(tripId);
+
+		if (trip.status === 'DRAFT' && trip.creatorId !== requesterId) 
+		{
+			throw new NotFoundException('Trip not found');
+		}
+
+		return trip;
+	}
 
 	// Validate Dates
 
@@ -112,8 +123,8 @@ export class ItineraryService {
 		});
 	}
 
-	async findAll(tripId : string) {
-		await this.findTrip(tripId);
+	async findAll(tripId : string, requesterId : string) {
+		await this.findTripForViewer(tripId, requesterId);
 
 		return this.prisma.itineraryItem.findMany({
 			where: { tripId },
@@ -135,8 +146,8 @@ export class ItineraryService {
 		});
 	}
 
-	async findOne(tripid : string, id : string) {
-		await this.findTrip(tripid);
+	async findOne(tripid : string, id : string, requesterId : string) {
+		await this.findTripForViewer(tripid, requesterId);
 		const item = await this.prisma.itineraryItem.findFirst({
 			where :{
 				tripId: tripid,
@@ -255,7 +266,7 @@ export class ItineraryService {
 			},
 		});
 
-		await Promise.all(
+		await Promise.allSettled(
 		participants.map((participant) =>
 			this.notificationsService.createNotif({
 			userId: participant.userId,
@@ -309,7 +320,7 @@ export class ItineraryService {
 			},
 		});
 
-		await Promise.all(
+		await Promise.allSettled(
 		participants.map((participant) =>
 			this.notificationsService.createNotif({
 			userId: participant.userId,

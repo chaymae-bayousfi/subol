@@ -8,7 +8,6 @@ import {Cron, CronExpression} from "@nestjs/schedule";
 import { NotificationsService } from './../notifications/notifications.service';
 import { Prisma } from '../generated/prisma/client';
 import { StorageService } from '../storage/storage.service';
-import {Region} from '../generated/prisma/client';
 
 
 @Injectable()
@@ -309,8 +308,7 @@ export class TripsService {
 		}
 
 		if (search.trim()) {
-			const searchTerm = search.trim();
-
+			const searchTerm = search.trim();	
 			conditions.push({
 				OR: [
 					{
@@ -328,13 +326,6 @@ export class TripsService {
 									},
 								},
 							},
-						},
-							{
-								mainDestination: {
-									is: {
-										region: {equals: searchTerm as Region},
-									},
-								},
 						},
 				],
 			});
@@ -559,7 +550,10 @@ export class TripsService {
 			{
 				throw new NotFoundException('Trip not found');
 			}
-
+			if (trip.status === 'COMPLETED')
+			{
+					throw new BadRequestException('Trip is completed , you cannot update it');
+			}
 			if (trip.creatorId !== requesterId) 
 			{
 				throw new ForbiddenException('You are not allowed to update this trip');

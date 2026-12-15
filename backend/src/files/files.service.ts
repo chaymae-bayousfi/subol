@@ -227,95 +227,106 @@ export class FilesService {
 
 
 
-	async	updateFile(fileId : string, file : Express.Multer.File, requesterId : string)
+	async updateFile(fileId: string,file: Express.Multer.File, requesterId: string)
 	{
-		let verifiedMimeType : string;
+		let verifiedMimeType: string;
 
-		try{
+		try {
 			verifiedMimeType = await this.validateFileSignature(file);
-		}
-		catch(error)
-		{
+		} catch (error) {
 			await this.removeFile(file.path);
 			throw error;
 		}
-		let oldFilePath;
-		let updated;
-		try{
-			const oldFile = await this.prisma.file.findFirst(
-				{
-					where : {
-						uploaderId : requesterId,
-						id : fileId,
-						postId : null,
-						messageId : null,
-					},
-				});
-			if (!oldFile)
+
+		let oldFilePath: string;
+
+		try {
+			const oldFile = await this.prisma.file.findFirst({
+				where: {
+					uploaderId: requesterId,
+					id: fileId,
+					postId: null,
+					messageId: null,
+				},
+			});
+
+			if (!oldFile) 
 			{
 				throw new NotFoundException('File not Found');
 			}
 
 			oldFilePath = this.getFullPath(oldFile.storagePath);
 
-			updated = await this.prisma.file.update({
-				where : {
-					id : fileId,
+			const { count } = await this.prisma.file.updateMany({
+				where: {
+					id: fileId,
+					uploaderId: requesterId,
+					postId: null,
+					messageId: null,
+					storagePath: oldFile.storagePath,
 				},
-					data :{
-						originalName : file.originalname,
-						storedName : file.filename,
-						storagePath : `/uploads/private/posts/${file.filename}`,
-						mimeType : verifiedMimeType,
-						fileSize : file.size,
-						uploaderId : requesterId,
-					},
-					select :{
-						id: true,
-						originalName: true,
-						storedName: true,
-						storagePath: true,
-						mimeType: true,
-						fileSize: true,
-						postId: true,
-						messageId: true,
-						uploaderId: true,
-						updatedAt: true
-					},
+				data: {
+					originalName: file.originalname,
+					storedName: file.filename,
+					storagePath: `/uploads/private/posts/${file.filename}`,
+					mimeType: verifiedMimeType,
+					fileSize: file.size,
+				},
 			});
-		}
-		catch(error)
-		{
+
+			if (count !== 1) 
+			{
+				throw new NotFoundException('File not Found');
+			}
+		} catch (error) {
 			await this.removeFile(file.path);
 			throw error;
 		}
 
 		try {
 			await this.removeFile(oldFilePath);
+		} catch (error) {
+			console.error('Could not delete the old file:', error);
 		}
-		catch(error)
-		{
-			console.error('Could not delete the old file: ', error);
-		}
-		return ({
-			message : 'File updated successfully',
-			updated,
-		});
-	}
 
-
-	async removeTempFile(fileId : string , requesterId : string)
-	{
-		const file = await this.prisma.file.findFirst(
-		{
-			where : {
-				id : fileId,
-				uploaderId : requesterId,
-				postId : null,
-				messageId : null,
+		const updated = await this.prisma.file.findUnique({
+			where: {
+				id: fileId,
+			},
+			select: {
+				id: true,
+				originalName: true,
+				storedName: true,
+				storagePath: true,
+				mimeType: true,
+				fileSize: true,
+				postId: true,
+				messageId: true,
+				uploaderId: true,
+				updatedAt: true,
 			},
 		});
 
+		return {
+			message: 'File updated successfully',
+			updated,
+		};
+	}
+
+
+	async removeTempFile(fileId: string, requesterId: string) 
+	{
+		const file = await this.prisma.file.findFirst({
+			where: {
+				id: fileId,
+				uploaderId: requesterId,
+				postId: null,
+				messageId: null,
+			},
+			select: {
+				storagePath: true,
+			},
+		});
 
 		if (!file)
 		{
@@ -323,21 +334,29 @@ export class FilesService {
 		}
 
 		const filePath = this.getFullPath(file.storagePath);
-		await this.prisma.file.delete({where : {id : fileId}});
+
+		const { count } = await this.prisma.file.deleteMany({
+			where: {
+				id: fileId,
+				uploaderId: requesterId,
+				postId: null,
+				messageId: null,
+			},
+		});
+
+		if (count !== 1) {
+			throw new NotFoundException('File not Found');
+		}
+
 		try {
 			await this.removeFile(filePath);
+		} catch (error) {
+			console.error('Could not delete the temporary file:', error);
 		}
-		catch(error)
-		{
-			console.error('Could not delete the old file: ', error);
-		}
-
-		return ({
-			message : 'temp file removed successfully',
-		});
+		return {
+			message: 'temp file removed successfully',
+		};
 	}
-
-
 
 	async getPostFile(postId : string,fileId : string, requesterId : string)
 	{
