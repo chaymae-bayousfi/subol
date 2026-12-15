@@ -9,7 +9,7 @@ type ProfileHeaderProps = {
     profile: ProfileData;
     stats: ProfileStatsData;
     actions: ReactNode;
-    isOnline: boolean;
+    isOnline: boolean | null;
 }
 export default function ProfileHeader({profile, stats, actions, isOnline}: ProfileHeaderProps ) {
 

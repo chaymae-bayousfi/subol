@@ -2,7 +2,7 @@ import { Controller,Get,UseGuards,Req,Patch,Param,ParseUUIDPipe,Query} from '@ne
 import { NotificationsService } from './notifications.service';
 import type { AuthenticatedRequest } from '../auth/authenticated-request.interface';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-
+import { SkipQueryDto } from '../common/dto/skip-query.dto';
 
 
 @UseGuards(JwtAuthGuard)
@@ -10,9 +10,9 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 export class NotificationsController {
     constructor(private readonly notif:NotificationsService){}
     @Get()
-    get_notif(@Req() request: AuthenticatedRequest,@Query('skip') skip?: string)
+    get_notif(@Req() request: AuthenticatedRequest,@Query() query: SkipQueryDto)
     {
-        return this.notif.getNotifications(request.user.id,Math.max(0, Number(skip) || 0))
+        return this.notif.getNotifications(request.user.id,query.skip)
     }
 
     @Get('unread-count')
