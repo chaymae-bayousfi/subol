@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import CustomDropdown from "@/components/ui/CustomDropDown";
-import { useFormContext, useWatch } from "react-hook-form";
+import {useFormContext, useWatch } from "react-hook-form";
 
 import type { CreateTripFormData } from "../types/trip";
 
@@ -62,11 +62,17 @@ const inputClass ="block w-full min-w-0 max-w-full rounded-xl border border-[#42
 		control,
 		name: "mainDestinationId",
 	});
+
+	const selectedDifficulty = useWatch({
+		control,
+		name: "difficulty",
+	});
 		
 
 	useEffect(() => {
 		if (isInitializing || !accessToken)
 			return;
+		const controller = new AbortController();
 
 		let cancelled = false;
 
@@ -78,6 +84,7 @@ const inputClass ="block w-full min-w-0 max-w-full rounded-xl border border-[#42
 							const response = await apiFetch(`/destinations`,
 							{
 								method: "GET",
+								signal : controller.signal,
 							});
 
 							if (!response.ok)
@@ -115,11 +122,9 @@ const inputClass ="block w-full min-w-0 max-w-full rounded-xl border border-[#42
 							}
 					} catch (error)
 					{
-						console.error("Failed to fetch destinations:", error);
-						if (!cancelled)
-						{
-							setDestinationError(error instanceof Error ? error.message : "Something went wrong.");
-						}
+						if (error instanceof Error && error.name === "AbortError")
+							return;
+						setDestinationError(error instanceof Error ? error.message : "Unable to load destinations.");
 					} finally {
 						if (!cancelled) {
 						setLoadingDestinations(false);
@@ -129,9 +134,7 @@ const inputClass ="block w-full min-w-0 max-w-full rounded-xl border border-[#42
 
 		fetchDestinations();
 
-		return () => {
-		cancelled = true;
-		};
+		return () => controller.abort();
 	}, [accessToken, isInitializing, apiFetch,currentDestination]);
 
 	const isLoadingDestinations = isInitializing || (!!accessToken && loadingDestinations);
@@ -318,15 +321,35 @@ const inputClass ="block w-full min-w-0 max-w-full rounded-xl border border-[#42
 					Difficulty
 				</label>
 
-				<select
+				<CustomDropdown
 					id="difficulty"
-					className="w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-4 py-3.5 text-sm text-[#e1e3e1] outline-none transition-all hover:border-[#69766b] focus:border-[#accfb6]"
-					{...register("difficulty")}
-				>
-					<option value="BEGINNER">Beginner</option>
-					<option value="INTERMEDIATE">Intermediate</option>
-					<option value="EXPERT">Expert</option>
-				</select>
+					value={selectedDifficulty ?? ""}
+					placeholder="Choose difficulty"
+					options={[
+						{
+							value: "BEGINNER",
+							label: "Beginner",
+							description: "Suitable for beginners",
+						},
+						{
+							value: "INTERMEDIATE",
+							label: "Intermediate",
+							description: "For people with some experience",
+						},
+						{
+							value: "EXPERT",
+							label: "Expert",
+							description: "For experienced adventurers",
+						},
+					]}
+					onChange={(value) => {
+						setValue("difficulty", value as CreateTripFormData["difficulty"], {
+							shouldDirty: true,
+							shouldTouch: true,
+							shouldValidate: true,
+						});
+					}}
+				/>
 
 				{errors.difficulty && (
 					<p className="mt-2 text-sm text-red-400">

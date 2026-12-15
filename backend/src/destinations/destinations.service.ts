@@ -463,6 +463,10 @@ async findAllDestination()
 		catch(error)
 		{
 			await this.storageService.removeUploadedFile(file.path);
+			if (error instanceof Prisma.PrismaClientKnownRequestError && (error.code === 'P2034' || error.code ===  'P2002')) 
+			{
+				throw new ConflictException('The destination gallery was modified by another request. Please try again.');
+			}
 			throw error;
 		}
 	}
@@ -552,6 +556,12 @@ async findAllDestination()
 		catch(error)
 		{
 			await this.storageService.removeUploadedFile(file.path);
+			if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034') 
+			{
+				throw new ConflictException(
+					'The gallery image was modified by another request. Please try again.',
+				);
+			}
 			throw error;
 		}
 		const isStillMainImage = await this.prisma.destination.findFirst({

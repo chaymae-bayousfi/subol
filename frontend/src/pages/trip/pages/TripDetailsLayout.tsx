@@ -23,7 +23,7 @@ import {
 import { useAuth } from "@/context/useAuth";
 import type { TripDetails } from "../types/trip";
 import ConfirmDeleteModal from "@/components/ui/DeleteConfirm";
-
+import { getImageUrl } from "@/utils/getAvatarUrl";
 
 function formatDate(date: string) {
 	return new Date(date).toLocaleDateString("en-US", {
@@ -33,16 +33,6 @@ function formatDate(date: string) {
 	});
 }
 
-function getImageUrl(path: string | null) 
-{
-	if (!path) 
-		return null;
-
-	if (/^https?:\/\//i.test(path)) 
-		return path;
-
-	return path.startsWith("/") ? path : `/${path}`;
-}
 
 export default function TripDetailsLayout() {
 	const { id } = useParams<{ id: string }>();

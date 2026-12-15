@@ -16,6 +16,7 @@ import {
 import type { TripOutletContext } from "../types/trip";
 import { getAvatarUrl } from "@/utils/getAvatarUrl";
 import { useState } from "react";
+import { getImageUrl } from "@/utils/getAvatarUrl";
 
 function formatDate(date: string) {
 	return new Date(date).toLocaleDateString("en-US", {
@@ -34,19 +35,6 @@ function getDuration(startDate: string, endDate: string) {
 
 	return Math.max(1, Math.ceil(difference / (1000 * 60 * 60 * 24)) + 1);
 }
-
-function getImageUrl(path: string | null) 
-{
-	if (!path) 
-		return null;
-	if (/^https?:\/\//i.test(path)) 
-	{
-		return path;
-	}
-	return path.startsWith("/") ? path : `/${path}`;
-}
-
-
 
 
 export default function OverviewTrip() {

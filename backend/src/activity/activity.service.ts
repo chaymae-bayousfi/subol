@@ -1,5 +1,5 @@
 import { PrismaService } from '../prisma/prisma.service';
-import { Injectable, NotFoundException, BadRequestException} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, ConflictException} from '@nestjs/common';
 import {extname} from 'path';
 import { CreateActivityDto } from './dto/create-activity.dto';
 import {ActivityCategory} from '../generated/prisma/client';
@@ -174,25 +174,33 @@ export class ActivityService {
 
 		let updatedImage;
 		try{
-			updatedImage = await this.prisma.activity.update(
+				updatedImage = await this.prisma.activity.updateMany(
 				{
-					where : {id : activityId},
+					where : {
+						id : activityId,
+						imageUrl: oldImage,
+					},
 					data : {
 						imageUrl :imageUrl,
 					},
-					select :{
-						id : true,
-						imageUrl : true,
-					},
-				},
-			);
+				});
+				if (updatedImage.count !== 1)
+				{
+					throw new ConflictException('The activity image was changed by another request. Please try again.');
+				}
 		}
 		catch(error)
 		{
 			await this.storageService.removeUploadedFile(file.path);
 			throw error;
 		}
-
+		const updatedActivity = await this.prisma.activity.findUnique({
+			where: { id: activityId },
+			select: {
+				id: true,
+				imageUrl: true,
+			},
+		});
 		if (oldImage)
 		{
 			try{
@@ -205,7 +213,7 @@ export class ActivityService {
 		}
 		return ({
 			message : 'image uploaded successfully',
-			updatedImage,
+			updatedImage : updatedActivity,
 		});
 	}
 
@@ -223,16 +231,22 @@ export class ActivityService {
 		{
 			throw new BadRequestException('The activity does not have a image')
 		}
-
-		const updated = await this.prisma.activity.update(
+		const oldImage = activity.imageUrl;
+		const updated = await this.prisma.activity.updateMany(
 			{
 				where : {
-					id : activityId},
+					id : activityId,
+					imageUrl: oldImage
+				},
 					data : {
 						imageUrl : null,
 					},
-				},
-		);
+			});
+			if (updated.count !== 1) 
+			{
+				throw new ConflictException('The activity image was changed by another request. Please try again.');
+			}
+
 		if (activity.imageUrl)
 		{
 			try{

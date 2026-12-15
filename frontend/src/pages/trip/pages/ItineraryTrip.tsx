@@ -22,17 +22,7 @@ import EditItineraryModal from "./Itinerary/EditItinerary";
 import AddItineraryModal from "./Itinerary/AddItineraty";
 import ConfirmDeleteModal from "@/components/ui/DeleteConfirm";
 import { toast } from "sonner";
-
-function getImageUrl(path: string | null) 
-{
-	if (!path) 
-		return null;
-	if (/^https?:\/\//i.test(path)) 
-	{
-		return path;
-	}
-	return path.startsWith("/") ? path : `/${path}`;
-}
+import { getImageUrl } from "@/utils/getAvatarUrl";
 
 function formatDay(date: string) {
 	return new Date(date).toLocaleDateString("en-US", {

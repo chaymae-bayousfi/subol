@@ -82,8 +82,6 @@ export default function TripInformationForm() {
 					} catch (error) {
 						if (!isMounted)
 							return;
-
-						console.error("Error fetching destinations:", error);
 						setDestinationError("Unable to load destinations.");
 
 					} finally {
@@ -116,7 +114,7 @@ export default function TripInformationForm() {
 
 		if (!destinationExists)
 		{
-			console.error("The selected destination was not found.");
+			setDestinationError("The selected destination is no longer available.");
 			return;
 		}
 

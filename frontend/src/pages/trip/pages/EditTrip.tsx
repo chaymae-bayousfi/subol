@@ -50,7 +50,7 @@ export default function EditTripPage() {
 
 
 	const coverPreviewUrlRef = useRef<string | null>(null);
-
+	const isSavingRef = useRef(false);
 	const authenticationError =!isInitializing && (!accessToken || !id) ? "Please log in to edit this trip." : "";
 
 	const { refreshTrip } = useOutletContext<{
@@ -206,9 +206,9 @@ export default function EditTripPage() {
 
 
 	const handleSave = async (values: CreateTripFormData) => {
-		if (!id || !accessToken)
+		if (!id || !accessToken || isSavingRef.current)
 			return;
-
+		isSavingRef.current = true;
 		try {
 				setSaving(true);
 				setError("");
@@ -265,6 +265,7 @@ export default function EditTripPage() {
 				setError(errorMessage);
 				toast.error(errorMessage);
 		} finally {
+			isSavingRef.current = false;
 			setSaving(false);
 		}
 	};
