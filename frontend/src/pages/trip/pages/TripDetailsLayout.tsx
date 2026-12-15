@@ -381,7 +381,7 @@ export default function TripDetailsLayout() {
 						className="absolute inset-0 w-full h-full object-cover"
 					/>
 					) : (
-					<div className="absolute inset-0 bg-linear-to-br from-[#323534] to-[#111413]" />
+					<div className="absolute inset-0 bg-linear-to-b from-[#323534] to-[#111413]" />
 					)}
 
 					<div className="absolute inset-0 bg-linear-to-t from-[#0c0f0e] via-[#0c0f0e]/45 to-black/10" />

@@ -65,34 +65,34 @@ export default function OverviewTrip() {
 
 
 	return (
-		<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+		<div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
 
 		{/* MAIN COLUMN */}
-		<div className="lg:col-span-2 space-y-6">
+		<div className="min-w-0 space-y-4 sm:space-y-6 lg:col-span-2">
 
 			{/* About */}
-			<section className="rounded-2xl border border-[#282b29] bg-[#191c1b] p-6">
+			<section className="rounded-2xl border border-[#282b29] bg-[#191c1b] p-4 sm:p-6">
 
-			<div className="flex items-center gap-2 mb-4">
-				<Compass size={18} className="text-[#accfb6]" />
+			<div className="mb-4 flex min-w-0 items-center gap-2">
+				<Compass size={18} className="shrink-0 text-[#accfb6]" />
 
-				<h2 className="text-lg font-serif">
+				<h2 className="min-w-0 break-words text-lg font-serif">
 				About this expedition
 				</h2>
 			</div>
 
-			<p className="text-sm text-[#b4bbb4] leading-7 whitespace-pre-line">
+			<p className="break-words text-sm leading-7 text-[#b4bbb4] whitespace-pre-line">
 				{trip.description || "No description has been added yet."}
 			</p>
 			</section>
 
 			{/* Destination */}
-			<section className="rounded-2xl border border-[#282b29] bg-[#191c1b] p-6">
+			<section className="rounded-2xl border border-[#282b29] bg-[#191c1b] p-4 sm:p-6">
 
-			<div className="flex items-center gap-2 mb-4">
-				<MapPin size={18} className="text-[#ffb68c]" />
+			<div className="mb-4 flex min-w-0 items-center gap-2">
+				<MapPin size={18} className="shrink-0 text-[#ffb68c]" />
 
-				<h2 className="text-lg font-serif">
+				<h2 className="min-w-0 break-words text-lg font-serif">
 				Main destination
 				</h2>
 			</div>
@@ -105,7 +105,7 @@ export default function OverviewTrip() {
 					onError={() => setFailedDestinationImage(destinationImage)}
 				/>
 			) : (
-				<div className="mb-4 flex h-40 w-full items-center justify-center rounded-xl bg-[#282b29] sm:h-48">
+				<div className="mb-4 flex h-40 w-full flex-wrap items-center justify-center gap-2 rounded-xl bg-[#282b29] px-3 text-center sm:h-48">
 					<MapPin size={28} className="text-[#8c928c]" />
 					<span className="ml-2 text-sm text-[#8c928c]">
 						No destination image available
@@ -113,12 +113,12 @@ export default function OverviewTrip() {
 				</div>
 			)}
 
-			<h3 className="text-base font-medium">
+			<h3 className="break-words text-base font-medium">
 				{trip.mainDestination.name}
 			</h3>
 
 			{trip.mainDestination.region && (
-				<p className="text-sm text-[#8c928c] mt-1">
+				<p className="mt-1 break-words text-sm text-[#8c928c]">
 				{trip.mainDestination.region}
 				</p>
 			)}
@@ -128,19 +128,19 @@ export default function OverviewTrip() {
 			{/* Itinerary preview */}
 			<section className="rounded-2xl border border-[#282b29] bg-[#191c1b] p-4 sm:p-6">
 
-			<div className="flex items-center justify-between mb-5">
+			<div className="mb-5 flex flex-wrap items-center justify-between gap-3">
 
-				<div className="flex items-center gap-2">
-				<Route size={18} className="text-[#accfb6]" />
+				<div className="flex min-w-0 items-center gap-2">
+				<Route size={18} className="shrink-0 text-[#accfb6]" />
 
-				<h2 className="text-lg font-serif">
+				<h2 className="min-w-0 break-words text-lg font-serif">
 					Itinerary preview
 				</h2>
 				</div>
 
 				<Link
 				to={`/trips/${trip.id}/itinerary`}
-				className="inline-flex items-center gap-2 text-xs text-[#accfb6] hover:text-[#e1e3e1]"
+				className="inline-flex shrink-0 items-center gap-2 text-xs text-[#accfb6] hover:text-[#e1e3e1]"
 				>
 				View all
 				<ArrowRight size={14} />
@@ -156,11 +156,11 @@ export default function OverviewTrip() {
 
 					<div
 					key={item.id}
-					className="flex gap-4"
+					className="flex min-w-0 gap-3 sm:gap-4"
 					>
 
-					<div className="flex flex-col items-center">
-						<div className="w-8 h-8 rounded-full bg-[#282b29] flex items-center justify-center text-xs text-[#accfb6]">
+					<div className="flex shrink-0 flex-col items-center">
+						<div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#282b29] text-xs text-[#accfb6]">
 						{index + 1}
 						</div>
 
@@ -169,13 +169,13 @@ export default function OverviewTrip() {
 						)}
 					</div>
 
-					<div className="flex-1 pb-3">
-						<h3 className="text-sm font-medium">
+					<div className="min-w-0 flex-1 pb-3">
+						<h3 className="break-words text-sm font-medium">
 						{item.title}
 						</h3>
 
 						{item.description && (
-						<p className="text-xs text-[#8c928c] mt-1 leading-5">
+						<p className="mt-1 break-words text-xs leading-5 text-[#8c928c]">
 							{item.description}
 						</p>
 						)}
@@ -204,7 +204,7 @@ export default function OverviewTrip() {
 		</div>
 
 		{/* SIDEBAR */}
-		<aside className="space-y-6">
+		<aside className="min-w-0 space-y-4 sm:space-y-6">
 
 			{/* Trip at a glance */}
 			<section className="rounded-2xl border border-[#282b29] bg-[#191c1b] p-5">
@@ -215,28 +215,28 @@ export default function OverviewTrip() {
 
 			<div className="space-y-5">
 
-				<div className="flex items-center gap-3">
-				<div className="w-9 h-9 rounded-lg bg-[#282b29] flex items-center justify-center">
+				<div className="flex min-w-0 items-center gap-3">
+				<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#282b29]">
 					<MapPin size={16} className="text-[#ffb68c]" />
 				</div>
 
-				<div>
+				<div className="min-w-0 flex-1">
 					<p className="text-[10px] text-[#8c928c]">
 					Destination
 					</p>
 
-					<p className="text-sm">
+					<p className="break-words text-sm">
 					{trip.mainDestination.name}
 					</p>
 				</div>
 				</div>
 
-				<div className="flex items-center gap-3">
-				<div className="w-9 h-9 rounded-lg bg-[#282b29] flex items-center justify-center">
+				<div className="flex min-w-0 items-center gap-3">
+				<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#282b29]">
 					<CalendarDays size={16} className="text-[#ffb68c]" />
 				</div>
 
-				<div>
+				<div className="min-w-0 flex-1">
 					<p className="text-[10px] text-[#8c928c]">
 					Departure
 					</p>
@@ -247,12 +247,12 @@ export default function OverviewTrip() {
 				</div>
 				</div>
 
-				<div className="flex items-center gap-3">
-				<div className="w-9 h-9 rounded-lg bg-[#282b29] flex items-center justify-center">
+				<div className="flex min-w-0 items-center gap-3">
+				<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#282b29]">
 					<Clock size={16} className="text-[#accfb6]" />
 				</div>
 
-				<div>
+				<div className="min-w-0 flex-1">
 					<p className="text-[10px] text-[#8c928c]">
 					Duration
 					</p>
@@ -263,12 +263,12 @@ export default function OverviewTrip() {
 				</div>
 				</div>
 
-				<div className="flex items-center gap-3">
-				<div className="w-9 h-9 rounded-lg bg-[#282b29] flex items-center justify-center">
+				<div className="flex min-w-0 items-center gap-3">
+				<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#282b29]">
 					<Mountain size={16} className="text-[#accfb6]" />
 				</div>
 
-				<div>
+				<div className="min-w-0 flex-1">
 					<p className="text-[10px] text-[#8c928c]">
 					Difficulty
 					</p>
@@ -280,12 +280,12 @@ export default function OverviewTrip() {
 				</div>
 				</div>
 
-				<div className="flex items-center gap-3">
-				<div className="w-9 h-9 rounded-lg bg-[#282b29] flex items-center justify-center">
+				<div className="flex min-w-0 items-center gap-3">
+				<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#282b29]">
 					<Users size={16} className="text-[#ffb68c]" />
 				</div>
 
-				<div>
+				<div className="min-w-0 flex-1">
 					<p className="text-[10px] text-[#8c928c]">
 					Participants
 					</p>
@@ -299,45 +299,45 @@ export default function OverviewTrip() {
 			</div>
 
 			</section>
-
 			{/* Organizer */}
 			<section className="rounded-2xl border border-[#282b29] bg-[#191c1b] p-5">
 
-			<h3 className="text-sm font-semibold mb-4">
-				Trip organizer
-			</h3>
+				<h3 className="mb-4 text-sm font-semibold">
+					Trip organizer
+				</h3>
 
-			<div className="flex items-center gap-3">
+				<div className="flex min-w-0 items-center gap-3">
 
-				{avatarUrl ? (
-				<img
-					src={avatarUrl}
-					alt={organizer?.userName ?? "Organizer"}
-					className="w-11 h-11 rounded-full object-cover"
-				/>
-				) : (
-				<div className="w-11 h-11 rounded-full bg-[#282b29] flex items-center justify-center">
-					<UserRound size={20} className="text-[#accfb6]" />
+					{avatarUrl ? (
+						<img
+							src={avatarUrl}
+							alt={organizer?.userName ?? "Organizer"}
+							className="h-11 w-11 shrink-0 rounded-full object-cover"
+						/>
+					) : (
+						<div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#282b29]">
+							<UserRound size={20} className="text-[#accfb6]" />
+						</div>
+					)}
+
+					<div className="min-w-0 flex-1">
+						<p className="break-words text-sm font-medium">
+							{organizer
+								? `${organizer.firstName} ${organizer.lastName}`
+								: "Trip organizer"}
+						</p>
+
+						{organizer?.userName && (
+							<p className="break-all text-xs text-[#8c928c]">
+								@{organizer.userName}
+							</p>
+						)}
+					</div>
+
 				</div>
-				)}
 
-				<div>
-				<p className="text-sm font-medium">
-					{organizer
-					? `${organizer.firstName} ${organizer.lastName}`
-					: "Trip organizer"}
-				</p>
-
-				{organizer?.userName && (
-					<p className="text-xs text-[#8c928c]">
-					@{organizer.userName}
-					</p>
-				)}
-				</div>
-
-			</div>
-
-			</section>
+</section>
+			
 
 		</aside>
 

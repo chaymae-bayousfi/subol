@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-
+import CustomDropdown from "@/components/ui/CustomDropDown";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import type { CreateTripFormData } from "../types/trip";
@@ -38,13 +38,14 @@ interface Props {
 }
 
 const labelClass ="mb-3 block text-xs font-semibold uppercase tracking-[0.12em] text-[#c2c8c1]";
-const inputClass = "w-full min-w-0 rounded-xl border border-[#424843]/80 bg-[#191c1b] px-3 py-3 text-sm text-[#e1e3e1] outline-none transition-all duration-200 placeholder:text-[#737a73] hover:border-[#69766b] focus:border-[#accfb6] focus:ring-2 focus:ring-[#accfb6]/10 sm:px-4 sm:py-3.5";
+const inputClass ="block w-full min-w-0 max-w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-3 py-3 text-sm text-[#e1e3e1] outline-none transition-all duration-200 placeholder:text-[#737a73] hover:border-[#69766b] focus:border-[#accfb6] focus:ring-2 focus:ring-[#accfb6]/10 sm:px-4 sm:py-3.5";
 
 
 	export default function EditTripInformationForm({currentDestination} : Props) {
 	const {
 		register,
-		watch,
+		setValue,
+		control,
 		formState: { errors },
 	} = useFormContext<CreateTripFormData>();
 
@@ -56,8 +57,12 @@ const inputClass = "w-full min-w-0 rounded-xl border border-[#424843]/80 bg-[#19
 
 	const authenticationError = !isInitializing && !accessToken ? "Please log in to load destinations." : "";
 
-	const startDate = watch("startDate");
-	const selectedDestinationId = useWatch({name: "mainDestinationId"});
+	const startDate = useWatch({ control, name: "startDate" });
+	const selectedDestinationId = useWatch({
+		control,
+		name: "mainDestinationId",
+	});
+		
 
 	useEffect(() => {
 		if (isInitializing || !accessToken)
@@ -89,19 +94,21 @@ const inputClass = "w-full min-w-0 rounded-xl border border-[#424843]/80 bg-[#19
 								throw new Error("Unexpected destination response.");
 							}
 
-							if (!cancelled)
-							{
-								setDestinations(destinationList);
-							}
-
 							const hasCurrentDestination = destinationList.some(
 								(destination: Destination) =>
 									destination.id === currentDestination.id
 							);
 
-							const updatedDestinations = hasCurrentDestination
+							const updatedDestinations: Destination[] = hasCurrentDestination
 								? destinationList
-								: [currentDestination, ...destinationList];
+								: [
+									{
+										...currentDestination,
+										region: currentDestination.region ?? "",
+										activities: [],
+									},
+									...destinationList,
+								];
 
 							if (!cancelled) {
 								setDestinations(updatedDestinations);
@@ -138,8 +145,7 @@ const inputClass = "w-full min-w-0 rounded-xl border border-[#424843]/80 bg-[#19
 		: undefined;
 
 	return (
-			<div className="space-y-6 sm:space-y-8">
-
+			<div className="w-full min-w-0 space-y-5 sm:space-y-8">
 			{/* Trip title */}
 			<div>
 				<label htmlFor="title" className={labelClass}>
@@ -187,36 +193,39 @@ const inputClass = "w-full min-w-0 rounded-xl border border-[#424843]/80 bg-[#19
 				<label htmlFor="mainDestinationId" className={labelClass}>
 				Main Destination
 				</label>
-
-				<select
+				<CustomDropdown
 					id="mainDestinationId"
 					value={selectedDestinationId ?? ""}
+					placeholder={
+						isLoadingDestinations
+							? "Loading destinations..."
+							: authenticationError
+								? "Login required"
+								: "Choose a destination"
+					}
 					disabled={
 						isLoadingDestinations ||
 						!!authenticationError ||
 						!!destinationError ||
 						destinations.length === 0
 					}
-					className="w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-4 py-3.5 text-sm text-[#e1e3e1] outline-none transition-all hover:border-[#69766b] focus:border-[#accfb6] focus:ring-2 focus:ring-[#accfb6]/10 disabled:opacity-50"
-					{...register("mainDestinationId")}
-					>
-					<option value="">
-						{isLoadingDestinations
-						? "Loading destinations..."
-						: authenticationError
-							? "Login required"
-							: "Choose a destination"}
-					</option>
-
-					{destinations.map((destination) => (
-						<option key={destination.id} value={destination.id}>
-						{destination.name} — {destination.region}
-						</option>
-					))}
-				</select>
+					options={destinations.map((destination) => ({
+						value: destination.id,
+						label: destination.name,
+						description: destination.region || undefined,
+					}))}
+					onChange={(value) => {
+						setValue("mainDestinationId", value, {
+							shouldDirty: true,
+							shouldTouch: true,
+							shouldValidate: true,
+						});
+					}}
+				/>
 
 				{errors.mainDestinationId && (
-				<p className="mt-2 text-sm text-red-400">
+				<p role="alert"
+					className="mt-2 text-sm text-red-400">
 					{errors.mainDestinationId.message}
 				</p>
 				)}

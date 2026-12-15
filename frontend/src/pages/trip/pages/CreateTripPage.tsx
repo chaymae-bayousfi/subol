@@ -382,21 +382,21 @@ function getSubmissionErrorMessage(error: unknown): string {
 	};
 
 	return (
-			<main className="min-h-screen bg-[#111413] px-4 py-10 text-[#e1e3e1] sm:px-8">
-			<div className="mx-auto max-w-4xl">
-				<div className="mb-10">
-				<p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#accfb6]">
-					Create an expedition
-				</p>
+			<main className="min-h-screen overflow-x-hidden bg-[#111413] px-3 py-6 text-[#e1e3e1] sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+				<div className="mx-auto w-full max-w-4xl min-w-0">
+				<div className="mb-7 sm:mb-10">
+					<p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#accfb6] sm:mb-3 sm:text-xs sm:tracking-[0.2em]">
+						Create an expedition
+					</p>
 
-				<h1 className="font-serif text-3xl font-semibold sm:text-4xl">
-					Plan your next adventure
-				</h1>
+					<h1 className="font-serif text-2xl font-semibold leading-tight sm:text-3xl md:text-4xl">
+						Plan your next adventure
+					</h1>
 
-				<p className="mt-3 max-w-2xl text-sm leading-6 text-[#c2c8c1]">
-					Bring your travel plans to life, share your destination,
-					organize your itinerary, and invite others to join you.
-				</p>
+					<p className="mt-3 max-w-2xl text-xs leading-6 text-[#c2c8c1] sm:text-sm">
+						Bring your travel plans to life, share your destination,
+						organize your itinerary, and invite others to join you.
+					</p>
 				</div>
 
 				<FormProvider {...methods}>

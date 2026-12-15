@@ -1,13 +1,12 @@
 
 import { useEffect, useState } from "react";
 import { LoaderCircle, Plus, X } from "lucide-react";
-
+import CustomDropdown from "@/components/ui/CustomDropDown";
 import type {
 	TripOutletContext,
 	DestinationOption,
 } from "../../types/trip";
 import { useAuth } from "@/context/useAuth";
-
 
 type AddItineraryModalProps = {
 	trip: TripOutletContext["trip"];
@@ -27,20 +26,18 @@ type AddForm = {
 	endTime: string;
 };
 
-
-
 export default function AddItineraryModal({
 	trip,
 	accessToken,
 	onClose,
 	onAdded,
 	refreshTrip,
-		}: AddItineraryModalProps) {
+}: AddItineraryModalProps) {
 	const [destinations, setDestinations] = useState<DestinationOption[]>([]);
 	const [loadingDestinations, setLoadingDestinations] = useState(true);
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState("");
-	const {apiFetch} = useAuth();
+	const { apiFetch } = useAuth();
 
 	const [form, setForm] = useState<AddForm>({
 		title: "",
@@ -55,21 +52,20 @@ export default function AddItineraryModal({
 	useEffect(() => {
 		async function loadDestinations() {
 			try {
-					setLoadingDestinations(true);
-					setError("");
+				const response = await apiFetch(`/destinations/for-trip`);
 
-					const response = await apiFetch(`/destinations/for-trip`);
+				if (!response.ok) {
+					throw new Error("Could not load destinations.");
+				}
 
-					if (!response.ok)
-					{
-						throw new Error("Could not load destinations.");
-					}
-
-					const data: DestinationOption[] = await response.json();
-					setDestinations(data);
-
+				const data: DestinationOption[] = await response.json();
+				setDestinations(data);
 			} catch (err) {
-				setError(err instanceof Error ? err.message : "Could not load destinations.");
+				setError(
+					err instanceof Error
+						? err.message
+						: "Could not load destinations.",
+				);
 			} finally {
 				setLoadingDestinations(false);
 			}
@@ -80,21 +76,26 @@ export default function AddItineraryModal({
 
 	function handleDestinationChange(destinationId: string) {
 		const selectedDestination = destinations.find(
-		(destination) => destination.id === destinationId,);
+			(destination) => destination.id === destinationId,
+		);
 
 		setForm((previous) => ({
-		...previous,
-		destinationId,
-		activityId: selectedDestination?.activities[0]?.id ?? "",
+			...previous,
+			destinationId,
+			activityId: selectedDestination?.activities?.[0]?.id ?? "",
 		}));
 	}
 
 	async function handleSave() {
 		setError("");
 
-		if (!form.title.trim() ||!form.destinationId ||
-		!form.activityId ||!form.date ||!form.startTime ||!form.endTime)
-		{
+		if (!form.title.trim() ||
+			!form.destinationId ||
+			!form.activityId ||
+			!form.date ||
+			!form.startTime ||
+			!form.endTime
+		) {
 			setError("Please complete all required fields.");
 			return;
 		}
@@ -102,19 +103,21 @@ export default function AddItineraryModal({
 		const startAt = new Date(`${form.date}T${form.startTime}`);
 		const endAt = new Date(`${form.date}T${form.endTime}`);
 
-		if (Number.isNaN(startAt.getTime()) || Number.isNaN(endAt.getTime()))
+		if (Number.isNaN(startAt.getTime()) ||
+			Number.isNaN(endAt.getTime())) 
 		{
 			setError("Please enter a valid date and time.");
 			return;
 		}
 
-		if (endAt <= startAt)
-		{
+		if (endAt <= startAt) {
 			setError("The end time must be after the start time.");
 			return;
 		}
 
-		const usedOrders = new Set((trip.itineraryItems ?? []).map((item) => item.order));
+		const usedOrders = new Set(
+			(trip.itineraryItems ?? []).map((item) => item.order),
+		);
 
 		let order = 1;
 		while (usedOrders.has(order)) {
@@ -124,8 +127,7 @@ export default function AddItineraryModal({
 		try {
 			setSaving(true);
 
-			const response = await apiFetch(`/trips/${trip.id}/itinerary`,
-				{
+			const response = await apiFetch(`/trips/${trip.id}/itinerary`, {
 				method: "POST",
 				headers: {
 					"Content-Type": "application/json",
@@ -139,16 +141,15 @@ export default function AddItineraryModal({
 					endAt: endAt.toISOString(),
 					order,
 				}),
-				},
-			);
+			});
 
 			const result = await response.json();
 
 			if (!response.ok) {
 				throw new Error(
-				Array.isArray(result.message)
-					? result.message.join(", ")
-					: result.message || "Could not add the itinerary item.",
+					Array.isArray(result.message)
+						? result.message.join(", ")
+						: result.message || "Could not add the itinerary item.",
 				);
 			}
 
@@ -156,7 +157,11 @@ export default function AddItineraryModal({
 			onAdded();
 			onClose();
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Something went wrong while adding the activity.");
+			setError(
+				err instanceof Error
+					? err.message
+					: "Something went wrong while adding the activity.",
+			);
 		} finally {
 			setSaving(false);
 		}
@@ -167,218 +172,248 @@ export default function AddItineraryModal({
 	);
 
 	return (
-			<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-			<div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#323534] bg-[#191c1b] p-6 shadow-2xl">
-				<div className="mb-6 flex items-center justify-between">
-					<div>
-						<p className="text-xs uppercase tracking-[0.2em] text-[#accfb6]">
-						Trip planner
-						</p>
-						<h3 className="mt-1 text-xl font-serif text-[#e1e3e1]">
-						Add activity
-						</h3>
-					</div>
+		<div className="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-sm">
+			<div className="flex min-h-dvh items-start justify-center sm:items-center sm:p-4">
+				<div
+					role="dialog"
+					aria-modal="true"
+					aria-labelledby="add-itinerary-title"
+					className="my-0 min-h-dvh w-full min-w-0 border border-[#323534] bg-[#191c1b] p-4 text-[#e1e3e1] shadow-2xl sm:my-4 sm:min-h-0 sm:max-h-[90dvh] sm:max-w-xl sm:overflow-y-auto sm:rounded-2xl sm:p-6"
+				>
+					{/* Header */}
+					<div className="mb-6 flex items-center justify-between gap-3">
+						<div>
+							<p className="text-xs uppercase tracking-[0.2em] text-[#accfb6]">
+								Trip planner
+							</p>
+							<h3
+								id="add-itinerary-title"
+								className="mt-1 text-xl font-serif text-[#e1e3e1] sm:text-2xl"
+							>
+								Add activity
+							</h3>
+						</div>
 
-					<button
-						type="button"
-						onClick={onClose}
-						disabled={saving}
-						className="rounded-lg p-2 text-[#8c928c] transition hover:bg-[#282b29] hover:text-white disabled:opacity-50"
-					>
-						<X size={20} />
-					</button>
-				</div>
-
-				{loadingDestinations ? (
-				<div className="flex items-center justify-center gap-3 py-12 text-sm text-[#8c928c]">
-					<LoaderCircle
-					size={20}
-					className="animate-spin text-[#accfb6]"
-					/>
-					Loading destinations...
-				</div>
-				) : (
-				<div className="space-y-5">
-					<div>
-					<label className="mb-2 block text-sm text-[#a5aaa4]">
-						Activity title *
-					</label>
-					<input
-						type="text"
-						value={form.title}
-						onChange={(e) =>
-						setForm((previous) => ({
-							...previous,
-							title: e.target.value,
-						}))
-						}
-						maxLength={100}
-						placeholder="e.g. Swimming at the beach"
-						className="w-full rounded-xl border border-[#323534] bg-[#111413] px-4 py-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6]"
-					/>
-					</div>
-
-					<div>
-					<label className="mb-2 block text-sm text-[#a5aaa4]">
-						Description
-					</label>
-					<textarea
-						value={form.description}
-						onChange={(e) =>
-						setForm((previous) => ({
-							...previous,
-							description: e.target.value,
-						}))
-						}
-						maxLength={2000}
-						rows={3}
-						placeholder="Describe this activity..."
-						className="w-full resize-y rounded-xl border border-[#323534] bg-[#111413] px-4 py-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6]"
-					/>
-					</div>
-
-					<div>
-					<label className="mb-2 block text-sm text-[#a5aaa4]">
-						Destination *
-					</label>
-					<select
-						value={form.destinationId}
-						onChange={(e) => handleDestinationChange(e.target.value)}
-						className="w-full rounded-xl border border-[#323534] bg-[#111413] px-4 py-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6]"
-					>
-						<option value="">Select a destination</option>
-						{destinations.map((destination) => (
-						<option key={destination.id} value={destination.id}>
-							{destination.name}
-						</option>
-						))}
-					</select>
-					</div>
-
-					<div>
-					<label className="mb-2 block text-sm text-[#a5aaa4]">
-						Activity *
-					</label>
-					<select
-						value={form.activityId}
-						onChange={(e) =>
-							setForm((previous) => ({
-							...previous,
-							activityId: e.target.value,
-							}))
-						}
-						disabled={!form.destinationId || !selectedDestination?.activities?.length}
-						className="w-full rounded-xl border border-[#323534] bg-[#111413] px-4 py-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6] disabled:cursor-not-allowed disabled:opacity-50"
+						<button
+							type="button"
+							onClick={onClose}
+							disabled={saving}
+							aria-label="Close dialog"
+							className="shrink-0 rounded-lg p-2 text-[#8c928c] transition hover:bg-[#282b29] hover:text-white disabled:opacity-50"
 						>
-						<option value="">
-							{!form.destinationId
-							? "Select a destination first"
-							: !selectedDestination?.activities?.length
-								? "No activities available for this destination"
-								: "Select an activity"}
-						</option>
-
-						{selectedDestination?.activities?.map((activity) => (
-							<option key={activity.id} value={activity.id}>
-							{activity.name}
-							</option>
-						))}
-					</select>
+							<X size={20} />
+						</button>
 					</div>
 
-					<div>
-					<label className="mb-2 block text-sm text-[#a5aaa4]">
-						Date *
-					</label>
-					<input
-						type="date"
-						min={trip.startDate.slice(0, 10)}
-						max={trip.endDate.slice(0, 10)}
-						value={form.date}
-						onChange={(e) =>
-						setForm((previous) => ({
-							...previous,
-							date: e.target.value,
-						}))
-						}
-						className="w-full rounded-xl border border-[#323534] bg-[#111413] px-4 py-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6]"
-					/>
-					</div>
+					{loadingDestinations ? (
+						<div className="flex items-center justify-center gap-3 py-12 text-sm text-[#8c928c]">
+							<LoaderCircle
+								size={20}
+								className="animate-spin text-[#accfb6]"
+							/>
+							Loading destinations...
+						</div>
+					) : (
+						<div className="min-w-0 space-y-5">
+							{/* Activity title */}
+							<div>
+								<label className="mb-2 block text-sm text-[#a5aaa4]">
+									Activity title *
+								</label>
+								<input
+									type="text"
+									value={form.title}
+									onChange={(e) =>
+										setForm((previous) => ({
+											...previous,
+											title: e.target.value,
+										}))
+									}
+									maxLength={100}
+									placeholder="e.g. Swimming at the beach"
+									className="w-full min-w-0 rounded-xl border border-[#323534] bg-[#111413] px-4 py-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6]"
+								/>
+							</div>
 
-					<div className="grid grid-cols-2 gap-4">
-					<div>
-						<label className="mb-2 block text-sm text-[#a5aaa4]">
-						Start time *
-						</label>
-						<input
-						type="time"
-						value={form.startTime}
-						onChange={(e) =>
-							setForm((previous) => ({
-							...previous,
-							startTime: e.target.value,
-							}))
-						}
-						className="w-full rounded-xl border border-[#323534] bg-[#111413] px-3 py-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6]"
-						/>
-					</div>
+							{/* Description */}
+							<div>
+								<label className="mb-2 block text-sm text-[#a5aaa4]">
+									Description
+								</label>
+								<textarea
+									value={form.description}
+									onChange={(e) =>
+										setForm((previous) => ({
+											...previous,
+											description: e.target.value,
+										}))
+									}
+									maxLength={2000}
+									rows={3}
+									placeholder="Describe this activity..."
+									className="w-full min-w-0 resize-y rounded-xl border border-[#323534] bg-[#111413] px-4 py-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6]"
+								/>
+							</div>
 
-					<div>
-						<label className="mb-2 block text-sm text-[#a5aaa4]">
-						End time *
-						</label>
-						<input
-						type="time"
-						value={form.endTime}
-						onChange={(e) =>
-							setForm((previous) => ({
-							...previous,
-							endTime: e.target.value,
-							}))
-						}
-						className="w-full rounded-xl border border-[#323534] bg-[#111413] px-3 py-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6]"
-						/>
-					</div>
-					</div>
+							{/* Destination */}
+							<div className="relative z-20 min-w-0">
+								<label className="mb-2 block text-sm text-[#a5aaa4]">
+									Destination *
+								</label>
+								<CustomDropdown
+									id="add-itinerary-destination"
+									ariaLabel="Destination"
+									placeholder="Select a destination"
+									value={form.destinationId}
+									onChange={handleDestinationChange}
+									options={destinations.map((destination) => ({
+										value: destination.id,
+										label: destination.name,
+									}))}
+								/>
+								{destinations.length === 0 && (
+									<p className="mt-2 text-xs text-[#D9A477]">
+										No destinations are currently available.
+									</p>
+								)}
+							</div>
 
-					{error && (
-					<p className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-300">
-						{error}
-					</p>
+							{/* Activity */}
+							<div className="relative z-10 min-w-0">
+								<label className="mb-2 block text-sm text-[#a5aaa4]">
+									Activity *
+								</label>
+								<CustomDropdown
+									id="add-itinerary-activity"
+									ariaLabel="Activity"
+									placeholder={
+										!form.destinationId
+											? "Select a destination first"
+											: !selectedDestination?.activities?.length
+												? "No activities available"
+												: "Select an activity"
+									}
+									value={form.activityId}
+									onChange={(value) =>
+										setForm((previous) => ({
+											...previous,
+											activityId: value,
+										}))
+									}
+									disabled={
+										!form.destinationId ||
+										!selectedDestination?.activities?.length
+									}
+									options={(selectedDestination?.activities ?? []).map(
+										(activity) => ({
+											value: activity.id,
+											label: activity.name,
+										}),
+									)}
+								/>
+							</div>
+
+							{/* Date */}
+							<div>
+								<label className="mb-2 block text-sm text-[#a5aaa4]">
+									Date *
+								</label>
+								<input
+									type="date"
+									min={trip.startDate.slice(0, 10)}
+									max={trip.endDate.slice(0, 10)}
+									value={form.date}
+									onChange={(e) =>
+										setForm((previous) => ({
+											...previous,
+											date: e.target.value,
+										}))
+									}
+									className="w-full min-w-0 rounded-xl border border-[#323534] bg-[#111413] px-4 py-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6]"
+								/>
+							</div>
+
+							{/* Times */}
+							<div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+								<div className="min-w-0">
+									<label className="mb-2 block text-sm text-[#a5aaa4]">
+										Start time *
+									</label>
+									<input
+										type="time"
+										value={form.startTime}
+										onChange={(e) =>
+											setForm((previous) => ({
+												...previous,
+												startTime: e.target.value,
+											}))
+										}
+										className="w-full min-w-0 rounded-xl border border-[#323534] bg-[#111413] px-3 py-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6]"
+									/>
+								</div>
+
+								<div className="min-w-0">
+									<label className="mb-2 block text-sm text-[#a5aaa4]">
+										End time *
+									</label>
+									<input
+										type="time"
+										value={form.endTime}
+										onChange={(e) =>
+											setForm((previous) => ({
+												...previous,
+												endTime: e.target.value,
+											}))
+										}
+										className="w-full min-w-0 rounded-xl border border-[#323534] bg-[#111413] px-3 py-3 text-sm text-[#e1e3e1] outline-none focus:border-[#accfb6]"
+									/>
+								</div>
+							</div>
+
+							{/* Error */}
+							{error && (
+								<p
+									role="alert"
+									className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-300"
+								>
+									{error}
+								</p>
+							)}
+
+							{/* Actions */}
+							<div className="flex flex-col-reverse gap-3 border-t border-[#323534] pt-5 sm:flex-row sm:justify-end">
+								<button
+									type="button"
+									onClick={onClose}
+									disabled={saving}
+									className="w-full rounded-xl border border-[#323534] px-4 py-2.5 text-sm text-[#a5aaa4] transition hover:bg-[#282b29] disabled:opacity-50 sm:w-auto"
+								>
+									Cancel
+								</button>
+
+								<button
+									type="button"
+									onClick={handleSave}
+									disabled={saving || loadingDestinations}
+									className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#accfb6] px-5 py-2.5 text-sm font-semibold text-[#111413] transition hover:bg-[#c0ddc8] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+								>
+									{saving ? (
+										<>
+											<LoaderCircle size={16} className="animate-spin" />
+											Adding...
+										</>
+									) : (
+										<>
+											<Plus size={16} />
+											Add activity
+										</>
+									)}
+								</button>
+							</div>
+						</div>
 					)}
-
-					<div className="flex justify-end gap-3 border-t border-[#323534] pt-5">
-					<button
-						type="button"
-						onClick={onClose}
-						disabled={saving}
-						className="rounded-xl border border-[#323534] px-4 py-2.5 text-sm text-[#a5aaa4] transition hover:bg-[#282b29] disabled:opacity-50"
-					>
-						Cancel
-					</button>
-
-					<button
-						type="button"
-						onClick={handleSave}
-						disabled={saving || loadingDestinations}
-						className="inline-flex items-center gap-2 rounded-xl bg-[#accfb6] px-5 py-2.5 text-sm font-semibold text-[#111413] transition hover:bg-[#c0ddc8] disabled:cursor-not-allowed disabled:opacity-50"
-					>
-						{saving ? (
-						<>
-							<LoaderCircle size={16} className="animate-spin" />
-							Adding...
-						</>
-						) : (
-						<>
-							<Plus size={16} />
-							Add activity
-						</>
-						)}
-					</button>
-					</div>
 				</div>
-				)}
 			</div>
-			</div>
-		);
+		</div>
+	);
 }

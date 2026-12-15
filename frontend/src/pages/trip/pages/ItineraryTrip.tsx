@@ -143,7 +143,7 @@ export default function ItineraryTrip() {
 						Itinerary
 					</h2>
 
-					<p className="mt-2 text-sm text-[#8c928c]">
+					<p className="mt-2 min-w-0 text-sm leading-relaxed text-[#8c928c]">
 						Follow the activities and destinations planned for this trip.
 					</p>
 				</div>
@@ -253,7 +253,7 @@ export default function ItineraryTrip() {
 							</div>
 
 							{/* Activity information */}
-							<div className="min-w-0 flex-1 rounded-xl border border-[#323534] bg-[#1d201f] p-4">
+							<div className="min-w-0 flex-1 rounded-xl border border-[#323534] bg-[#1d201f] p-3 sm:p-4">
 							<div className="flex flex-wrap items-center gap-2 text-xs text-[#8c928c]">
 								<Clock
 								size={14}
@@ -272,7 +272,7 @@ export default function ItineraryTrip() {
 									className="h-12 w-12 shrink-0 rounded-xl object-cover sm:h-14 sm:w-14"
 									/>
 								) : (
-									<div className="h-12 w-12 shrink-0 rounded-xl object-cover sm:h-14 sm:w-14">
+									<div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#282b29] sm:h-14 sm:w-14">
 									<Mountain
 										size={22}
 										className="text-[#accfb6]"
@@ -332,7 +332,7 @@ export default function ItineraryTrip() {
 							</div>
 
 							{item.description && (
-								<p className="mt-2 text-sm leading-relaxed text-[#a5aaa4]">
+							<p className="mt-2 break-words text-sm leading-relaxed text-[#a5aaa4]">
 								{item.description}
 								</p>
 							)}

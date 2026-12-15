@@ -1,8 +1,10 @@
 
 import { useEffect, useState } from "react";
-import { useFormContext } from "react-hook-form";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/useAuth";
+import { getImageUrl } from "@/utils/getAvatarUrl";
+import { Controller, useFormContext, useWatch } from "react-hook-form";
+import CustomDropdown from "@/components/ui/CustomDropDown";
 
 import type { CreateTripFormData } from "../types/trip";
 
@@ -13,17 +15,14 @@ interface Destination {
 		mainImageUrl?: string | null;
 }
 
-const API_URL = "http://localhost:3000";
-
 const labelClass = "mb-3 block text-xs font-semibold uppercase tracking-[0.12em] text-[#c2c8c1]";
-
-const inputClass = "w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-4 py-3.5 text-sm text-[#e1e3e1] outline-none transition-all duration-200 placeholder:text-[#737a73] hover:border-[#69766b] focus:border-[#accfb6] focus:ring-2 focus:ring-[#accfb6]/10";
+const inputClass ="w-full min-w-0 rounded-xl border border-[#424843]/80 bg-[#191c1b] px-3 py-3 text-sm text-[#e1e3e1] outline-none transition-all duration-200 placeholder:text-[#737a73] hover:border-[#69766b] focus:border-[#accfb6] focus:ring-2 focus:ring-[#accfb6]/10 sm:px-4 sm:py-3.5";
 
 export default function TripInformationForm() {
 
 	const {
 		register,
-		watch,
+		control,
 		setValue,
 		formState: { errors },
 	} = useFormContext<CreateTripFormData>();
@@ -41,9 +40,8 @@ export default function TripInformationForm() {
 	const navigationState = location.state as {selectedDestinationId?: string;} | null;
 
 	const incomingDestinationId = navigationState?.selectedDestinationId;
-
-
-	const mainDestinationId = watch("mainDestinationId");
+	const mainDestinationId = useWatch({ control, name: "mainDestinationId",});
+	const startDate = useWatch({ control, name: "startDate",});
 
 
 	const selectedDestination = destinations.find(
@@ -145,8 +143,6 @@ export default function TripInformationForm() {
 	};
 
 
-	const startDate = watch("startDate");
-
 	const minDate = startDate
 		? new Date(
 			new Date(startDate).getTime() + 86400000
@@ -154,8 +150,14 @@ export default function TripInformationForm() {
 		: undefined;
 
 
+	function formatRegion(region: string): string 
+	{
+		return region.replaceAll("_", " ")
+			.toLowerCase()
+			.replace(/\b\w/g, (char) => char.toUpperCase());
+	}
 	return (
-			<div className="space-y-8">
+			<div className="min-w-0 space-y-6 sm:space-y-8">
 
 				{/* Trip title */}
 				<div>
@@ -208,32 +210,31 @@ export default function TripInformationForm() {
 						Main destination
 					</label>
 
-					<select
-						id="mainDestinationId"
-						className={inputClass}
-						disabled={loadingDestinations}
-						{...register("mainDestinationId", {
-							setValueAs: (value) => value === "" ? null : value,
-						})}
-					>
-
-						<option value="">
-							{loadingDestinations ? "Loading destinations..." : "Choose a destination"}
-						</option>
-
-						{destinations.map((destination) => (
-							<option
-								key={destination.id}
-								value={destination.id}
-							>
-								{destination.name}
-								{destination.region
-									? ` - ${destination.region}`
-									: ""}
-							</option>
-						))}
-
-					</select>
+					<Controller
+						name="mainDestinationId"
+						control={control}
+						render={({ field }) => (
+							<CustomDropdown
+								id="mainDestinationId"
+								ariaLabel="Main destination"
+								placeholder={
+									loadingDestinations
+										? "Loading destinations..."
+										: "Choose a destination"
+								}
+								disabled={loadingDestinations || !!destinationError}
+								value={field.value}
+								onChange={field.onChange}
+								options={destinations.map((destination) => ({
+									value: destination.id,
+									label: destination.name,
+									description: destination.region
+										? formatRegion(destination.region)
+										: undefined,
+								}))}
+							/>
+						)}
+					/>
 
 					{destinationError && (
 						<p className="mt-2 text-sm text-red-400">
@@ -243,48 +244,41 @@ export default function TripInformationForm() {
 
 					{/* Selected destination preview */}
 					{selectedDestination && (
-						<div className="relative mt-4 flex items-center gap-4 rounded-xl border border-[#424843] bg-[#191c1b] p-4">
+		
+					<div className="relative mt-4 flex min-w-0 flex-col gap-3 rounded-xl border border-[#424843] bg-[#191c1b] p-3 sm:flex-row sm:items-center sm:gap-4 sm:p-4">
 
 							<button
 								type="button"
 								onClick={handleRemoveDestination}
 								aria-label="Remove selected destination"
-								className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full text-[#8c928c] transition hover:bg-red-500/10 hover:text-red-400"
+								className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full text-[#8c928c] transition hover:bg-red-500/10 hover:text-red-400 sm:right-3 sm:top-3"
 							>
 								<span className="text-xl leading-none">
 									&times;
 								</span>
 							</button>
-
-							{selectedDestination.mainImageUrl && (
 								<img
-									src={
-										selectedDestination.mainImageUrl.startsWith("http")
-											? selectedDestination.mainImageUrl
-											: `${API_URL}${selectedDestination.mainImageUrl}`
-									}
+									src={getImageUrl(selectedDestination.mainImageUrl)}
 									alt={selectedDestination.name}
-									className="h-20 w-24 rounded-lg object-cover"
+									className="h-36 w-full rounded-lg object-cover sm:h-20 sm:w-24 sm:shrink-0"
 								/>
-							)}
 
-							<div>
+							<div className="min-w-0 pr-8">
 								<p className="text-xs uppercase tracking-wider text-[#8c928c]">
 									Selected destination
 								</p>
 
-								<h3 className="mt-1 font-semibold text-[#e1e3e1]">
+								<h3 className="mt-1 break-words font-semibold text-[#e1e3e1]">
 									{selectedDestination.name}
 								</h3>
 
-								<p className="mt-1 text-sm text-[#accfb6]">
+								<p className="mt-1 break-words text-sm text-[#accfb6]">
 									{selectedDestination.region}
 								</p>
 							</div>
 
 						</div>
 					)}
-
 					{errors.mainDestinationId && (
 						<p className="mt-2 text-sm text-red-400">
 							{errors.mainDestinationId.message}
@@ -370,15 +364,35 @@ export default function TripInformationForm() {
 							Difficulty
 						</label>
 
-						<select
-							id="difficulty"
-							className={inputClass}
-							{...register("difficulty")}
-						>
-							<option value="BEGINNER">Beginner</option>
-							<option value="INTERMEDIATE">Intermediate</option>
-							<option value="EXPERT">Expert</option>
-						</select>
+					<Controller
+						name="difficulty"
+						control={control}
+						render={({ field }) => (
+							<CustomDropdown
+								id="difficulty"
+								ariaLabel="Trip difficulty"
+								value={field.value}
+								onChange={field.onChange}
+								options={[
+									{
+										value: "BEGINNER",
+										label: "Beginner",
+										description: "Suitable for beginners",
+									},
+									{
+										value: "INTERMEDIATE",
+										label: "Intermediate",
+										description: "Some experience recommended",
+									},
+									{
+										value: "EXPERT",
+										label: "Expert",
+										description: "For experienced adventurers",
+									},
+								]}
+							/>
+						)}
+					/>
 
 						{errors.difficulty && (
 							<p className="mt-2 text-sm text-red-400">
