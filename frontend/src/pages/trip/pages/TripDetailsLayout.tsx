@@ -23,7 +23,7 @@ import {
 import { useAuth } from "@/context/useAuth";
 import type { TripDetails } from "../types/trip";
 import ConfirmDeleteModal from "@/components/ui/DeleteConfirm";
-
+import { getImageUrl } from "@/utils/getAvatarUrl";
 
 function formatDate(date: string) {
 	return new Date(date).toLocaleDateString("en-US", {
@@ -33,16 +33,6 @@ function formatDate(date: string) {
 	});
 }
 
-function getImageUrl(path: string | null) 
-{
-	if (!path) 
-		return null;
-
-	if (/^https?:\/\//i.test(path)) 
-		return path;
-
-	return path.startsWith("/") ? path : `/${path}`;
-}
 
 export default function TripDetailsLayout() {
 	const { id } = useParams<{ id: string }>();
@@ -228,7 +218,10 @@ export default function TripDetailsLayout() {
     { label: "Itinerary", path: `/trips/${trip.id}/itinerary` },
     { label: "Participants", path: `/trips/${trip.id}/participants` },
     { label: "Posts", path: `/trips/${trip.id}/posts` },
-    { label: "CheckLists", path: `/trips/${trip.id}/checkList`},
+	
+	...(canAccessChat
+	? [{ label: "CheckLists", path: `/trips/${trip.id}/checkList` }]
+	: []),
    ...(canAccessChat && trip.conversation
     ? [{ label: "Chat", path: `/chat?c=${trip.conversation.id}&tab=GROUP` }]
     : []),
@@ -381,7 +374,7 @@ export default function TripDetailsLayout() {
 						className="absolute inset-0 w-full h-full object-cover"
 					/>
 					) : (
-					<div className="absolute inset-0 bg-linear-to-br from-[#323534] to-[#111413]" />
+					<div className="absolute inset-0 bg-linear-to-b from-[#323534] to-[#111413]" />
 					)}
 
 					<div className="absolute inset-0 bg-linear-to-t from-[#0c0f0e] via-[#0c0f0e]/45 to-black/10" />
@@ -543,7 +536,7 @@ export default function TripDetailsLayout() {
 						)}
 											
 						{/* Creator actions */}
-						{isCreator && (
+						{isCreator && !isCompleted && (
 						<>
 							<button
 								type="button"

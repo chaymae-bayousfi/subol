@@ -23,27 +23,28 @@ export default function CreateTripForm({
 		}: CreateTripFormProps) {
 	return (
 			<div className="fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-sm">
-			<div className="flex min-h-dvh items-start justify-center sm:items-center sm:p-4">
-				<div
-					role="dialog"
-					aria-modal="true"
-					aria-labelledby="create-trip-title"
-					className="
-						relative my-0 min-h-100dvh w-full max-w-3xl
-						border border-white/10 bg-[#151A17]
-						p-4 text-white shadow-2xl
-						sm:my-4 sm:min-h-0 sm:max-h-[90dvh]
-						sm:overflow-y-auto sm:rounded-2xl sm:p-6
-						lg:p-8
-					"
-				>
+				<div className="flex min-h-dvh items-start justify-center sm:items-center sm:p-4">
+					<div
+						role="dialog"
+						aria-modal="true"
+						aria-labelledby="create-trip-title"
+						className="
+							relative my-0 min-h-dvh w-full min-w-0
+							border border-white/10 bg-[#151A17]
+							p-3 text-white shadow-2xl
+							sm:my-4 sm:min-h-0 sm:max-h-[90dvh]
+							sm:max-w-3xl sm:overflow-y-auto
+							sm:rounded-2xl sm:p-6
+							lg:p-8
+						"
+					>
 				{/* Header */}
-				<div className="mb-8 flex items-start justify-between gap-4">
+				<div className="mb-6 flex items-start justify-between gap-3 sm:mb-8 sm:gap-4">
 					<div>
-					<div className="mb-3 flex items-center gap-2 text-[#accfb6]">
-						<Compass size={20} aria-hidden="true" />
-						<span className="text-xs font-semibold uppercase tracking-[0.2em]">
-						Plan your adventure
+					<div className="mb-2 flex flex-wrap items-center gap-2 text-[#accfb6] sm:mb-3">
+						<Compass size={18} aria-hidden="true" />
+						<span className="text-[10px] font-semibold uppercase tracking-[0.16em] sm:text-xs sm:tracking-[0.2em]">
+							Plan your adventure
 						</span>
 					</div>
 
@@ -54,7 +55,7 @@ export default function CreateTripForm({
 						Create a New Trip
 					</h1>
 
-					<p className="mt-2 text-sm leading-relaxed text-[#8c928c]">
+					<p className="mt-2 max-w-xl text-xs leading-5 text-[#8c928c] sm:text-sm sm:leading-relaxed">
 						Organize your journey, plan your itinerary, and share your
 						adventure with others.
 					</p>
@@ -80,7 +81,7 @@ export default function CreateTripForm({
 				</div>
 
 				{/* Form */}
-				<form onSubmit={onSubmit} className="space-y-7">
+				<form onSubmit={onSubmit}	className="min-w-0 space-y-5 sm:space-y-7">
 					{/* Trip information */}
 					<section aria-label="Trip information">
 					<TripInformationForm />
@@ -101,11 +102,11 @@ export default function CreateTripForm({
 					</section>
 					{coverUploadProgress !== null && (
 					<div
-						className="space-y-2 rounded-xl border border-[#accfb6]/20 bg-[#accfb6]/5 p-4"
+						className="space-y-2 rounded-xl border border-[#accfb6]/20 bg-[#accfb6]/5 p-3 sm:p-4"
 						role="status"
 						aria-live="polite"
 					>
-						<div className="flex items-center justify-between gap-3">
+						<div className="flex flex-wrap items-center justify-between gap-2">
 						<p className="text-sm font-medium text-[#e1e3e1]">
 							{coverUploadProgress === 100
 							? "Cover uploaded. Finishing trip creation..."
@@ -141,10 +142,10 @@ export default function CreateTripForm({
 					<p
 						role="alert"
 						aria-live="assertive"
-						className="
-						rounded-xl border border-red-500/30
-						bg-red-500/10 p-4 text-sm text-red-300
-						"
+						className="break-words rounded-xl border border-red-500/30
+								bg-red-500/10 p-3 text-xs text-red-300
+								sm:p-4 sm:text-sm
+					"
 					>
 						{submissionError}
 					</p>
@@ -163,13 +164,14 @@ export default function CreateTripForm({
 						onClick={onCancel}
 						disabled={isSubmitting}
 						className="
-						rounded-xl border border-white/10
-						px-6 py-3 text-sm font-semibold
-						text-[#c2c8c1] transition
-						hover:bg-white/5 hover:text-white
-						focus-visible:outline-none
-						focus-visible:ring-2 focus-visible:ring-[#accfb6]
-						disabled:cursor-not-allowed disabled:opacity-50
+							w-full rounded-xl border border-white/10
+							px-6 py-3 text-sm font-semibold
+							text-[#c2c8c1] transition
+							hover:bg-white/5 hover:text-white
+							focus-visible:outline-none
+							focus-visible:ring-2 focus-visible:ring-[#accfb6]
+							disabled:cursor-not-allowed disabled:opacity-50
+							sm:w-auto
 						"
 					>
 						Cancel
@@ -179,14 +181,15 @@ export default function CreateTripForm({
 						type="submit"
 						disabled={isSubmitting}
 						className="
-						rounded-xl bg-[#accfb6] px-6 py-3
-						text-sm font-bold text-[#111413]
-						transition hover:bg-[#c2dfca]
-						focus-visible:outline-none
-						focus-visible:ring-2 focus-visible:ring-[#accfb6]
-						focus-visible:ring-offset-2
-						focus-visible:ring-offset-[#151A17]
-						disabled:cursor-not-allowed disabled:opacity-50
+							w-full rounded-xl bg-[#accfb6] px-6 py-3
+							text-sm font-bold text-[#111413]
+							transition hover:bg-[#c2dfca]
+							focus-visible:outline-none
+							focus-visible:ring-2 focus-visible:ring-[#accfb6]
+							focus-visible:ring-offset-2
+							focus-visible:ring-offset-[#151A17]
+							disabled:cursor-not-allowed disabled:opacity-50
+							sm:w-auto
 						"
 					>
 						{isSubmitting ? "Creating Trip..." : "Create Trip"}

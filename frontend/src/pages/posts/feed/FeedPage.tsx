@@ -67,7 +67,7 @@ import { getAvatarUrl } from "@/utils/getAvatarUrl";
 	if (isComposing) {
 		return (
 			<main className="min-h-screen w-full bg-[#0c0f0e] text-[#e1e3e1]">
-					<div className="px-6 py-8">
+					<div className="px-3 py-4 sm:px-6 sm:py-6">
 
 					<button
 						onClick={() => setIsComposing(false)}
@@ -77,15 +77,14 @@ import { getAvatarUrl } from "@/utils/getAvatarUrl";
 					</button>
 
 					</div>
+				
+					<div className="mx-auto w-full min-w-0 max-w-3xl px-3 py-5 sm:px-6 sm:py-8">
 
-				<div className="mx-auto w-full max-w-6xl px-6 py-8">
-
-
-					<h1 className="mb-2 text-2xl font-semibold">
+					<h1 className="mb-2 text-xl font-semibold sm:text-2xl">
 						Create a post
 					</h1>
 
-					<p className="mb-8 text-sm text-[#8c928c]">
+					<p className="mb-6 text-sm leading-relaxed text-[#8c928c] sm:mb-8">
 						Share a moment from your journey with the community.
 					</p>
 
@@ -106,15 +105,13 @@ import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
 	return (
 		<main className="min-h-screen w-full bg-[#0c0f0e] text-[#e1e3e1]">
-			<div className="w-full px-6 py-8 lg:px-10">
-
-
-				<section className="mb-6 flex w-full max-w-xl items-center gap-2">
+			<div className="mx-auto w-full min-w-0 max-w-3xl px-3 py-5 sm:px-6 sm:py-8">
+				<section className="mb-5 flex w-full min-w-0 items-center gap-3 sm:mb-6">
 
 					<img
 						src={getAvatarUrl(profile.avatarUrl)}
 						alt="Your avatar"
-						className="h-15 w-15 shrink-0 rounded-full border border-[#323534] object-cover"
+						className="h-10 w-10 shrink-0 rounded-full border border-[#323534] object-cover sm:h-12 sm:w-12"
 						onError={(event) => {
 						event.currentTarget.style.display = "none";
 						}}
@@ -122,14 +119,14 @@ import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
 					<button
 						onClick={() => setIsComposing(true)}
-						className="flex-1 rounded-full border border-[#323534] bg-[#191c1b] px-5 py-3 text-left text-sm text-[#8c928c] transition hover:border-[#accfb6] hover:bg-[#1d201f]"
+						className="min-w-0 flex-1 rounded-full border border-[#323534] bg-[#191c1b] px-3 py-3 text-left text-sm text-[#8c928c] transition hover:border-[#accfb6] hover:bg-[#1d201f] sm:px-5"
 					>
 						What's on your mind?
 					</button>
 
 				</section>
 
-				<section className="w-full">
+				<section className="w-full min-w-0">
 					<PostFeed
 						context={{ type: "feed" }}
 						accessToken={accessToken}

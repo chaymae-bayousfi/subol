@@ -55,6 +55,7 @@ export default function NotifPage() {
             case "TRIP_JOIN_REQUEST_APPROVED":
             case "TRIP_JOIN_REQUEST_REJECTED":
             case "TRIP_PARTICIPANT_REMOVED":
+            case "TRIP_PUBLISHED":  
             case "TRIP_UPDATED":
                 return n.entityId ? `/trips/${n.entityId}` : null;
             case "TRIP_POST":

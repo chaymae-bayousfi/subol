@@ -252,40 +252,49 @@ async findAllDestination()
 );
 }
 		async deleteDestination(destinationid: string){
-			return this.prisma.$transaction(async(tx) => {
-			const destination = await tx.destination.findUnique({
-			where:{ id: destinationid}
-		});
-			if(!destination){
-				throw new NotFoundException('Destination Not Found');
-			}
-			const tripCount = await tx.trip.count({
-				where: {
-					mainDestinationId: destinationid,
-				},
-			});
-			const itineraryCount = await tx.itineraryItem.count({
-				where: {
-					destinationId: destinationid,
-				},
-			});
-			if(tripCount > 0 || itineraryCount > 0){
-				throw new BadRequestException(`this destination is used by ${tripCount} trips and ${itineraryCount} intinerary items`);
-			}
-			await tx.destinationActivity.deleteMany({
-				where: {
-					destinationId: destinationid
+			const deletedImages = await this.prisma.$transaction(async(tx) =>{
+				const destination = await tx.destination.findUnique({
+					where:{ id: destinationid},
+					include: {
+						images:{
+							select: {imageUrl: true},
+							},
+						},
+				});
+				if(!destination){
+					throw new NotFoundException('Destination Not Found');
 				}
+				const tripCount = await tx.trip.count({
+					where: {mainDestinationId: destinationid},
+				});
+				const itineraryCount = await tx.itineraryItem.count({
+					where: {destinationId: destinationid},
+				});
+				if(tripCount > 0 || itineraryCount > 0){
+					throw new BadRequestException(`this destination is used by ${tripCount} trips and ${itineraryCount} intinerary items`);
+				}
+				await tx.destinationActivity.deleteMany({
+					where: {
+						destinationId: destinationid
+					}
+				});
+				await tx.destination.delete({
+					where: {id: destinationid}
+				});
+				return[
+					destination.mainImageUrl,
+					...destination.images.map((image) => image.imageUrl),
+				];
+			},
+			{
+				isolationLevel:Prisma.TransactionIsolationLevel.Serializable,
 			});
-			return tx.destination.delete({
-				where: {id: destinationid}
-			});
-		},
-		{
-			isolationLevel:Prisma.TransactionIsolationLevel.Serializable,
-		},
-	);
+		for(const imageUrl of new Set (deletedImages)){
+			if(imageUrl){
+				await this.storageService.removeByStoragePath(imageUrl);
+			}
 		}
+	}
 		///
 	
 		private async validateFileSignature(file  : Express.Multer.File)
@@ -347,23 +356,38 @@ async findAllDestination()
 
 		let updatedImage;
 		try{
-			updatedImage = await this.prisma.destination.update(
+			updatedImage = await this.prisma.destination.updateMany(
 				{
-					where : {id : destinationId},
+					where : {
+						id : destinationId,
+						mainImageUrl: oldImage,
+					},
 					data : {
 						mainImageUrl :imageUrl,
 					},
-					select :{
-						id : true,
-						mainImageUrl : true,
-					},
 				},
 			);
+			if (updatedImage.count !== 1) 
+			{
+				throw new ConflictException('The destination image was changed by another request. Please try again.');
+			}
 		}
 		catch(error)
 		{
 			await this.storageService.removeUploadedFile(file.path);
 			throw error;
+		}
+		const updatedDestination = await this.prisma.destination.findUnique({
+				where: { id: destinationId },
+				select: {
+					id: true,
+					mainImageUrl: true,
+				},
+			});
+
+		if (!updatedDestination) 
+		{
+			throw new NotFoundException('Destination not found');
 		}
 
 		if (oldImage)
@@ -390,7 +414,7 @@ async findAllDestination()
 		}
 		return ({
 			message : 'image uploaded successfully',
-			updatedImage,
+			updatedImage : updatedDestination,
 		});
 	}
 
@@ -405,36 +429,36 @@ async findAllDestination()
 			await this.storageService.removeUploadedFile(file.path);
 			throw error;
 		}
-
-		const destination = await this.prisma.destination.findUnique(
-			{
-				where : {id : destinationId},
-				select : {
-					id : true,
-					mainImageUrl : true,
-				},
-			});
-
-		if (!destination)
-		{
-			await this.storageService.removeUploadedFile(file.path);
-			throw new NotFoundException('Destination not found');
-		}
-		const galleryCount = await this.prisma.destinationImage.count({
-			where: {
-				destinationId,
-			},
-		});
-
-		if (galleryCount >= 5) {
-			await this.storageService.removeUploadedFile(file.path);
-			throw new BadRequestException('A destination gallery can contain a maximum of 5 images');
-		}
+		const imageUrl = `/uploads/destinations/${file.filename}`;
+		
 		try{
+				const image = await this.prisma.$transaction(async (tx) => {
+				
+				const destination = await tx.destination.findUnique(
+					{
+						where : {id : destinationId},
+						select : {
+							id : true,
+							mainImageUrl : true,
+						},
+					});
 
-			const imageUrl = `/uploads/destinations/${file.filename}`;
+				if (!destination)
+				{
+					throw new NotFoundException('Destination not found');
+				}
+				const galleryCount = await tx.destinationImage.count({
+					where: {
+						destinationId,
+					},
+				});
 
-			const image = await this.prisma.$transaction(async (tx) => {
+				if (galleryCount >= 5) 
+				{
+					throw new BadRequestException('A destination gallery can contain a maximum of 5 images');
+				}
+
+
 				const createdImage = await tx.destinationImage.create(
 				{
 					data : {
@@ -445,9 +469,12 @@ async findAllDestination()
 
 				if (!destination.mainImageUrl)
 				{
-					await tx.destination.update(
+					await tx.destination.updateMany(
 						{
-							where : {id : destinationId},
+							where : {
+								id : destinationId,
+								mainImageUrl : null,
+							},
 							data :
 							{
 								mainImageUrl : imageUrl,
@@ -455,7 +482,11 @@ async findAllDestination()
 						});
 				}
 				return createdImage;
-			});
+				},
+				{
+					isolationLevel : Prisma.TransactionIsolationLevel.Serializable,
+				},
+			);
 
 			return ({
 				message : 'image uploaded successfully',
@@ -465,6 +496,10 @@ async findAllDestination()
 		catch(error)
 		{
 			await this.storageService.removeUploadedFile(file.path);
+			if (error instanceof Prisma.PrismaClientKnownRequestError && (error.code === 'P2034' || error.code ===  'P2002')) 
+			{
+				throw new ConflictException('The destination gallery was modified by another request. Please try again.');
+			}
 			throw error;
 		}
 	}
@@ -512,12 +547,21 @@ async findAllDestination()
 		let updatedImage;
 		try {
 			updatedImage = await this.prisma.$transaction(async (tx) => {
-				const updated = await tx.destinationImage.update({
-					where : {id : imageId},
+				const updated = await tx.destinationImage.updateMany({
+					where : {
+						id : imageId,
+						destinationId : destinationId,
+						imageUrl : oldImage.imageUrl,
+					},
 					data : {
 						imageUrl : newImageUrl,
 					},
 				});
+
+				if (updated.count !== 1)
+				{
+					throw new ConflictException('This gallery image was changed by another request. Please try again.');
+				}
 
 				await tx.destination.updateMany({
 					where : {
@@ -528,12 +572,29 @@ async findAllDestination()
 						mainImageUrl : newImageUrl,
 					},
 				});
-				return updated;
-			})
+
+				const updatedGalleryImage = await tx.destinationImage.findUnique({
+					where: { id: imageId },
+				});
+
+				if (!updatedGalleryImage) {
+					throw new NotFoundException('Gallery image not found');
+				}
+				return updatedGalleryImage;
+			},
+			{
+				isolationLevel : Prisma.TransactionIsolationLevel.Serializable,
+			});
 		}
 		catch(error)
 		{
 			await this.storageService.removeUploadedFile(file.path);
+			if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034') 
+			{
+				throw new ConflictException(
+					'The gallery image was modified by another request. Please try again.',
+				);
+			}
 			throw error;
 		}
 		const isStillMainImage = await this.prisma.destination.findFirst({

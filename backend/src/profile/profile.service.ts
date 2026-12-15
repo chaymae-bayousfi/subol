@@ -1,5 +1,5 @@
 import { PrismaService } from '../prisma/prisma.service';
-import { Injectable,NotFoundException, BadRequestException} from '@nestjs/common';
+import { Injectable,NotFoundException, BadRequestException, ConflictException} from '@nestjs/common';
 import { extname } from 'path';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { DashboardService } from '../dashboard/dashboard.service';
@@ -216,17 +216,21 @@ export class ProfileService {
 		const imageUrl = `/uploads/avatars/${file.filename}`;
 		let updateAvatar;
 		try {
-			 	updateAvatar = await this.prisma.profile.update(
+			 	const {count} = await this.prisma.profile.updateMany(
 				{
-					where : {userId : requesterId},
+					where : {
+						userId : requesterId,
+						avatarUrl : old_avatar,
+					},
 					data : {
 						avatarUrl : imageUrl,
 					},
-					select : {
-						userId : true,
-						avatarUrl : true,
-					},
-			});
+				});
+				if (count === 0)
+				{
+					throw new ConflictException('Your avatar was changed at the same time, please try again');
+				}
+				updateAvatar = {userId : requesterId, avatarUrl : imageUrl};
 		}
 		catch(error)
 		{
@@ -281,16 +285,22 @@ export class ProfileService {
 
 		const avatarPath = user.profile.avatarUrl;
 
-		const updated = await this.prisma.profile.update(
+		const {count}= await this.prisma.profile.updateMany(
 			{
 				where : {
-					id : user.profile.id},
+					id : user.profile.id,
+					avatarUrl : avatarPath,
+				},
 					data : {
 						avatarUrl : null,
 					},
 				},
 		);
-
+		if (count === 0)
+		{
+			throw new ConflictException('Your avatar was changed at the same time, please try again');
+		}
+		const updated = await this.prisma.profile.findUniqueOrThrow({where : {id : user.profile.id}});
 		try{
 		
 			await this.storageService.removeByStoragePath(avatarPath);
