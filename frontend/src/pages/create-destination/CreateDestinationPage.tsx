@@ -1,4 +1,4 @@
-import {useState, useEffect } from "react"
+import {useState, useEffect, useRef } from "react"
 import { useAuth } from "@/context/useAuth";
 import { uploadFile } from "@/components/fileUpload/fileUploadTools";
 import UploadProgress from "@/components/fileUpload/fileUpload";
@@ -31,6 +31,7 @@ type ActivityOption={
 
 function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinationPageProps){
     const[name, setName]=useState(destination?.name ?? "");
+    
     const[description, setDescription] = useState(destination?.description ??"");
     const[season, setSeason] = useState(destination?.season ?? "");
     const[location, setLocation] = useState(destination?.location ??"");
@@ -48,7 +49,8 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
     const [availableActivities, setAvailableActivities]= useState<ActivityOption[]>([]);
     const [selectedActivities, setSelectedActivities] = useState<string[]>(
         destination?.activities ?? []);
-
+    const savingRef = useRef(false);
+    const[isSaving, setIsSaving] = useState(false);
 
     useEffect(() => {
         if(!accessToken)
@@ -93,11 +95,11 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
         .filter((activity) =>
         selectedActivities.includes(activity.id) ||
         selectedActivities.includes(activity.name)
-    ).map((activity) => activity.id);
-    if(activityIds.length === 0){
-            setError("please select at least one a valid activity");
-            return;
-    }
+        ).map((activity) => activity.id);
+        if(activityIds.length === 0){
+                setError("please select at least one a valid activity");
+                return;
+        }
             
             if(!name.trim() || !description.trim() || !region.trim()){
                 setError("Name, description and region are required !");
@@ -195,6 +197,18 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 onClose();
                 }catch(error){const message = error instanceof Error ? error.message : "something went wrong";
                 setError(message);
+            }
+        }
+        async function handleSave(){
+            if(savingRef.current)
+                return;
+            savingRef.current = true;
+            setIsSaving(true);
+            try{
+                await handleSubmit();
+            }finally{
+                savingRef.current = false;
+                setIsSaving(false);
             }
         }
     return(
@@ -433,8 +447,8 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 )}
             </div>
             <button type="button"
-            onClick={handleSubmit}
-            disabled={availableActivities.length === 0}
+            onClick={handleSave}
+            disabled={isSaving || availableActivities.length === 0}
             className="w-full sm:w-auto rounded-lg bg-[#b9d8b1] px-6 py-3 font-semibold text-black">
                 {destination ? "Save Changes" : "Create Destination"}
             </button>

@@ -1,4 +1,4 @@
-import {useState } from "react"
+import {useState, useRef } from "react"
 import { useAuth } from "@/context/useAuth";
 import { uploadFile } from "@/components/fileUpload/fileUploadTools";
 import UploadProgress from "@/components/fileUpload/fileUpload";
@@ -31,9 +31,11 @@ function CreateActivityPage({onClose, onCreated, activity}: CreateActivityPagePr
     const[error, setError] = useState("");
     const [image, setImage] = useState<File | null>(null);
     const { accessToken } = useAuth();
-async function handleSubmit(){
-    setError("");
-    if(!accessToken){
+    const savingRef = useRef(false);
+    const[isSaving, setIsSaving] = useState(false);
+    async function handleSubmit(){
+        setError("");
+        if(!accessToken){
             setError("you must logged in.");
         return;
         }
@@ -51,13 +53,13 @@ async function handleSubmit(){
             setError("Image must be a JPEG, PNG, or WEBP file.");
             return;
         }
-    const playload={
-        name: name.trim(),
-        description: description.trim(),
-        ...(difficulty.trim() && {difficulty: difficulty.trim() }),
-        ...(category.trim() && {category: category.trim()}),
-        ...(location.trim() && {location: location.trim()}),
-    };
+        const playload={
+            name: name.trim(),
+            description: description.trim(),
+            ...(difficulty.trim() && {difficulty: difficulty.trim() }),
+            ...(category.trim() && {category: category.trim()}),
+            ...(location.trim() && {location: location.trim()}),
+        };
     try{
         const isEditting = Boolean(activity);
         const response = await apiFetch(isEditting?
@@ -98,6 +100,18 @@ async function handleSubmit(){
                 setError(message);
         }
 }
+    async function handleSave(){
+        if(savingRef.current)
+            return;
+        savingRef.current = true;
+        setIsSaving(true);
+        try{
+            await handleSubmit();
+        }finally{
+            savingRef.current = false;
+            setIsSaving(false);
+        }
+    }
     return(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4  overflow-hidden">
             <div className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl bg-[#181c1a] p-8 text-white">
@@ -209,7 +223,8 @@ async function handleSubmit(){
                 </p>
             )}
             <button type="button"
-            onClick={handleSubmit}
+            onClick={handleSave}
+            disabled={isSaving }
             className="rounded-lg bg-[#b9d8b1] px-6 py-3 font-semibold text-black">
                 {activity ? "Save Changes" : "Create activity"}
             </button>

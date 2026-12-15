@@ -41,7 +41,7 @@ function Destinationpage(){
      (typeof apiDestinations)[number] | undefined > (undefined);
     const[activitiesList, setActivitiesList] = useState<{id: string; name:string;}[]>([]);
     const [destinationToDelete, setDestinationToDelete] = useState<(typeof apiDestinations)[number] | null>(null)
-     const fetchDestinations = useCallback(() => {
+     const fetchDestinations = useCallback((signal?: AbortSignal) => {
         if(!accessToken)
             return;
         const params = new URLSearchParams({
@@ -58,13 +58,17 @@ function Destinationpage(){
             params.set("season", season);
         if(sortBy !== "default")
             params.set("sortBy", sortBy);
-        apiFetch(`/destinations?${params.toString()}`)
+        apiFetch(`/destinations?${params.toString()}`, {signal})
         .then((response) => response.json())
         .then((data) =>{
             setApiDestinations(data.data);
             setTotalPages(data.totalPages);
         })
-        .catch(() => toast.error("Error fetcheing destinations"));
+        .catch(() => {
+            if(!signal?.aborted){
+                toast.error("Error fetcheing destinations");
+            }
+        });
     },[accessToken, currentPage,destination,itemsPerPage,activity, region, season,sortBy, apiFetch]);
     useEffect(() => {
         if(!accessToken)
@@ -77,7 +81,11 @@ function Destinationpage(){
         .catch(() => toast.error("Error fetching Activities"));
     },[accessToken, apiFetch]);
     useEffect(() => {
-        fetchDestinations();
+        const controller = new AbortController();
+        fetchDestinations(controller.signal);
+        return() =>{
+            controller.abort();
+        };
     },[fetchDestinations]);
     //useEffect(() => {
     //    setCurrentPage(1);
