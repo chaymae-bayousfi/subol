@@ -252,40 +252,49 @@ async findAllDestination()
 );
 }
 		async deleteDestination(destinationid: string){
-			return this.prisma.$transaction(async(tx) => {
-			const destination = await tx.destination.findUnique({
-			where:{ id: destinationid}
-		});
-			if(!destination){
-				throw new NotFoundException('Destination Not Found');
-			}
-			const tripCount = await tx.trip.count({
-				where: {
-					mainDestinationId: destinationid,
-				},
-			});
-			const itineraryCount = await tx.itineraryItem.count({
-				where: {
-					destinationId: destinationid,
-				},
-			});
-			if(tripCount > 0 || itineraryCount > 0){
-				throw new BadRequestException(`this destination is used by ${tripCount} trips and ${itineraryCount} intinerary items`);
-			}
-			await tx.destinationActivity.deleteMany({
-				where: {
-					destinationId: destinationid
+			const deletedImages = await this.prisma.$transaction(async(tx) =>{
+				const destination = await tx.destination.findUnique({
+					where:{ id: destinationid},
+					include: {
+						images:{
+							select: {imageUrl: true},
+							},
+						},
+				});
+				if(!destination){
+					throw new NotFoundException('Destination Not Found');
 				}
+				const tripCount = await tx.trip.count({
+					where: {mainDestinationId: destinationid},
+				});
+				const itineraryCount = await tx.itineraryItem.count({
+					where: {destinationId: destinationid},
+				});
+				if(tripCount > 0 || itineraryCount > 0){
+					throw new BadRequestException(`this destination is used by ${tripCount} trips and ${itineraryCount} intinerary items`);
+				}
+				await tx.destinationActivity.deleteMany({
+					where: {
+						destinationId: destinationid
+					}
+				});
+				await tx.destination.delete({
+					where: {id: destinationid}
+				});
+				return[
+					destination.mainImageUrl,
+					...destination.images.map((image) => image.imageUrl),
+				];
+			},
+			{
+				isolationLevel:Prisma.TransactionIsolationLevel.Serializable,
 			});
-			return tx.destination.delete({
-				where: {id: destinationid}
-			});
-		},
-		{
-			isolationLevel:Prisma.TransactionIsolationLevel.Serializable,
-		},
-	);
+		for(const imageUrl of new Set (deletedImages)){
+			if(imageUrl){
+				await this.storageService.removeByStoragePath(imageUrl);
+			}
 		}
+	}
 		///
 	
 		private async validateFileSignature(file  : Express.Multer.File)
