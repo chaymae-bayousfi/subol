@@ -10,10 +10,13 @@ The platform also provides an Explore section for discovering destinations and a
  
 ### Key features
  
-- User registration and login with JWT-based authentication.
-- Remote authentication using OAuth 2.0.
+- Public landing page with introductory content, static destination highlights and navigation to sign-up or destination discovery.
+- User registration, login and logout with JWT-based authentication.
+- Google sign-in and account creation through OAuth 2.0.
 - Password recovery by email.
-- User profiles, profile pictures and public profiles.
+- User profiles, profile pictures and profiles of other users, available to signed-in users.
+- A user dashboard with personal statistics, featured destinations, upcoming trips, friends and quick actions.
+- Public Privacy Policy and Terms of Service pages linked from registration.
 - Trip groups (our organization system) with member and shared resource management.
 - Trip creation, editing, deletion and management.
 - Trip invitations, join requests and participant management.
@@ -104,11 +107,11 @@ No local PostgreSQL installation is needed when using the Docker Compose setup.
  
 | **Member** | **Role(s)** | **Responsibilities** |
 | ---------- | ----------- | -------------------- |
-| **cbayousf** | Technical Lead / Architect / Developer | Technical architecture, technology choices, code quality, code reviews, authentication and password recovery. |
+| **cbayousf** | Technical Lead / Architect / Developer | Technical architecture, technology choices, code quality, code reviews, landing page, authentication, password recovery, user dashboard, user profiles and legal pages. |
 | **hainouss** | Product Owner / Developer | Explore section, destinations, activities and related discovery features. |
 | **yael-oua** | Developer | Administration, advanced permissions, analytics, checklist and safety page. |
 | **slakhrou** | Developer | Trips, itineraries, participants, posts and feed, file uploads. |
-| **fbelkass** | Project Manager / Developer | Real-time features, chat, profiles, friends and notifications. |
+| **fbelkass** | Project Manager / Developer | Real-time features, chat, friends and notifications. |
  
 ## Project Management
  
@@ -229,10 +232,13 @@ This is a simplified overview. See [backend/prisma/schema.prisma](backend/prisma
  
 | **Feature** | **Description** | **Team member(s)** |
 | ----------- | --------------- | ------------------ |
-| Authentication | Registration, login and protected access using JWT | cbayousf |
-| OAuth 2.0 | Sign in through an external provider | cbayousf |
+| Landing page | Introductory page with static destination highlights and navigation | cbayousf |
+| Authentication | Registration, login, logout and protected access using JWT | cbayousf |
+| OAuth 2.0 | Google sign-in and account creation | cbayousf |
 | Password recovery | Reset a forgotten password through an emailed link | cbayousf |
-| User profiles | Profile information, editing and avatars | cbayousf |
+| User profiles | Edit your profile and avatar; view other users' profiles while signed in | cbayousf |
+| User dashboard | Personal statistics, featured destinations, upcoming trips, friends and quick actions | cbayousf |
+| Legal pages | Public Privacy Policy and Terms of Service pages linked from registration | cbayousf |
 | Organizations (trip groups) | Create and manage trip groups, their members and shared plans | slakhrou |
 | Trip management | Create, edit, delete, publish and discover trips | slakhrou |
 | Trip participants | Participants, invitations and join requests | slakhrou |
@@ -302,9 +308,10 @@ Major modules are worth 2 points and Minor modules 1 point.
 **4. Standard user management and authentication (Major).** Users need to create accounts and manage their personal information.
  
 - Registration and login.
+- Logout and session cleanup.
 - Profile updates.
 - Avatar upload, with a default avatar when none is provided.
-- Profile pages, friends and online status.
+- Own and other-user profile pages for signed-in users, plus friends and online status.
 - Protected routes and authenticated API requests using JWT.
  
 **5. Advanced permissions system (Major).** Different users need different levels of access.
@@ -410,8 +417,10 @@ Users who forget their password can regain access to their existing account.
  
 ### cbayousf — Technical Lead / Architect / Developer
  
-- **Authentication:** Implemented user registration, login and protected access.
+- **Authentication:** Implemented user registration, login, Google OAuth sign-in, logout and protected access.
 - **Password recovery:** Implemented the password reset flow.
+- **Landing page and user dashboard:** Implemented the public landing page and the signed-in user's dashboard.
+- **Profiles and legal pages:** Implemented own and other-user profile pages, the Privacy Policy, and the Terms of Service.
 - **Architecture:** Responsible for the technical architecture and technology choices.
 - **Code quality:** Coordinated code reviews and helped maintain consistency.
 - **Integration:** Supported the team with technical decisions and integration between modules.
@@ -436,7 +445,7 @@ Users who forget their password can regain access to their existing account.
 ### fbelkass — Project Manager / Developer
  
 - **Real-time features:** Real-time updates across clients, connection and disconnection handling, and efficient message broadcasting.
-- **User interaction:** Basic chat system, profile system and friends system (add, remove and list friends).
+- **User interaction:** Basic chat system and friends system (add, remove and list friends).
 - **Notifications:** Notifications for creation, update and deletion actions.
 - **Challenges & solutions:** Handling multiple simultaneous Socket.IO connections per user, graceful disconnects, and WebSocket authentication behind the Nginx reverse proxy required a custom Socket.IO adapter (`AuthIoAdapter`) and careful room/presence state management.
  

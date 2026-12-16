@@ -1,13 +1,28 @@
 
 import { Compass, Trees } from "lucide-react";
-import AuthHeader from "../auth/components/AuthHeader";
+import Logo from "@/components/logo";
+import { useNavigate } from "react-router-dom";
 
 
 function NotFoundPage() {
+  const navigate = useNavigate();
+
   return (
     <main className="min-h-screen overflow-hidden bg-[#0B100E] text-[#F1F0E9]">
 
-      <AuthHeader />
+      <header className="flex h-[4.125rem] items-center justify-between border-b border-[#29312b] px-5 sm:px-8 lg:px-12">
+            <Logo />
+      
+            <div className="flex items-center gap-5 sm:gap-8">
+              <button
+                type="button"
+                onClick={() => navigate(-1)}
+                className="text-xs font-medium uppercase tracking-wider text-[#c4cac5] transition-colors hover:text-white sm:text-sm"
+              >
+                ← Go Back
+              </button>
+            </div>
+      </header>
 
       <section className="relative flex min-h-[calc(100vh-4.125rem)] items-center justify-center overflow-hidden px-5 py-12">
 
