@@ -18,13 +18,16 @@ type ActivityCardProps={
 };
 
 function ActivitiesCard({activities, canEdit= false, canDelete= false, onEdit, onDelete}:ActivityCardProps){
+    const showActions = canEdit || canDelete;
     return(
         <section className="mt-6 mx-8" >
 
             <h1 className="font-bold leading-tight md:text-3xl mx-3 mb-4">
                 Curated Expedition Activities 
             </h1>
-            <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-3 gap-6">
+            <div className={showActions 
+            ?"grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-6"
+            : "grid grid-cols-1 md:grid-cols-3 gap-6"}>
                 {activities.map((activity) => (
                 <div key={activity.id} className="w-full min-w-0 overflow-hidden rounded-3xl bg-[#181c1a] border border-white/5 pb-5">
                 <div className="relative h-[240px] w-full bg-cover bg-center flex flex-col justify-between p-4"
@@ -45,8 +48,8 @@ function ActivitiesCard({activities, canEdit= false, canDelete= false, onEdit, o
         <MapPin size={14} />
         {activity.location ?? "Location not specified"}
         </div>
-                <div className="mx-4 mt-1 flex flex-col sm:flex-row sm:items-center sm:justify-between  gap-3">
-        <h2 className="w-full min-w-0 flex-1 text-xl font-semibold leading-tight text-white [overflow-wrap:anywhere]">
+                <div className="mx-4 mt-1 flex flex-wrap  items-center justify-between gap-3">
+        <h2 className="min-w-40 flex-1 text-xl font-semibold leading-tight text-white [overflow-wrap:anywhere]">
         {activity.name}
         </h2>
         {(canEdit || canDelete) && (

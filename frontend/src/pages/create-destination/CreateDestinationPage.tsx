@@ -121,8 +121,8 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 ltd < 20 || ltd > 36.2 ||
                 lgtd < -17.2 || lgtd > -1)
             {
-            setError("Please enter valid latitude and longitude values cordinates within morocco!");
-            return;
+                setError("Please enter valid latitude and longitude values cordinates within morocco!");
+                return;
             }
         }
         const allowedTypes = ["image/jpeg", "image/png", "image/webp"];

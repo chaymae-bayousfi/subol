@@ -37,7 +37,7 @@ function DestinationCard({ destinations, isAdmin =false}: DestinationCardProps){
         //change 
         
         to={`${isAdmin ?"/admin": ""}/destinations/${destination.id}`}
-        className="block w-full min-w-0 overflow-hidden rounded-3xl bg-[#181c1a] border border-white/5 pb-5"
+        className="flex h-full w-full min-w-0 flex-col overflow-hidden rounded-3xl bg-[#181c1a] border border-white/5 pb-5"
         >
         <div className="relative h-[240px] w-full bg-cover bg-center flex flex-col justify-between p-4"
         style={{backgroundImage:`url(${destination.image})`}}>
@@ -62,20 +62,24 @@ function DestinationCard({ destinations, isAdmin =false}: DestinationCardProps){
         <p className="mx-4 mt-2 mb-4 text-sm leading-6 text-white/90">
         {destination.description}
         </p>
+        <div className="mx-4 flex flex-wrap gap-2">
         {destination.activities.map((activity) => (
-            <span key={activity} className="rounded-md flex inline-flex   bg-[#202322]/95 px-2 py-2 pt-2 m-1 text-[11px] font-medium tracking-wider whitespace-nowrap text-white">
+            <span key={activity} className="max-w-full rounded-md bg-[#202322]/95 px-2 py-2 text-[11px] font-medium tracking-wider text-white [overflow-wrap:anywhere]">
                 {activity}
             </span>
         ))}
-        <div>
-        <span className="block text-xs mx-4 mt-3 uppercase tracking-wider text-white/50 font-medium"> 
+            <div className="mt-auto mx-4 pt-5 flex flex-wrap items-end justify-between gap-3">
+                <div className="flex min-w-0 flex-col gap-1">
+        <span className="text-xs uppercase tracking-wider text-white/50 font-medium"> 
             Duration
         </span>
         
-        <span className="text-white mx-4 font-semibold flex inline-flex my-2 text-sm whitespace-nowrap"> 
+        <span className="text-sm font-semibold  text-white [overflow-wrap:anywhere]"> 
             {destination.duration}</span>
-        <span className="bg-[#1c3024] mx-5 mb-8 font-semibold  text-[#a8d5ba] px-4 py-2.5 rounded-xl font-semibold text-xs tracking-wider uppercase">
+        <span className="inline-block shrink-0 rounded-xl bg-[#1c3024] px-3 py-2.5 text-[#a8d5ba] text-xs font-semibold font-semibold tracking-wide uppercase">
             {destination.season}</span>
+        </div>
+        </div>
         </div>
         </Link>
             ))}

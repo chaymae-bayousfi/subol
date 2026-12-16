@@ -25,13 +25,16 @@ type DestinationCardProps={
 };
 
 function DestinationCard({ destinations, canEdit=false, canDelete= false, onEdit, onDelete }: DestinationCardProps){
+    const showActions = canEdit || canDelete;
     return(
         <section className="mt-6 mx-8" >
                <h1 className="font-bold leading-tight md:text-3xl mx-3 mb-4">
                 Featured bivouac Destination
             </h1>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-3 gap-6">
+        <div className={showActions 
+        ?"grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-6"
+        : "grid grid-cols-1 md:grid-cols-3 gap-6"}>
             {destinations.map((destination) => (
         <div
         key={destination.id}
@@ -58,9 +61,9 @@ function DestinationCard({ destinations, canEdit=false, canDelete= false, onEdit
             {destination.location}
         </div>
         </Link>
-        <div className="mx-4 mt-1 flex flex-col sm:flex-row sm:items-center sm:justify-between  gap-3">
+        <div className="mx-4 mt-1 flex flex-wrap items-center justify-between gap-3">
             <Link to={`/destinations/${destination.id}`}
-            className="min-w-0">
+            className="min-w-40 flex-1">
         <h2 className="w-full min-w-0 flex-1 text-xl font-semibold leading-tight text-white [overflow-wrap:anywhere]">
             {destination.name}
         </h2>
