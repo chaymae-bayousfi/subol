@@ -26,11 +26,11 @@ export class TripParticipantService {
 		return trip;
 	}
 
-	private async findTripForViewer(tripId: string, requesterId: string) 
+	private async findTripForViewer(tripId: string, requesterId: string)
 	{
 		const trip = await this.findTrip(tripId);
 
-		if (trip.status === TripStatus.DRAFT && trip.creatorId !== requesterId) 
+		if (trip.status === TripStatus.DRAFT && trip.creatorId !== requesterId)
 		{
 			throw new NotFoundException('Trip not found');
 		}
@@ -58,7 +58,7 @@ export class TripParticipantService {
 	}
 
 
-	async requestToJoin(tripId: string, userId: string) 
+	async requestToJoin(tripId: string, userId: string)
 		{
 			try {
 				const result = await this.prisma.$transaction(
@@ -153,7 +153,7 @@ export class TripParticipantService {
 						actorId: userId,
 						type: NotificationType.TRIP_JOIN_REQUEST,
 						title: 'New trip join request',
-						message: `${result.userName} requested to join your trip "${result.title}".`,
+						message: `requested to join your trip "${result.title}".`,
 						entityType: 'TRIP',
 						entityId: tripId,
 					});
@@ -167,12 +167,12 @@ export class TripParticipantService {
 					request: result.request,
 				};
 			} catch (error) {
-				if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034') 
+				if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034')
 				{
 					throw new ConflictException('The trip was modified by another request. Please try again.');
 				}
 
-				if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') 
+				if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')
 				{
 					throw new ConflictException('You already have a request for this trip');
 				}
@@ -254,11 +254,11 @@ export class TripParticipantService {
 
 	}
 
-	
-	async treatRequest(tripId: string,userId: string,requesterId: string,updateData: TripParticipanStatustDto) 
+
+	async treatRequest(tripId: string,userId: string,requesterId: string,updateData: TripParticipanStatustDto)
 	{
 		if (updateData.status !== ParticipantStatus.ACCEPTED &&
-			updateData.status !== ParticipantStatus.REJECTED) 
+			updateData.status !== ParticipantStatus.REJECTED)
 		{
 			throw new BadRequestException('Status must be ACCEPTED or REJECTED',);
 		}
@@ -278,19 +278,19 @@ export class TripParticipantService {
 							},
 						});
 
-						if (!trip) 
+						if (!trip)
 						{
 							throw new NotFoundException('Trip not found');
 						}
 
-						if (trip.creatorId !== requesterId) 
+						if (trip.creatorId !== requesterId)
 						{
 							throw new ForbiddenException('Only the trip owner can approve or reject requests');
 						}
-						
+
 						if (updateData.status === ParticipantStatus.ACCEPTED &&
 							trip.status !== TripStatus.PLANNED &&
-							trip.status !== TripStatus.IN_PROGRESS) 
+							trip.status !== TripStatus.IN_PROGRESS)
 						{
 							throw new BadRequestException('You cannot accept requests for this trip anymore');
 						}
@@ -301,12 +301,12 @@ export class TripParticipantService {
 								},
 							});
 
-						if (!request || request.status !== ParticipantStatus.PENDING) 
+						if (!request || request.status !== ParticipantStatus.PENDING)
 						{
 							throw new BadRequestException('Pending join request not found');
 						}
 
-						if (updateData.status === ParticipantStatus.ACCEPTED) 
+						if (updateData.status === ParticipantStatus.ACCEPTED)
 						{
 							await this.checkTripCapacity(tx,tripId,trip.creatorId,trip.maxParticipants);
 						}
@@ -321,14 +321,14 @@ export class TripParticipantService {
 								});
 
 						// here if the new member is added add him yto the chat
-						if (updateData.status === ParticipantStatus.ACCEPTED) 
+						if (updateData.status === ParticipantStatus.ACCEPTED)
 						{
 							const conversation = await tx.conversation.findUnique({
 																	where: { tripId },
 																	select: { id: true },
 																});
 
-							if (conversation) 
+							if (conversation)
 							{
 								await tx.conversationMember.createMany({
 									data: [
@@ -351,7 +351,7 @@ export class TripParticipantService {
 						isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
 					},
 				);
-			} catch (error) 
+			} catch (error)
 			{
 				if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
 					throw new ConflictException('The trip was modified by another request. Please try again.');
@@ -366,7 +366,7 @@ export class TripParticipantService {
 							actorId: requesterId,
 							type: NotificationType.TRIP_JOIN_REQUEST_APPROVED,
 							title: 'Trip request approved!',
-							message: `Your request to join "${result.tripTitle}" has been approved.`,
+							message: `approved your request to join "${result.tripTitle}".`,
 							entityType: 'TRIP',
 							entityId: tripId,
 						});
@@ -376,7 +376,7 @@ export class TripParticipantService {
 							actorId: requesterId,
 							type: NotificationType.TRIP_JOIN_REQUEST_REJECTED,
 							title: 'Trip request rejected!',
-							message: `Your request to join "${result.tripTitle}" has been rejected.`,
+							message:`rejected your request to join "${result.tripTitle}".`,
 							entityType: 'TRIP',
 							entityId: tripId,
 						});
@@ -411,19 +411,19 @@ export class TripParticipantService {
 		}
 	}
 
-	async removeParticipants(tripId: string,userId: string,requesterId: string) 
+	async removeParticipants(tripId: string,userId: string,requesterId: string)
 	{
 		const trip = await this.findTrip(tripId);
 
-		if (requesterId !== userId && trip.creatorId !== requesterId) 
+		if (requesterId !== userId && trip.creatorId !== requesterId)
 		{
 			throw new ForbiddenException('You cannot remove this participant');
 		}
 
 		//here whbe the creator wants to leave his own trip.
-		if (userId === trip.creatorId) 
+		if (userId === trip.creatorId)
 		{
-			if (requesterId !== trip.creatorId) 
+			if (requesterId !== trip.creatorId)
 			{
 				throw new ForbiddenException('Only the creator can leave their own trip');
 			}
@@ -441,7 +441,7 @@ export class TripParticipantService {
 								});
 
 								// here if only the owner is in the trip
-								if (acceptedCount === 0) 
+								if (acceptedCount === 0)
 								{
 									const files = await tx.file.findMany({
 										where: {
@@ -480,7 +480,7 @@ export class TripParticipantService {
 										},
 									});
 
-								if (!newOwner) 
+								if (!newOwner)
 								{
 									throw new NotFoundException('No member available to become the new owner');
 								}
@@ -545,14 +545,14 @@ export class TripParticipantService {
 						},
 					);
 				} catch (error) {
-						if (error instanceof Prisma.PrismaClientKnownRequestError &&error.code === 'P2034') 
+						if (error instanceof Prisma.PrismaClientKnownRequestError &&error.code === 'P2034')
 						{
 							throw new ConflictException('The trip was modified by another request. Please try again.');
 						}
 						throw error;
 				}
-			// here in the case of one person on the trip and the owner wanna leave it 
-			if (result.deleted) 
+			// here in the case of one person on the trip and the owner wanna leave it
+			if (result.deleted)
 			{
 				await this.deleteUploadedFiles(result.files);
 
@@ -585,7 +585,7 @@ export class TripParticipantService {
 						actorId: userId,
 						type: NotificationType.TRIP_UPDATED,
 						title: 'Trip ownership changed',
-						message: `${newOwnerName} is now the owner of the trip "${trip.title}".`,
+						message: `transferred ownership of the trip "${trip.title}" to ${newOwnerName}.`,
 						entityType: 'TRIP',
 						entityId: tripId,
 					}),
@@ -617,7 +617,7 @@ export class TripParticipantService {
 			},
 		});
 
-		if (!existing || existing.status !== ParticipantStatus.ACCEPTED) 
+		if (!existing || existing.status !== ParticipantStatus.ACCEPTED)
 		{
 			throw new NotFoundException('Participant record not found');
 		}
@@ -635,7 +635,7 @@ export class TripParticipantService {
 			},
 		});
 
-		if (!user || !user.profile) 
+		if (!user || !user.profile)
 		{
 			throw new NotFoundException('User not found');
 		}
@@ -670,30 +670,30 @@ export class TripParticipantService {
 		});
 
 		try {
-				if (requesterId === userId) 
+				if (requesterId === userId)
 				{
 					await this.notificationsService.createNotif({
 						userId: trip.creatorId,
 						actorId: userId,
 						type: NotificationType.TRIP_PARTICIPANT_LEFT,
 						title: 'Participant left the trip',
-						message: `${user.profile.userName} has left your trip "${trip.title}".`,
+						message: `left your trip "${trip.title}".`,
 						entityType: 'TRIP',
 						entityId: tripId,
 					});
 				} else {
-					
+
 						await this.notificationsService.createNotif({
 							userId,
 							actorId: requesterId,
 							type: NotificationType.TRIP_PARTICIPANT_REMOVED,
 							title: 'Removed from trip',
-							message: `You have been removed from the trip "${trip.title}".`,
+							message: `removed you from the trip "${trip.title}".`,
 							entityType: 'TRIP',
 							entityId: tripId,
 					});
 				}
-			} catch (error) 
+			} catch (error)
 			{
 				console.error('Failed to send participant removal notification:',error,);
 			}

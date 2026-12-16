@@ -1,6 +1,6 @@
 import PostFeed from "../posts/components/PostFeed";
 import type { PostContext } from "../posts/types/post";
-
+import { useState, useEffect } from "react";
 import type { ProfileData } from "./ProfilePage";
 import { getAvatarUrl } from "@/utils/getAvatarUrl";
 
@@ -29,7 +29,11 @@ export default function ProfilePosts(
 } : postProps
 ) {
 
+	const [avatarFailed, setAvatarFailed] = useState(false);
 
+	useEffect(() => {
+		setAvatarFailed(false);
+	}, [profile.avatarUrl]);
 
 	return (
 		<main className="min-h-screen w-full bg-[#0c0f0e] text-[#e1e3e1]">
@@ -40,13 +44,13 @@ export default function ProfilePosts(
 				<section className="mb-6 flex w-full max-w-xl items-center gap-3">
 
 					<img
-						src={getAvatarUrl(profile.avatarUrl)}
+						src={avatarFailed ? "/default-avatar.png" : getAvatarUrl(profile.avatarUrl)}
 						alt="Your avatar"
 						className="h-12 w-12 shrink-0 rounded-full border border-[#323534] object-cover"
-						onError={(event) => {
-							console.error("Could not load avatar:", profile.avatarUrl);
-							event.currentTarget.style.display = "none";
-						}}
+						onError={() => {
+							if (!avatarFailed) {
+								setAvatarFailed(true);
+							}}
 					/>
 					<button
 						onClick={() => setIsComposing?.(true)}

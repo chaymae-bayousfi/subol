@@ -24,12 +24,6 @@ export class PostCommentsController {
 		return this.postCommentsService.getComments(postId, request.user!.id, pagination.cursor, pagination.limit);
 	}
 
-	@Get(':postId/comments/:commentId')
-	getComment(@Param('postId', ParseUUIDPipe) postId : string, @Param('commentId', ParseUUIDPipe) commentId : string, @Req() request :AuthenticatedRequest)
-	{
-		return this.postCommentsService.getComment(postId, commentId, request.user!.id);
-	}
-
 	@Patch(':postId/comments/:commentId')
 	updateComment(@Param('postId', ParseUUIDPipe) postId : string, @Param('commentId', ParseUUIDPipe) commentId : string, @Req() request :AuthenticatedRequest, @Body() data : UpdateCommentDto)
 	{

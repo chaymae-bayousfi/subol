@@ -184,7 +184,7 @@ export class PostsService {
 						actorId: requesterId,
 						type: NotificationType.TRIP_POST,
 						title: 'New trip post',
-						message: `A new post was shared in the trip "${result.tripTitle}".`,
+						message: `shared a new post in the trip "${result.tripTitle}".`,
 						entityType: 'POST',
 						entityId: result.post.id,
 					}),
@@ -1084,6 +1084,12 @@ export class PostsService {
 
 			const filePaths = post.files.map((file) => file.storagePath);
 
+			await tx.notification.deleteMany({
+				where: {
+					entityType: 'POST',
+					entityId: postId,
+				},
+			});
 
 			await tx.post.delete({
 				where : {id : postId},

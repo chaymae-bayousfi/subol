@@ -24,28 +24,16 @@ export class ItineraryService {
 		return trip;
 	}
 
-	private async findTripForViewer(tripId: string, requesterId: string) 
-	{
-		const trip = await this.findTrip(tripId);
-
-		if (trip.status === 'DRAFT' && trip.creatorId !== requesterId) 
-		{
-			throw new NotFoundException('Trip not found');
-		}
-
-		return trip;
-	}
-
 	// Validate Dates
 
 	private validateDates(tripStart: Date,tripEnd: Date,itineraryStart: Date,itineraryEnd: Date)
 	{
-		if (Number.isNaN(itineraryStart.getTime()) || Number.isNaN(itineraryEnd.getTime())) 
+		if (Number.isNaN(itineraryStart.getTime()) || Number.isNaN(itineraryEnd.getTime()))
 		{
 			throw new BadRequestException('Please provide valid itinerary dates.');
 		}
 
-		if (itineraryEnd <= itineraryStart) 
+		if (itineraryEnd <= itineraryStart)
 		{
 			throw new BadRequestException('End time should be after start time.');
 		}
@@ -53,14 +41,14 @@ export class ItineraryService {
 		const tripEndOfDay = new Date(tripEnd);
 		tripEndOfDay.setUTCHours(23, 59, 59, 999);
 
-		if (itineraryStart < tripStart || itineraryEnd > tripEndOfDay) 
+		if (itineraryStart < tripStart || itineraryEnd > tripEndOfDay)
 		{
 			throw new BadRequestException('Itinerary dates must be within the trip dates.');
 		}
 	}
 
 
-	async create(tripid : string, createItineraryItemDto : CreateItineraryItemDto, requesterId	:string) 
+	async create(tripid : string, createItineraryItemDto : CreateItineraryItemDto, requesterId	:string)
 	{
 		try {
 			const itinery = await this.prisma.$transaction(
@@ -69,12 +57,12 @@ export class ItineraryService {
 								where: { id: tripid },
 							});
 
-						if (!trip) 
+						if (!trip)
 						{
 							throw new NotFoundException('Trip not Found');
 						}
 
-						if (trip.creatorId !== requesterId) 
+						if (trip.creatorId !== requesterId)
 						{
 							throw new ForbiddenException('You are not allowed to create an itinerary');
 						}
@@ -108,7 +96,7 @@ export class ItineraryService {
 							},
 						});
 
-						if (existedOrder) 
+						if (existedOrder)
 						{
 							throw new BadRequestException('This order is already used in the itinerary');
 						}
@@ -143,49 +131,8 @@ export class ItineraryService {
 		}
 	}
 
-	async findAll(tripId : string, requesterId : string) {
-		await this.findTripForViewer(tripId, requesterId);
 
-		return this.prisma.itineraryItem.findMany({
-			where: { tripId },
-			include: {
-			activity: true,
-			destination: {
-				select: {
-				id: true,
-				name: true,
-				description: true,
-				mainImageUrl: true,
-				difficulty: true,
-				},
-			},
-			},
-				orderBy: {
-				order: "asc",
-			},
-		});
-	}
-
-	async findOne(tripid : string, id : string, requesterId : string) {
-		await this.findTripForViewer(tripid, requesterId);
-		const item = await this.prisma.itineraryItem.findFirst({
-			where :{
-				tripId: tripid,
-				id : id,
-			},
-			include : {
-				activity : true,
-				destination : true,
-			},
-		});
-
-		if (!item) {
-			throw new NotFoundException('Itinerary item not found for this trip',);
-		}
-		return item;
-	}
-
-	async update(tripId: string, id : string, updateaData : UpdateItineraryItemDto, requesterId	:string) 
+	async update(tripId: string, id : string, updateaData : UpdateItineraryItemDto, requesterId	:string)
 	{
 		let result;
 		try {
@@ -195,7 +142,7 @@ export class ItineraryService {
 						where: { id: tripId },
 					});
 
-					if (!trip) 
+					if (!trip)
 					{
 						throw new NotFoundException('Trip not Found');
 					}
@@ -211,7 +158,7 @@ export class ItineraryService {
 							},
 						});
 
-					if (!item) 
+					if (!item)
 					{
 						throw new NotFoundException('Itinerary item not found for this trip',);
 					}
@@ -239,10 +186,10 @@ export class ItineraryService {
 							throw new BadRequestException('This order is already used in the itinerary');
 						}
 					}
-					
+
 					const destinationId = updateaData.destinationId ??  item.destinationId;
 					const activityId = updateaData.activityId ?? item.activityId;
-					
+
 					const relationshipChanged = destinationId !== item.destinationId || activityId !== item.activityId;
 
 					if (relationshipChanged)
@@ -256,7 +203,7 @@ export class ItineraryService {
 									},
 								},
 							});
-				
+
 						if (!destinationActivity)
 						{
 							throw new BadRequestException('This activity is not available at this destination');
@@ -299,7 +246,7 @@ export class ItineraryService {
 							userId: true,
 						},
 					});
-		
+
 			await Promise.allSettled(
 			participants.map((participant) =>
 				this.notificationsService.createNotif({
@@ -307,7 +254,7 @@ export class ItineraryService {
 				actorId: requesterId,
 				type: NotificationType.TRIP_ITINERARY_UPDATED,
 				title: 'Trip Itinerary updated',
-				message: `The itinerary of trip "${trip.title}" has been updated by its creator.`,
+				message: `updated the itinerary of trip "${trip.title}".`,
 				entityType: 'TRIP',
 				entityId: tripId,
 				}),
@@ -327,7 +274,7 @@ export class ItineraryService {
 		}
 	}
 
-	async remove(tripId : string, id : string, requesterId	:string) 
+	async remove(tripId : string, id : string, requesterId	:string)
 	{
 		try{
 			const trip = await this.prisma.$transaction(
@@ -349,7 +296,7 @@ export class ItineraryService {
 						id : id,
 					},
 				});
-		
+
 				if (!item)
 				{
 					throw new NotFoundException('Itinerary item not found for this trip',);
@@ -358,7 +305,7 @@ export class ItineraryService {
 				return trip;
 				}, {
 					isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-				},	
+				},
 			);
 
 			const participants = await this.prisma.tripParticipant.findMany({
@@ -373,7 +320,7 @@ export class ItineraryService {
 					userId: true,
 				},
 			});
-	
+
 
 			await Promise.allSettled(
 			participants.map((participant) =>
@@ -382,7 +329,7 @@ export class ItineraryService {
 				actorId: requesterId,
 				type: NotificationType.TRIP_ITINERARY_UPDATED,
 				title: 'Trip Itinerary updated',
-				message: `The itinerary of trip "${trip.title}" has been updated by its creator.`,
+				message: `updated the itinerary of trip "${trip.title}".`,
 				entityType: 'TRIP',
 				entityId: tripId,
 				}),
@@ -398,9 +345,9 @@ export class ItineraryService {
 				throw new ConflictException('Another request modified the itinerary , Please try again.');
 			}
 			throw error;
-		}	
+		}
 	}
-			
-			
-			
+
+
+
 }

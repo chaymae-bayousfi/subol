@@ -27,9 +27,4 @@ export class PostFilesController {
 			file.mimeType,
 		);
 	}
-	@Delete(':fileId')
-		removeFile(@Param('postId', ParseUUIDPipe) postId: string, @Param('fileId') fileId : string,@Req() request: AuthenticatedRequest)
-		{
-			return this.filesService.removePostFile(postId,fileId, request.user!.id);
-		}
 }

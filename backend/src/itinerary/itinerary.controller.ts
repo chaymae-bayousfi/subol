@@ -18,18 +18,6 @@ export class ItineraryController {
 		return this.itineraryService.create(tripid, createItineraryItemDto, request.user!.id);
 	}
 
-
-	@Get()
-	findAll(@Param('tripId', ParseUUIDPipe) tripid : string, @Req() request : AuthenticatedRequest) {
-		return this.itineraryService.findAll(tripid, request.user!.id);
-	}
-
-
-	@Get(':id')
-	findOne(@Param('tripId', ParseUUIDPipe) tripid : string, @Param('id', ParseUUIDPipe) id : string, @Req() request : AuthenticatedRequest) {
-		return this.itineraryService.findOne(tripid, id, request.user!.id);
-	}
-
 	@Patch(':id')
 	update(@Param('tripId', ParseUUIDPipe) tripId : string, @Param('id', ParseUUIDPipe) id :string, @Body() updataData : UpdateItineraryItemDto,
 		@Req() request : AuthenticatedRequest) {

@@ -197,8 +197,8 @@ export default function TripDetailsLayout() {
 	const isCompleted = trip.status === "COMPLETED" || tripEndDate < today;
 
 	const isJoinable =
-    trip.status === "PLANNED" ||
-    trip.status === "IN_PROGRESS";
+		trip.status === "PLANNED" ||
+		trip.status === "IN_PROGRESS";
 
 	const showJoinButton =
 		!isCreator &&
@@ -214,18 +214,20 @@ export default function TripDetailsLayout() {
 	trip.difficulty.slice(1).toLowerCase();
 
   const tabs = [
-    { label: "Overview", path: `/trips/${trip.id}`, end: true },
-    { label: "Itinerary", path: `/trips/${trip.id}/itinerary` },
-    { label: "Participants", path: `/trips/${trip.id}/participants` },
-    { label: "Posts", path: `/trips/${trip.id}/posts` },
-	
+	{ label: "Overview", path: `/trips/${trip.id}`, end: true },
+	{ label: "Itinerary", path: `/trips/${trip.id}/itinerary` },
+	{ label: "Participants", path: `/trips/${trip.id}/participants` },
+
+	...(canAccessChat
+	? [{ label: "posts", path: `/trips/${trip.id}/posts` }]
+	: []),
 	...(canAccessChat
 	? [{ label: "CheckLists", path: `/trips/${trip.id}/checkList` }]
 	: []),
-   ...(canAccessChat && trip.conversation
-    ? [{ label: "Chat", path: `/chat?c=${trip.conversation.id}&tab=GROUP` }]
-    : []),
-  ];
+...(canAccessChat && trip.conversation
+	? [{ label: "Chat", path: `/chat?c=${trip.conversation.id}&tab=GROUP` }]
+	: []),
+];
 
 
 	const handleJoinTrip = async () => {
@@ -237,7 +239,7 @@ export default function TripDetailsLayout() {
 			isFull ||
 			isCreator ||
 			isAcceptedParticipant ||
-			isPending) 
+			isPending)
 		{
 			return;
 		}
@@ -481,7 +483,7 @@ export default function TripDetailsLayout() {
 					</div>
 
 					<div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-   
+
 						<button
 						onClick={handleShare}
 							className="inline-flex w-full items-center justify-center gap-2 rounded-xl
@@ -534,7 +536,7 @@ export default function TripDetailsLayout() {
 									Trip Full
 								</button>
 						)}
-											
+
 						{/* Creator actions */}
 						{isCreator && !isCompleted && (
 						<>

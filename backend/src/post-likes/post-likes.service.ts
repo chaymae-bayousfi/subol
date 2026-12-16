@@ -94,25 +94,7 @@ export class PostLikesService {
 		if (!post) {
 			throw new NotFoundException('Post not found');
 		}
-		const user = await this.prisma.user.findUnique({
-			where : {id : requesterId},
-			select : {
-				profile : {
-					select : {
-						userName : true,
-					},
-				},
-			},
-		});
 
-		if (!user)
-		{
-			throw new NotFoundException('user not found');
-		}
-		if (!user.profile)
-		{
-			throw new NotFoundException('user not found');
-		}
 		if (post.authorId !== requesterId)
 		{
 			await this.notificationsService.createNotif({
@@ -120,7 +102,7 @@ export class PostLikesService {
 				actorId: requesterId,
 				type: NotificationType.POST_LIKED,
 				title: 'New like on your post',
-				message:  `${user.profile.userName} liked your post.`,
+				message: `liked your post.`,
 				entityType: 'POST',
 				entityId: post.id,
 			});

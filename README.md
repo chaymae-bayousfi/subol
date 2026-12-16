@@ -496,4 +496,3 @@ AI tools were used as assistants during development and learning. Suggestions we
 - **Learning:** Understanding NestJS, Prisma, React, JWT, Docker, Nginx and WebSockets.
 - **Development:** Help with debugging, understanding errors and exploring implementation approaches.
 - **Testing and QA:** Generating test scenarios and reviewing application behavior, API endpoints and access permissions.
-- **Documentation:** Helping structure and write this README.

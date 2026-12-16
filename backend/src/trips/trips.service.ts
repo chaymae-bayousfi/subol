@@ -1,3 +1,4 @@
+import { access } from 'node:fs/promises';
 import { NotificationType } from './../generated/prisma/enums';
 import { CreateTripDto } from './dto/create-trip.dto';
 import { Injectable, NotFoundException , BadRequestException, ForbiddenException, ConflictException} from '@nestjs/common';
@@ -17,7 +18,7 @@ export class TripsService {
 				private readonly storageService: StorageService) {}
 
 	@Cron(CronExpression.EVERY_MINUTE)
-		async updateTripStatuses() 
+		async updateTripStatuses()
 		{
 			const today = this.getUtcStartOfToday();
 
@@ -57,7 +58,7 @@ export class TripsService {
 		//accept only YYYY-MM-DD
 		const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
 
-		if (!match) 
+		if (!match)
 		{
 			throw new BadRequestException(`${fieldName} must be a valid date`);
 		}
@@ -67,7 +68,7 @@ export class TripsService {
 		const date = new Date(`${year}-${month}-${day}T00:00:00.000Z`);
 		//reject impossible dates such as 2026-02-31
 		if (date.getUTCFullYear() !== Number(year) || date.getUTCMonth() + 1 !== Number(month) ||
-			date.getUTCDate() !== Number(day)) 
+			date.getUTCDate() !== Number(day))
 		{
 			throw new BadRequestException(`${fieldName} must be a valid date`);
 		}
@@ -75,7 +76,7 @@ export class TripsService {
 		return date;
 	}
 
-	private getUtcStartOfToday(): Date 
+	private getUtcStartOfToday(): Date
 	{
 		const today = new Date();
 
@@ -87,26 +88,26 @@ export class TripsService {
 	}
 
 
-	async create(createTripDto: CreateTripDto, requesterId	: string) 
+	async create(createTripDto: CreateTripDto, requesterId	: string)
 	{
 		const startDate = this.parseDateOnly(createTripDto.startDate, 'Start date');
 		const endDate = this.parseDateOnly(createTripDto.endDate, 'End date');
 
-		if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) 
+		if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime()))
 		{
 			throw new BadRequestException('Invalid trip dates');
 		}
 
 		const today = this.getUtcStartOfToday();
-		
 
-		
-		if (startDate < today) 
+
+
+		if (startDate < today)
 		{
 			throw new BadRequestException('The trip start date cannot be in the past');
 		}
 
-		if (endDate <= startDate) 
+		if (endDate <= startDate)
 		{
 			throw new BadRequestException('End date must be after start date');
 		}
@@ -149,7 +150,7 @@ export class TripsService {
 		});
 	}
 
-	
+
 		private async validateFileSignature(file  : Express.Multer.File)
 			{
 				const extension = extname(file.originalname).toLowerCase();
@@ -231,7 +232,7 @@ export class TripsService {
 					},
 				});
 
-				if (count === 0) 
+				if (count === 0)
 				{
 					throw new ConflictException('The cover was changed at the same time, please try again');
 				}
@@ -311,7 +312,7 @@ export class TripsService {
 		}
 
 		if (search.trim()) {
-			const searchTerm = search.trim();	
+			const searchTerm = search.trim();
 			conditions.push({
 				OR: [
 					{
@@ -532,7 +533,7 @@ export class TripsService {
 		return trip;
 	}
 
-	private getUtcStartOfNextDay(date: Date): Date 
+	private getUtcStartOfNextDay(date: Date): Date
 	{
 		return new Date(Date.UTC(
 						date.getUTCFullYear(),
@@ -540,19 +541,19 @@ export class TripsService {
 						date.getUTCDate() + 1,
 			));
 	}
-	
-	async update(id: string, updatedData: UpdateTripDto,requesterId: string) 
+
+	async update(id: string, updatedData: UpdateTripDto,requesterId: string)
 	{
 		let updatedTrip ;
 
 		try {
 				updatedTrip = await this.prisma.$transaction(async (tx) => {
-				
+
 				const trip = await tx.trip.findUnique({
 					where: { id },
 				});
 
-				if (!trip) 
+				if (!trip)
 				{
 					throw new NotFoundException('Trip not found');
 				}
@@ -560,7 +561,7 @@ export class TripsService {
 				{
 						throw new BadRequestException('Trip is completed , you cannot update it');
 				}
-				if (trip.creatorId !== requesterId) 
+				if (trip.creatorId !== requesterId)
 				{
 					throw new ForbiddenException('You are not allowed to update this trip');
 				}
@@ -574,18 +575,18 @@ export class TripsService {
 					throw new BadRequestException('Invalid trip dates');
 				}
 				const today = this.getUtcStartOfToday();
-				
-				if ( updatedData.startDate && startDate.getTime() !== trip.startDate.getTime() && startDate < today) 
+
+				if ( updatedData.startDate && startDate.getTime() !== trip.startDate.getTime() && startDate < today)
 				{
 					throw new BadRequestException('The trip start date cannot be in the past');
 				}
 
-				if (endDate <= startDate) 
+				if (endDate <= startDate)
 				{
 					throw new BadRequestException('End date must be after start date');
 				}
 				const endDateExclusive = this.getUtcStartOfNextDay(endDate);
-				
+
 				const invalidItineraryItems = await tx.itineraryItem.count({
 					where: {
 						tripId: id,
@@ -604,12 +605,12 @@ export class TripsService {
 					},
 				});
 
-				if (invalidItineraryItems > 0) 
+				if (invalidItineraryItems > 0)
 				{
 					throw new BadRequestException('You cannot change the trip dates because some itinerary activities would fall outside the new dates. Update the itinerary first.');
 				}
 
-				if (updatedData.mainDestinationId) 
+				if (updatedData.mainDestinationId)
 				{
 					const destination = await tx.destination.findUnique({
 						where: {
@@ -622,7 +623,7 @@ export class TripsService {
 					}
 				}
 
-				// do not change the maxParticipants if the number of  users in trip is bigger than what you wanna do 
+				// do not change the maxParticipants if the number of  users in trip is bigger than what you wanna do
 				const newMaxParticipants = updatedData.maxParticipants ?? trip.maxParticipants;
 
 				const acceptedParticipants = await tx.tripParticipant.count({
@@ -634,7 +635,7 @@ export class TripsService {
 
 				const totalParticipants = acceptedParticipants + 1;
 
-				if (newMaxParticipants < totalParticipants) 
+				if (newMaxParticipants < totalParticipants)
 				{
 					throw new BadRequestException(`You cannot reduce the maximum participants below ${totalParticipants}, because this trip already has that many accepted participants.`);
 				}
@@ -668,7 +669,7 @@ export class TripsService {
 				isolationLevel : Prisma.TransactionIsolationLevel.Serializable,
 			});
 		}catch(error){
-			if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034') 
+			if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034')
 			{
 				throw new ConflictException('The trip was modified by another request. Please try again.');
 			}
@@ -696,7 +697,7 @@ export class TripsService {
 					actorId: requesterId,
 					type: NotificationType.TRIP_UPDATED,
 					title: 'Trip updated',
-					message: `The trip "${updatedTrip.title}" has been updated by its creator.`,
+					message: `updated the trip "${updatedTrip.title}"`,
 					entityType: 'TRIP',
 					entityId: id,
 				}),
@@ -731,32 +732,64 @@ export class TripsService {
 			throw new ForbiddenException('Your are not allowed to remove this trip');
 		}
 
-	
-		const participants = await this.prisma.tripParticipant.findMany({
-			where : {
-				tripId : id,
-				status : 'ACCEPTED',
-				userId : {
-					not : requesterId,
+
+		const { participants, tripFiles} = await this.prisma.$transaction(async (tx) => {
+
+			const accepted = await tx.tripParticipant.findMany({
+				where : {
+					tripId : id,
+					status : {
+						in : ['ACCEPTED', 'PENDING'],
+					},
+					userId : {
+						not : requesterId,
+					},
 				},
-			},
-			select : {
-				userId : true,
+				select : {
+					userId : true,
+				}
+			});
+
+			const posts = await tx.post.findMany({
+				where: { tripId: id },
+				select: { id: true },
+			});
+
+			await tx.notification.deleteMany({
+				where: {
+					OR: [
+						{
+							entityType: 'TRIP',
+							entityId: id,
+						},
+						{
+							entityType: 'POST',
+							entityId: {
+								in: posts.map((post) => post.id),
+							},
+						},
+					],
+				},
+			});
+
+			const files = await tx.file.findMany({
+				where: {
+					post: {
+						tripId: id,
+					},
+				},
+				select: {
+					storagePath: true,
+				},
+			});
+
+			await tx.trip.delete({where : {id : id}});
+
+			return {
+				participants : accepted,
+				tripFiles : files,
 			}
 		});
-
-		const tripFiles = await this.prisma.file.findMany({
-			where: {
-				post: {
-					tripId: id,
-				},
-			},
-			select: {
-				storagePath: true,
-			},
-		});
-				
-		await this.prisma.trip.delete({where : {id : id}});
 
 		if (trip.coverImageUrl) {
 			try {
@@ -783,7 +816,7 @@ export class TripsService {
 					actorId: requesterId,
 					type: NotificationType.TRIP_DELETED,
 					title: 'Trip deleted',
-					message: `The trip "${trip.title}" has been deleted by its creator.`,
+					message: `deleted the trip "${trip.title}".`,
 					entityType: 'TRIP',
 					entityId: id,
 				}),
@@ -797,56 +830,6 @@ export class TripsService {
 	}
 
 
-
-
-
-	async removeCover(tripId : string, requesterId :string){
-		const trip = await this.prisma.trip.findUnique({where : {id : tripId}});
-
-		if (!trip)
-		{
-			throw new NotFoundException('trip not Found');
-		}
-
-		if (trip.creatorId !== requesterId)
-		{
-			throw new ForbiddenException('Your not allowed to remove  the trip')
-		}
-
-		if (!trip.coverImageUrl)
-		{
-			throw new BadRequestException('The trip does not have a cover')
-		}
-
-		const {count}= await this.prisma.trip.updateMany(
-			{
-				where : {
-					id : tripId,
-					creatorId : requesterId,
-					coverImageUrl: trip.coverImageUrl
-				},
-					data : {
-						coverImageUrl : null,
-					},
-				});
-			if (count === 0)
-			{
-				throw new ConflictException('The cover was changed at the same time , please try again');
-			}
-			const updated = await this.prisma.trip.findUniqueOrThrow({ where : { id : tripId } });
-		try{
-			await this.storageService.removeByStoragePath(trip.coverImageUrl);
-		}catch(error){
-			console.error('Could not delete the trip cover: ',error);
-		}
-
-		return ({
-			message : 'Cover removed successfully',
-			updated,
-		});
-	}
-
-	
 	async publishTrip(tripId : string, requesterId : string)
 	{
 		const trip = await this.prisma.trip.findUnique({
@@ -878,7 +861,7 @@ export class TripsService {
 
 		const today = this.getUtcStartOfToday();
 
-		if (trip.endDate < today) 
+		if (trip.endDate < today)
 		{
 			throw new BadRequestException('You cannot publish a trip that has already ended');
 		}
@@ -909,7 +892,7 @@ export class TripsService {
 
 		const { count } = await this.prisma.trip.updateMany({
 			where: {
-				id: tripId, 
+				id: tripId,
 				creatorId: requesterId,
 			 	status: 'DRAFT'
 			},
@@ -930,7 +913,7 @@ export class TripsService {
 					actorId: requesterId,
 					type: NotificationType.TRIP_PUBLISHED,
 					title: 'New trip published',
-					message: `Your friend has published a new trip: "${trip.title}".`,
+					message: `published a new trip: "${trip.title}."`,
 					entityType: 'TRIP',
 					entityId: tripId,
 				}),

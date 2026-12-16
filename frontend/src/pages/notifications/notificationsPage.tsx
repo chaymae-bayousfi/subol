@@ -43,7 +43,7 @@ export default function NotifPage() {
     const [loadingMore, setLoadingMore] = useState(false);
     const socket = useSocket();
     const navigate = useNavigate();
-    const [error, setError] = useState(""); 
+    const [error, setError] = useState("");
 
     function getNotifLink(n:AppNotification):string | null{
         switch(n.type)
@@ -54,8 +54,7 @@ export default function NotifPage() {
             case "TRIP_ITINERARY_UPDATED":
             case "TRIP_JOIN_REQUEST_APPROVED":
             case "TRIP_JOIN_REQUEST_REJECTED":
-            case "TRIP_PARTICIPANT_REMOVED":
-            case "TRIP_PUBLISHED":  
+            case "TRIP_PUBLISHED":
             case "TRIP_UPDATED":
                 return n.entityId ? `/trips/${n.entityId}` : null;
             case "TRIP_POST":
@@ -67,7 +66,8 @@ export default function NotifPage() {
             case "FRIEND_ACCEPTED":
                 return `/users/${n.actorId}`;
             case "TRIP_DELETED":
-                return `/trips/`;
+            case "TRIP_PARTICIPANT_REMOVED":
+                 return "/trips";
             default:
                 return null;
         }
@@ -113,7 +113,7 @@ export default function NotifPage() {
         if (accessToken) {
             fetchNotifications();
         }
-    }, [accessToken]);
+    }, [accessToken, apiFetch]);
 
     async function handleNotificationClick(id: string) {
         const notif = notifications.find((n) => n.id === id);
@@ -139,7 +139,7 @@ export default function NotifPage() {
     }
 
         async function loadMore() {
-        if (loadingMore) 
+        if (loadingMore)
             return;
         setLoadingMore(true);
         try {

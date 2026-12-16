@@ -5,6 +5,7 @@ import PostFeed from "../components/PostFeed";
 import PostComposer from "../components/composer/PostComposer";
 import type {ProfileData} from "../../profile/ProfilePage";
 import { getAvatarUrl } from "@/utils/getAvatarUrl";
+import {toast} from "sonner";
 
 	export default function FeedPage() {
 	const { accessToken, user, isInitializing, apiFetch } = useAuth();
@@ -42,7 +43,7 @@ import { getAvatarUrl } from "@/utils/getAvatarUrl";
 					setProfile(data);
 				} catch(error){
 					if(!controller.signal.aborted)
-						console.error(error);
+						toast.error("Could not load your profile information.");
 				}
 			}
 
@@ -77,7 +78,7 @@ import { getAvatarUrl } from "@/utils/getAvatarUrl";
 					</button>
 
 					</div>
-				
+
 					<div className="mx-auto w-full min-w-0 max-w-3xl px-3 py-5 sm:px-6 sm:py-8">
 
 					<h1 className="mb-2 text-xl font-semibold sm:text-2xl">

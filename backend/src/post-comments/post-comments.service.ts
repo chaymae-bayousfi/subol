@@ -103,26 +103,6 @@ export class PostCommentsService {
 		if (!post) {
 			throw new NotFoundException('Post not found');
 		}
-		const user = await this.prisma.user.findUnique({
-			where : {id : requesterId},
-			select : {
-				profile : {
-					select : {
-						userName : true,
-					},
-				},
-			},
-		});
-
-		if (!user)
-		{
-			throw new NotFoundException('user not found');
-		}
-		if (!user.profile)
-		{
-			throw new NotFoundException('user not found');
-		}
-
 		if (post.authorId !== requesterId)
 		{
 			await this.notificationsService.createNotif({
@@ -130,7 +110,7 @@ export class PostCommentsService {
 				actorId: requesterId,
 				type: NotificationType.POST_COMMENTED,
 				title: 'New comment on your post',
-				message: `${user.profile.userName} commented on your post.`,
+				message: `commented on your post.`,
 				entityType: 'POST',
 				entityId: post.id,
 				});
@@ -212,46 +192,6 @@ export class PostCommentsService {
 			},
 		};
 	}
-
-
-	async getComment(postId : string, commentId : string, requesterId : string)
-	{
-		await this.checkAccess(postId, requesterId, 'see this comment');
-
-		const comment = await this.prisma.postComment.findFirst(
-			{
-				where :
-				{
-					id : commentId,
-					postId,
-				},
-				select : {
-					id : true,
-					content : true,
-					userId : true,
-					user : {
-						select : {
-							id : true,
-							profile : {
-								select : {
-									userName : true,
-									avatarUrl : true,
-								},
-							},
-						},
-					},
-				},
-			});
-
-		if (!comment)
-		{
-			throw new NotFoundException('Comment not Found');
-		}
-
-		return (comment);
-	}
-
-
 
 	async updateComment(postId : string, commentId : string, requesterId : string, data : UpdateCommentDto)
 	{

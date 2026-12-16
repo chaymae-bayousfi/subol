@@ -61,11 +61,6 @@ export class TripsController {
 	remove(@Param('id', ParseUUIDPipe) id : string, @Req() request : AuthenticatedRequest ) {
 		return this.tripsService.remove(id, request.user!.id);
 	}
-	@Delete(':id/cover')
-	removeCover(@Param('id', ParseUUIDPipe) tripId : string, @Req() request : AuthenticatedRequest)
-	{
-			return this.tripsService.removeCover(tripId, request.user!.id);
-	}
 
 	@Patch(':id/publish')
 	async publishTrip(@Param('id',ParseUUIDPipe) id : string, @Req() request : AuthenticatedRequest ) {
