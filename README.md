@@ -269,7 +269,7 @@ Major modules are worth 2 points and Minor modules 1 point.
 | 1 | Use a framework for both frontend and backend | Major | 2 | All |
 | 2 | Real-time features using WebSockets or similar technology | Major | 2 | fbelkass |
 | 3 | Allow users to interact with other users | Major | 2 | fbelkass, slakhrou |
-| 4 | Standard user management and authentication | Major | 2 | cbayousf, fbelkass |
+| 4 | Standard user management and authentication | Major | 2 | cbayousf |
 | 5 | Advanced permissions system | Major | 2 | yael-oua |
 | 6 | Organization system | Major | 2 | slakhrou |
 | 7 | Use an ORM for the database | Minor | 1 | All |
@@ -356,13 +356,22 @@ Major modules are worth 2 points and Minor modules 1 point.
 - Image previews where applicable.
 - Upload progress tracking.
 - File retrieval, deletion and cleanup.
+ 
+### 11. Additional browser support (Minor)
 
-**11. Additional browser support (Minor).** The application should behave consistently in modern browsers.
+The application supports modern browsers:
 
-- Google Chrome as the main browser.
-- Mozilla Firefox and Microsoft Edge as additional browsers.
-- Test results and limitations are recorded in [Browser Compatibility](#browser-compatibility).
+- **Google Chrome:** Main browser.
+- **Brave and Safari:** Additional supported browsers.
+- **Firefox:** Tested for compatibility.
 
+**Browser Compatibility Notes:**
+- Safari: Slightly greyish-green appearance, dark grey native select, light grey hover, and grey date picker.
+- Chrome: Dark grey appearance, blue and black native select, and white date picker.
+- Firefox: Different self-signed certificate warning, black date picker with red text, and blue native select hover.
+
+Test results and known limitations are recorded in [Browser Compatibility](#browser-compatibility).
+ 
 **12. Remote authentication with OAuth 2.0 (Minor).** Users can sign in through an external identity provider.
 
 - Provider: Google (Google OAuth 2.0 via `passport-google-oauth20`).
@@ -447,8 +456,8 @@ Users who forget their password can regain access to their existing account.
 - **Real-time features:** Real-time updates across clients, connection and disconnection handling, and efficient message broadcasting.
 - **User interaction:** Basic chat system and friends system (add, remove and list friends).
 - **Notifications:** Notifications for creation, update and deletion actions.
-- **Challenges & solutions:** Handling multiple simultaneous Socket.IO connections per user, graceful disconnects, and WebSocket authentication behind the Nginx reverse proxy required a custom Socket.IO adapter (`AuthIoAdapter`) and careful room/presence state management.
-
+- **Challenges & solutions:** 
+**Challenges & solutions:** Socket.IO doesn't use HTTP auth guards, so I created a custom AuthIoAdapter to verify the JWT and make sure the user is active. For presence, I used a Map of user IDs to socket IDs so users stay online until all their tabs are disconnected. Finally, I used per-user rooms so messages, friend requests and notifications reach all the user's connected tabs and devices.
 ## Browser Compatibility
 
 | **Browser** | **Purpose** | **Status** |
@@ -485,14 +494,13 @@ The compatibility checks cover:
 - Docker Compose: https://docs.docker.com/compose/
 - Nginx: https://nginx.org/en/docs/
 - Socket.IO: https://socket.io/docs/v4/
-- Recharts: https://recharts.org/en-US/
 - OAuth 2.0: https://oauth.net/2/
 - OWASP Web Security Testing Guide: https://owasp.org/www-project-web-security-testing-guide/
 
 ### AI usage
 
 AI tools were used as assistants during development and learning. Suggestions were reviewed and tested by the team before being integrated into the project.
-
-- **Learning:** Understanding NestJS, Prisma, React, JWT, Docker, Nginx and WebSockets.
+ 
+- **Learning:** Understanding the technologies used in the project by studying their official documentation and learning how to apply them, including NestJS, Prisma, React, JWT, Docker, Nginx, and WebSockets.
 - **Development:** Help with debugging, understanding errors and exploring implementation approaches.
 - **Testing and QA:** Generating test scenarios and reviewing application behavior, API endpoints and access permissions.
