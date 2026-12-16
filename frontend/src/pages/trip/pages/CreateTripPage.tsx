@@ -58,7 +58,7 @@ async function getErrorMessage(response: Response): Promise<string> {
 	}
 }
 
-function getSubmissionErrorMessage(error: unknown): string {	
+function getSubmissionErrorMessage(error: unknown): string {
 	return error instanceof Error ? error.message : "Unable to create trip.";
 }
 
@@ -74,7 +74,8 @@ function getSubmissionErrorMessage(error: unknown): string {
 	const methods = useForm<CreateTripFormData>({
 		resolver: yupResolver(tripSchema),
 		defaultValues: initialFormData,
-		mode: "onTouched",
+		mode: "onSubmit",
+		reValidateMode: "onChange",
 	});
 
 	const { reset, control } = methods;

@@ -46,6 +46,8 @@ export class DestinationsService {
 				},
 			}]
 			:[]),
+
+			
 			...(region ?[{region: region as Region}] : []),
 			...(season ?[{season: season as Season}] : []),
 		],
@@ -53,7 +55,7 @@ export class DestinationsService {
 	const safePage = Math.max(1, page);
 	const safeLimit = Math.min(50, Math.max(1, limit));
 			const destinations = await this.prisma.destination.findMany({
-				skip:(safePage-1)*safeLimit, 
+				skip:(safePage-1)*safeLimit,
 				take:safeLimit,
 				where,
 				orderBy:
@@ -88,10 +90,10 @@ export class DestinationsService {
 };
 	}
 
-//change 
+//change
 async findAllDestination()
 	{
-		
+
 		const destinations = await this.prisma.destination.findMany(
 			{
 				include : {
@@ -221,7 +223,7 @@ async findAllDestination()
 			if(activities.length !== newActivities.length){
 				throw new BadRequestException('one or more activities do not exist');
 			}
-			
+
 				await tx.destinationActivity.deleteMany({
 					where: {
 						destinationId: destinationid
@@ -296,7 +298,7 @@ async findAllDestination()
 		}
 	}
 		///
-	
+
 		private async validateFileSignature(file  : Express.Multer.File)
 		{
 			const extension = extname(file.originalname).toLowerCase();
@@ -367,7 +369,7 @@ async findAllDestination()
 					},
 				},
 			);
-			if (updatedImage.count !== 1) 
+			if (updatedImage.count !== 1)
 			{
 				throw new ConflictException('The destination image was changed by another request. Please try again.');
 			}
@@ -385,7 +387,7 @@ async findAllDestination()
 				},
 			});
 
-		if (!updatedDestination) 
+		if (!updatedDestination)
 		{
 			throw new NotFoundException('Destination not found');
 		}
@@ -430,10 +432,10 @@ async findAllDestination()
 			throw error;
 		}
 		const imageUrl = `/uploads/destinations/${file.filename}`;
-		
+
 		try{
 				const image = await this.prisma.$transaction(async (tx) => {
-				
+
 				const destination = await tx.destination.findUnique(
 					{
 						where : {id : destinationId},
@@ -453,7 +455,7 @@ async findAllDestination()
 					},
 				});
 
-				if (galleryCount >= 5) 
+				if (galleryCount >= 5)
 				{
 					throw new BadRequestException('A destination gallery can contain a maximum of 5 images');
 				}
@@ -496,7 +498,7 @@ async findAllDestination()
 		catch(error)
 		{
 			await this.storageService.removeUploadedFile(file.path);
-			if (error instanceof Prisma.PrismaClientKnownRequestError && (error.code === 'P2034' || error.code ===  'P2002')) 
+			if (error instanceof Prisma.PrismaClientKnownRequestError && (error.code === 'P2034' || error.code ===  'P2002'))
 			{
 				throw new ConflictException('The destination gallery was modified by another request. Please try again.');
 			}
@@ -589,7 +591,7 @@ async findAllDestination()
 		catch(error)
 		{
 			await this.storageService.removeUploadedFile(file.path);
-			if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034') 
+			if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034')
 			{
 				throw new ConflictException(
 					'The gallery image was modified by another request. Please try again.',

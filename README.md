@@ -9,7 +9,7 @@
 The platform also provides an Explore section for discovering destinations and activities, a personal checklist for trip preparation, a safety and first-aid page, and an administration area for managing users, permissions and platform activity.
 
 ### Key features
- 
+
 - Public landing page with introductory content, static destination highlights and navigation to sign-up or destination discovery.
 - User registration, login and logout with JWT-based authentication.
 - Google sign-in and account creation through OAuth 2.0.
@@ -17,9 +17,11 @@ The platform also provides an Explore section for discovering destinations and a
 - User profiles, profile pictures and profiles of other users, available to signed-in users.
 - A user dashboard with personal statistics, featured destinations, upcoming trips, friends and quick actions.
 - Public Privacy Policy and Terms of Service pages linked from registration.
-- Trip groups (our organization system) with member and shared resource management.
+- Trip groups (our organization system) managed by their creators.
 - Trip creation, editing, deletion and management.
-- Trip invitations, join requests and participant management.
+- Join requests submitted by users and reviewed by the trip creator, who can accept or reject them.
+- Participant management, including membership status and access to shared trip resources.
+- Group conversations available to the trip creator and accepted participants.
 - Itineraries and activity planning.
 - Explore section with Moroccan destinations and activities.
 - Destination details, images and maps, with search, filters, sorting and pagination.
@@ -112,7 +114,7 @@ No local PostgreSQL installation is needed when using the Docker Compose setup.
 | **yael-oua** | Developer | Administration, advanced permissions, analytics, checklist and safety page. |
 | **slakhrou** | Developer | Trips, itineraries, participants, posts and feed, file uploads. |
 | **fbelkass** | Project Manager / Developer | Real-time features, chat, friends and notifications. |
- 
+
 ## Project Management
 
 - **Work organization:** The project was divided into functional areas. Each member was responsible for specific features, including frontend, backend and database work. Shared features were integrated between members.
@@ -183,15 +185,19 @@ This is a simplified overview. See [backend/prisma/schema.prisma](backend/prisma
 | **Model** | **Key fields & data types** | **Relationships** |
 | --------- | --------------------------- | ----------------- |
 | `Role` | `id` (`UUID`), `name` (`String`, unique), `description` (`String?`) | `1:N` with `User` |
-| `User` | `id` (`UUID`), `email` (`String`, unique), `passwordHash` (`String?`), `roleId` (`UUID`), `isActive` (`Boolean`), | `N:1` `Role`; `1:1` `Profile`, `PasswordResetToken`; `1:N` `Session`, `OAuthAccount`, `Trip`, `Post`, `File` |
+| `User` | `id` (`UUID`), `email` (`String`, unique), `passwordHash` (`String?`), `roleId` (`UUID`), `isActive` (`Boolean`) | `N:1` `Role`; `1:1` `Profile`, `PasswordResetToken`; `1:N` `Session`, `OAuthAccount`, `Trip`, `Post`, `File` |
 | `Profile` | `id` (`UUID`), `userId` (`UUID`, unique), `firstName` (`String`), `lastName` (`String`), `userName` (`String`, unique), `bio` (`String?`), `avatarUrl` (`String?`), `location` (`String?`) | `1:1` with `User` |
 | `OAuthAccount` | `id` (`UUID`), `userId` (`UUID`), `provider` (`String`), `providerAccountId` (`String`) | `N:1` with `User` |
-| `Session` & `PasswordResetToken` | `id` (`UUID`), `userId` (`UUID`), `tokenHash` (`String`), `expiresAt` (`DateTime`) | Linked to `User` with cascade delete |
+| `Session` | `id` (`UUID`), `userId` (`UUID`), `tokenHash` (`String`), `expiresAt` (`DateTime`), `createdAt` (`DateTime`) | `N:1` with `User` |
+| `PasswordResetToken` | `id` (`UUID`), `userId` (`UUID`, unique), `tokenHash` (`String`, unique), `expiresAt` (`DateTime`), `createdAt` (`DateTime`) | `1:1` with `User` |
 | `Trip` | `id` (`UUID`), `title` (`String`), `description` (`String?`), `startDate` (`DateTime`), `endDate` (`DateTime`), `status` (`TripStatus`), `maxParticipants` (`Int`), `difficulty` (`TripDifficulty`), `mainDestinationId` (`UUID`), `creatorId` (`UUID`) | `N:1` `User` (creator), `Destination`; `1:N` `TripParticipant`, `ItineraryItem`, `TripChecklistItem`, `Post`; `1:1` `Conversation` |
-| `TripParticipant` | `userId` (`UUID`), `tripId` (`UUID`), `status` (`ParticipantStatus`), `requestedAt` (`DateTime`) | Composite PK `(userId, tripId)` linking `User` and `Trip` |
+| `TripParticipant` | `userId` (`UUID`), `tripId` (`UUID`), `status` (`ParticipantStatus`), `requestedAt` (`DateTime`) | Composite PK `(userId, tripId)` linking `User` and `Trip`; stores pending join requests and accepted membership. |
 | `ItineraryItem` | `id` (`UUID`), `title` (`String`), `startAt` (`DateTime`), `endAt` (`DateTime`), `order` (`Int`), `tripId` (`UUID`), `destinationId` (`UUID`), `activityId` (`UUID`) | `N:1` with `Trip`, `Destination`, `Activity` |
 | `TripChecklistItem` | `tripId` (`UUID`), `userId` (`UUID`), `categoryId` (`Int`), `itemId` (`String`), `checked` (`Boolean`) | Composite PK `(userId, tripId, categoryId, itemId)` |
-| `Destination` & `Activity` | `id` (`UUID`), `name` (`String`), `description` (`String`), `region` (`Region`), `latitude`/`longitude` (`Float?`), `season` (`Season?`), `category` (`ActivityCategory?`), `difficulty` (`TripDifficulty?`) | `M:N` via `DestinationActivity`; `1:N` `DestinationImage` |
+| `Destination` | `id` (`UUID`), `name` (`String`), `description` (`String`), `region` (`Region`), `latitude`/`longitude` (`Float?`), `location` (`String?`), `season` (`Season?`), `category` (`String?`), `duration` (`String?`), `difficulty` (`TripDifficulty?`), `mainImageUrl` (`String?`) | `1:N` `DestinationImage`; `M:N` with `Activity` through `DestinationActivity`; `1:N` `Trip` and `ItineraryItem` |
+| `Activity` | `id` (`UUID`), `name` (`String`), `description` (`String?`), `imageUrl` (`String?`), `category` (`ActivityCategory?`), `location` (`String?`), `difficulty` (`TripDifficulty?`) | `M:N` with `Destination` through `DestinationActivity`; `1:N` `ItineraryItem` |
+| `DestinationActivity` | `destinationId` (`UUID`), `activityId` (`UUID`) | Join table implementing the `M:N` relationship between `Destination` and `Activity` |
+| `DestinationImage` | `id` (`UUID`), `destinationId` (`UUID`), image-related fields | `N:1` with `Destination` |
 | `Post`, `PostLike`, `PostComment` | `Post`: `id` (`UUID`), `content` (`String`), `authorId` (`UUID`), `tripId` (`UUID?`); `PostComment`: `content` (`String`) | `Post` belongs to `User` and optional `Trip`; `1:N` `PostLike`, `PostComment`, `File` |
 | `File` | `id` (`UUID`), `uploaderId` (`UUID`), `postId` (`UUID?`), `originalName` (`String`), `storedName` (`String`, unique), `storagePath` (`String`), `mimeType` (`String`), `fileSize` (`Int`) | `N:1` with `User` and optional `Post` |
 | `Friendship` | `id` (`UUID`), `senderId` (`UUID`), `receiverId` (`UUID`), `pairKey` (`String`, unique), `status` (`FriendshipStatus`) | `N:1` with `User` (sender and receiver) |
@@ -206,10 +212,12 @@ This is a simplified overview. See [backend/prisma/schema.prisma](backend/prisma
 
 **Trips (organizations)**
 
-- `trips`: Each trip is an organization, with its information and creator.
-- `trip_participants`: Connects users to trips.
-- Invitations and join requests.
-- Itinerary and checklist records.
+- `trips`: Each trip represents an organization managed by its creator.
+- `trip_participants`: Connects users to trips and stores their membership status.
+- Join requests: When a user requests to join a trip, a participant record stores the request and its status.
+- Approval workflow: The trip creator can accept or reject pending join requests.
+- Membership management: The creator can manage participants and remove members.
+- Shared resources: Itinerary items, checklist items and the associated group conversation.
 
 **Explore**
 
@@ -240,8 +248,8 @@ This is a simplified overview. See [backend/prisma/schema.prisma](backend/prisma
 | User dashboard | Personal statistics, featured destinations, upcoming trips, friends and quick actions | cbayousf |
 | Legal pages | Public Privacy Policy and Terms of Service pages linked from registration | cbayousf |
 | Organizations (trip groups) | Create and manage trip groups, their members and shared plans | slakhrou |
-| Trip management | Create, edit, delete, publish and discover trips | slakhrou |
-| Trip participants | Participants, invitations and join requests | slakhrou |
+| Trip management | Create, edit, delete, and discover trips | slakhrou |
+| Trip participants | Submit join requests, review pending requests, accept or reject applicants, and manage accepted participants | slakhrou |
 | Itineraries | Organize activities and plans inside a trip | slakhrou |
 | Explore | Discover destinations and activities | hainouss |
 | Destinations | Destination details, images and maps | hainouss |
@@ -268,7 +276,7 @@ Major modules are worth 2 points and Minor modules 1 point.
 | ----- | ---------- | -------- | ---------: | ------------------ |
 | 1 | Use a framework for both frontend and backend | Major | 2 | All |
 | 2 | Real-time features using WebSockets or similar technology | Major | 2 | fbelkass |
-| 3 | Allow users to interact with other users | Major | 2 | fbelkass, slakhrou |
+| 3 | Allow users to interact with other users | Major | 2 | fbelkass |
 | 4 | Standard user management and authentication | Major | 2 | cbayousf |
 | 5 | Advanced permissions system | Major | 2 | yael-oua |
 | 6 | Organization system | Major | 2 | slakhrou |
@@ -280,7 +288,8 @@ Major modules are worth 2 points and Minor modules 1 point.
 | 12 | Remote authentication using OAuth 2.0 | Minor | 1 | cbayousf |
 | 13 | User activity analytics and insights dashboard | Minor | 1 | yael-oua |
 | 14 | Custom module: Password recovery | Minor | 1 | cbayousf |
-| | **Total (6 Major, 8 Minor)** | | **20** | |
+| 15 | Custom module: Social Feed and Posts | Minor | 1 | slakhrou |
+| | **Total (6 Major, 9 Minor)** | | **21** | |
 
 ### Justification and implementation
 
@@ -303,7 +312,6 @@ Major modules are worth 2 points and Minor modules 1 point.
 - User profile pages.
 - Friends system to add and remove friends, with a friends list.
 - Online status indicators.
-- Posts, likes and comments.
 
 **4. Standard user management and authentication (Major).** Users need to create accounts and manage their personal information.
 
@@ -323,11 +331,15 @@ Major modules are worth 2 points and Minor modules 1 point.
 - Different views and actions depending on the user's role.
 - Ownership checks for operations that depend on resource ownership.
 
-**6. Organization system (Major).** In Subol, an organization is a **trip**: a group of users who plan together and share the same resources.
+**6. Organization system (Major).** In Subol, an organization is a **trip**: a group of users managed by a creator who acts as the organization owner.
 
-- Create, view, edit and delete trips.
-- Add members through invitations and join requests, and remove participants.
-- Members with the required permission can create, read and update the trip's shared resources, such as itineraries and activities.
+- Create, view, edit, and delete trips.
+- Users can submit requests to join a trip.
+- The trip creator can review pending requests and accept or reject applicants.
+- Accepted users become trip participants, while rejected or pending users do not receive member access.
+- The creator can manage participants and remove members.
+- The creator and accepted participants can access shared trip resources, including itineraries, checklists and the associated group conversation.
+- Access to private trip features is controlled according to the user's membership status.
 
 **7. ORM (Minor).** Prisma is used with PostgreSQL.
 
@@ -356,7 +368,7 @@ Major modules are worth 2 points and Minor modules 1 point.
 - Image previews where applicable.
 - Upload progress tracking.
 - File retrieval, deletion and cleanup.
- 
+
 **11. Additional browser support (Minor).**
 
 The application supports modern browsers:
@@ -369,7 +381,7 @@ The application supports modern browsers:
 - Safari: Slightly greyish-green appearance, dark grey native select, light grey hover, and grey date picker.
 - Chrome: Dark grey appearance, blue and black native select, and white date picker.
 - Firefox: Different self-signed certificate warning, black date picker with red text, and blue native select hover.
- 
+
 **12. Remote authentication with OAuth 2.0 (Minor).** Users can sign in through an external identity provider.
 
 - Provider: Google (Google OAuth 2.0 via `passport-google-oauth20`).
@@ -411,6 +423,49 @@ Users who forget their password can regain access to their existing account.
 
 *Why Minor:* It involves meaningful technical work (email integration, token generation and validation, password hashing) but has a narrower scope than a full authentication or account management system.
 
+
+**15. Custom Minor module: Social Feed and Posts**
+
+*Description:*
+
+   We implemented a social feed that allows users to share their travel experiences, publish posts with text and file attachments, interact with other users' publications, and participate in discussions through comments and likes.
+
+*Why we chose this module:*
+
+- Travel is not only about planning trips; it is also about sharing experiences and discovering places through other travelers. We chose this module to make SUBOL more than a trip-planning platform by adding a social dimension where users can share their adventures, photos, recommendations and travel updates.
+
+*Technical challenges addressed:*
+
+- Designing a post management system connected to user accounts and, optionally, trips.
+
+- Implementing file attachment handling, including upload validation and secure file management.
+
+- Developing interactions such as liking and unliking posts, creating comments, editing and deleting content.
+
+- Implementing paginated feed retrieval to efficiently display posts as the number of publications grows.
+
+- Enforcing access control and ownership rules to ensure users can only perform authorized actions.
+
+- Integrating posts with trip participation and privacy rules so that trip-related content is only accessible to authorized members.
+
+How it adds value to the project:
+
+- The social feed encourages users to share travel experiences, exchange recommendations and interact with other travelers. It complements the trip organization features by connecting planning with real travel experiences and user-generated content.
+
+*Why it qualifies as a Minor module:*
+
+- Although it includes several interconnected features and requires frontend, backend, database and file-management work, its scope is more focused than a complete independent major module. It provides meaningful functionality and demonstrates technical skills in CRUD operations, relational database design, file uploads, pagination, authorization and user interaction without introducing the complexity of a full-scale social networking platform.
+
+
+
+
+
+
+
+
+
+
+
 ## Individual Contributions
 
 ### yael-oua — Developer
@@ -423,7 +478,7 @@ Users who forget their password can regain access to their existing account.
 - **Challenges & solutions:** Ensuring strict separation between `ADMIN`, `MODERATOR`, and `USER` capabilities without breaking shared trip or checklist endpoints required combining role-based NestJS guards with resource ownership checks and consistent frontend route protection.
 
 ### cbayousf — Technical Lead / Architect / Developer
- 
+
 - **Authentication:** Implemented user registration, login, Google OAuth sign-in, logout and protected access.
 - **Password recovery:** Implemented the password reset flow.
 - **Landing page and user dashboard:** Implemented the public landing page and the signed-in user's dashboard.
@@ -443,7 +498,7 @@ Users who forget their password can regain access to their existing account.
 
 ### slakhrou — Developer
 
-- **Trips (organization system):** Create, edit, delete, publish and discover trips, and manage their members.
+- **Trips (organization system):** Create, edit, delete, and discover trips, and manage their members.
 - **Planning:** Management of itineraries, activities and participants.
 - **Posts and feed:** Post creation, editing and deletion, likes, comments, attachments and feed pagination.
 - **File uploads:** Image upload, validation, storage, retrieval, deletion, cleanup and progress tracking.
@@ -454,7 +509,7 @@ Users who forget their password can regain access to their existing account.
 - **Real-time features:** Real-time updates across clients, connection and disconnection handling, and efficient message broadcasting.
 - **User interaction:** Basic chat system and friends system (add, remove and list friends).
 - **Notifications:** Notifications for creation, update and deletion actions.
-- **Challenges & solutions:** 
+- **Challenges & solutions:**
 **Challenges & solutions:** Socket.IO doesn't use HTTP auth guards, so I created a custom AuthIoAdapter to verify the JWT and make sure the user is active. For presence, I used a Map of user IDs to socket IDs so users stay online until all their tabs are disconnected. Finally, I used per-user rooms so messages, friend requests and notifications reach all the user's connected tabs and devices.
 
 ## Known Limitations
@@ -482,7 +537,7 @@ Users who forget their password can regain access to their existing account.
 ### AI usage
 
 AI tools were used as assistants during development and learning. Suggestions were reviewed and tested by the team before being integrated into the project.
- 
+
 - **Learning:** Understanding the technologies used in the project by studying their official documentation and learning how to apply them, including NestJS, Prisma, React, JWT, Docker, Nginx, and WebSockets.
 - **Development:** Help with debugging, understanding errors and exploring implementation approaches.
 - **Testing and QA:** Generating test scenarios and reviewing application behavior, API endpoints and access permissions.

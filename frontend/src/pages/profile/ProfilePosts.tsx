@@ -50,7 +50,8 @@ export default function ProfilePosts(
 						onError={() => {
 							if (!avatarFailed) {
 								setAvatarFailed(true);
-							}}}
+							}}
+						}
 					/>
 					<button
 						onClick={() => setIsComposing?.(true)}
@@ -60,8 +61,7 @@ export default function ProfilePosts(
 					</button>
 
 				</section>
-				)
-			}
+				)}
 
 				{/* Existing posts */}
 				<section className="w-full">
