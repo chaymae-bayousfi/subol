@@ -40,7 +40,7 @@ The platform also provides an Explore section for discovering destinations and a
 | Docker Engine | 29.9.3 |
 | Docker Compose plugin (`docker compose`) | v5.7.1 |
 | GNU Make | 4.3 |
-| Browser | Google Chrome, Mozilla Firefox, or Microsoft Edge |
+| Browser | Google Chrome, Brave and Safari |
 
 You also need:
 
@@ -357,7 +357,7 @@ Major modules are worth 2 points and Minor modules 1 point.
 - Upload progress tracking.
 - File retrieval, deletion and cleanup.
  
-### 11. Additional browser support (Minor)
+**11. Additional browser support (Minor).**
 
 The application supports modern browsers:
 
@@ -369,8 +369,6 @@ The application supports modern browsers:
 - Safari: Slightly greyish-green appearance, dark grey native select, light grey hover, and grey date picker.
 - Chrome: Dark grey appearance, blue and black native select, and white date picker.
 - Firefox: Different self-signed certificate warning, black date picker with red text, and blue native select hover.
-
-Test results and known limitations are recorded in [Browser Compatibility](#browser-compatibility).
  
 **12. Remote authentication with OAuth 2.0 (Minor).** Users can sign in through an external identity provider.
 
@@ -458,29 +456,13 @@ Users who forget their password can regain access to their existing account.
 - **Notifications:** Notifications for creation, update and deletion actions.
 - **Challenges & solutions:** 
 **Challenges & solutions:** Socket.IO doesn't use HTTP auth guards, so I created a custom AuthIoAdapter to verify the JWT and make sure the user is active. For presence, I used a Map of user IDs to socket IDs so users stay online until all their tabs are disconnected. Finally, I used per-user rooms so messages, friend requests and notifications reach all the user's connected tabs and devices.
-## Browser Compatibility
-
-| **Browser** | **Purpose** | **Status** |
-| ----------- | ----------- | ---------- |
-| Google Chrome | Main development and testing browser | Tested & Supported |
-| Mozilla Firefox | Additional browser | Tested & Supported |
-| Microsoft Edge | Additional browser | Tested & Supported |
-
-The compatibility checks cover:
-
-- Registration, login, OAuth and password recovery.
-- Navigation and protected pages.
-- Trip management and trip members.
-- Explore, search and pagination.
-- Posts, likes, comments and file uploads.
-- Chat and notifications.
-- Admin dashboard and user management.
 
 ## Known Limitations
 
 - Real-time features (chat, notifications, online presence) depend on an active WebSocket connection.
 - OAuth 2.0 and password recovery depend on valid Google OAuth and SMTP email credentials in `.env`.
-- Local deployment uses a self-signed TLS certificate for HTTPS on `https://localhost:8443`, which requires accepting the browser security prompt on first visit.
+- Local deployment uses a self-signed TLS certificate for HTTPS on which requires accepting the browser security prompt on first visit.
+- The application does not currently provide dedicated settings or a reporting/feedback system for reporting inappropriate behavior or user issues. Users must contact an administrator directly through direct messages (DMs), which is less convenient and limits the ability to report issues through the application.
 
 ## Resources
 
