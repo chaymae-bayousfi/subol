@@ -58,10 +58,10 @@ function DestinationCard({ destinations, canEdit=false, canDelete= false, onEdit
             {destination.location}
         </div>
         </Link>
-        <div className="mx-4 mt-1 flex items-center justify-between gap-3">
+        <div className="mx-4 mt-1 flex flex-col sm:flex-row sm:items-center sm:justify-between  gap-3">
             <Link to={`/destinations/${destination.id}`}
             className="min-w-0">
-        <h2 className="min-w-0 flex-1 break-all text-xl font-semibold leading-tight text-white">
+        <h2 className="w-full min-w-0 flex-1 text-xl font-semibold leading-tight text-white [overflow-wrap:anywhere]">
             {destination.name}
         </h2>
         </Link>

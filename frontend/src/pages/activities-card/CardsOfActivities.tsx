@@ -45,8 +45,8 @@ function ActivitiesCard({activities, canEdit= false, canDelete= false, onEdit, o
         <MapPin size={14} />
         {activity.location ?? "Location not specified"}
         </div>
-        <div className="mx-4 mt-1 flex items-center justify-between  gap-3">
-        <h2 className="min-w-0 flex-1 break-all text-xl font-semibold leading-tight text-white">
+                <div className="mx-4 mt-1 flex flex-col sm:flex-row sm:items-center sm:justify-between  gap-3">
+        <h2 className="w-full min-w-0 flex-1 text-xl font-semibold leading-tight text-white [overflow-wrap:anywhere]">
         {activity.name}
         </h2>
         {(canEdit || canDelete) && (
