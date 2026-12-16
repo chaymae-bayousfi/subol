@@ -252,7 +252,7 @@ export default function TermsOfServicePage() {
                   {section.links && (
                     <div className="mt-5 flex flex-col gap-3 sm:flex-row">
                       <a
-                        href="mailto:contact@subol.ma"
+                        href="subol.official.1337@gmail.com"
                         className="inline-flex items-center gap-2 rounded-lg border border-[#D9A477]/20 bg-[#D9A477]/5 px-4 py-3 text-sm font-medium text-[#D9A477] transition hover:bg-[#D9A477]/10"
                       >
                         <Mail size={16} />
