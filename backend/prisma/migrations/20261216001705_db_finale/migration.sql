@@ -17,9 +17,6 @@ CREATE TYPE "TripStatus" AS ENUM ('DRAFT', 'PLANNED', 'IN_PROGRESS', 'COMPLETED'
 CREATE TYPE "ParticipantStatus" AS ENUM ('PENDING', 'ACCEPTED', 'REJECTED');
 
 -- CreateEnum
-CREATE TYPE "FileCategory" AS ENUM ('IMAGE', 'DOCUMENT', 'OTHER');
-
--- CreateEnum
 CREATE TYPE "FriendshipStatus" AS ENUM ('PENDING', 'ACCEPTED');
 
 -- CreateEnum
@@ -57,7 +54,6 @@ CREATE TABLE "User" (
     "passwordHash" TEXT,
     "roleId" UUID NOT NULL,
     "isActive" BOOLEAN NOT NULL DEFAULT true,
-    "lastLoginAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -213,7 +209,6 @@ CREATE TABLE "Destination" (
     "difficulty" "TripDifficulty",
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
-    "createdBy" UUID,
 
     CONSTRAINT "Destination_pkey" PRIMARY KEY ("id")
 );
@@ -283,13 +278,11 @@ CREATE TABLE "File" (
     "id" UUID NOT NULL,
     "uploaderId" UUID NOT NULL,
     "postId" UUID,
-    "messageId" UUID,
     "originalName" TEXT NOT NULL,
     "storedName" TEXT NOT NULL,
     "storagePath" TEXT NOT NULL,
     "mimeType" TEXT NOT NULL,
     "fileSize" INTEGER NOT NULL,
-    "category" "FileCategory" NOT NULL DEFAULT 'OTHER',
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 

@@ -23,10 +23,10 @@ export default function PostContentInput({
 					maxLength={MAX_CONTENT_LENGTH}
 					placeholder="Share your travel experience..."
 					rows={5}
-					className="w-full resize-y rounded-lg border border-[#323534] bg-[#191c1b] p-4 text-sm text-[#e1e3e1] placeholder:text-[#858b87] outline-none transition focus:border-[#accfb6] disabled:cursor-not-allowed disabled:opacity-50"
+					className="block w-full min-w-0 resize-y rounded-lg border border-[#323534] bg-[#191c1b] p-3 text-sm text-[#e1e3e1] placeholder:text-[#858b87] outline-none transition focus:border-[#accfb6] disabled:cursor-not-allowed disabled:opacity-50 sm:p-4"
 				/>
 
-				<div className="flex justify-end">
+				<div className="flex min-w-0 justify-end">
 				<span
 					className={`text-xs ${
 					remainingCharacters < 100

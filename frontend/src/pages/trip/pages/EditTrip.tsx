@@ -30,8 +30,7 @@ import type {
 
 import EditTripInformationForm from "./EditTripInformationForm";
 import { toast } from "sonner";
-
-const API_URL = "http://localhost:3000";
+import { getImageUrl } from "@/utils/getAvatarUrl";
 
 export default function EditTripPage() {
 	const { id } = useParams<{ id: string }>();
@@ -51,7 +50,7 @@ export default function EditTripPage() {
 
 
 	const coverPreviewUrlRef = useRef<string | null>(null);
-
+	const isSavingRef = useRef(false);
 	const authenticationError =!isInitializing && (!accessToken || !id) ? "Please log in to edit this trip." : "";
 
 	const { refreshTrip } = useOutletContext<{
@@ -207,9 +206,9 @@ export default function EditTripPage() {
 
 
 	const handleSave = async (values: CreateTripFormData) => {
-		if (!id || !accessToken)
+		if (!id || !accessToken || isSavingRef.current)
 			return;
-
+		isSavingRef.current = true;
 		try {
 				setSaving(true);
 				setError("");
@@ -266,6 +265,7 @@ export default function EditTripPage() {
 				setError(errorMessage);
 				toast.error(errorMessage);
 		} finally {
+			isSavingRef.current = false;
 			setSaving(false);
 		}
 	};
@@ -321,13 +321,11 @@ export default function EditTripPage() {
 	if (!trip)
 		return null;
 
-	const existingCover = trip.coverImageUrl? trip.coverImageUrl.startsWith("http") ? trip.coverImageUrl
-		: `${API_URL}${trip.coverImageUrl}`
-		: null;
+	const existingCover = getImageUrl(trip.coverImageUrl);
 
 	return (
-			<div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4">
-				<div className="relative my-0 min-h-screen w-full overflow-y-auto border border-white/10 bg-[#151A17] p-4 text-white shadow-2xl sm:my-6 sm:min-h-0 sm:max-h-[90vh] sm:max-w-2xl sm:rounded-2xl sm:p-6 lg:p-8">
+			<div className="fixed inset-0 z-50 flex items-start justify-center overflow-x-hidden overflow-y-auto bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4">
+				<div className="relative my-0 min-h-dvh w-full min-w-0 overflow-x-hidden border border-white/10 bg-[#151A17] p-3 text-white shadow-2xl sm:my-6 sm:min-h-0 sm:max-h-[90dvh] sm:max-w-2xl sm:overflow-y-auto sm:rounded-2xl sm:p-6 lg:p-8">
 				{/* Header */}
 				<div className="flex items-start justify-between gap-3">
 					<div>
@@ -360,11 +358,11 @@ export default function EditTripPage() {
 				<FormProvider {...methods}>
 					<form
 						onSubmit={handleSubmit(handleSave)}
-						className="space-y-6"
+						className="min-w-0 space-y-6"
 					>
 
 						{/* Trip information */}
-						<section>
+						<section className="min-w-0">
 							<h2 className="mb-4 text-lg font-semibold">
 								Trip Information
 							</h2>
@@ -397,7 +395,7 @@ export default function EditTripPage() {
 								<div className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
 										<label
 										htmlFor="edit-trip-cover"
-											className="w-fit cursor-pointer text-sm text-[#A8CBB4] hover:underline"
+											className="w-full cursor-pointer text-sm text-[#A8CBB4] hover:underline sm:w-fit"
 										>
 										Change Photo
 										</label>
@@ -407,7 +405,7 @@ export default function EditTripPage() {
 											type="button"
 											onClick={handleCancelCoverReplacement}
 											disabled={saving}
-											className="flex w-fit items-center gap-2 text-sm text-[#D9A477] hover:underline"
+											className="flex w-full items-center gap-2 text-sm text-[#D9A477] hover:underline sm:w-fit"
 										>
 											<Trash2 size={15} />
 											Cancel replacement
@@ -485,7 +483,9 @@ export default function EditTripPage() {
 
 						{/* Error */}
 						{error && (
-						<p className="rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400">
+						<p 
+							role="alert"
+							className="rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400">
 							{error}
 						</p>
 						)}

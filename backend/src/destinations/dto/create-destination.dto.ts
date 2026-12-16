@@ -4,6 +4,7 @@ import { IsNotEmpty,
   IsEnum,
   IsNumber,
   ArrayNotEmpty,
+  Matches
  } from "class-validator";
 import {TripDifficulty} from '../../generated/prisma/client';
 import { IsArray } from "class-validator";
@@ -12,6 +13,7 @@ import {Region} from '../../generated/prisma/client';
 export class CreateDestinationDto {
  @IsString()
  @IsNotEmpty()
+    @Matches(/\S/, {message: 'Name cannot only spaces'})
  name: string;
 
  @IsNotEmpty()

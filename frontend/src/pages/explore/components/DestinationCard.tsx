@@ -19,10 +19,6 @@ type DestinationCardProps={
 };
 
 function DestinationCard({ destinations, isAdmin =false}: DestinationCardProps){
-    console.log("isAdmin:", isAdmin);
-console.log("Destination link:", isAdmin
-  ? `/admin/destinations/${destinations[0]?.id}`
-  : `/destinations/${destinations[0]?.id}`);
   return(
         <section className="mt-6 mx-8" >
             <div className="flex items-center justify-between mx-3 mb-4">

@@ -1,17 +1,14 @@
 
-import { useFormContext, useFieldArray } from "react-hook-form";
-import type { ChangeEvent } from "react";
+import {Controller, useFormContext, useFieldArray , useWatch} from "react-hook-form";
 import type { CreateTripFormData } from "../types/trip";
-
-import { Trash2, Plus, CalendarDays, MapPin } from "lucide-react";
+import { Trash2, Plus, CalendarDays } from "lucide-react";
 import { useDestinations } from "../context/DestinationContext";
+import CustomDropdown from "@/components/ui/CustomDropDown";
 
 const MAX_ACTIVITIES = 20;
 
 const labelClass ="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-[#c2c8c1]";
-
-const inputClass =   "w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-4 py-3 text-sm text-[#e1e3e1] outline-none transition focus:border-[#accfb6] focus:ring-2 focus:ring-[#accfb6]/10 disabled:opacity-50";
-
+const inputClass ="block w-full min-w-0 max-w-full rounded-xl border border-[#424843]/80 bg-[#191c1b] px-3 py-3 text-sm text-[#e1e3e1] outline-none transition focus:border-[#accfb6] focus:ring-2 focus:ring-[#accfb6]/10 disabled:opacity-50 sm:px-4 sm:py-3";
 export interface Activity {
 	id : string;
 	name : string;
@@ -48,7 +45,6 @@ function ItineraryDayCard({
 	const {
 		register,
 		control,
-		watch,
 		setValue,
 		formState: { errors }} = useFormContext<CreateTripFormData>();
 
@@ -62,9 +58,10 @@ function ItineraryDayCard({
 	});
 
 
-	const selectedDestinationId = watch(
-		`itineraryDays.${dayIndex}.destinationId`
-	);
+	const selectedDestinationId = useWatch({
+		control,
+		name: `itineraryDays.${dayIndex}.destinationId`,
+	});
 
 	const selectedDestination = destinations.find(
 		(destination) => destination.id === selectedDestinationId);
@@ -85,27 +82,16 @@ function ItineraryDayCard({
 	};
 
 
-	const handleDestinationChange = (event: ChangeEvent<HTMLSelectElement>) => {
-
-		const newDestinationId = event.target.value;
-
-		setValue(
-			`itineraryDays.${dayIndex}.destinationId`,
-			newDestinationId,
-			{
-			shouldValidate: true,
-			shouldDirty: true,
-			}
-		);
-
+	const handleDestinationChange = () => 
+	{
 		activityFields.forEach((_, activityIndex) => {
 			setValue(
-			`itineraryDays.${dayIndex}.activities.${activityIndex}.activityId`,
-			"",
-			{
-				shouldValidate: true,
-				shouldDirty: true,
-			}
+				`itineraryDays.${dayIndex}.activities.${activityIndex}.activityId`,
+				"",
+				{
+					shouldValidate: true,
+					shouldDirty: true,
+				}
 			);
 		});
 	};
@@ -113,10 +99,10 @@ function ItineraryDayCard({
 	const dayErrors = errors.itineraryDays?.[dayIndex];
 
 	return (
-		<div className="overflow-hidden rounded-2xl border border-[#424843] bg-[#191c1b]">
+		<div className="relative rounded-2xl border border-[#424843] bg-[#191c1b]">
 			{/* Day header */}
-			<div className="flex items-center justify-between border-b border-[#424843]/70 bg-[#1d201f] px-5 py-4">
-			<div className="flex items-center gap-3">
+			<div className="flex flex-col gap-3 border-b border-[#424843]/70 bg-[#1d201f] px-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+			<div className="flex min-w-0 items-center gap-3">
 				<div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#D9A477]/10 text-[#D9A477]">
 				<CalendarDays size={19} />
 				</div>
@@ -136,14 +122,14 @@ function ItineraryDayCard({
 			<button
 				type="button"
 				onClick={() => onRemoveDay(dayIndex)}
-				className="flex items-center gap-2 text-sm text-red-400 transition hover:text-red-300"
+				className="flex min-h-10 w-fit shrink-0 items-center gap-2 rounded-lg px-2 text-sm text-red-400 transition hover:bg-red-400/10 hover:text-red-300"
 			>
 				<Trash2 size={16} />
 				Remove day
 			</button>
 			</div>
 
-			<div className="space-y-6 p-5">
+		<div className="relative z-0 min-w-0 space-y-5 p-3 sm:space-y-6 sm:p-5">
 			{/* Date */}
 			<div>
 				<label
@@ -168,47 +154,45 @@ function ItineraryDayCard({
 			</div>
 
 			{/* Destination */}
-			<div>
+			<div className="relative z-20 min-w-0">
 				<label
-				htmlFor={`day-destination-${dayIndex}`}
-				className={labelClass}
+					htmlFor={`day-destination-${dayIndex}`}
+					className={labelClass}
 				>
-				Destination
+					Destination
 				</label>
 
-				<div className="relative">
-				<MapPin
-					size={17}
-					className="absolute left-4 top-1/2 -translate-y-1/2 text-[#D9A477]"
+				<Controller
+					name={`itineraryDays.${dayIndex}.destinationId`}
+					control={control}
+					render={({ field }) => (
+						<CustomDropdown
+							id={`day-destination-${dayIndex}`}
+							ariaLabel={`Destination for day ${dayIndex + 1}`}
+							placeholder="Choose a destination"
+							disabled={loading || destinations.length === 0}
+							value={field.value}
+							onChange={(value) => {
+								field.onChange(value);
+								handleDestinationChange();
+							}}
+							options={destinations.map((destination) => ({
+								value: destination.id,
+								label: destination.name,
+								description: destination.region
+									? destination.region.replaceAll("_", " ")
+									: undefined,
+							}))}
+						/>
+					)}
 				/>
 
-				<select
-					id={`day-destination-${dayIndex}`}
-					value={selectedDestinationId ?? ""}
-					onChange={handleDestinationChange}
-					disabled={loading || destinations.length === 0}
-					className={`${inputClass} pl-11`}
-				>
-					<option value="">Choose a destination</option>
-
-					{destinations.map((destination) => (
-					<option
-						key={destination.id}
-						value={destination.id}
-					>
-						{destination.name} - {destination.region}
-					</option>
-					))}
-				</select>
-				</div>
-
 				{dayErrors?.destinationId && (
-				<p className="mt-2 text-sm text-red-400">
-					{dayErrors.destinationId.message}
-				</p>
+					<p className="mt-2 break-words text-sm text-red-400">
+						{dayErrors.destinationId.message}
+					</p>
 				)}
 			</div>
-
 			{/* Activities */}
 			<div className="space-y-4">
 				<div>
@@ -228,73 +212,77 @@ function ItineraryDayCard({
 					return (
 						<div
 						key={activityField.id}
-						className="space-y-5 rounded-xl border border-[#424843]/70 bg-[#111413] p-4"
+						className="relative w-full min-w-0 space-y-4 rounded-xl border border-[#424843]/70 bg-[#111413] p-3 sm:space-y-5 sm:p-4"
 						>
 						{/* Activity header */}
-						<div className="flex items-center justify-between">
-							<h5 className="text-sm font-semibold text-[#D9A477]">
-							Activity {activityIndex + 1}
+						<div className="flex min-w-0 items-center justify-between gap-2">
+							<h5 className="min-w-0 break-words text-sm font-semibold text-[#D9A477]">
+								Activity {activityIndex + 1}
 							</h5>
 
 							<button
-							type="button"
-							onClick={() => removeActivity(activityIndex)}
-							className="flex items-center gap-2 text-xs text-red-400 transition hover:text-red-300"
+								type="button"
+								onClick={() => removeActivity(activityIndex)}
+								className="flex min-h-9 shrink-0 items-center gap-2 rounded-lg px-2 text-xs text-red-400 transition hover:bg-red-400/10 hover:text-red-300"
 							>
-							<Trash2 size={14} />
-							Remove
+								<Trash2 size={14} />
+								Remove
 							</button>
 						</div>
 
 						{/* Activity type */}
-						<div>
+						<div className="min-w-0">
 							<label
-							htmlFor={`activity-type-${dayIndex}-${activityIndex}`}
-							className={labelClass}
+								htmlFor={`activity-type-${dayIndex}-${activityIndex}`}
+								className={labelClass}
 							>
-							Activity type
+								Activity type
 							</label>
 
-							<select
-							id={`activity-type-${dayIndex}-${activityIndex}`}
-							className={inputClass}
-							disabled={
-								!selectedDestination ||
-								selectedDestination.activities.length === 0
-							}
-							{...register(
-								`itineraryDays.${dayIndex}.activities.${activityIndex}.activityId`
-							)}
-							>
-							<option value="">
-								{selectedDestination
-								? "Choose an activity"
-								: "Choose a destination first"}
-							</option>
-
-							{selectedDestination?.activities.map((activity) => (
-								<option
-								key={activity.id}
-								value={activity.id}
-								>
-								{activity.name}
-								</option>
-							))}
-							</select>
+							<Controller
+								name={`itineraryDays.${dayIndex}.activities.${activityIndex}.activityId`}
+								control={control}
+								render={({ field }) => (
+									<CustomDropdown
+										id={`activity-type-${dayIndex}-${activityIndex}`}
+										ariaLabel={`Activity type for activity ${activityIndex + 1}, day ${dayIndex + 1}`}
+										placeholder={
+											!selectedDestinationId
+												? "Choose a destination first"
+												: !selectedDestination?.activities.length
+													? "No activities available"
+													: "Choose an activity"
+										}
+										disabled={
+											!selectedDestination ||
+											selectedDestination.activities.length === 0
+										}
+										value={field.value}
+										onChange={field.onChange}
+										options={(selectedDestination?.activities ?? []).map(
+											(activity) => ({
+												value: activity.id,
+												label: activity.name,
+											}),
+										)}
+									/>
+								)}
+							/>
 
 							{activityErrors?.activityId && (
-							<p className="mt-2 text-sm text-red-400">
-								{activityErrors.activityId.message}
-							</p>
+								<p className="mt-2 break-words text-sm text-red-400">
+									{activityErrors.activityId.message}
+								</p>
 							)}
 
 							{selectedDestination &&
-							selectedDestination.activities.length === 0 && (
-								<p className="mt-2 text-xs text-[#8c928c]">
-								No activities are available for this destination.
-								</p>
-							)}
+								selectedDestination.activities.length === 0 && (
+									<p className="mt-2 text-xs text-[#8c928c]">
+										No activities are available for this destination.
+									</p>
+								)}
 						</div>
+
 
 						{/* Activity title */}
 						<div>
@@ -349,7 +337,7 @@ function ItineraryDayCard({
 						</div>
 
 						{/* Times */}
-						<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+						<div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
 							<div>
 							<label
 								htmlFor={`start-time-${dayIndex}-${activityIndex}`}
@@ -429,7 +417,6 @@ function ItineraryDayCard({
 	export default function ItineraryForm() {
 		const {
 			control,
-			watch,
 			formState: { errors },
 		} = useFormContext<CreateTripFormData>();
 
@@ -450,8 +437,10 @@ function ItineraryDayCard({
 			name: "itineraryDays",
 		});
 
-
-		const itineraryDays = watch("itineraryDays") ?? [];
+		const itineraryDays = useWatch({
+			control,
+			name: "itineraryDays",
+		}) ?? [];
 
 		const totalActivities = itineraryDays.reduce(
 			(total, day) => total + (day.activities?.length ?? 0),0);
@@ -473,7 +462,7 @@ function ItineraryDayCard({
 			});
 		};
 			return (
-				<div className="space-y-6">
+				<div className="min-w-0 space-y-5 sm:space-y-6">
 				{/* Loading */}
 				{loadingDestinations && (
 					<p className="text-sm text-[#c2c8c1]">
@@ -492,7 +481,7 @@ function ItineraryDayCard({
 				{!loadingDestinations &&
 					!destinationError &&
 					dayFields.length === 0 && (
-					<div className="rounded-2xl border border-dashed border-[#424843] bg-[#111413]/80 px-6 py-12 text-center">
+					<div className="w-full min-w-0 rounded-2xl border border-dashed border-[#424843] bg-[#111413]/80 px-3 py-8 text-center sm:px-6 sm:py-12">
 						<div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#D9A477]/10 text-[#D9A477]">
 						<CalendarDays size={22} />
 						</div>
@@ -519,7 +508,7 @@ function ItineraryDayCard({
 					/>
 				))}
 
-				<div className="flex justify-end">
+				<div className="flex min-w-0 justify-end">
 					<p className="text-xs text-[#8c928c]">
 					{totalActivities}/{MAX_ACTIVITIES} activities
 					</p>

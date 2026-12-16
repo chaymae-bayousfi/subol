@@ -1,8 +1,7 @@
 import { ActivityService } from './activity.service';
-
 import {
 	Controller, Get, Patch, Query, Body, Post,Param,Delete,
-	UseInterceptors, UploadedFile, BadRequestException, UseGuards
+	UseInterceptors, UploadedFile, BadRequestException, UseGuards, ParseUUIDPipe
 } from '@nestjs/common';
  import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { createFileInterceptor } from '../files/file-upload.interceptor';
@@ -26,7 +25,7 @@ export class ActivityController {
 	}
 
 	@Get(':id')
-	getActivityById(@Param('id') id: string){
+	getActivityById(@Param('id', ParseUUIDPipe) id: string){
 		return this.activityService.getActivityById(id);
 	}
 
@@ -38,12 +37,12 @@ export class ActivityController {
 
 	@Patch(':id')
 	@RbacPermissions(PERMISSIONS.ACTIVITIES_EDIT)
-	UpdateActivity(@Param('id') id: string, @Body() dto: UpdateActivityDto){
+	UpdateActivity(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateActivityDto){
 		return this.activityService.updateActivity(id, dto);
 	}
 	@Delete(':id')
 	@RbacPermissions(PERMISSIONS.ACTIVITIES_DELETE)
-	DeleteActivity(@Param('id') id: string){
+	DeleteActivity(@Param('id', ParseUUIDPipe) id: string){
 		return this.activityService.deleteActivity(id);
 	}
 ///
@@ -55,7 +54,7 @@ export class ActivityController {
 			'image/png',
 			'image/webp',])
 		)
-	uploadimage(@Param('activityId') activityId : string,@UploadedFile() file: Express.Multer.File)
+	uploadimage(@Param('activityId', ParseUUIDPipe) activityId : string,@UploadedFile() file: Express.Multer.File)
 	{
 		if (!file)
 		{
@@ -66,7 +65,7 @@ export class ActivityController {
 	@Delete(':activityId/icon')
 	@RbacPermissions(PERMISSIONS.ACTIVITIES_EDIT)
 
-		removeCover(@Param('activityId') activityId : string)
+		removeCover(@Param('activityId', ParseUUIDPipe) activityId : string)
 			{
 				return this.activityService.removeImage(activityId);
 			}

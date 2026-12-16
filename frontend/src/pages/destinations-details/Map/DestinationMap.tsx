@@ -20,6 +20,10 @@ type DestinationMapProps = {
     longitude: number;
     name: string;
 };
+const moroccoBounds: L.LatLngBoundsExpression=[
+    [20.0, -17.2],
+    [36.2, -1.0],
+];
 
 function DestinationMap({ latitude, longitude, name}: DestinationMapProps){
     return(
@@ -28,6 +32,8 @@ function DestinationMap({ latitude, longitude, name}: DestinationMapProps){
             center={[latitude, longitude]}
             zoom={8}
             scrollWheelZoom={false}
+            maxBounds={moroccoBounds}
+            maxBoundsViscosity={1}
             style={{ height:"100%", width:"100%" }}
         >
             <TileLayer 
