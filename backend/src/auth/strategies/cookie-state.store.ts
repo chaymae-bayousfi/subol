@@ -1,8 +1,14 @@
 
-import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { randomBytes, timingSafeEqual, createHash } from 'node:crypto';
 import type { Request } from 'express';
 
-export const OAUTH_STATE_COOKIE = 'oauth_state';
+function getOAuthStateCookieName(state: string): string {
+    const hash = createHash('sha256')
+        .update(state)
+        .digest('hex');
+
+    return `oauth_state_${hash}`;
+}
 
 export const oauthStateCookieOptions = {
     httpOnly: true,
@@ -33,9 +39,9 @@ export class CookieStateStore {
             if (!req.res) {
                 return callback(new Error('OAuth response unavailable'));
             }
-
+            const cookieName = getOAuthStateCookieName(state);
             req.res.cookie(
-                OAUTH_STATE_COOKIE,
+                cookieName,
                 state,
                 oauthStateCookieOptions,
             );
@@ -53,10 +59,11 @@ export class CookieStateStore {
         meta: unknown,
         callback: VerifyCallback,
     ): void {
-        const cookieState: string | undefined = req.cookies?.[OAUTH_STATE_COOKIE];
+        const cookieName = getOAuthStateCookieName(providedState);
+        const cookieState: string | undefined = req.cookies?.[cookieName];
 
         if (req.res) {
-            req.res.clearCookie(OAUTH_STATE_COOKIE, {
+            req.res.clearCookie(cookieName, {
                 httpOnly: oauthStateCookieOptions.httpOnly,
                 secure: oauthStateCookieOptions.secure,
                 sameSite: oauthStateCookieOptions.sameSite,

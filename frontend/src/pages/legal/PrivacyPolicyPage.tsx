@@ -16,22 +16,35 @@ import {
   FileText,
 } from "lucide-react";
 
+import type { LucideIcon } from "lucide-react";
 
-const sections = [
+type PrivacySection = {
+  number: string;
+  title: string;
+  icon: LucideIcon;
+  paragraphs: string[];
+  bullets?: string[];
+  extra?: string;
+  links?: boolean;
+};
+
+const sections: PrivacySection[] = [
   {
     number: "01",
     title: "Information We Collect",
     icon: Database,
     paragraphs: [
-      "When you use Subol, we may collect information that you give us when you create or use your account.",
-      "This information may include:",
+      "Subol processes information that you provide and information created when you use the application's features. The information represented in the application includes:",
     ],
     bullets: [
-      "Your name, username, and email address.",
-      "Your profile photo and other profile details.",
-      "Information about the trips you create or join.",
-      "Your posts, comments, and reviews.",
-      "Messages and information about your friends.",
+      "Account details: first and last name, username, email address, and, for password registration, a bcrypt password hash. The application stores the hash, not the original password.",
+      "Google sign-in details: verified email address, first and last name when provided by Google, and the Google account identifier used to link the account.",
+      "Profile details: biography, location, and profile photo, where provided.",
+      "Trip and planning details: trip title and description, selected destination, dates, itinerary, participants, and checklist selections.",
+      "Community content: posts, comments, likes, uploaded attachments and their file metadata, friendships, chat messages, and in-app notifications.",
+      "Account and session records: account status and role, linked OAuth account identifiers, and hashed session or password-reset tokens with their expiry information.",
+      "Online presence: whether an account is currently connected, held in server memory while its connection is active.",
+      "Storage: account and feature records are stored in PostgreSQL; uploaded files are stored in the backend's uploads directory. The supplied Docker Compose configuration uses a Docker volume for uploads. The hosting provider and backup arrangements are not specified in the repository.",
     ],
   },
   {
@@ -39,17 +52,14 @@ const sections = [
     title: "How We Use Your Information",
     icon: Eye,
     paragraphs: [
-      "We use your information to make Subol work and give you a better experience.",
-      "We may use it to:",
+      "The application uses this information to provide the features you request and operate Subol.",
     ],
     bullets: [
-      "Create and manage your account.",
-      "Show your profile to other members.",
-      "Help you find and join outdoor trips.",
-      "Connect you with friends and other members.",
-      "Send messages and notifications.",
-      "Improve the platform and fix problems.",
-      "Protect Subol and its community.",
+      "Create and authenticate accounts, maintain sessions, link Google sign-in, and process password-reset requests.",
+      "Display profiles and support trip planning, participation, checklists, posts, comments, likes, friendships, and conversations.",
+      "Create and display in-app notifications for supported activity, and show unread/read status.",
+      "Enforce account status and permissions, and support administrative user management.",
+      "Produce administrative user and trip counts, including account and trip growth summaries.",
     ],
   },
   {
@@ -57,9 +67,9 @@ const sections = [
     title: "Your Profile and Shared Information",
     icon: User,
     paragraphs: [
-      "Some information on your profile may be visible to other Subol members.",
-      "Your posts, comments, reviews, and other content may also be seen by people who can access these features.",
-      "Please think carefully before sharing personal information. Do not share private details that you do not want other people to see.",
+      "The application requires sign-in for profile and community features. Its profile endpoint returns a member's name, username, biography, location, and avatar to other signed-in members; this information is not limited to accepted friends.",
+      "Posts, comments, likes, and attachments are shown in the feed or trip context where the application makes them available. Trip-related content and participant information are associated with the relevant trip.",
+      "The profile endpoint also returns current online status to signed-in members, and accepted friends can receive online/offline presence updates. Do not post personal details that you do not want other signed-in members with access to the relevant feature to see.",
     ],
   },
   {
@@ -67,9 +77,9 @@ const sections = [
     title: "Messages and Friends",
     icon: MessageCircle,
     paragraphs: [
-      "Subol lets you connect with other members through friends and messages.",
-      "Your messages are used to provide the chat feature. Please do not share passwords or other private information in chat.",
-      "Other members may keep information that you have shared with them, even if you later remove it from your account.",
+      "Subol stores friendship requests and accepted friendships to provide its friends feature. The application also supports direct conversations and trip-related group conversations.",
+      "Messages are stored as conversation records and are available through the chat feature to conversation members. The repository does not implement end-to-end message encryption or user notification preferences.",
+      "Removing a message or friendship does not necessarily remove information another participant has already seen or retained outside Subol.",
     ],
   },
   {
@@ -77,14 +87,13 @@ const sections = [
     title: "Sharing Your Information",
     icon: Users,
     paragraphs: [
-      "We do not sell your personal information.",
-      "We may share information only when needed to run Subol, protect users, or follow the law.",
-      "For example:",
+      "The application shares information as needed to provide its features and connect to the external services it uses:",
     ],
     bullets: [
-      "Other members can see information that you choose to share on Subol.",
-      "Service providers may help us run and protect the platform.",
-      "We may share information if the law requires us to do so.",
+      "Google handles the Google sign-in flow. Subol requests OpenID, email, and basic profile information and receives the verified email, name fields, and Google account identifier used by the application.",
+      "A configurable SMTP service sends password-reset emails to the submitted email address. The email contains a password-reset link. The actual SMTP provider is selected through deployment configuration and cannot be identified from the repository alone.",
+      "Destination maps load tiles directly from OpenStreetMap's tile service. The tile provider may receive the browser's network address and the requested map-tile coordinates.",
+      "The repository verifies the integrations listed above, but cannot establish the project's business-side data-sharing practices. The project team must confirm those practices before publishing any broader statement about selling or sharing personal information.",
     ],
   },
   {
@@ -92,10 +101,8 @@ const sections = [
     title: "Keeping Your Information Safe",
     icon: Lock,
     paragraphs: [
-      "We work to keep your personal information safe.",
-      "We use security measures to help protect accounts and information from unauthorized access, loss, or misuse.",
-      "However, no website or online service can promise complete security.",
-      "Please keep your password private and contact us if you notice unusual activity on your account.",
+      "The code stores password credentials as bcrypt hashes and stores refresh-token and password-reset-token hashes in the database. Access tokens are JWTs; refresh tokens are sent in an HttpOnly cookie. These implementation details do not guarantee that information is fully secure.",
+      "No website or online service can promise complete security. Do not share your password or sensitive personal information in posts or messages.",
     ],
   },
   {
@@ -103,9 +110,8 @@ const sections = [
     title: "Notifications",
     icon: Bell,
     paragraphs: [
-      "Subol may send notifications about messages, friend requests, trips, and other activity on the platform.",
-      "These notifications help you stay updated.",
-      "You can manage notification settings when these options are available in your account.",
+      "Subol creates in-app notifications for supported events such as friend requests, trip activity, post likes, and comments. Notifications are stored for their recipient and can be marked as read.",
+      "The application does not currently provide notification preference controls. The code reviewed sends email for password reset, not for general in-app notifications.",
     ],
   },
   {
@@ -113,9 +119,10 @@ const sections = [
     title: "Cookies and Technical Information",
     icon: Cookie,
     paragraphs: [
-      "Subol may use cookies or similar tools to help the platform work.",
-      "These tools may help remember your session, keep your account connected, and improve your experience.",
-      "We may also collect basic technical information, such as your browser or device details, when needed to keep the platform working and safe.",
+      "Subol uses an HttpOnly refresh-token cookie to maintain a signed-in session. The cookie is configured with SameSite=Lax and a seven-day maximum age; the Secure flag is enabled in production. Google sign-in also uses a short-lived HttpOnly state cookie, configured to expire after five minutes.",
+      "The access token is held in application memory rather than localStorage. The trip-creation page saves a trip-form draft in the browser's sessionStorage for the current tab; the cover image itself is not included in that draft.",
+      "The code reviewed does not show collection of device identifiers or browser-fingerprinting data. It does initialize backend observability instrumentation, but the repository does not establish whether telemetry is exported, what it contains, or its destination; this depends on deployment configuration and requires confirmation.",
+      "The application does not request the device's GPS location in the code reviewed. It uses destination coordinates to display maps through OpenStreetMap tiles, as described above.",
     ],
   },
   {
@@ -123,26 +130,19 @@ const sections = [
     title: "Your Choices and Rights",
     icon: ShieldCheck,
     paragraphs: [
-      "Your personal information belongs to you. You can ask to:",
+      "You can update profile details and manage some content through the application, including your own posts, comments, trip information, uploaded attachments, and profile photo, where those controls are available.",
+      "The application does not provide a self-service account-deletion control. An authorized administrator can delete an account. The database defines cascading deletion for related records, but the user-deletion service does not explicitly remove uploaded files from disk; complete erasure of files or backups is therefore not established by this code.",
+      "For access, correction, or account-deletion requests, contact the project team using the address in the Contact section. The repository does not define a separate request-processing workflow or guarantee a particular outcome.",
     ],
-    bullets: [
-      "See the personal information linked to your account.",
-      "Correct information that is not correct.",
-      "Update your profile details.",
-      "Ask us to delete your account and personal information.",
-      "Ask questions about how we use your information.",
-    ],
-    extra:
-      "Some information may need to be kept when the law requires it or when it is needed to protect the platform.",
   },
   {
     number: "10",
     title: "How Long We Keep Your Information",
     icon: Database,
     paragraphs: [
-      "We keep your information for as long as needed to provide our services and manage your account.",
-      "If you ask us to delete your account, we will review your request and handle your information according to our rules and the law.",
-      "Some information may stay for a longer time when we have a legal reason to keep it.",
+      "The repository does not define a general retention period for account, trip, post, message, or notification data. Do not interpret the periods below as a promise about deletion of all related records.",
+      "Refresh sessions are given a seven-day validity period. Password-reset tokens expire after 15 minutes. These expiries limit token use; they do not establish when every related database record is physically removed.",
+      "Unattached temporary uploads are eligible for a scheduled cleanup after 24 hours. Other file and account-data retention depends on the application's deletion actions and the deployed storage and backup configuration.",
     ],
   },
   {
@@ -150,9 +150,7 @@ const sections = [
     title: "Children's Privacy",
     icon: Users,
     paragraphs: [
-      "Subol is not made for children under 18.",
-      "We do not want to collect personal information from children under 18.",
-      "If we learn that a child under 18 has created an account, we will review the account and take the right steps.",
+      "Subol's Terms of Service state that users must be at least 18 years old. The registration flow reviewed does not request a date of birth or implement an age-verification check, so the application code does not establish that under-18 users are prevented from registering.",
     ],
   },
   {
@@ -160,9 +158,7 @@ const sections = [
     title: "Changes to This Policy",
     icon: FileText,
     paragraphs: [
-      "We may update this Privacy Policy when needed.",
-      "If we make changes, we will update this page and the date at the top.",
-      "Please check this page from time to time to see the latest version.",
+      "This page describes the behavior visible in the current application code. If the application or its data practices change, this policy should be reviewed and updated. Check the date shown above for the latest published version.",
     ],
   },
   {
@@ -170,9 +166,7 @@ const sections = [
     title: "Contact Us",
     icon: Mail,
     paragraphs: [
-      "Do you have a question about your privacy or your personal information?",
-      "Please contact us through the support option available on Subol.",
-      "We will do our best to help you.",
+      "For privacy questions or requests, email the project team at contact@subol.ma. This address is listed in the application's footer; the project team should confirm that the mailbox is active and monitored before release.",
     ],
     links: true,
   },
@@ -201,7 +195,7 @@ export default function PrivacyPolicyPage() {
 
           <div className="mt-6 flex flex-wrap items-center gap-3 text-xs text-[#89938B]">
             <span className="rounded-md border border-[#303A33] bg-[#1B221E] px-3 py-2">
-              Last updated: December 3, 2026
+              Last updated: December 16, 2026
             </span>
             <span className="rounded-md border border-[#303A33] bg-[#1B221E] px-3 py-2">
               13 sections
@@ -282,6 +276,13 @@ export default function PrivacyPolicyPage() {
 
                   {section.links && (
                     <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                      <a
+                        href="mailto:contact@subol.ma"
+                        className="inline-flex items-center gap-2 rounded-lg border border-[#D9A477]/20 bg-[#D9A477]/5 px-4 py-3 text-sm font-medium text-[#D9A477] transition hover:bg-[#D9A477]/10"
+                      >
+                        <Mail size={16} />
+                        Email the project team
+                      </a>
                       <Link
                         to="/terms"
                         className="inline-flex items-center gap-2 rounded-lg border border-[#D9A477]/20 bg-[#D9A477]/5 px-4 py-3 text-sm font-medium text-[#D9A477] transition hover:bg-[#D9A477]/10"

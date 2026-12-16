@@ -407,7 +407,7 @@ export class AuthService {
         if(resetToken.expiresAt < new Date()){
             await this.prisma.passwordResetToken.delete({
                 where:{
-                    userId: resetToken.userId
+                    tokenHash,
                 },
             });
 
@@ -423,7 +423,7 @@ export class AuthService {
             }),
 
             this.prisma.passwordResetToken.delete({
-                where: {userId: resetToken.userId},
+                where: {tokenHash},
             }),
 
             this.prisma.session.deleteMany({
