@@ -269,7 +269,7 @@ Major modules are worth 2 points and Minor modules 1 point.
 | 1 | Use a framework for both frontend and backend | Major | 2 | All |
 | 2 | Real-time features using WebSockets or similar technology | Major | 2 | fbelkass |
 | 3 | Allow users to interact with other users | Major | 2 | fbelkass, slakhrou |
-| 4 | Standard user management and authentication | Major | 2 | cbayousf, fbelkass |
+| 4 | Standard user management and authentication | Major | 2 | cbayousf |
 | 5 | Advanced permissions system | Major | 2 | yael-oua |
 | 6 | Organization system | Major | 2 | slakhrou |
 | 7 | Use an ORM for the database | Minor | 1 | All |
@@ -456,8 +456,8 @@ Users who forget their password can regain access to their existing account.
 - **Real-time features:** Real-time updates across clients, connection and disconnection handling, and efficient message broadcasting.
 - **User interaction:** Basic chat system and friends system (add, remove and list friends).
 - **Notifications:** Notifications for creation, update and deletion actions.
-- **Challenges & solutions:** Handling multiple simultaneous Socket.IO connections per user, graceful disconnects, and WebSocket authentication behind the Nginx reverse proxy required a custom Socket.IO adapter (`AuthIoAdapter`) and careful room/presence state management.
-
+- **Challenges & solutions:** 
+**Challenges & solutions:** Socket.IO doesn't use HTTP auth guards, so I created a custom AuthIoAdapter to verify the JWT and make sure the user is active. For presence, I used a Map of user IDs to socket IDs so users stay online until all their tabs are disconnected. Finally, I used per-user rooms so messages, friend requests and notifications reach all the user's connected tabs and devices.
 ## Browser Compatibility
 
 | **Browser** | **Purpose** | **Status** |
