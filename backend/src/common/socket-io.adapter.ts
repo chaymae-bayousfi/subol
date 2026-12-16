@@ -12,10 +12,6 @@ export class AuthIoAdapter extends IoAdapter {
     createIOServer(port: number, options?: ServerOptions): Server {
     const server: Server = super.createIOServer(port, {
       ...options,
-      cors: {
-        origin: 'http://localhost:2000',
-        credentials: true,
-      },
     } as ServerOptions);
 
     const jwt = this.app.get(JwtService)
