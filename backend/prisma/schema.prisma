@@ -19,11 +19,11 @@ enum TripDifficulty {
 }
 
 enum ActivityCategory {
-    WINTER_SPORTS
-    WATER_SPORTS
-    RELAXATION
-    DESERT_SPORTS
-    MOUNTAIN_SPORTS
+  WINTER_SPORTS
+  WATER_SPORTS
+  RELAXATION
+  DESERT_SPORTS
+  MOUNTAIN_SPORTS
 }
 
 enum Season {
@@ -32,7 +32,6 @@ enum Season {
   AUTUMN
   WINTER
 }
-
 
 enum Region {
   TANGER_TETOUAN_ALHOCEIMA
@@ -62,15 +61,6 @@ enum ParticipantStatus {
   REJECTED
 }
 
-
-
-
-enum FileCategory {
-  IMAGE
-  DOCUMENT
-  OTHER
-}
-
 enum FriendshipStatus {
   PENDING
   ACCEPTED
@@ -80,7 +70,6 @@ enum ConversationType {
   DIRECT
   GROUP
 }
-
 
 enum NotificationType {
   FRIEND_REQUEST
@@ -113,34 +102,33 @@ model Role {
 }
 
 model Session {
-  id        String    @id @default(uuid()) @db.Uuid
-  userId    String    @db.Uuid
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
   tokenHash String
   expiresAt DateTime
-  createdAt DateTime  @default(now())
+  createdAt DateTime @default(now())
 
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-@@index([userId])////??
+  @@index([userId]) ////??
 }
 
 model User {
-  id           String    @id @default(uuid()) @db.Uuid
-  email        String    @unique
+  id           String  @id @default(uuid()) @db.Uuid
+  email        String  @unique
   passwordHash String?
-  roleId       String    @db.Uuid
-  isActive     Boolean   @default(true)
-  lastLoginAt  DateTime?
+  roleId       String  @db.Uuid
+  isActive     Boolean @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  role               Role              @relation(fields: [roleId], references: [id])
+  role               Role                @relation(fields: [roleId], references: [id])
   profile            Profile?
-  session       Session[]
-  createdTrips       Trip[]            @relation("TripCreator")
+  session            Session[]
+  createdTrips       Trip[]              @relation("TripCreator")
   tripParticipations TripParticipant[]
-  checklistItems TripChecklistItem[]
+  checklistItems     TripChecklistItem[]
 
   sentFriendships     Friendship[] @relation("FriendshipSender")
   receivedFriendships Friendship[] @relation("FriendshipReceiver")
@@ -156,7 +144,7 @@ model User {
   postLikes     PostLike[]
   postcomments  PostComment[]
 
-  oauthAccounts OAuthAccount[]
+  oauthAccounts     OAuthAccount[]
   sentNotifications Notification[] @relation("NotificationActor")
 
   passwordresettoken PasswordResetToken?
@@ -164,7 +152,7 @@ model User {
 
 model OAuthAccount {
   id                String   @id @default(uuid()) @db.Uuid
-  userId            String    @db.Uuid
+  userId            String   @db.Uuid
   provider          String
   providerAccountId String
   createdAt         DateTime @default(now())
@@ -175,17 +163,18 @@ model OAuthAccount {
   @@index([userId])
 }
 
-model PasswordResetToken  {
-  id        String    @id @default(uuid()) @db.Uuid
-  userId    String    @unique @db.Uuid
-  tokenHash String    @unique
+model PasswordResetToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @db.Uuid
+  tokenHash String   @unique
   expiresAt DateTime
-  createdAt DateTime   @default(now())
-
+  createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([expiresAt])
 }
+
 model Profile {
   id        String   @id @default(uuid()) @db.Uuid
   userId    String   @unique @db.Uuid
@@ -200,7 +189,6 @@ model Profile {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
-
 
 model Friendship {
   id         String           @id @default(uuid()) @db.Uuid
@@ -218,7 +206,6 @@ model Friendship {
   @@index([receiverId, status])
 }
 
-
 model Conversation {
   id        String           @id @default(uuid()) @db.Uuid
   type      ConversationType @default(DIRECT)
@@ -230,16 +217,14 @@ model Conversation {
   tripId String? @unique @db.Uuid
   trip   Trip?   @relation(fields: [tripId], references: [id], onDelete: Cascade)
 
-
   members  ConversationMember[]
   messages Message[]
-
 }
 
 model ConversationMember {
-  conversationId String                 @db.Uuid
-  userId         String                 @db.Uuid
-  joinedAt       DateTime               @default(now())
+  conversationId String    @db.Uuid
+  userId         String    @db.Uuid
+  joinedAt       DateTime  @default(now())
   lastReadAt     DateTime?
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
@@ -250,15 +235,14 @@ model ConversationMember {
 }
 
 model Message {
-  id             String    @id @default(uuid()) @db.Uuid
-  conversationId String    @db.Uuid
-  senderId       String    @db.Uuid
-  content        String?    @db.Text
-  sentAt         DateTime  @default(now())
+  id             String   @id @default(uuid()) @db.Uuid
+  conversationId String   @db.Uuid
+  senderId       String   @db.Uuid
+  content        String?  @db.Text
+  sentAt         DateTime @default(now())
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender       User         @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
-
 
   @@index([conversationId, sentAt])
 }
@@ -266,7 +250,7 @@ model Message {
 model Notification {
   id         String           @id @default(uuid()) @db.Uuid
   userId     String           @db.Uuid //recipient
-  actorId    String          @db.Uuid // who triggered it
+  actorId    String           @db.Uuid // who triggered it
   type       NotificationType
   title      String
   message    String           @db.Text
@@ -275,14 +259,11 @@ model Notification {
   isRead     Boolean          @default(false)
   createdAt  DateTime         @default(now())
 
-  user User @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
+  user  User @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
   actor User @relation("NotificationActor", fields: [actorId], references: [id], onDelete: Cascade)
 
   @@index([userId, isRead, createdAt])
 }
-
-
-
 
 model Trip {
   id            String     @id @default(uuid()) @db.Uuid
@@ -296,12 +277,11 @@ model Trip {
   mainDestinationId String      @db.Uuid
   mainDestination   Destination @relation("TripMainDestination", fields: [mainDestinationId], references: [id])
 
-  creatorId      String            @db.Uuid
-  creator        User              @relation("TripCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  creatorId      String              @db.Uuid
+  creator        User                @relation("TripCreator", fields: [creatorId], references: [id], onDelete: Cascade)
   itineraryItems ItineraryItem[]
   participants   TripParticipant[]
   checklistItems TripChecklistItem[]
-
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -313,23 +293,22 @@ model Trip {
 
   conversation Conversation?
 
-
   @@index([creatorId])
   @@index([mainDestinationId])
 }
 
 model TripChecklistItem {
-  tripId     String   @db.Uuid
-  userId     String   @db.Uuid
+  tripId     String  @db.Uuid
+  userId     String  @db.Uuid
   categoryId Int
   itemId     String
-  checked    Boolean  @default(false)
+  checked    Boolean @default(false)
 
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  trip       Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, tripId, categoryId, itemId])
 }
@@ -342,18 +321,17 @@ model Destination {
   mainImageUrl String?
   images       DestinationImage[]
 
-  region    Region
-  latitude  Float?
-  longitude Float?
-  location  String?
-  season    Season?
-  category  String?
-  duration  String?
+  region     Region
+  latitude   Float?
+  longitude  Float?
+  location   String?
+  season     Season?
+  category   String?
+  duration   String?
   difficulty TripDifficulty?
   createdAt  DateTime        @default(now())
   updatedAt  DateTime        @updatedAt
 
-  createdBy  String?               @db.Uuid
   activities DestinationActivity[]
 
   itineraryItem ItineraryItem[]
@@ -375,10 +353,10 @@ model Activity {
   id   String @id @default(uuid()) @db.Uuid
   name String
 
-  description String? @db.Text
+  description String?           @db.Text
   imageUrl    String?
-  category ActivityCategory?
-  location String?
+  category    ActivityCategory?
+  location    String?
 
   difficulty TripDifficulty?
 
@@ -441,23 +419,18 @@ model TripParticipant {
   @@index([tripId])
 }
 
-
-
 model File {
-  id         String @id @default(uuid()) @db.Uuid
-  uploaderId String @db.Uuid
+  id         String  @id @default(uuid()) @db.Uuid
+  uploaderId String  @db.Uuid
   postId     String? @db.Uuid
 
-  messageId   String? @db.Uuid
-
   originalName String
-  storedName   String       @unique
+  storedName   String @unique
   storagePath  String
   mimeType     String
   fileSize     Int
-  category     FileCategory @default(OTHER)
 
-  uploader User @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+  uploader User  @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
   post     Post? @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
@@ -471,11 +444,11 @@ model Post {
   id      String @id @default(uuid()) @db.Uuid
   content String @db.Text
 
-  authorId    String  @db.Uuid
-  tripId      String? @db.Uuid
+  authorId String  @db.Uuid
+  tripId   String? @db.Uuid
 
-  author    User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  trip      Trip?      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  author User  @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  trip   Trip? @relation(fields: [tripId], references: [id], onDelete: Cascade)
 
   files     File[]
   createdAt DateTime @default(now())
@@ -486,7 +459,6 @@ model Post {
 
   @@index([authorId])
   @@index([tripId])
-
 }
 
 model PostLike {

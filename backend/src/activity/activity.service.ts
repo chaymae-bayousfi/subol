@@ -104,34 +104,38 @@ export class ActivityService {
 	}
 
 	async deleteActivity(activityid: string){
-		return this.prisma.$transaction(async(tx) => {
-		const activity = await tx.activity.findUnique({
-			where:{ id: activityid}
-		});
-		if(!activity){
-			throw new NotFoundException('Activity Not Found');
-		}
-		const itineraryCount = await tx.itineraryItem.count({
-			where: {
-				activityId: activityid,
-			},
-		});
-		if(itineraryCount > 0){
-			throw new BadRequestException(`this activity is used by ${itineraryCount} itinerary items`);
-		}
-		await tx.destinationActivity.deleteMany({
-			where:{
-				activityId: activityid
+		const deletedImage =  await this.prisma.$transaction(async(tx) => {
+			const activity = await tx.activity.findUnique({
+				where:{ id: activityid}
+			});
+			if(!activity){
+				throw new NotFoundException('Activity Not Found');
 			}
-		});
-		return tx.activity.delete({
-			where: {id: activityid}
-		});
-	},
-	{
-		isolationLevel:Prisma.TransactionIsolationLevel.Serializable,
-	},
+			const itineraryCount = await tx.itineraryItem.count({
+				where: {
+					activityId: activityid,
+				},
+			});
+			if(itineraryCount > 0){
+				throw new BadRequestException(`this activity is used by ${itineraryCount} itinerary items`);
+			}
+			await tx.destinationActivity.deleteMany({
+				where:{
+					activityId: activityid
+				}
+			});
+			await tx.activity.delete({
+				where: {id: activityid}
+			});
+			return activity.imageUrl;
+		},
+		{
+			isolationLevel:Prisma.TransactionIsolationLevel.Serializable,
+		},
 	);
+	if(deletedImage){
+		await this.storageService.removeByStoragePath(deletedImage);
+	}
 	}
 
 	///

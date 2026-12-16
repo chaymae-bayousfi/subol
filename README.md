@@ -1,13 +1,13 @@
 *This project has been created as part of the 42 curriculum by yael-oua, cbayousf, slakhrou, fbelkass, hainouss.*
- 
+
 # ft_transcendence — Subol
- 
+
 ## Description
- 
+
 **Subol** is a trip-planning and travel-sharing web application. Its goal is to make organizing trips easier by bringing destinations, activities, itineraries and friends together in one place. Users can create trips, invite friends, plan activities, share posts and pictures, and communicate in real time.
- 
+
 The platform also provides an Explore section for discovering destinations and activities, a personal checklist for trip preparation, a safety and first-aid page, and an administration area for managing users, permissions and platform activity.
- 
+
 ### Key features
  
 - Public landing page with introductory content, static destination highlights and navigation to sign-up or destination discovery.
@@ -30,43 +30,43 @@ The platform also provides an Explore section for discovering destinations and a
 - Trip checklist and progress tracking.
 - Safety page with first-aid information and emergency guidance.
 - Admin dashboard with user management, role management and analytics.
- 
+
 ## Instructions
- 
+
 ### Prerequisites
- 
+
 | **Tool** | **Version (tested with)** |
 | -------- | ------------------------- |
 | Docker Engine | 29.9.3 |
 | Docker Compose plugin (`docker compose`) | v5.7.1 |
 | GNU Make | 4.3 |
 | Browser | Google Chrome, Mozilla Firefox, or Microsoft Edge |
- 
+
 You also need:
- 
+
 - A configured `.env` file containing the environment variables required by the application.
 - OAuth 2.0 client credentials from the configured provider.
 - Email service credentials for password recovery.
- 
+
 No local PostgreSQL installation is needed when using the Docker Compose setup.
- 
+
 ### Setup and run
- 
+
 1. Clone the repository and enter it:
- 
+
    ```bash
    git clone <repository-url> ft_transcendence
    cd ft_transcendence
    ```
- 
+
 2. Create the environment file:
- 
+
    ```bash
    cp .env.example .env
    ```
- 
+
 3. Fill in the required values in `.env`.
- 
+
    | **Variables** | **Purpose** |
    | ------------- | ----------- |
    | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `DATABASE_URL` | PostgreSQL database credentials and Prisma connection string |
@@ -74,23 +74,23 @@ No local PostgreSQL installation is needed when using the Docker Compose setup.
    | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL`, `FRONTEND_URL` | Google OAuth 2.0 client credentials, callback URL, and frontend redirect URL |
    | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` | SMTP email service configuration used to send password reset links |
    | `ADMIN_NAME`, `ADMIN_LAST_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Initial administrator account credentials |
- 
+
 4. Build and start the application:
- 
+
    ```bash
    make
    ```
- 
+
 5. Check that the containers are running:
- 
+
    ```bash
    docker compose ps
    ```
- 
+
 6. Open the application in your browser at `https://localhost:8443` (accept the self-signed SSL certificate warning on first visit).
- 
+
 ### Useful Docker commands
- 
+
 | **Command** | **Effect** |
 | ----------- | ---------- |
 | `docker compose up --build` | Build the images and start the containers |
@@ -100,11 +100,11 @@ No local PostgreSQL installation is needed when using the Docker Compose setup.
 | `docker compose ps` | List the running containers |
 | `docker compose restart` | Restart the services |
 | `docker compose down -v` | Stop the containers and remove their volumes |
- 
+
 **Warning:** `docker compose down -v` deletes the volumes, including persistent database data and any uploaded files stored in them.
- 
+
 ## Team Information
- 
+
 | **Member** | **Role(s)** | **Responsibilities** |
 | ---------- | ----------- | -------------------- |
 | **cbayousf** | Technical Lead / Architect / Developer | Technical architecture, technology choices, code quality, code reviews, landing page, authentication, password recovery, user dashboard, user profiles and legal pages. |
@@ -114,14 +114,14 @@ No local PostgreSQL installation is needed when using the Docker Compose setup.
 | **fbelkass** | Project Manager / Developer | Real-time features, chat, friends and notifications. |
  
 ## Project Management
- 
+
 - **Work organization:** The project was divided into functional areas. Each member was responsible for specific features, including frontend, backend and database work. Shared features were integrated between members.
 - **Meetings:** Team meetings were used to discuss progress, resolve blocking issues and coordinate integration.
 - **Tools:** Git and GitHub were used for version control, branches, commits and code integration.
 - **Communication:** Todoist and Discord were used for team communication and coordination.
- 
+
 ## Technical Stack
- 
+
 | **Layer** | **Technologies** |
 | --------- | ---------------- |
 | **Frontend** | React 19, TypeScript, Vite, React Router, Tailwind CSS, Recharts, Lucide React |
@@ -132,9 +132,9 @@ No local PostgreSQL installation is needed when using the Docker Compose setup.
 | **Infrastructure** | Docker Compose, Dockerfiles, Nginx |
 | **Maps** | Leaflet |
 | **Charts** | Recharts |
- 
+
 ### Why these choices
- 
+
 - **React + TypeScript:** React provides a component-based way to build interactive interfaces. TypeScript adds types, making the code easier to maintain and helping catch errors during development.
 - **Vite:** Provides the frontend development server and builds the application for production.
 - **NestJS:** A structured Node.js framework that organizes the backend into modules, controllers, services and guards. It also provides dependency injection and tools for authentication and validation.
@@ -145,11 +145,11 @@ No local PostgreSQL installation is needed when using the Docker Compose setup.
 - **Recharts:** Displays platform analytics as charts.
 - **Docker Compose:** Runs the frontend, backend and database as separate services connected through a Docker network.
 - **Nginx:** Acts as a reverse proxy and entry point for requests to the application.
- 
+
 ## Database Schema
- 
+
 We use PostgreSQL with Prisma as the ORM. The main relationships can be represented as follows:
- 
+
 ```text
 Role
  └── User
@@ -183,7 +183,7 @@ This is a simplified overview. See [backend/prisma/schema.prisma](backend/prisma
 | **Model** | **Key fields & data types** | **Relationships** |
 | --------- | --------------------------- | ----------------- |
 | `Role` | `id` (`UUID`), `name` (`String`, unique), `description` (`String?`) | `1:N` with `User` |
-| `User` | `id` (`UUID`), `email` (`String`, unique), `passwordHash` (`String?`), `roleId` (`UUID`), `isActive` (`Boolean`), `lastLoginAt` (`DateTime?`) | `N:1` `Role`; `1:1` `Profile`, `PasswordResetToken`; `1:N` `Session`, `OAuthAccount`, `Trip`, `Post`, `File` |
+| `User` | `id` (`UUID`), `email` (`String`, unique), `passwordHash` (`String?`), `roleId` (`UUID`), `isActive` (`Boolean`), | `N:1` `Role`; `1:1` `Profile`, `PasswordResetToken`; `1:N` `Session`, `OAuthAccount`, `Trip`, `Post`, `File` |
 | `Profile` | `id` (`UUID`), `userId` (`UUID`, unique), `firstName` (`String`), `lastName` (`String`), `userName` (`String`, unique), `bio` (`String?`), `avatarUrl` (`String?`), `location` (`String?`) | `1:1` with `User` |
 | `OAuthAccount` | `id` (`UUID`), `userId` (`UUID`), `provider` (`String`), `providerAccountId` (`String`) | `N:1` with `User` |
 | `Session` & `PasswordResetToken` | `id` (`UUID`), `userId` (`UUID`), `tokenHash` (`String`), `expiresAt` (`DateTime`) | Linked to `User` with cascade delete |
@@ -193,43 +193,43 @@ This is a simplified overview. See [backend/prisma/schema.prisma](backend/prisma
 | `TripChecklistItem` | `tripId` (`UUID`), `userId` (`UUID`), `categoryId` (`Int`), `itemId` (`String`), `checked` (`Boolean`) | Composite PK `(userId, tripId, categoryId, itemId)` |
 | `Destination` & `Activity` | `id` (`UUID`), `name` (`String`), `description` (`String`), `region` (`Region`), `latitude`/`longitude` (`Float?`), `season` (`Season?`), `category` (`ActivityCategory?`), `difficulty` (`TripDifficulty?`) | `M:N` via `DestinationActivity`; `1:N` `DestinationImage` |
 | `Post`, `PostLike`, `PostComment` | `Post`: `id` (`UUID`), `content` (`String`), `authorId` (`UUID`), `tripId` (`UUID?`); `PostComment`: `content` (`String`) | `Post` belongs to `User` and optional `Trip`; `1:N` `PostLike`, `PostComment`, `File` |
-| `File` | `id` (`UUID`), `uploaderId` (`UUID`), `postId` (`UUID?`), `originalName` (`String`), `storedName` (`String`, unique), `storagePath` (`String`), `mimeType` (`String`), `fileSize` (`Int`), `category` (`FileCategory`) | `N:1` with `User` and optional `Post` |
+| `File` | `id` (`UUID`), `uploaderId` (`UUID`), `postId` (`UUID?`), `originalName` (`String`), `storedName` (`String`, unique), `storagePath` (`String`), `mimeType` (`String`), `fileSize` (`Int`) | `N:1` with `User` and optional `Post` |
 | `Friendship` | `id` (`UUID`), `senderId` (`UUID`), `receiverId` (`UUID`), `pairKey` (`String`, unique), `status` (`FriendshipStatus`) | `N:1` with `User` (sender and receiver) |
 | `Conversation`, `ConversationMember`, `Message` | `Conversation`: `id` (`UUID`), `type` (`ConversationType`), `name` (`String?`), `tripId` (`UUID?`); `Message`: `id` (`UUID`), `content` (`String?`), `sentAt` (`DateTime`) | `Conversation` has `ConversationMember` (`User`) and `Message` |
 | `Notification` | `id` (`UUID`), `userId` (`UUID`), `actorId` (`UUID`), `type` (`NotificationType`), `title` (`String`), `message` (`String`), `entityType` (`String?`), `entityId` (`UUID?`), `isRead` (`Boolean`) | `N:1` with `User` (recipient and actor) |
- 
+
 **Accounts and permissions**
- 
+
 - `users`: Account information and authentication data, including the link to an external OAuth identity.
 - `roles`: The `ADMIN`, `MODERATOR` and `USER` roles.
 - Password reset data: Temporary tokens used for password recovery.
- 
+
 **Trips (organizations)**
- 
+
 - `trips`: Each trip is an organization, with its information and creator.
 - `trip_participants`: Connects users to trips.
 - Invitations and join requests.
 - Itinerary and checklist records.
- 
+
 **Explore**
- 
+
 - `destinations`: Destination information.
 - `activities`: Activities associated with destinations.
- 
+
 **Social features**
- 
+
 - Posts, likes and comments.
 - Friendships.
 - Conversations and messages.
- 
+
 **Administration and system**
- 
+
 - Notifications sent to users.
 - Uploaded file information.
 - Analytics are calculated with database queries and aggregations.
- 
+
 ## Features List
- 
+
 | **Feature** | **Description** | **Team member(s)** |
 | ----------- | --------------- | ------------------ |
 | Landing page | Introductory page with static destination highlights and navigation | cbayousf |
@@ -259,11 +259,11 @@ This is a simplified overview. See [backend/prisma/schema.prisma](backend/prisma
 | Analytics dashboard | Platform statistics and charts | yael-oua |
 | Trip checklist | Search for users and manage items and track preparation progress | yael-oua |
 | Safety page | First aid, emergency guidance and travel safety tips | yael-oua |
- 
+
 ## Modules
- 
+
 Major modules are worth 2 points and Minor modules 1 point.
- 
+
 | **#** | **Module** | **Type** | **Points** | **Team member(s)** |
 | ----- | ---------- | -------- | ---------: | ------------------ |
 | 1 | Use a framework for both frontend and backend | Major | 2 | All |
@@ -281,140 +281,140 @@ Major modules are worth 2 points and Minor modules 1 point.
 | 13 | User activity analytics and insights dashboard | Minor | 1 | yael-oua |
 | 14 | Custom module: Password recovery | Minor | 1 | cbayousf |
 | | **Total (6 Major, 8 Minor)** | | **20** | |
- 
+
 ### Justification and implementation
- 
+
 **1. Frameworks for frontend and backend (Major).** The application needs a structured frontend and backend to support its features.
- 
+
 - React with TypeScript and Vite for the frontend.
 - NestJS with TypeScript for the backend.
 - The frontend communicates with the backend through REST API endpoints.
- 
+
 **2. Real-time features (Major).** Users receive updates without refreshing the page.
- 
+
 - WebSocket communication using Socket.IO.
 - Handling of client connections and disconnections.
 - Broadcasting messages and updates to the relevant users.
 - Real-time chat, notifications and online presence.
- 
+
 **3. User interaction (Major).** Users need to communicate while organizing trips.
- 
+
 - Chat system for sending and receiving messages.
 - User profile pages.
 - Friends system to add and remove friends, with a friends list.
 - Online status indicators.
 - Posts, likes and comments.
- 
+
 **4. Standard user management and authentication (Major).** Users need to create accounts and manage their personal information.
- 
+
 - Registration and login.
 - Logout and session cleanup.
 - Profile updates.
 - Avatar upload, with a default avatar when none is provided.
 - Own and other-user profile pages for signed-in users, plus friends and online status.
 - Protected routes and authenticated API requests using JWT.
- 
+
 **5. Advanced permissions system (Major).** Different users need different levels of access.
- 
+
 - Viewing, editing and deleting users.
 - Role management with `ADMIN`, `MODERATOR` and `USER`.
 - Permission constants assigned to each role.
 - NestJS decorators and guards protecting backend endpoints.
 - Different views and actions depending on the user's role.
 - Ownership checks for operations that depend on resource ownership.
- 
+
 **6. Organization system (Major).** In Subol, an organization is a **trip**: a group of users who plan together and share the same resources.
- 
+
 - Create, view, edit and delete trips.
 - Add members through invitations and join requests, and remove participants.
 - Members with the required permission can create, read and update the trip's shared resources, such as itineraries and activities.
- 
+
 **7. ORM (Minor).** Prisma is used with PostgreSQL.
- 
+
 - Database models defined in the Prisma schema.
 - Queries and updates through Prisma Client.
 - Relationships between entities.
 - Database migrations.
- 
+
 **8. Complete notification system (Minor).** Users are informed about relevant actions.
- 
+
 - Notifications for creation, update and deletion actions.
 - Notifications are stored in the database.
 - Real-time delivery through Socket.IO.
- 
+
 **9. Advanced search (Minor).** Users can find relevant content quickly.
- 
+
 - Search for destinations and activities.
 - Filtering and sorting of results.
 - Pagination.
- 
+
 **10. File upload and management (Minor).** Users can manage files linked to their content.
- 
+
 - Upload of supported file types, including images.
 - Type, format and size validation on the client and server.
 - Secure storage and access control.
 - Image previews where applicable.
 - Upload progress tracking.
 - File retrieval, deletion and cleanup.
- 
+
 **11. Additional browser support (Minor).** The application should behave consistently in modern browsers.
- 
+
 - Google Chrome as the main browser.
 - Mozilla Firefox and Microsoft Edge as additional browsers.
 - Test results and limitations are recorded in [Browser Compatibility](#browser-compatibility).
- 
+
 **12. Remote authentication with OAuth 2.0 (Minor).** Users can sign in through an external identity provider.
- 
+
 - Provider: Google (Google OAuth 2.0 via `passport-google-oauth20`).
 - OAuth 2.0 authorization flow and callback handling.
 - Linking the external identity to an application account.
- 
+
 **13. User activity analytics dashboard (Minor).** Administrators need an overview of platform activity.
- 
+
 - KPI cards with key statistics.
 - User growth and trip growth over a seven-day period.
 - Charts built with Recharts from backend data.
- 
+
 ### Modules of choice
- 
+
 **14. Custom Minor module: Password recovery**
- 
+
 Users who forget their password can regain access to their existing account.
- 
+
 *Implementation:*
- 
+
 - The user requests a reset with their registered email address.
 - The system generates a secure, temporary reset token.
 - A reset link is sent by email.
 - The user sets a new password using the token.
 - The backend validates the token before allowing the change.
 - The new password is hashed before being stored.
- 
+
 *Why we chose it:* Account recovery is an important part of a complete authentication experience. Users should be able to recover their account securely without depending on an administrator or creating a new one.
- 
+
 *Technical challenges:*
- 
+
 - Generating unpredictable, temporary tokens.
 - Validating tokens before sensitive account changes.
 - Integrating email delivery into the authentication workflow.
 - Preventing unauthorized password changes.
 - Storing passwords securely.
- 
+
 *Value to the project:* It improves account accessibility, security and user experience.
- 
+
 *Why Minor:* It involves meaningful technical work (email integration, token generation and validation, password hashing) but has a narrower scope than a full authentication or account management system.
- 
+
 ## Individual Contributions
- 
+
 ### yael-oua — Developer
- 
+
 - **Advanced permissions:** Implemented role-based access control with `ADMIN`, `MODERATOR` and `USER` roles, defined permissions and protected backend routes using NestJS guards.
 - **User management:** Worked on the administration interface, role management and administrative actions.
 - **Analytics:** Worked on the analytics dashboard, including KPI cards and user and trip growth charts.
 - **Trip checklist:** Implemented checklist management and progress tracking, with access restricted by ownership rules.
 - **Safety page:** Developed the page with first-aid information, emergency guidance and travel safety tips.
 - **Challenges & solutions:** Ensuring strict separation between `ADMIN`, `MODERATOR`, and `USER` capabilities without breaking shared trip or checklist endpoints required combining role-based NestJS guards with resource ownership checks and consistent frontend route protection.
- 
+
 ### cbayousf — Technical Lead / Architect / Developer
  
 - **Authentication:** Implemented user registration, login, Google OAuth sign-in, logout and protected access.
@@ -425,40 +425,40 @@ Users who forget their password can regain access to their existing account.
 - **Code quality:** Coordinated code reviews and helped maintain consistency.
 - **Integration:** Supported the team with technical decisions and integration between modules.
 - **Challenges & solutions:** Coordinating OAuth 2.0 account linking alongside standard email/password login and temporary password reset tokens required careful handling of nullable password hashes, token hashing/expiration, and secure cookie/JWT validation across Nginx HTTPS proxying.
- 
+
 ### hainouss — Product Owner / Developer
- 
+
 - **Explore:** Developed the section for discovering destinations and activities.
 - **Destinations:** Worked on destination information, details, maps and images.
 - **Activities:** Worked on activity discovery and management.
 - **Discovery experience:** Implemented search, filtering and sorting.
 - **Challenges & solutions:** Keeping destination and activity filtering, sorting, and pagination fast and consistent across both the Explore views and interactive Leaflet maps required structuring clean Prisma query filters and synchronizing URL/UI filter states.
- 
+
 ### slakhrou — Developer
- 
+
 - **Trips (organization system):** Create, edit, delete, publish and discover trips, and manage their members.
 - **Planning:** Management of itineraries, activities and participants.
 - **Posts and feed:** Post creation, editing and deletion, likes, comments, attachments and feed pagination.
 - **File uploads:** Image upload, validation, storage, retrieval, deletion, cleanup and progress tracking.
 - **Challenges & solutions:** Managing ordered itinerary items (`(tripId, order)` uniqueness) and securing file uploads across Docker volumes required validating file MIME types/sizes on both client and server (`file-type` + Multer) and cleaning up orphaned files when posts or trips are deleted.
- 
+
 ### fbelkass — Project Manager / Developer
- 
+
 - **Real-time features:** Real-time updates across clients, connection and disconnection handling, and efficient message broadcasting.
 - **User interaction:** Basic chat system and friends system (add, remove and list friends).
 - **Notifications:** Notifications for creation, update and deletion actions.
 - **Challenges & solutions:** Handling multiple simultaneous Socket.IO connections per user, graceful disconnects, and WebSocket authentication behind the Nginx reverse proxy required a custom Socket.IO adapter (`AuthIoAdapter`) and careful room/presence state management.
- 
+
 ## Browser Compatibility
- 
+
 | **Browser** | **Purpose** | **Status** |
 | ----------- | ----------- | ---------- |
 | Google Chrome | Main development and testing browser | Tested & Supported |
 | Mozilla Firefox | Additional browser | Tested & Supported |
 | Microsoft Edge | Additional browser | Tested & Supported |
- 
+
 The compatibility checks cover:
- 
+
 - Registration, login, OAuth and password recovery.
 - Navigation and protected pages.
 - Trip management and trip members.
@@ -466,15 +466,15 @@ The compatibility checks cover:
 - Posts, likes, comments and file uploads.
 - Chat and notifications.
 - Admin dashboard and user management.
- 
+
 ## Known Limitations
- 
+
 - Real-time features (chat, notifications, online presence) depend on an active WebSocket connection.
 - OAuth 2.0 and password recovery depend on valid Google OAuth and SMTP email credentials in `.env`.
 - Local deployment uses a self-signed TLS certificate for HTTPS on `https://localhost:8443`, which requires accepting the browser security prompt on first visit.
- 
+
 ## Resources
- 
+
 - React: https://react.dev
 - TypeScript: https://www.typescriptlang.org/docs/
 - Vite: https://vite.dev/guide/
@@ -488,13 +488,12 @@ The compatibility checks cover:
 - Recharts: https://recharts.org/en-US/
 - OAuth 2.0: https://oauth.net/2/
 - OWASP Web Security Testing Guide: https://owasp.org/www-project-web-security-testing-guide/
- 
+
 ### AI usage
- 
+
 AI tools were used as assistants during development and learning. Suggestions were reviewed and tested by the team before being integrated into the project.
- 
+
 - **Learning:** Understanding NestJS, Prisma, React, JWT, Docker, Nginx and WebSockets.
 - **Development:** Help with debugging, understanding errors and exploring implementation approaches.
 - **Testing and QA:** Generating test scenarios and reviewing application behavior, API endpoints and access permissions.
 - **Documentation:** Helping structure and write this README.
- 
