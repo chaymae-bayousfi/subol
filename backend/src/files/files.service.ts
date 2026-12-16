@@ -32,7 +32,6 @@ export class FilesService {
 		const temporaryFiles = await this.prisma.file.findMany({
 			where: {
 			postId: null,
-			messageId: null,
 			createdAt: {
 				lt: expirationDate,
 			},
@@ -51,7 +50,6 @@ export class FilesService {
 					where: {
 						id: file.id,
 						postId: null,
-						messageId: null,
 					},
 			});
 
@@ -198,7 +196,6 @@ export class FilesService {
 					fileSize : file.size,
 					uploaderId : requesterId,
 					postId : null,
-					messageId : null,
 
 				},
 				select :{
@@ -208,7 +205,6 @@ export class FilesService {
 					fileSize: true,
 					mimeType: true,
 					postId: true,
-					messageId: true,
 					uploaderId: true,
 					createdAt: true,
 				},
@@ -246,11 +242,10 @@ export class FilesService {
 					uploaderId: requesterId,
 					id: fileId,
 					postId: null,
-					messageId: null,
 				},
 			});
 
-			if (!oldFile) 
+			if (!oldFile)
 			{
 				throw new NotFoundException('File not Found');
 			}
@@ -262,7 +257,6 @@ export class FilesService {
 					id: fileId,
 					uploaderId: requesterId,
 					postId: null,
-					messageId: null,
 					storagePath: oldFile.storagePath,
 				},
 				data: {
@@ -274,7 +268,7 @@ export class FilesService {
 				},
 			});
 
-			if (count !== 1) 
+			if (count !== 1)
 			{
 				throw new ConflictException('This file was changed or attached at the same time, please try again');
 			}
@@ -301,7 +295,6 @@ export class FilesService {
 				mimeType: true,
 				fileSize: true,
 				postId: true,
-				messageId: true,
 				uploaderId: true,
 				updatedAt: true,
 			},
@@ -314,14 +307,13 @@ export class FilesService {
 	}
 
 
-	async removeTempFile(fileId: string, requesterId: string) 
+	async removeTempFile(fileId: string, requesterId: string)
 	{
 		const file = await this.prisma.file.findFirst({
 			where: {
 				id: fileId,
 				uploaderId: requesterId,
 				postId: null,
-				messageId: null,
 			},
 			select: {
 				storagePath: true,
@@ -340,7 +332,6 @@ export class FilesService {
 				id: fileId,
 				uploaderId: requesterId,
 				postId: null,
-				messageId: null,
 			},
 		});
 
@@ -367,7 +358,6 @@ export class FilesService {
 			where : {
 				id : fileId,
 				postId : postId,
-				messageId : null,
 			},
 		});
 		if (!file)
@@ -398,7 +388,6 @@ export class FilesService {
 				id : fileId,
 				uploaderId : requesterId,
 				postId : postId,
-				messageId : null,
 			},
 		});
 

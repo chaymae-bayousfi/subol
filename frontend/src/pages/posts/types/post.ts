@@ -53,7 +53,6 @@ export interface UploadedPostFile {
 	originalName: string;
 	fileSize: number;
 	postId: string | null;
-	messageId: string | null;
 	uploaderId: string;
 }
 
@@ -85,7 +84,6 @@ export interface PostAttachment {
 	originalName: string;
 	mimeType: string;
 	fileSize: number;
-	category: "IMAGE" | "DOCUMENT" | "OTHER";
 	createdAt: string;
 }
 

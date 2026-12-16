@@ -78,7 +78,6 @@ export class PostsService {
 					id: { in: fileIds },
 					uploaderId: requesterId,
 					postId: null,
-					messageId: null,
 				},
 				data: {
 					postId: post.id,
@@ -107,17 +106,17 @@ export class PostsService {
 						creatorId: true,
 					},
 				});
-				
+
 				if (!trip)
 				{
 					throw new NotFoundException('Trip not found');
 				}
-	
+
 				tripTitle = trip.title;
-	
+
 				const recipientIds = new Set<string>();
 				recipientIds.add(trip.creatorId);
-	
+
 				const participants = await tx.tripParticipant.findMany({
 					where: {
 						tripId: post.tripId,
@@ -127,16 +126,16 @@ export class PostsService {
 						userId: true,
 					},
 				});
-	
+
 				for (const participant of participants) {
 					recipientIds.add(participant.userId);
 				}
 				// here we removed the one that created the post so he does not get any notif
 				recipientIds.delete(requesterId);
-	
+
 				notificationRecipients = Array.from(recipientIds);
 			}
-	
+
 			const createdPost = await tx.post.findUniqueOrThrow({
 				where: {
 					id: post.id,
@@ -162,20 +161,19 @@ export class PostsService {
 							originalName: true,
 							mimeType: true,
 							fileSize: true,
-							category: true,
 							createdAt: true,
 						},
 					},
 				},
 			});
-	
+
 			return {
 				post: createdPost,
 				notificationRecipients,
 				tripTitle,
 			};
 		});
-	
+
 		// here after the post is created we send the notif for members of trip and it creator
 		if (result.post.tripId && result.tripTitle)
 		{
@@ -192,7 +190,7 @@ export class PostsService {
 					}),
 				),
 			);
-	
+
 			notificationResults.forEach((notification, index) => {
 				if (notification.status === 'rejected') {
 					console.error(
@@ -205,7 +203,7 @@ export class PostsService {
 
 	return result.post;
 }
-	
+
 
 
 	async getPersonalPosts(requesterId : string, cursor?: string,  limit : number = 10)
@@ -263,7 +261,7 @@ export class PostsService {
 							originalName : true,
 							mimeType : true,
 							fileSize : true,
-							category : true,
+
 							createdAt : true,
 						}
 					},
@@ -392,7 +390,6 @@ export class PostsService {
 							originalName : true,
 							mimeType : true,
 							fileSize : true,
-							category : true,
 							createdAt : true,
 						}
 					},
@@ -559,7 +556,6 @@ export class PostsService {
 							originalName : true,
 							mimeType : true,
 							fileSize : true,
-							category : true,
 							createdAt : true,
 						}
 					},
@@ -702,7 +698,6 @@ export class PostsService {
 							originalName : true,
 							mimeType : true,
 							fileSize : true,
-							category : true,
 							createdAt : true,
 						}
 					},
@@ -772,7 +767,6 @@ export class PostsService {
 							originalName : true,
 							mimeType : true,
 							fileSize : true,
-							category : true,
 							createdAt : true,
 						}
 					},
@@ -890,7 +884,7 @@ export class PostsService {
 
 		const result = await this.prisma.$transaction(async (tx) => {
 
-		//lock the post row so that two action delete and update can't be at the same time 
+		//lock the post row so that two action delete and update can't be at the same time
 		const lockedPost = await tx.$queryRaw<{ id: string }[]>`
 			SELECT "id"
 			FROM "Post"
@@ -898,7 +892,7 @@ export class PostsService {
 			FOR UPDATE
 		`;
 
-		if (lockedPost.length === 0) 
+		if (lockedPost.length === 0)
 		{
 			throw new NotFoundException('Post not found');
 		}
@@ -910,7 +904,7 @@ export class PostsService {
 				},
 			});
 
-		if (!currentPost) 
+		if (!currentPost)
 		{
 			throw new NotFoundException('Post not found');
 		}
@@ -922,7 +916,6 @@ export class PostsService {
 		const existingFiles = await tx.file.findMany({
 			where: {
 				postId,
-				messageId: null,
 			},
 			select: {
 				id: true,
@@ -956,7 +949,6 @@ export class PostsService {
 				where: {
 					id: { in: removeFileIds },
 					postId,
-					messageId: null,
 				},
 			});
 		}
@@ -968,7 +960,6 @@ export class PostsService {
 					id: { in: fileIds },
 					uploaderId: requesterId,
 					postId: null,
-					messageId: null,
 				},
 				data: {
 					postId,
@@ -1007,7 +998,6 @@ export class PostsService {
 						originalName: true,
 						mimeType: true,
 						fileSize: true,
-						category: true,
 						createdAt: true,
 					},
 				},
@@ -1052,7 +1042,7 @@ export class PostsService {
 				FOR UPDATE
 			`;
 
-			if (lockedPost.length === 0) 
+			if (lockedPost.length === 0)
 			{
 				throw new NotFoundException('Post not found');
 			}
@@ -1175,7 +1165,6 @@ export class PostsService {
 							originalName : true,
 							mimeType : true,
 							fileSize : true,
-							category : true,
 							createdAt : true,
 						}
 					},

@@ -341,7 +341,7 @@ export default function UserProfilePage(){
 				}
 			/>
 
-			<section className="px-4 py-8 md:px-8">
+			<section className="w-full min-w-0 px-2 py-4 sm:px-4 sm:py-6 md:px-8">
 					<div className="flex items-center justify-between">
 						<ProfilePosts
 							contex={
