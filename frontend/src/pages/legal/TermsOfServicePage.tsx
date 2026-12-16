@@ -10,6 +10,7 @@ import {
   Scale,
   Lock,
   FileText,
+  Mail,
 } from "lucide-react";
 import AuthHeader from "../auth/components/AuthHeader";
 
@@ -21,7 +22,7 @@ const sections = [
     paragraphs: [
       "Welcome to Subol! By creating an account or using our platform, you agree to follow these rules.",
       "If you do not agree with these rules, please do not use Subol.",
-      "You must be at least 18 years old to create an account.",
+      "These Terms require users to be at least 18 years old. The registration flow does not ask for a date of birth or verify a user's age, so this is a requirement rather than an age check performed by the app.",
     ],
   },
   {
@@ -49,7 +50,7 @@ const sections = [
     ],
     bullets: [
       "Give clear and correct trip information.",
-      "Respect the trip leader and other members.",
+      "Respect the trip creator and other members.",
       "Follow the trip plan and agreed rules.",
       "Tell other members if you cannot join a trip.",
       "Choose trips that match your skills and experience.",
@@ -85,7 +86,7 @@ const sections = [
       "Take the right clothes and equipment.",
       "Tell someone where you are going.",
       "Follow local rules and respect nature.",
-      "Read our Wilderness Safety Protocol.",
+      "Review the Safety & First Aid guides available to signed-in users.",
     ],
     extra:
       "Subol helps people plan trips. It is not an emergency service or a professional guide. You are responsible for making safe choices.",
@@ -95,10 +96,10 @@ const sections = [
     title: "Your Posts and Photos",
     icon: FileText,
     paragraphs: [
-      "You are responsible for the content you share on Subol, such as posts, photos, messages, and reviews.",
-      "Only share content that you have the right to use.",
-      "When you share content, you allow Subol to show it to other users and use it to provide the platform's features.",
-      "We may remove content that breaks these rules.",
+      "You are responsible for the content you share on Subol, such as posts, photos and other attachments, comments, and messages.",
+      "Only share content that you have the right to use, and do not share another person's private information without permission.",
+      "Content may be displayed to other users in the feed, trip pages, profiles, or conversations, depending on the feature and its access rules.",
+      "Use the available controls to edit or delete your own content where the feature provides them.",
     ],
   },
   {
@@ -106,9 +107,9 @@ const sections = [
     title: "Account Problems",
     icon: Lock,
     paragraphs: [
-      "If you break these rules, we may limit, suspend, or close your account.",
-      "You can also ask us to delete your account.",
-      "We may take action if a user harms other members or misuses Subol.",
+      "Administrators and moderators can deactivate accounts. Account deletion is available to administrators through administrative tools; the app does not provide a self-service account-deletion control.",
+      "For help with an account, contact the project team using the email address in the section below. The repository does not establish whether the mailbox is monitored or define an account appeal process.",
+      "Administrators may take action when an account is misused, subject to the controls available in the application.",
     ],
   },
   {
@@ -138,7 +139,7 @@ const sections = [
     title: "Questions and Other Rules",
     icon: MessageCircle,
     paragraphs: [
-      "If you have questions about these rules, please contact us through the support option available on Subol.",
+      "For questions about these rules, email the project team at contact@subol.ma. This address is listed in the application's footer; the project team should confirm that the mailbox is active and monitored.",
       "You should also read our other important pages:",
     ],
     links: true,
@@ -169,7 +170,7 @@ export default function TermsOfServicePage() {
 
           <div className="mt-6 flex flex-wrap items-center gap-3 text-xs text-[#89938B]">
             <span className="rounded-md border border-[#303A33] bg-[#1B221E] px-3 py-2">
-              Last updated: December 3, 2026
+              Last updated: December 16, 2026
             </span>
             <span className="rounded-md border border-[#303A33] bg-[#1B221E] px-3 py-2">
               10 sections
@@ -250,6 +251,13 @@ export default function TermsOfServicePage() {
 
                   {section.links && (
                     <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                      <a
+                        href="mailto:contact@subol.ma"
+                        className="inline-flex items-center gap-2 rounded-lg border border-[#D9A477]/20 bg-[#D9A477]/5 px-4 py-3 text-sm font-medium text-[#D9A477] transition hover:bg-[#D9A477]/10"
+                      >
+                        <Mail size={16} />
+                        Email the project team
+                      </a>
                       <Link
                         to="/privacy"
                         className="inline-flex items-center gap-2 rounded-lg border border-[#D9A477]/20 bg-[#D9A477]/5 px-4 py-3 text-sm font-medium text-[#D9A477] transition hover:bg-[#D9A477]/10"
