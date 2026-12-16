@@ -133,7 +133,6 @@ No local PostgreSQL installation is needed when using the Docker Compose setup.
 | **Real-time communication** | Socket.IO / WebSockets |
 | **Infrastructure** | Docker Compose, Dockerfiles, Nginx |
 | **Maps** | Leaflet |
-| **Charts** | Recharts |
 
 ### Why these choices
 
@@ -144,97 +143,195 @@ No local PostgreSQL installation is needed when using the Docker Compose setup.
 - **Prisma:** An ORM between the backend and PostgreSQL, with schema management and migrations.
 - **JWT:** The frontend sends the access token with protected API requests, and the backend verifies it before allowing access.
 - **Socket.IO:** Used for real-time chat, notifications and online presence.
-- **Recharts:** Displays platform analytics as charts.
 - **Docker Compose:** Runs the frontend, backend and database as separate services connected through a Docker network.
 - **Nginx:** Acts as a reverse proxy and entry point for requests to the application.
 
 ## Database Schema
 
-We use PostgreSQL with Prisma as the ORM. The main relationships can be represented as follows:
+We use **PostgreSQL 16** with **Prisma** as the ORM. The diagrams show the key fields of each table; the complete schema is in [backend/prisma/schema.prisma](backend/prisma/schema.prisma).
+
+**Legend:** `PK` primary key · `FK` foreign key · `UK` unique · `?` optional (nullable) · `1 ── N` one-to-many
+
+### Users and authentication
 
 ```text
-Role
- └── User
-      ├── Profile (1:1)
-      ├── Session (1:N)
-      ├── OAuthAccount (1:N)
-      ├── PasswordResetToken (1:1)
-      ├── Friendship (sent / received)
-      ├── ConversationMember ── Conversation (DIRECT / GROUP) ── Message
-      ├── Notification (recipient / actor)
-      ├── Trip (creator)
-      │    ├── TripParticipant
-      │    ├── ItineraryItem ── Destination / Activity
-      │    ├── TripChecklistItem
-      │    ├── Conversation (1:1)
-      │    └── Post
-      │         ├── PostLike
-      │         ├── PostComment
-      │         └── File
-      └── File (uploader)
-
-Destination
- ├── DestinationImage (1:N)
- └── DestinationActivity (M:N) ── Activity
+┌──────────────────────────────────┐        ┌──────────────────────────────────┐        ┌──────────────────────────────────┐
+│               Role               │─1────N─│               User               │─1────1─│             Profile              │
+├──────────────────────────────────┤        ├──────────────────────────────────┤        ├──────────────────────────────────┤
+│ id                uuid        PK │        │ id                uuid        PK │        │ id                uuid        PK │
+│ name              string      UK │        │ roleId            uuid        FK │        │ userId            uuid     FK,UK │
+│ description       text?          │        │ email             string      UK │        │ userName          string      UK │
+└──────────────────────────────────┘        │ passwordHash      string?        │        │ firstName         string         │
+                                            │ isActive          boolean        │        │ lastName          string         │
+                                            └──────────────────────────────────┘        │ avatarUrl         string?        │
+                                                              │                         │ bio               text?          │
+                                                              │                         └──────────────────────────────────┘
+                                                              │
+                      ┌───────────────────────────────────────┼───────────────────────────────────────┐
+                      │ 1:N                                   │ 1:N                                   │ 1:1
+                      ▼                                       ▼                                       ▼
+    ┌──────────────────────────────────┐    ┌──────────────────────────────────┐    ┌──────────────────────────────────┐
+    │             Session              │    │           OAuthAccount           │    │        PasswordResetToken        │
+    ├──────────────────────────────────┤    ├──────────────────────────────────┤    ├──────────────────────────────────┤
+    │ id                uuid        PK │    │ id                uuid        PK │    │ id                uuid        PK │
+    │ userId            uuid        FK │    │ userId            uuid        FK │    │ userId            uuid     FK,UK │
+    │ tokenHash         string         │    │ provider          string         │    │ tokenHash         string      UK │
+    │ expiresAt         datetime       │    │ providerAccountId string         │    │ expiresAt         datetime       │
+    └──────────────────────────────────┘    └──────────────────────────────────┘    └──────────────────────────────────┘
 ```
 
-This is a simplified overview. See [backend/prisma/schema.prisma](backend/prisma/schema.prisma) for the complete schema.
+### Friends and notifications
 
-### Key models, fields, and data types
+```text
+                ┌──────────────────────────────────┐
+                │               User               │
+                ├──────────────────────────────────┤
+                │ id                uuid        PK │
+                └──────────────────────────────────┘
+                                  │
+                  ┌───────────────┴───────────────────────┐
+                  │ 1:N (sender / receiver)               │ 1:N (recipient / actor)
+                  ▼                                       ▼
+┌──────────────────────────────────┐    ┌──────────────────────────────────┐
+│            Friendship            │    │           Notification           │
+├──────────────────────────────────┤    ├──────────────────────────────────┤
+│ id                uuid        PK │    │ id                uuid        PK │
+│ senderId          uuid        FK │    │ userId            uuid        FK │
+│ receiverId        uuid        FK │    │ actorId           uuid        FK │
+│ pairKey           string      UK │    │ type              enum           │
+│ status            enum           │    │ entityType        string?        │
+└──────────────────────────────────┘    │ entityId          uuid?          │
+                                        │ isRead            boolean        │
+                                        └──────────────────────────────────┘
+```
 
-| **Model** | **Key fields & data types** | **Relationships** |
-| --------- | --------------------------- | ----------------- |
-| `Role` | `id` (`UUID`), `name` (`String`, unique), `description` (`String?`) | `1:N` with `User` |
-| `User` | `id` (`UUID`), `email` (`String`, unique), `passwordHash` (`String?`), `roleId` (`UUID`), `isActive` (`Boolean`) | `N:1` `Role`; `1:1` `Profile`, `PasswordResetToken`; `1:N` `Session`, `OAuthAccount`, `Trip`, `Post`, `File` |
-| `Profile` | `id` (`UUID`), `userId` (`UUID`, unique), `firstName` (`String`), `lastName` (`String`), `userName` (`String`, unique), `bio` (`String?`), `avatarUrl` (`String?`), `location` (`String?`) | `1:1` with `User` |
-| `OAuthAccount` | `id` (`UUID`), `userId` (`UUID`), `provider` (`String`), `providerAccountId` (`String`) | `N:1` with `User` |
-| `Session` | `id` (`UUID`), `userId` (`UUID`), `tokenHash` (`String`), `expiresAt` (`DateTime`), `createdAt` (`DateTime`) | `N:1` with `User` |
-| `PasswordResetToken` | `id` (`UUID`), `userId` (`UUID`, unique), `tokenHash` (`String`, unique), `expiresAt` (`DateTime`), `createdAt` (`DateTime`) | `1:1` with `User` |
-| `Trip` | `id` (`UUID`), `title` (`String`), `description` (`String?`), `startDate` (`DateTime`), `endDate` (`DateTime`), `status` (`TripStatus`), `maxParticipants` (`Int`), `difficulty` (`TripDifficulty`), `mainDestinationId` (`UUID`), `creatorId` (`UUID`) | `N:1` `User` (creator), `Destination`; `1:N` `TripParticipant`, `ItineraryItem`, `TripChecklistItem`, `Post`; `1:1` `Conversation` |
-| `TripParticipant` | `userId` (`UUID`), `tripId` (`UUID`), `status` (`ParticipantStatus`), `requestedAt` (`DateTime`) | Composite PK `(userId, tripId)` linking `User` and `Trip`; stores pending join requests and accepted membership. |
-| `ItineraryItem` | `id` (`UUID`), `title` (`String`), `startAt` (`DateTime`), `endAt` (`DateTime`), `order` (`Int`), `tripId` (`UUID`), `destinationId` (`UUID`), `activityId` (`UUID`) | `N:1` with `Trip`, `Destination`, `Activity` |
-| `TripChecklistItem` | `tripId` (`UUID`), `userId` (`UUID`), `categoryId` (`Int`), `itemId` (`String`), `checked` (`Boolean`) | Composite PK `(userId, tripId, categoryId, itemId)` |
-| `Destination` | `id` (`UUID`), `name` (`String`), `description` (`String`), `region` (`Region`), `latitude`/`longitude` (`Float?`), `location` (`String?`), `season` (`Season?`), `category` (`String?`), `duration` (`String?`), `difficulty` (`TripDifficulty?`), `mainImageUrl` (`String?`) | `1:N` `DestinationImage`; `M:N` with `Activity` through `DestinationActivity`; `1:N` `Trip` and `ItineraryItem` |
-| `Activity` | `id` (`UUID`), `name` (`String`), `description` (`String?`), `imageUrl` (`String?`), `category` (`ActivityCategory?`), `location` (`String?`), `difficulty` (`TripDifficulty?`) | `M:N` with `Destination` through `DestinationActivity`; `1:N` `ItineraryItem` |
-| `DestinationActivity` | `destinationId` (`UUID`), `activityId` (`UUID`) | Join table implementing the `M:N` relationship between `Destination` and `Activity` |
-| `DestinationImage` | `id` (`UUID`), `destinationId` (`UUID`), image-related fields | `N:1` with `Destination` |
-| `Post`, `PostLike`, `PostComment` | `Post`: `id` (`UUID`), `content` (`String`), `authorId` (`UUID`), `tripId` (`UUID?`); `PostComment`: `content` (`String`) | `Post` belongs to `User` and optional `Trip`; `1:N` `PostLike`, `PostComment`, `File` |
-| `File` | `id` (`UUID`), `uploaderId` (`UUID`), `postId` (`UUID?`), `originalName` (`String`), `storedName` (`String`, unique), `storagePath` (`String`), `mimeType` (`String`), `fileSize` (`Int`) | `N:1` with `User` and optional `Post` |
-| `Friendship` | `id` (`UUID`), `senderId` (`UUID`), `receiverId` (`UUID`), `pairKey` (`String`, unique), `status` (`FriendshipStatus`) | `N:1` with `User` (sender and receiver) |
-| `Conversation`, `ConversationMember`, `Message` | `Conversation`: `id` (`UUID`), `type` (`ConversationType`), `name` (`String?`), `tripId` (`UUID?`); `Message`: `id` (`UUID`), `content` (`String?`), `sentAt` (`DateTime`) | `Conversation` has `ConversationMember` (`User`) and `Message` |
-| `Notification` | `id` (`UUID`), `userId` (`UUID`), `actorId` (`UUID`), `type` (`NotificationType`), `title` (`String`), `message` (`String`), `entityType` (`String?`), `entityId` (`UUID?`), `isRead` (`Boolean`) | `N:1` with `User` (recipient and actor) |
+### Chat
 
-**Accounts and permissions**
+```text
+┌──────────────────────────────────┐        ┌──────────────────────────────────┐        ┌──────────────────────────────────┐
+│               User               │─1────N─│        ConversationMember        │─N────1─│           Conversation           │
+├──────────────────────────────────┤        ├──────────────────────────────────┤        ├──────────────────────────────────┤
+│ id                uuid        PK │        │ conversationId    uuid     PK,FK │        │ id                uuid        PK │
+└──────────────────────────────────┘        │ userId            uuid     PK,FK │        │ type              enum           │
+                                            │ joinedAt          datetime       │        │ name              string?        │
+                                            │ lastReadAt        datetime?      │        │ directKey         string?     UK │
+                                            └──────────────────────────────────┘        │ tripId            uuid?    FK,UK │
+                                                                                        └──────────────────────────────────┘
+                                                                                                          │
+                                                                                                          │
+                                                                                                          │ 1:N
+                                                                                                          ▼
+                                                                                        ┌──────────────────────────────────┐
+                                                                                        │             Message              │
+                                                                                        ├──────────────────────────────────┤
+                                                                                        │ id                uuid        PK │
+                                                                                        │ conversationId    uuid        FK │
+                                                                                        │ senderId          uuid        FK │
+                                                                                        │ content           text?          │
+                                                                                        │ sentAt            datetime       │
+                                                                                        └──────────────────────────────────┘
+```
 
-- `users`: Account information and authentication data, including the link to an external OAuth identity.
-- `roles`: The `ADMIN`, `MODERATOR` and `USER` roles.
-- Password reset data: Temporary tokens used for password recovery.
+### Trips (organizations)
 
-**Trips (organizations)**
+```text
+┌──────────────────────────────────┐        ┌──────────────────────────────────┐        ┌──────────────────────────────────┐
+│           Destination            │─1────N─│               Trip               │─N────1─│               User               │
+├──────────────────────────────────┤        ├──────────────────────────────────┤        ├──────────────────────────────────┤
+│ id                uuid        PK │        │ id                uuid        PK │        │ id                uuid        PK │
+│ name              string         │        │ creatorId         uuid        FK │        └──────────────────────────────────┘
+│ region            enum           │        │ mainDestinationId uuid        FK │
+│ season            enum?          │        │ title             string         │
+│ latitude          float?         │        │ startDate         datetime       │
+│ longitude         float?         │        │ endDate           datetime       │
+│ mainImageUrl      string?        │        │ status            enum           │
+└──────────────────────────────────┘        │ maxParticipants   int            │
+                                            └──────────────────────────────────┘
+                                                              │
+                      ┌───────────────────────────────────────┼───────────────────────────────────────┐
+                      │ 1:N                                   │ 1:N                                   │ 1:N
+                      ▼                                       ▼                                       ▼
+    ┌──────────────────────────────────┐    ┌──────────────────────────────────┐    ┌──────────────────────────────────┐
+    │         TripParticipant          │    │          ItineraryItem           │    │        TripChecklistItem         │
+    ├──────────────────────────────────┤    ├──────────────────────────────────┤    ├──────────────────────────────────┤
+    │ userId            uuid     PK,FK │    │ id                uuid        PK │    │ userId            uuid     PK,FK │
+    │ tripId            uuid     PK,FK │    │ tripId            uuid        FK │    │ tripId            uuid     PK,FK │
+    │ status            enum           │    │ destinationId     uuid        FK │    │ categoryId        int         PK │
+    │ requestedAt       datetime       │    │ activityId        uuid        FK │    │ itemId            string      PK │
+    └──────────────────────────────────┘    │ title             string         │    │ checked           boolean        │
+                                            │ startAt           datetime       │    └──────────────────────────────────┘
+                                            │ endAt             datetime       │
+                                            │ order             int            │
+                                            └──────────────────────────────────┘
+```
 
-- `trips`: Each trip represents an organization managed by its creator.
-- `trip_participants`: Connects users to trips and stores their membership status.
-- Join requests: When a user requests to join a trip, a participant record stores the request and its status.
-- Approval workflow: The trip creator can accept or reject pending join requests.
-- Membership management: The creator can manage participants and remove members.
-- Shared resources: Itinerary items, checklist items and the associated group conversation.
+### Explore
 
-**Explore**
+```text
+┌──────────────────────────────────┐        ┌──────────────────────────────────┐        ┌──────────────────────────────────┐
+│           Destination            │─1────N─│       DestinationActivity        │─N────1─│             Activity             │
+├──────────────────────────────────┤        ├──────────────────────────────────┤        ├──────────────────────────────────┤
+│ id                uuid        PK │        │ destinationId     uuid     PK,FK │        │ id                uuid        PK │
+│ name              string         │        │ activityId        uuid     PK,FK │        │ name              string         │
+│ region            enum           │        └──────────────────────────────────┘        │ category          enum?          │
+│ season            enum?          │                                                    │ difficulty        enum?          │
+│ latitude          float?         │                                                    │ imageUrl          string?        │
+│ longitude         float?         │                                                    └──────────────────────────────────┘
+│ mainImageUrl      string?        │
+└──────────────────────────────────┘
+                  │
+                  │
+                  │ 1:N
+                  ▼
+┌──────────────────────────────────┐
+│         DestinationImage         │
+├──────────────────────────────────┤
+│ id                uuid        PK │
+│ destinationId     uuid        FK │
+│ imageUrl          string         │
+└──────────────────────────────────┘
+```
 
-- `destinations`: Destination information.
-- `activities`: Activities associated with destinations.
+### Posts and files
 
-**Social features**
+```text
+┌──────────────────────────────────┐        ┌──────────────────────────────────┐        ┌──────────────────────────────────┐
+│               User               │─1────N─│               Post               │─N─0..1─│               Trip               │
+├──────────────────────────────────┤        ├──────────────────────────────────┤        ├──────────────────────────────────┤
+│ id                uuid        PK │        │ id                uuid        PK │        │ id                uuid        PK │
+└──────────────────────────────────┘        │ authorId          uuid        FK │        └──────────────────────────────────┘
+                                            │ tripId            uuid?       FK │
+                                            │ content           text           │
+                                            └──────────────────────────────────┘
+                                                              │
+                      ┌───────────────────────────────────────┼───────────────────────────────────────┐
+                      │ 1:N                                   │ 1:N                                   │ 1:N
+                      ▼                                       ▼                                       ▼
+    ┌──────────────────────────────────┐    ┌──────────────────────────────────┐    ┌──────────────────────────────────┐
+    │             PostLike             │    │           PostComment            │    │               File               │
+    ├──────────────────────────────────┤    ├──────────────────────────────────┤    ├──────────────────────────────────┤
+    │ userId            uuid     PK,FK │    │ id                uuid        PK │    │ id                uuid        PK │
+    │ postId            uuid     PK,FK │    │ postId            uuid        FK │    │ uploaderId        uuid        FK │
+    └──────────────────────────────────┘    │ userId            uuid        FK │    │ postId            uuid?       FK │
+                                            │ content           text           │    │ storedName        string      UK │
+                                            └──────────────────────────────────┘    │ mimeType          string         │
+                                                                                    │ fileSize          int            │
+                                                                                    └──────────────────────────────────┘
+```
 
-- Posts, likes and comments.
-- Friendships.
-- Conversations and messages.
+### Enums
 
-**Administration and system**
-
-- Notifications sent to users.
-- Uploaded file information.
-- Analytics are calculated with database queries and aggregations.
+| **Enum** | **Values** |
+| -------- | ---------- |
+| `TripStatus` | `DRAFT`, `PLANNED`, `IN_PROGRESS`, `COMPLETED` |
+| `ParticipantStatus` | `PENDING`, `ACCEPTED`, `REJECTED` |
+| `FriendshipStatus` | `PENDING`, `ACCEPTED` |
+| `ConversationType` | `DIRECT`, `GROUP` |
+| `TripDifficulty` | `BEGINNER`, `INTERMEDIATE`, `EXPERT` |
+| `ActivityCategory` | `WINTER_SPORTS`, `WATER_SPORTS`, `RELAXATION`, `DESERT_SPORTS`, `MOUNTAIN_SPORTS` |
+| `Season` | `SPRING`, `SUMMER`, `AUTUMN`, `WINTER` |
+| `Region` | The 12 regions of Morocco, e.g. `MARRAKECH_SAFI`, `SOUS_MASSA`, `DRAA_TAFILALET` |
+| `NotificationType` | Friend requests, trip join requests, trip updates/deletion/publishing, itinerary updates, post likes and comments (14 types) |
 
 ## Features List
 
@@ -289,7 +386,8 @@ Major modules are worth 2 points and Minor modules 1 point.
 | 13 | User activity analytics and insights dashboard | Minor | 1 | yael-oua |
 | 14 | Custom module: Password recovery | Minor | 1 | cbayousf |
 | 15 | Custom module: Social Feed and Posts | Minor | 1 | slakhrou |
-| | **Total (6 Major, 9 Minor)** | | **21** | |
+| 16 | Custom module: Destination & Activity Discovery | Minor | 1 | hainouss |
+| | **Total (6 Major, 10 Minor)** | | **22** | |
 
 ### Justification and implementation
 
@@ -456,9 +554,26 @@ How it adds value to the project:
 
 - Although it includes several interconnected features and requires frontend, backend, database and file-management work, its scope is more focused than a complete independent major module. It provides meaningful functionality and demonstrates technical skills in CRUD operations, relational database design, file uploads, pagination, authorization and user interaction without introducing the complexity of a full-scale social networking platform.
 
+**16. Custom Minor module: Destination & Activity Discovery**
 
+*Why we chose it:*
 
+Destination discovery is a fundamental part of Subol. Without it, users would have no dedicated place to discover destinations, explore available activities or learn about places before deciding where to travel.
 
+*Technical challenges:*
+
+- Designing the relationship between destinations and activities.
+- Managing and retrieving destination information and associated activities.
+- Integrating geographical data and interactive maps.
+- Connecting the frontend with backend APIs and database queries.
+
+*Value to the project:*
+
+This module gives users the information they need to discover Moroccan destinations, understand what each place offers and decide whether it suits their preferences before planning a trip.
+
+*Why Minor:*
+
+It involves database relationships, backend development, frontend integration and geographical visualization. It provides an essential part of Subol's functionality while remaining limited to destination and activity discovery rather than the complete trip-management system.
 
 
 
@@ -514,10 +629,9 @@ How it adds value to the project:
 
 ## Known Limitations
 
-- Real-time features (chat, notifications, online presence) depend on an active WebSocket connection.
 - OAuth 2.0 and password recovery depend on valid Google OAuth and SMTP email credentials in `.env`.
 - Local deployment uses a self-signed TLS certificate for HTTPS on which requires accepting the browser security prompt on first visit.
-- The application does not currently provide dedicated settings or a reporting/feedback system for reporting inappropriate behavior or user issues. Users must contact an administrator directly through direct messages (DMs), which is less convenient and limits the ability to report issues through the application.
+- The application does not currently provide a reporting/feedback system for reporting inappropriate behavior or user issues. Users must contact an administrator directly through direct messages (DMs), which is less convenient and limits the ability to report issues through the application.
 
 ## Resources
 
