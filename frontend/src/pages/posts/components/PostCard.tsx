@@ -167,10 +167,10 @@ export default function PostCard({
 
 	return (
 		<article
-			className={`min-w-0 w-full rounded-2xl border border-[#323534] bg-[#1d201f] shadow-lg
-				${detailPage ?  "p-3 sm:p-5 lg:p-8" : "p-4"}
+			className={`min-w-0 w-full overflow-visible rounded-2xl border border-[#323534] bg-[#1d201f] shadow-lg
+				${detailPage ? "p-3 sm:p-5 lg:p-8" : "p-3 sm:p-4"}
 			`}
-		>
+			>
 
 				{isEditing ? (
 				<EditPostForm
@@ -189,10 +189,10 @@ export default function PostCard({
 
 			{/* info of the creator of the post */}
 			{/* the avatar of the creator and its name */}
-			<div className="flex min-w-0 items-start justify-between gap-2">
+			<div className="flex min-w-0 items-start justify-between gap-2 sm:gap-3">
 				{/* Left side: avatar and user information */}
-				<div className="flex min-w-0 flex-1 items-start gap-3">
-					<div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-[#323534]">
+				<div className="flex min-w-0 flex-1 items-start gap-2.5 sm:gap-3">
+					<div className="h-9 w-9 sm:h-10 sm:w-10 shrink-0 overflow-hidden rounded-full bg-[#323534]">
 						<img
 							src={getAvatarUrl(post.author.profile?.avatarUrl)}
 							alt={`${post.author.profile?.userName}'s avatar`}
@@ -201,7 +201,7 @@ export default function PostCard({
 					</div>
 
 
-					<div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
+					<div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
 					{/* Username link */}
 					<Link
 						 to={
@@ -228,6 +228,14 @@ export default function PostCard({
 
 
 					</Link>
+
+
+					{/* Post date */}
+					<p className="mt-1 break-words text-[10px] text-[#8c928c] sm:text-xs">
+						{new Date(post.createdAt).toLocaleString()}
+					</p>
+
+					</div>
 					{showFriendButton && user?.id !== post.author.id && (
 					<>
 						{friendshipStatus === "NONE" && (
@@ -235,10 +243,12 @@ export default function PostCard({
 							type="button"
 							onClick={handleAddFriend}
 							disabled={isSendingRequest}
-							className="inline-flex items-center gap-1.5 rounded-full
-							border border-[#accfb6]/30 bg-[#accfb6]/5
-							px-3 py-1.5 text-xs font-medium text-[#accfb6]
-							hover:bg-[#accfb6]/15 disabled:opacity-50"
+							className="inline-flex max-w-full items-center justify-center gap-1.5
+								rounded-full border border-[#accfb6]/30 bg-[#accfb6]/5
+								px-2.5 py-1.5 text-[11px] font-medium text-[#accfb6]
+								transition-colors hover:bg-[#accfb6]/15
+								disabled:cursor-not-allowed disabled:opacity-50
+								sm:px-3 sm:text-xs"
 						>
 							<UserPlus size={14} />
 							{isSendingRequest ? "Sending..." : "Add Friend"}
@@ -267,13 +277,9 @@ export default function PostCard({
 						{friendRequestError}
 					</p>
 				)}
-					</div>
 
 
-					{/* Post date */}
-					<p className="mt-1 text-xs text-[#8c928c]">
-						{new Date(post.createdAt).toLocaleString()}
-					</p>
+
 					</div>
 				{canDelete && (
 					<div className="relative">
@@ -287,8 +293,7 @@ export default function PostCard({
 						</button>
 
 						{showMenu && (
-							<div className="absolute right-0 top-full z-20 mt-2 w-40 rounded-xl border border-[#323534] bg-[#1d201f] p-1 shadow-lg">
-
+							<div className="absolute right-0 top-full z-30 mt-2 w-40 max-w-[calc(100vw-2rem)] rounded-xl border border-[#323534] bg-[#1d201f] p-1 shadow-lg">
 								{isAuthor && (
 									<button
 										type="button"
@@ -339,7 +344,7 @@ export default function PostCard({
 			)}
 
 			{/* post text content  */}
-			<div className="mt-5 min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere] text-base leading-7 text-[#e1e3e1]">
+			<div className="mt-3 min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere] text-sm leading-6 text-[#e1e3e1] sm:mt-5 sm:text-base sm:leading-7">
 				{post.content}
 			</div>
 
@@ -352,9 +357,9 @@ export default function PostCard({
 		{!isPostDetailsPage && (
 			<Link
 				to={`/posts/${post.id}`}
-				className="mt-3 inline-flex items-center gap-1 text-sm
-				font-medium text-[#accfb6] transition-colors
-				hover:text-[#D9A477]"
+				className="mt-3 inline-flex min-h-9 items-center gap-1 rounded-md
+					text-xs font-medium text-[#accfb6] transition-colors
+					hover:text-[#D9A477] sm:text-sm"
 			>
 				View post
 			</Link>
@@ -362,12 +367,12 @@ export default function PostCard({
 
 			{/* dispaly the count of comments and likes */}
 
-			<div className="mt-2 flex w-fit items-center gap-5">
+		<div className="mt-2 flex w-full min-w-0 flex-wrap items-center gap-x-1 gap-y-1 sm:gap-x-5 sm:gap-y-2">
 				<button
 					type="button"
 					onClick={handleLike}
 					disabled={isLiking}
-					className={`inline-flex items-center gap-2 rounded-lg px-2 py-1 text-sm transition hover:bg-[#282b29] ${
+					className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 py-2 text-xs transition hover:bg-[#282b29] sm:gap-2 sm:text-sm ${
 						isLiked
 							? "text-[#ffb68c]"
 							: "text-[#8c928c] hover:text-[#ffb68c]"
@@ -380,7 +385,7 @@ export default function PostCard({
 				<button
 					type="button"
 					onClick={() => setShowComments(previous => !previous)}
-					className="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-sm text-[#c2c8c1] transition hover:bg-[#282b29]"
+					className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 py-2 text-xs text-[#c2c8c1] transition hover:bg-[#282b29] sm:gap-2 sm:text-sm"
 				>
 					<MessageCircle size={18} />
 					<span>{commentsCount} comments</span>
@@ -394,7 +399,7 @@ export default function PostCard({
 			)}
 
 			{showComments && (
-				<div className={detailPage ? "mt-6" : "mt-4"}>
+				<div className={`mt-4 min-w-0 ${detailPage ? "sm:mt-6" : ""}`}>
 					<PostComments
 						postId={post.id}
 						post={post}

@@ -35,7 +35,6 @@ import { ChatModule } from './chat/chat.module';
 import { DestinationsModule } from './destinations/destinations.module';
 import { AdminModule } from './admin/admin.module';
 import { StorageModule } from './storage/storage.module';
-
 import { ScheduleModule } from '@nestjs/schedule';
 
 
@@ -49,12 +48,6 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       isGlobal: true,
       envFilePath: '../.env',
     }),
-    ServeStaticModule.forRoot(
-      {
-        rootPath: join(process.cwd(), 'uploads', 'public'),
-        serveRoot: '/uploads',
-      },
-    ),
     ScheduleModule.forRoot(),
     AuthModule,
     AdminModule,
@@ -76,7 +69,6 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     DashboardModule,
     FriendsModule,
     NotificationsModule,
-    DashboardModule,
     ChecklistModule,
     StorageModule,
   ],

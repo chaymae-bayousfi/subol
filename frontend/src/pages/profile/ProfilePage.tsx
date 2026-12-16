@@ -215,7 +215,7 @@ export default function ProfilePage(){
 							{tripId ? "Share to Trip" : "Create Post"}
 						</button>
 
-						
+
 
 					</div>
 				}
@@ -248,8 +248,7 @@ export default function ProfilePage(){
 				/>
 			)}
 
-			<section className="px-4 py-8 md:px-8">
-				<div className="flex items-center justify-between">
+			<section className="w-full min-w-0 px-2 py-4 sm:px-4 sm:py-6 md:px-8">
 					<ProfilePosts
 						contex={
 								tripId
@@ -261,8 +260,6 @@ export default function ProfilePage(){
 						setIsComposing={setIsComposing}
 						refreshTrigger={refreshTrigger}
 					/>
-				</div>
-
 			</section>
 		</div>
 	)

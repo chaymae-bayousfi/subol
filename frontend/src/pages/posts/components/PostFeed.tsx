@@ -173,7 +173,7 @@ export default function PostFeed({
 	}
 
 	return (
-			<div className="flex w-full min-w-0 flex-col gap-4">
+			<div className="flex w-full min-w-0 flex-col gap-4 gap-4 overflow-x-clip">
 			{posts.map((post) => (
 				<PostCard
 					key={post.id}
