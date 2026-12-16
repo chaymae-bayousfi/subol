@@ -85,7 +85,7 @@ export default function UserProfilePage(){
 
 			if(action === "add" || action === "cancel"){
 				if(!socket || !socket.connected){
-					throw new Error("Socket connection unavailable.");
+					throw new Error("connection unavailable.");
 				}
 				if(action === "add")
 				{
