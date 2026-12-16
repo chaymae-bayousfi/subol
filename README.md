@@ -276,7 +276,7 @@ Major modules are worth 2 points and Minor modules 1 point.
 | ----- | ---------- | -------- | ---------: | ------------------ |
 | 1 | Use a framework for both frontend and backend | Major | 2 | All |
 | 2 | Real-time features using WebSockets or similar technology | Major | 2 | fbelkass |
-| 3 | Allow users to interact with other users | Major | 2 | fbelkass, slakhrou |
+| 3 | Allow users to interact with other users | Major | 2 | fbelkass|
 | 4 | Standard user management and authentication | Major | 2 | cbayousf, fbelkass |
 | 5 | Advanced permissions system | Major | 2 | yael-oua |
 | 6 | Organization system | Major | 2 | slakhrou |
@@ -312,7 +312,6 @@ Major modules are worth 2 points and Minor modules 1 point.
 - User profile pages.
 - Friends system to add and remove friends, with a friends list.
 - Online status indicators.
-- Posts, likes and comments.
 
 **4. Standard user management and authentication (Major).** Users need to create accounts and manage their personal information.
 
@@ -332,7 +331,7 @@ Major modules are worth 2 points and Minor modules 1 point.
 - Different views and actions depending on the user's role.
 - Ownership checks for operations that depend on resource ownership.
 
-***6. Organization system (Major).** In Subol, an organization is a **trip**: a group of users managed by a creator who acts as the organization owner.
+**6. Organization system (Major).** In Subol, an organization is a **trip**: a group of users managed by a creator who acts as the organization owner.
 
 - Create, view, edit, and delete trips.
 - Users can submit requests to join a trip.
@@ -492,7 +491,7 @@ How it adds value to the project:
 
 ### slakhrou — Developer
 
-- **Trips (organization system):** Create, edit, delete, publish and discover trips, and manage their members.
+- **Trips (organization system):** Create, edit, delete, and discover trips, and manage their members.
 - **Planning:** Management of itineraries, activities and participants.
 - **Posts and feed:** Post creation, editing and deletion, likes, comments, attachments and feed pagination.
 - **File uploads:** Image upload, validation, storage, retrieval, deletion, cleanup and progress tracking.

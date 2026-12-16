@@ -82,15 +82,16 @@ function ItineraryDayCard({
 	};
 
 
-	const handleDestinationChange = () => 
+	const handleDestinationChange = () =>
 	{
 		activityFields.forEach((_, activityIndex) => {
 			setValue(
 				`itineraryDays.${dayIndex}.activities.${activityIndex}.activityId`,
 				"",
 				{
-					shouldValidate: true,
+					shouldValidate: false,
 					shouldDirty: true,
+					shouldTouch: true,
 				}
 			);
 		});
@@ -526,7 +527,7 @@ function ItineraryDayCard({
 					className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#e1e2e3]/50 bg-[#191c1b] px-4 py-4 text-sm font-semibold text-[#D9A477] transition hover:border-[#e1e2e3] hover:bg-[#282b29] disabled:cursor-not-allowed disabled:opacity-40"
 				>
 					<Plus size={18} />
-					Add another day
+					{ itineraryDays.length === 0 ? "plan your day" : "plan another day"}
 				</button>
 
 				{/* General itinerary error */}

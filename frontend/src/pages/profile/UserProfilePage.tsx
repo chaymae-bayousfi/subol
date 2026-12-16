@@ -1,4 +1,4 @@
-import {  Link, useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import type { ProfileData, ProfileStats } from "./ProfilePage";
 import ProfileHeader from "./components/ProfileHeader";
 import { useSocket } from "@/context/useSocket";
@@ -14,7 +14,7 @@ import {
 	ArrowLeft
 } from "lucide-react";
 import ProfilePosts from "./ProfilePosts";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { toast } from "sonner";
 
 type FriendshipInfo = {
@@ -47,7 +47,7 @@ export default function UserProfilePage(){
 	const tripId = searchParams.get("tripId");
 
 	const [liveStatus, setLiveStatus] = useState<{ userId: string; online: boolean } | null>(null);
-
+	const location = useLocation();
 	useEffect(() => {
 		if (!socket) return;
 		const onOnline = ({ userId: id }: { userId: string }) => setLiveStatus({ userId: id, online: true });
@@ -240,15 +240,24 @@ export default function UserProfilePage(){
 
 	return (
 		<div>
-			<div className="mb-6">
-				<Link
-					to={tripId ? `/trips/${tripId}` : "/feed"}
-					className="inline-flex items-center gap-2 text-sm text-[#8c928c] transition hover:text-[#accfb6]"
-				>
-					<ArrowLeft size={16} />
-					{tripId ? "Back to Trip" : "Back to Feed"}
-				</Link>
-			</div>
+			<button
+				type="button"
+				onClick={() => {
+					const from = location.state?.from;
+
+					if (from) {
+						navigate(from);
+					} else if (window.history.state?.idx > 0) {
+						navigate(-1);
+					} else {
+						navigate("/feed");
+					}
+				}}
+				className="inline-flex items-center gap-2 text-sm text-[#8c928c] transition hover:text-[#accfb6]"
+			>
+				<ArrowLeft size={16} />
+				Back
+			</button>
 			<ProfileHeader
 				profile={profile}
 				stats={stats}

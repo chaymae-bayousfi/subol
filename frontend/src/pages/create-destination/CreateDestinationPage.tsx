@@ -31,7 +31,7 @@ type ActivityOption={
 
 function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinationPageProps){
     const[name, setName]=useState(destination?.name ?? "");
-    
+
     const[description, setDescription] = useState(destination?.description ??"");
     const[season, setSeason] = useState(destination?.season ?? "");
     const[location, setLocation] = useState(destination?.location ??"");
@@ -55,7 +55,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
     useEffect(() => {
         if(!accessToken)
             return;
-        
+
         apiFetch("/activities")
         .then((response) =>{
             if(!response.ok){
@@ -69,7 +69,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 const destinationActivities = destination?.activities ?? [];
                 const activityIds = data
                 .filter((activity: ActivityOption) =>
-                destinationActivities.includes(activity.id) || 
+                destinationActivities.includes(activity.id) ||
             destinationActivities.includes(activity.name))
             .map((activity: ActivityOption) => activity.id);
             setSelectedActivities(activityIds);
@@ -79,7 +79,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
             setError("could not load activities please try again");
         });
     },[accessToken, apiFetch, destination?.id]);
-    
+
     async function handleSubmit(){
         setError("");
         if(!accessToken){
@@ -91,7 +91,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
             return;
         }
         const activityIds = availableActivities
-        
+
         .filter((activity) =>
         selectedActivities.includes(activity.id) ||
         selectedActivities.includes(activity.name)
@@ -100,7 +100,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 setError("please select at least one a valid activity");
                 return;
         }
-            
+
             if(!name.trim() || !description.trim() || !region.trim()){
                 setError("Name, description and region are required !");
                 return;
@@ -117,9 +117,9 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 const ltd= Number(latitude);
                 const lgtd= Number(longitude);
                 if(!Number.isFinite(ltd) ||
-                !Number.isFinite(lgtd) || 
-                ltd < 20 || ltd > 36.2 || 
-                lgtd < -17.2 || lgtd > -1) 
+                !Number.isFinite(lgtd) ||
+                ltd < 20 || ltd > 36.2 ||
+                lgtd < -17.2 || lgtd > -1)
             {
             setError("Please enter valid latitude and longitude values cordinates within morocco!");
             return;
@@ -135,7 +135,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 return;
             }
         const playload={
-           
+
             name: name.trim(),
             description: description.trim(),
             region: region.trim(),
@@ -250,7 +250,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 <label className="mb-2 block text-sm text-gray-300">
                     Season
                 </label>
-                
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {[
                 ["SPRING" ,"Spring"],
@@ -262,7 +262,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 <button key={value}
                 type="button"
                 onClick={() => setSeason(value)}
-                className={`rounded-lg border p-3 text-sm text-left ${season === value 
+                className={`rounded-lg border p-3 text-sm text-left ${season === value
                     ? "border-[#b9d8b1] bg-[#29352b] text-[#b9d8b1]"
                     :"border-gray-700 bg-[#101311] text-white"
                 }`} >
@@ -292,19 +292,19 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                     ["ORIENTAL", "Oriental"],
                     ["FES_MEKNES", "Fes-Meknes"],
                     ["RABAT_SALE_KENITRA", "Rabat-Sale-Kenitra"],
-                    ["BENI_MELLAAL_KHENIFRA", "Beni Mellal-Khenifra"],
+                    ["BENI_MELLAL_KHENIFRA", "Beni Mellal-Khenifra"],
                     ["CASABLANCA_SETTAT", "Casablanca-Settat"],
                     ["MARRAKECH_SAFI", "Marrakech-Safi"],
                     ["DRAA_TAFILALET", "Draa Tafilalet"],
                     ["SOUS_MASSA", "Sous Massa"],
                     ["GUELMIM_OUED_NOUN", "Guelmim-Oued Noun"],
                     ["LAAYOUNE_SAKIA_ELHAMRA", "Laayoune-Sakia El Hamra"],
-                    ["DAKHLA_OUED_ED_DHAB", "Dakhla-oued Ed Dhab"], 
+                    ["DAKHLA_OUED_ED_DHAB", "Dakhla-oued Ed Dhab"],
                     ].map(([value, label]) => (
                         <button key={value}
                         type="button"
                         onClick={() => setRegion(value)}
-                        className={`rounded-lg border p-3 text-sm text-left ${region === value 
+                        className={`rounded-lg border p-3 text-sm text-left ${region === value
                             ? "border-[#b9d8b1] bg-[#29352b] text-[#b9d8b1]"
                             :"border-gray-700 bg-[#101311] text-white"
                         }`} >
@@ -337,7 +337,7 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                 <button key={value}
                 type="button"
                 onClick={() => setDifficulty(value)}
-                className={`rounded-lg border p-3 text-sm text-left ${difficulty === value 
+                className={`rounded-lg border p-3 text-sm text-left ${difficulty === value
                     ? "border-[#b9d8b1] bg-[#29352b] text-[#b9d8b1]"
                     :"border-gray-700 bg-[#101311] text-white"
                 }`} >
@@ -359,12 +359,12 @@ function CreateDestinationPage({onClose, onCreated, destination}: CreateDestinat
                             checked={selectedActivities.includes(activity.id)}
                             onChange={(e) => {
                                 if(e.target.checked) {
-                                    setSelectedActivities((previous) => 
+                                    setSelectedActivities((previous) =>
                                         previous.includes(activity.id) ? previous: [...previous, activity.id]
                                     );
                                 }else{
                                     setSelectedActivities((previous) =>
-                                       previous.filter((id) => id !== activity.id) 
+                                       previous.filter((id) => id !== activity.id)
                                     );
                                 }
                     }}

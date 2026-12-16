@@ -4,7 +4,7 @@ import DeleteConfirm from "./deleteconfirm";
 import BanConfirm from "./banUser";
 import { MdOutlineManageAccounts } from "react-icons/md";
 import { useAuth } from "@/context/useAuth";
-import { Link } from "react-router-dom";
+import { Link,useLocation } from "react-router-dom";
 import type { ProfileData } from "../../profile/ProfilePage";
 import { toast } from "sonner";
 import { getAvatarUrl } from "@/utils/getAvatarUrl";
@@ -48,8 +48,10 @@ export default function UserProfileCard({ user, onProfile, onRolechange, onBan, 
     : username;
   const avatarSrc = getAvatarUrl(user.profile.avatarUrl);
   const buttonStyle ="flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-2 py-2.5 text-xs font-medium text-gray-300 transition-all duration-200 hover:border-white/20 hover:bg-white/10 hover:text-white";
+  const location = useLocation();
+
   return (
-    <div className="group relative overflow-hidden rounded-2xl border p-5  transition-all border-white/10 
+    <div className="group relative overflow-hidden rounded-2xl border p-5  transition-all border-white/10
      bg-gradient-to-br from-[#092B24]/20 to-[#092B24]/60 hover:border-white/20">
       <div className={`pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full blur-3xl ${
           admin ? "bg-emerald-500/10" : "bg-blue-500/10"}`}/>
@@ -76,7 +78,7 @@ export default function UserProfileCard({ user, onProfile, onRolechange, onBan, 
           admin ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
           : "border-blue-500/20 bg-blue-500/10 text-blue-400"}`}>
           {admin || moderator ? <Crown size={14} /> : <UserRound size={14} />}
-          {admin || !isCurrentAdmin ? (<span>{roleLabel}</span>) 
+          {admin || !isCurrentAdmin ? (<span>{roleLabel}</span>)
           :(<select value={roleLabel} onChange={(e) => onRolechange?.(user.id, e.target.value)}
           className="cursor-pointer bg-transparent outline-none disabled:cursor-not-allowed">
             <option value="MODERATOR" className="bg-[#17202e] text-white">MODERATOR</option>
@@ -98,10 +100,14 @@ export default function UserProfileCard({ user, onProfile, onRolechange, onBan, 
         </span>
       </div>
       <div className="relative mt-5 flex gap-2">
-        <Link to={`/users/${user.id}`} onClick={() => onProfile?.(user)}
-          className={buttonStyle}>
-          <Eye size={15} />
-          Profile
+        <Link
+            to={`/users/${user.id}`}
+            state={{ from: location }}
+            onClick={() => onProfile?.(user)}
+            className={buttonStyle}
+        >
+            <Eye size={15} />
+            Profile
         </Link>
         <button disabled={admin || moderator || isSelf}
           onClick={() => {
@@ -162,7 +168,7 @@ export default function UserProfileCard({ user, onProfile, onRolechange, onBan, 
             }}
           />
         )}
-        {selectedUserBan && (<BanConfirm 
+        {selectedUserBan && (<BanConfirm
             action = {action}
             username={selectedUserBan.profile?.userName || selectedUserBan.email.split("@")[0]}
             error={banError}

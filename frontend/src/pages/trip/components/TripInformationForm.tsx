@@ -148,7 +148,7 @@ export default function TripInformationForm() {
 		: undefined;
 
 
-	function formatRegion(region: string): string 
+	function formatRegion(region: string): string
 	{
 		return region.replaceAll("_", " ")
 			.toLowerCase()
@@ -233,6 +233,20 @@ export default function TripInformationForm() {
 							/>
 						)}
 					/>
+					{!loadingDestinations &&
+						!destinationError &&
+						destinations.length === 0 && (
+							<div className="mt-3 rounded-xl border border-[#424843] bg-[#191c1b] p-4">
+								<p className="text-sm font-medium text-[#e1e3e1]">
+									No destinations available yet.
+								</p>
+
+								<p className="mt-1 text-sm text-[#8c928c]">
+									There are currently no destinations to choose from.
+									Please try again later.
+								</p>
+							</div>
+						)}
 
 					{destinationError && (
 						<p className="mt-2 text-sm text-red-400">
@@ -242,7 +256,7 @@ export default function TripInformationForm() {
 
 					{/* Selected destination preview */}
 					{selectedDestination && (
-		
+
 					<div className="relative mt-4 flex min-w-0 flex-col gap-3 rounded-xl border border-[#424843] bg-[#191c1b] p-3 sm:flex-row sm:items-center sm:gap-4 sm:p-4">
 
 							<button
