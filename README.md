@@ -146,6 +146,43 @@ No local PostgreSQL installation is needed when using the Docker Compose setup.
 - **Docker Compose:** Runs the frontend, backend and database as separate services connected through a Docker network.
 - **Nginx:** Acts as a reverse proxy and entry point for requests to the application.
 
+### Architecture
+
+The application runs as four Docker Compose services on one bridge network (`subol_network`). Only Nginx is reachable from the host, on port `8443`. The frontend, backend and database are reachable only through that network.
+
+```text
+                                  ┌──────────────────────────────────┐
+                                  │             Browser              │
+                                  │   React  Socket.IO client        │
+                                  └──────────────────────────────────┘
+                                                   │
+                                                   │ HTTPS / WSS  ·  https://localhost:8443
+                                                   ▼
+                                  ┌──────────────────────────────────┐
+                                  │              nginx               │
+                                  │ TLS termination · reverse proxy  │
+                                  │   host :8443 → container :443    │
+                                  └──────────────────────────────────┘
+                                                   │
+                     ┌─────────────────────────────┴───────────────────────────┐
+                     │ /                                                       │ /api/ · /uploads/ · /socket.io/
+                     ▼                                                         ▼
+    ┌──────────────────────────────────┐                      ┌──────────────────────────────────┐
+    │             frontend             │                      │             backend              │
+    │  React build served by serve -s  │                      │  NestJS · REST API · Socket.IO   │
+    │              :2000               │                      │              :3000               │
+    └──────────────────────────────────┘                      └──────────────────────────────────┘
+                                                                               │
+                                                           ┌───────────────────┴───────────────────┐
+                                                           │ Prisma                                │ file system
+                                                           ▼                                       ▼
+                                          ┌──────────────────────────────────┐    ┌──────────────────────────────────┐
+                                          │             postgres             │    │             uploads              │
+                                          │          PostgreSQL 16           │    │           /app/uploads           │
+                                          │      volume: postgres_data       │    │      volume: uploaded_files      │
+                                          └──────────────────────────────────┘    └──────────────────────────────────┘
+```
+
 ## Database Schema
 
 We use **PostgreSQL 16** with **Prisma** as the ORM. The diagrams show the key fields of each table; the complete schema is in [backend/prisma/schema.prisma](backend/prisma/schema.prisma).
